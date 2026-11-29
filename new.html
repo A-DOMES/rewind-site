@@ -1656,20 +1656,34 @@
   .cal-main { display: grid; gap: 16px; min-width: 0; }
   .cal-layout .cal-modes { grid-template-columns: minmax(0, 1fr); gap: 6px; position: sticky; top: 12px; }
   .cal-layout .cal-modes button { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 11px 12px; font-size: .95rem; text-align: left; }
-  .cal-modes button { --c: var(--gold) !important; }
-  .cal-modes .cal-ico { background: transparent; }
-  .cal-modes .cal-ico svg { stroke: var(--ink-dim); }
-  .cal-modes button:hover .cal-ico svg, .cal-modes button[aria-pressed="true"] .cal-ico svg { stroke: var(--gold); }
-  .cal-modes button[aria-pressed="true"] { background: color-mix(in srgb, var(--gold) 12%, var(--bg-raised)); box-shadow: inset 0 0 0 1px var(--gold); color: var(--ink); }
+  /* 색: 고른 보는 방법의 색(--mc) 하나와 그 연한 톤만 쓴다 */
+  .cal-modes button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 14%, var(--bg-raised)); box-shadow: inset 0 0 0 1px var(--c); color: var(--ink); }
   .cal-title .cal-ico { background: color-mix(in srgb, var(--gold) 18%, transparent); }
   .cal-title .cal-ico svg { stroke: var(--gold); }
+  .cal-layout .cal-modes .cal-ico { background: color-mix(in srgb, var(--c) 22%, transparent); }
+  .cal-layout .cal-modes .cal-ico svg { stroke: var(--c); }
+  .cal-card { display: grid; gap: 14px; padding: 16px; border-radius: 16px; background: var(--bg-raised); border: 1px solid var(--line); border-top: 3px solid var(--mc); }
+  .cal-card-hd { display: flex; align-items: center; gap: 12px; }
+  .cal-card-hd .cal-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--mc); }
+  .cal-card-hd .cal-ico svg { stroke: #fff; width: 22px; height: 22px; }
+  .cal-card-t { display: grid; gap: 2px; min-width: 0; }
+  .cal-card-t b { font-size: 1.15rem; letter-spacing: -.01em; }
+  .cal-card-n { color: var(--mc); font-weight: 700; font-size: .9rem; }
+  .cal-n { display: block; margin-top: 2px; font-size: .68rem; font-weight: 600; color: var(--ink-faint); }
+  .cal-chips button[aria-pressed="true"] .cal-n { color: var(--mc); }
+  html:root #topic-hub .cal-item { box-shadow: inset 3px 0 0 var(--mc); }
+  html:root #topic-hub .cal-item.is-open { border-color: var(--mc) !important; }
+  html:root #topic-hub .cal-badge { background: var(--mc) !important; color: #fff !important; border: 0 !important; }
+  .cal-now { color: var(--mc); }
+  .cal-tag { background: hsl(var(--h, 210) 55% 50% / .16); color: hsl(var(--h, 210) 75% 74%); border-color: transparent; }
+  :root[data-theme="light"] .cal-tag { color: hsl(var(--h, 210) 60% 32%); }
   .cal-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
   .cal-chips-m { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
   .cal-chips-s { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
   .cal-chips button { position: relative; justify-content: center; text-align: center; padding: 10px 8px; border-radius: 10px; background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--line); font-size: .92rem; }
-  .cal-chips button:hover { box-shadow: inset 0 0 0 1px var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--bg-raised)); }
-  .cal-chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--gold) 14%, var(--bg-raised)); box-shadow: inset 0 0 0 1px var(--gold); color: var(--ink); font-weight: 700; }
-  .cal-chips button.is-now::after { position: absolute; top: 3px; right: 5px; padding: 0; background: none; font-size: .62rem; color: var(--gold); }
+  .cal-chips button:hover { box-shadow: inset 0 0 0 1px var(--mc); background: color-mix(in srgb, var(--mc) 8%, var(--bg-raised)); }
+  .cal-chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--mc) 14%, var(--bg-raised)); box-shadow: inset 0 0 0 1px var(--mc); color: var(--ink); font-weight: 700; }
+  .cal-chips button.is-now::after { position: absolute; top: 3px; right: 5px; padding: 0; background: none; font-size: .62rem; color: var(--mc); }
   @media (max-width: 720px) { .cal-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; } .cal-layout .cal-modes { grid-template-columns: repeat(5, minmax(0, 1fr)); position: static; } .cal-layout .cal-modes button { flex-direction: column; justify-content: center; gap: 6px; padding: 9px 2px; font-size: .72rem; text-align: center; } }
   /* ───────── 사이드바 (명함 카드 없음 · 선명한 색 아이콘 · 마우스를 올리면 연한 배경) ─────────
      아이콘 색은 아래 --ic-* 한 곳에서 고친다. 메뉴 id/주소별로 연결. (개별 인라인 --c 색은 !important 로 덮는다) */
@@ -2160,7 +2174,7 @@
 <script src="./assets/compose.js?v=20261117a"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261130d">
-<link rel="stylesheet" href="./assets/screens.css?v=20261130b">
+<link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
 
@@ -3510,6 +3524,10 @@ ${비율칸Html(kind, 상태)}</div>`;
     const seen = new Map(); (cal.data ? cal.data.items : []).forEach((x) => { if (x.t === type && x.o && !seen.has(x.o)) seen.set(x.o, Math.min(...x.m)); });
     return [...seen].sort((a, b) => a[0].localeCompare(b[0], 'ko')).map((e) => e[0]);
   }
+  function calCnt(fn) {   // 세부 버튼마다 '상품 N개' (같은 calPick 규칙으로 센다. 선택값은 계산 뒤 되돌린다)
+    const keep = { month: cal.month, season: cal.season, occ: cal.occ, cat: cal.cat }; fn(); cal.cat = '';
+    const n = calPick().base.length; Object.assign(cal, keep); return n;
+  }
   function calRender(box) {
     const hd = tpvEl('div'), h = tpvEl('h2', 'cal-title'); h.tabIndex = -1; h.id = 'tf-h';
     h.appendChild(calIcon('var(--ic-cal)', '<rect x="3.5" y="5" width="17" height="15" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')); h.appendChild(document.createTextNode('상품 캘린더'));
@@ -3530,17 +3548,21 @@ ${비율칸Html(kind, 상태)}</div>`;
     // 보는 방법
     const modes = tpvEl('div', 'cal-modes'); modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', '보는 방법');
     CAL_MODES.forEach(([k, t]) => { const b = tpvEl('button', ''); b.type = 'button'; b.dataset.fk = 'm:' + k; b.style.setProperty('--c', CAL_MODE_UI[k][0]); b.appendChild(calIcon(CAL_MODE_UI[k][0], CAL_MODE_UI[k][1])); b.appendChild(tpvEl('span', 'cal-lb', t)); b.setAttribute('aria-pressed', cal.mode === k ? 'true' : 'false'); b.addEventListener('click', () => { cal.mode = k; cal.occ = ''; cal.open = ''; draw(); }); modes.appendChild(b); });
-    const lay = tpvEl('div', 'cal-layout'), main = tpvEl('div', 'cal-main'); lay.appendChild(modes); lay.appendChild(main); body.appendChild(lay);   // 왼쪽 버튼 · 오른쪽 내용
+    const lay = tpvEl('div', 'cal-layout'), main = tpvEl('div', 'cal-main'); lay.style.setProperty('--mc', CAL_MODE_UI[cal.mode][0]); lay.appendChild(modes); lay.appendChild(main); body.appendChild(lay);   // 왼쪽 버튼 · 오른쪽 내용
     // 세부 고르기(월 · 계절 · 기념일/상황)
+    const card = tpvEl('div', 'cal-card'), ch = tpvEl('div', 'cal-card-hd'), chT = tpvEl('div', 'cal-card-t'), chN = tpvEl('span', 'cal-card-n');
+    ch.appendChild(calIcon(CAL_MODE_UI[cal.mode][0], CAL_MODE_UI[cal.mode][1]));
+    const curVal = cal.mode === 'm' ? cal.month + '월' : cal.mode === 's' ? cal.season : (cal.mode === 'g' || cal.mode === 'x') ? (cal.occ || '전체') : '';
+    chT.appendChild(tpvEl('b', '', CAL_MODES.find((e) => e[0] === cal.mode)[1] + (curVal ? ' · ' + curVal : ''))); chT.appendChild(chN); ch.appendChild(chT); card.appendChild(ch); main.appendChild(card);
     const chips = tpvEl('div', 'cal-chips cal-chips-' + cal.mode); chips.setAttribute('role', 'group');
-    const chip = (text, on, fn, now) => { const b = tpvEl('button', now ? 'is-now' : '', text); if (now) b.dataset.now = cal.mode === 'm' ? '이번 달' : '이번 계절'; b.type = 'button'; b.dataset.fk = 'c:' + text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.addEventListener('click', () => { fn(); cal.open = ''; draw(); }); chips.appendChild(b); };
+    const chip = (text, on, fn, now) => { const b = tpvEl('button', now ? 'is-now' : '', text); b.appendChild(tpvEl('small', 'cal-n', calCnt(fn) + '개')); if (now) b.dataset.now = cal.mode === 'm' ? '이번 달' : '이번 계절'; b.type = 'button'; b.dataset.fk = 'c:' + text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.addEventListener('click', () => { fn(); cal.open = ''; draw(); }); chips.appendChild(b); };
     const nowM = calNowM();
     if (cal.mode === 'm') { chips.setAttribute('aria-label', '월 고르기'); for (let m = 1; m <= 12; m++) chip(m + '월', cal.month === m, () => { cal.month = m; }, m === nowM); }
     else if (cal.mode === 's') { chips.setAttribute('aria-label', '계절 고르기'); CAL_SEASONS.forEach((s) => chip(s, cal.season === s, () => { cal.season = s; }, s === calSeasonOf(nowM))); }
     else if (cal.mode === 'g' || cal.mode === 'x') { chips.setAttribute('aria-label', cal.mode === 'g' ? '기념일 고르기' : '상황 고르기'); chip('전체', !cal.occ, () => { cal.occ = ''; }); calOccasions(cal.mode === 'g' ? '기념일·선물' : '상황').forEach((o) => chip(o, cal.occ === o, () => { cal.occ = o; })); }
-    if (chips.childNodes.length) main.appendChild(chips);
+    if (chips.childNodes.length) card.appendChild(chips);
     // 분야 + 개수
-    const { base, shown } = calPick();
+    const { base, shown } = calPick(); chN.textContent = '상품 ' + shown.length + '개';
     const fl = tpvEl('div', 'cal-filter'), lb = tpvEl('label', '', '분야'), sel = tpvEl('select'); sel.id = 'cal-cat'; sel.dataset.fk = 'cat'; lb.htmlFor = 'cal-cat';
     const counts = new Map(); base.forEach((x) => counts.set(x.c, (counts.get(x.c) || 0) + 1));
     const o0 = tpvEl('option', '', '전체 분야 (' + base.length + ')'); o0.value = ''; sel.appendChild(o0);
@@ -3557,8 +3579,8 @@ ${비율칸Html(kind, 상태)}</div>`;
   function calItem(x, redraw, nowM) {
     const open = cal.open === x.p, it = tpvEl('div', 'cal-item' + (open ? ' is-open' : ''));
     const row = tpvEl('button', 'cal-row'); row.type = 'button'; row.dataset.fk = 'i:' + x.p; row.setAttribute('aria-expanded', open ? 'true' : 'false');
-    const nm = tpvEl('span', 'cal-name', x.p); nm.appendChild(tpvEl('span', 'cal-tag', x.c));
-    const when = tpvEl('span', 'cal-when', calMonths(x.m)); if (nowM && x.m.includes(nowM) && x.m.length < 12) { when.classList.add('cal-now'); when.textContent = ''; when.appendChild(tpvEl('span', 'cal-badge', '판매 시기')); when.appendChild(document.createTextNode(calMonths(x.m))); }   // 지금 달이 성수기면 눈에 띄게
+    const nm = tpvEl('span', 'cal-name', x.p); const tg = tpvEl('span', 'cal-tag', x.c); let hh = 0; for (const ch of x.c) hh = (hh * 31 + ch.charCodeAt(0)) % 360; tg.style.setProperty('--h', hh); nm.appendChild(tg);
+    const when = tpvEl('span', 'cal-when', calMonths(x.m)); if (nowM && x.m.includes(nowM) && x.m.length < 12) { when.classList.add('cal-now'); when.textContent = ''; when.appendChild(tpvEl('span', 'cal-badge', '지금')); when.appendChild(document.createTextNode(calMonths(x.m))); }   // 지금 달이 성수기면 눈에 띄게
     row.appendChild(nm); row.appendChild(when);
     const why = [x.o, x.r].filter(Boolean).join(' · '); if (why) row.appendChild(tpvEl('span', 'cal-why', why));
     row.addEventListener('click', () => { cal.open = open ? '' : x.p; redraw(); });
