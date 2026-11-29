@@ -60,8 +60,6 @@
 #topic-hub .cal-item { background: var(--sc-card); border-color: var(--sc-line); transition: border-color .15s, box-shadow .15s; }
 #topic-hub .cal-item:hover { border-color: var(--sc-line-hi); }
 #topic-hub .cal-item.is-open { border-color: var(--sc-sel); box-shadow: var(--sc-glow); }
-#topic-hub .cal-item { --cs: #7fd1b9; box-shadow: inset 3px 0 0 var(--cs); }
-#topic-hub .cal-item.is-open { box-shadow: inset 3px 0 0 var(--cs), var(--sc-glow); }
 
 /* ── 5. 요금 안내 ── */
 .price-modal .ml-item.rec { position: relative; transform: translateY(-3px); box-shadow: inset 4px 0 0 var(--mc), 0 0 0 1.5px color-mix(in srgb, var(--mc) 80%, transparent), 0 8px 24px color-mix(in srgb, var(--mc) 22%, transparent); }
