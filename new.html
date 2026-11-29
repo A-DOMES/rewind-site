@@ -1692,6 +1692,21 @@
   #topic-hub .tf-card:hover .tf-glyph svg, #topic-hub .tf-card:focus-visible .tf-glyph svg { stroke: var(--accent); }
   #topic-hub .tf-chip { border-radius: var(--r-md); }
   #topic-hub .tf-prod { background: var(--bg-raised); border-color: var(--line); }   /* 상품쇼츠 카드의 그라데이션 제거: 크기로만 강조 */
+  /* [2026-11-30] 주제 찾기 영상 종류 카드: 대본 만들기 첫 화면(.kd)과 같은 오른쪽 그림·종류 색. 그림은 assets/kind-*.webp 를 함께 쓴다 */
+  #topic-hub .tf-card:not(.tf-prod) { position: relative; overflow: hidden; isolation: isolate; min-height: 170px; align-content: space-between; }
+  #topic-hub .tf-card:not(.tf-prod)::after { content: ""; position: absolute; right: 10px; top: 10px; bottom: 10px; width: 40%; z-index: -1; border-radius: 12px; background: var(--kd-img) center/contain no-repeat var(--kp, #1a160d); pointer-events: none; }
+  #topic-hub .tf-card[data-k="short"] { --c: #ec6a47 !important; --kp: #1c110d; --kd-img: url(assets/kind-short.webp); }
+  #topic-hub .tf-card[data-k="long"] { --c: #4a9be8 !important; --kp: #0c131b; --kd-img: url(assets/kind-long.webp); }
+  #topic-hub .tf-card[data-k="yadam"] { --c: #d89a1e !important; --kp: #1a160d; --kd-img: url(assets/kind-yadam.webp); }
+  #topic-hub .tf-card[data-k="mood"] { --c: #c455a8 !important; --kp: #31192a; --kd-img: url(assets/kind-mood.webp); }
+  #topic-hub .tf-card[data-k="mood"]::after { background-size: cover; }
+  #topic-hub .tf-card[data-k="prod"] { --c: #3fae7a !important; }
+  #topic-hub .tf-card:not(.tf-prod) .tf-head, #topic-hub .tf-card:not(.tf-prod) .tf-desc, #topic-hub .tf-card:not(.tf-prod) .tf-go { max-width: 56%; }
+  #topic-hub .tf-card .tf-glyph { background: color-mix(in srgb, var(--c) 17%, transparent); }
+  #topic-hub .tf-card .tf-glyph svg { stroke: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+  #topic-hub .tf-card:hover { box-shadow: 0 0 0 1px var(--c); }
+  #topic-hub .tf-card:not(.tf-prod) .tf-go { color: color-mix(in srgb, var(--c) 68%, var(--ink)); }
+  @media (max-width: 560px) { #topic-hub .tf-card:not(.tf-prod)::after { width: 36%; } #topic-hub .tf-card:not(.tf-prod) .tf-head, #topic-hub .tf-card:not(.tf-prod) .tf-desc, #topic-hub .tf-card:not(.tf-prod) .tf-go { max-width: 58%; } }
   /* 홈 예시: 색 아이콘 카드 격자 */
   .example-row:not([style*="none"]) { display: grid !important; }   /* 코드가 inline 으로 flex 를 지정하므로 */
   .example-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); width: min(720px, 100%); margin-inline: auto; }
