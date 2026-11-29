@@ -689,3 +689,7 @@ html:root[data-theme] .btn.gold,html:root[data-theme] .proceed-btn,html:root[dat
 #df-fields .ol-t-cands button{text-align:left;min-height:40px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-md,10px);background:transparent;color:inherit;font:inherit;cursor:pointer}
 #df-fields .ol-t-cands button:hover{border-color:currentColor}
 #df-fields .ol-t-cands button.on{border:2px solid var(--pick);background:rgba(201,162,74,.08)}
+/* [2026-11-29] 주제·영상 제목 라벨: 색감 아이콘 + 한 줄 설명 */
+#df-fields .lbi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;margin-right:7px;vertical-align:-6px;flex:0 0 auto;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+#df-fields .lbi svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#df-fields .lb-note{font-size:.76rem;font-weight:400;color:var(--ink-faint);margin-left:4px}

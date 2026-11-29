@@ -76,8 +76,9 @@ ok(/가운데\.disabled = on/.test(nw), '한마디: 가운데영상형 선택 �
 ok(/function 한마디제목채우기\(on\)/.test(nw) && /gnHookShow = h\.value\.trim\(\) \? 'all' : '0s'/.test(nw), '한마디: 주제·내 대본 제목을 꾸미기 위쪽 문구에 채우고, 제목이 있으면 보이기가 기본');
 ok(!/df-ol-est|한마디분량|df-oneline-note/.test(nw) && /tb\.id = 'df-ol-title'/.test(nw), '한마디: 예전 전용 흐리기·분량 안내 없음, 제목 숨기기·보이기 카드는 있음');
 ok(/function 제목카드쓰기\(/.test(nw) && /tb\.hidden = !제목카드쓰기\(\)/.test(nw), '제목 카드: 일반 쇼츠 전체에서 보임(롱폼·상품쇼츠 제외)');
-ok(/webhook\/hook-suggest/.test(nw) && /async function 후크추천받기/.test(nw) && /filter\(t => t && !pdHookProblem\(t\)\)/.test(nw), 'AI 후크 추천: 후보를 받아 금지 표현 사전검사 뒤 보여줌');
-ok(/id="df-ol-hook"/.test(nw) && /data-cand/.test(nw) && /h\.value = e\.target\.value/.test(nw), 'AI 후크 추천: 직접 쓰기 칸과 후보 선택이 위쪽 문구(df-hookText) 한 곳으로 모임 — 추천 문구도 고칠 수 있음');
+ok(!/webhook\/hook-suggest|후크추천받기|df-ol-ai|data-cand/.test(nw), '신청 화면: AI 후크 추천 버튼 없음(대본 작업실에서만, 2026-11-29 결정)');
+ok(/id="df-ol-hook"/.test(nw) && /h\.value = e\.target\.value/.test(nw) && /비워 두면 AI가 만들어요/.test(nw), '영상 제목: 직접 쓰기 칸이 위쪽 문구(df-hookText) 한 곳으로 모임, 비우면 AI');
+ok(/class="lbi"[^>]*><svg[\s\S]{0,200}<\/i>주제 /.test(nw) && /<\/i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요/.test(nw) && /무슨 내용으로 만들지 적는 곳이에요/.test(nw), '주제·영상 제목 라벨: 색감 아이콘 + 설명 문구');
 const ws = fs.readFileSync(path.join(R, 'script.html'), 'utf8');
 ok(/id="ttlAi"/.test(ws) && /webhook\/hook-suggest/.test(ws) && /hook:\(hookUsed&&cfg\.kind==='gen'&&cfg\.form==='쇼츠'/.test(ws), '대본 작업실: AI 후크 추천 버튼·후보 선택 줄·확정 때 hook 전달(내 대본 일반 쇼츠만)');
 ok(/hook:String\(d\.hook\|\|''\)/.test(nw) && /__rwGenScript \|\| \{\}\)\.hook/.test(nw), '신청 화면: 작업실에서 고른 후크를 위쪽 문구에 먼저 채움');
