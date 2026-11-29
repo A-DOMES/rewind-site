@@ -20,7 +20,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.isVisible('#topicIn') && (await p.locator('.paths button').count()) === 3, '대본 작업실(쇼츠): 주제 칸 + 시작 방법 카드 3개');
     ok(!(await p.isVisible('#ttlAiRow')), '대본 작업실(쇼츠): 대본이 없으면 AI 후크 추천 줄 숨김');
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
-    ok(await p.isVisible('#ttlAiRow'), '대본 작업실(쇼츠): 대본을 쓰면 AI 후크 추천 줄 보임'); await c.close();
+    ok(await p.isVisible('#ttlAiRow') && /3가지 추천/.test(await p.innerText('#ttlAi')), '대본 작업실(쇼츠): 대본을 쓰면 "AI가 영상 제목 3가지 추천" 버튼 보임'); await c.close();
     // 2) 롱폼: 이름 "대본 제목", 설명 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 롱폼, 1280, 900));
     ok(오류.length === 0 && /대본 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(롱폼): "대본 제목", 설명 없음 ' + 오류.join(' | ')); await c.close();
