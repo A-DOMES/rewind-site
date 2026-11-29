@@ -4702,11 +4702,23 @@ ${비율칸Html(kind, 상태)}</div>`;
     return '제목을 숨겨서 화면 구성을 전체화면형으로 바꿨어요.';
   }
   // [한마디] 20초 이하: 대본 단계는 20초 이상과 같다(통합 설계서 2026-11-29). 여기서는 제목 숨김 기본·가운데영상형 막기·안내 한 줄만 한다. AI 대본 버튼은 대본 카드(render)가 막는다
-  let 한마디표식 = '', 한마디구성알림 = '';
+  let 한마디표식 = '', 한마디구성알림 = '', 문구자동 = '';
+  // [한마디] 주제(없으면 18자 이하 내 대본 제목)를 꾸미기의 위쪽 문구에 자동으로 채운다. 고객이 직접 고친 문구는 건드리지 않고, 20초를 넘으면 자동으로 채운 것만 지운다
+  function 한마디제목채우기(on) {
+    const h = document.getElementById('df-hookText'); if (!h) return;
+    const 줄이기 = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const ch = Array.from(t); if (ch.length <= 18) return t; let k = -1; for (let i = 18; i >= 4; i--) if (ch[i] === ' ') { k = i; break; } return ch.slice(0, k > 0 ? k : 18).join('').trim(); };
+    const 주제 = String((document.getElementById('df-topic') || {}).value || '').trim(), 대본제목 = String((window.__rwGenScript || {}).title || '').trim();
+    const 후보 = !on ? '' : 주제 ? 줄이기(주제) : (Array.from(대본제목).length <= 18 ? 대본제목 : '');
+    if (h.value === '' || h.value === 문구자동) { if (h.value !== 후보) { h.value = 후보; h.dispatchEvent(new Event('input', { bubbles: true })); } 문구자동 = 후보; }
+    if (on && !gnHookTouched) gnHookShow = h.value.trim() ? 'all' : '0s';   // 제목이 있으면 보이기, 없으면 숨기기가 기본(영상 꾸미기에서 바꿈)
+    else if (!on && !gnHookTouched && gnHookShow === '0s') gnHookShow = 'all';
+  }
+  window.__rwOneDraw = () => 한마디그리기();
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'df-topic') 한마디그리기(); });
   function 한마디그리기() {
     const on = 한마디중(), ff = document.getElementById('df-fields'); if (!ff) return;
     ff.dataset.oneline = on ? '1' : '';
-    if (on && !gnHookTouched) gnHookShow = '0s'; else if (!on && !gnHookTouched && gnHookShow === '0s') gnHookShow = 'all';   // 한마디 영상은 제목 숨기기가 기본(영상 꾸미기에서 바꿈)
+    한마디제목채우기(on);
     const 가운데 = document.querySelector('input[name="df-layout"][value="가운데영상형"]'), 칸 = 가운데 && 가운데.closest('.lp-opt');
     if (가운데) {
       가운데.disabled = on; if (칸) 칸.classList.toggle('oneline-off', on);
@@ -7098,6 +7110,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     if(tpf)tpf.classList.toggle('df-hide',!!g&&!(window.__rwOneLine&&window.__rwOneLine()));   /* 내 대본을 골랐으면 주제는 따로 받지 않는다 (대본 제목을 써요) */
     var L=(window.__rwGenLib?window.__rwGenLib():[]).filter(function(x){return x.form===f&&x.chapters&&x.chapters.length});
     if(mode==='lib'&&!L.length)mode='skip';
+    if(window.__rwOneDraw)window.__rwOneDraw();   /* 내 대본 제목을 꾸미기 문구에 */
     var olNow=!!(window.__rwOneLine&&window.__rwOneLine());   /* 20초 이하: AI 대본은 없으니 시작을 내 대본으로(21초 이상으로 돌아오면 원래대로) */
     if(!g&&olNow&&mode==='skip'){mode='mine';olAuto=true}else if(!g&&!olNow&&olAuto&&mode==='mine'){mode='skip';olAuto=false}else if(!olNow)olAuto=false;   /* 보관함이 비었으면(형태를 바꿨을 때 등) 빈 목록을 보이지 않고 처음 방식으로 */
     window.__rwGenMode=mode;
