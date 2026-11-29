@@ -60,5 +60,8 @@ ok(!/df-ol-est|한마디분량|df-oneline-note/.test(nw) && /tb\.id = 'df-ol-tit
 ok(/function 제목카드쓰기\(/.test(nw) && /tb\.hidden = !제목카드쓰기\(\)/.test(nw), '제목 카드: 일반 쇼츠 전체에서 보임(롱폼·상품쇼츠 제외)');
 ok(/webhook\/hook-suggest/.test(nw) && /async function 후크추천받기/.test(nw) && /filter\(t => t && !pdHookProblem\(t\)\)/.test(nw), 'AI 후크 추천: 후보를 받아 금지 표현 사전검사 뒤 보여줌');
 ok(/id="df-ol-hook"/.test(nw) && /data-cand/.test(nw) && /h\.value = e\.target\.value/.test(nw), 'AI 후크 추천: 직접 쓰기 칸과 후보 선택이 위쪽 문구(df-hookText) 한 곳으로 모임 — 추천 문구도 고칠 수 있음');
+const ws = fs.readFileSync(path.join(R, 'script.html'), 'utf8');
+ok(/id="ttlAi"/.test(ws) && /webhook\/hook-suggest/.test(ws) && /hook:\(hookUsed&&cfg\.kind==='gen'&&cfg\.form==='쇼츠'/.test(ws), '대본 작업실: AI 후크 추천 버튼·후보 선택 줄·확정 때 hook 전달(내 대본 일반 쇼츠만)');
+ok(/hook:String\(d\.hook\|\|''\)/.test(nw) && /__rwGenScript \|\| \{\}\)\.hook/.test(nw), '신청 화면: 작업실에서 고른 후크를 위쪽 문구에 먼저 채움');
 
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);
