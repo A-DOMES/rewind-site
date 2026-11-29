@@ -408,7 +408,7 @@ html:root[data-theme="dark"] .nc-todo .nc-ico svg{stroke:#000!important}
 .reel-row[data-status="대본검수대기"] .status-chip,.reel-row[data-status="검수 대기"] .status-chip{color:var(--mv-todo)!important;border-color:color-mix(in srgb,var(--mv-todo) 40%,var(--line))!important}
 /* ⑤ 장식 정리: 별가루 배경, 대본 보관함 종류 카드의 형광 그림 */
 .direct-form-wrap{background-image:none!important}
-.kd::after{display:none!important}
+/* [2026-11-30] 종류 카드 오른쪽 그림을 다시 보인다(민구 님 '대본 만들기 화면도 같은 디자인으로'): new.html .kd::after 규칙이 그림·색을 그린다 */
 .kd:not(.off) .kd-t{color:var(--ink-dim)!important}
 .kd:not(.off):hover{border-color:var(--ink-faint)!important}
 /* ④ 제작 방식 색(카드·가격 막대·요금표 같게) */
@@ -430,8 +430,8 @@ html:root[data-theme="light"] .mc-img{--mc:#2f6fb3!important}html:root[data-them
 .cz-insp-txt:focus,.cz-mix .cz-row input[type=range].cz-bi:focus-visible{outline-color:#f5f5f7!important}
 .cz-lay-pic svg .bar,.cz-mini svg .bar{fill:#ff5a3c!important}.cz-lay-pic svg .dk,.cz-mini svg .dk{fill:#1a1a1f!important}
 /* 대본 만들기 화면: 종류 아이콘은 종류 색(야담 보라·분위기 분홍·쇼츠/롱폼 파랑), 구역 제목은 흰 글자 + 회색 아이콘 */
-.kd[data-kd="yadam"]{--kc:#a78bfa}.kd[data-kd="mood"]{--kc:#f472b6}.kd[data-kd="short"],.kd[data-kd="long"]{--kc:#5b9dff}
-html:root[data-theme="light"] .kd[data-kd="yadam"]{--kc:#6d4fd1}html:root[data-theme="light"] .kd[data-kd="mood"]{--kc:#be185d}html:root[data-theme="light"] .kd[data-kd="short"],html:root[data-theme="light"] .kd[data-kd="long"]{--kc:#2f6fb3}
+.kd[data-kd="yadam"]{--kc:#d89a1e}.kd[data-kd="mood"]{--kc:#c455a8}.kd[data-kd="short"]{--kc:#ec6a47}.kd[data-kd="long"]{--kc:#4a9be8}
+html:root[data-theme="light"] .kd[data-kd="yadam"]{--kc:#9a6a08}html:root[data-theme="light"] .kd[data-kd="mood"]{--kc:#be185d}html:root[data-theme="light"] .kd[data-kd="short"]{--kc:#c2410c}html:root[data-theme="light"] .kd[data-kd="long"]{--kc:#2f6fb3}
 html:root[data-theme] .kd[data-kd]:not(.off) .kd-ic,html:root[data-theme] .kd[data-kd]:not(.off) .kd-ic svg{color:var(--kc,var(--ink-dim))!important;border-color:color-mix(in srgb,var(--kc,var(--line)) 45%,transparent)!important;background:color-mix(in srgb,var(--kc,transparent) 10%,transparent)!important}
 .sh-h,.sh-h h3{color:var(--ink)!important}
 .sh-h .hi{color:var(--ink-dim)!important;border-color:var(--line-strong)!important;background:transparent!important}
