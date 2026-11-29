@@ -86,5 +86,6 @@ ok(/hook:String\(d\.hook\|\|''\)/.test(nw) && /__rwGenScript \|\| \{\}\)\.hook/.
 
 const 테마 = fs.readFileSync(path.join(R, 'assets', 'rw-theme.css'), 'utf8');
 ok(/html:root \.breadcrumb \{ font-size: 1rem;/.test(테마) && /\.breadcrumb \.crumb-back \{ min-height: 44px;/.test(테마) && /\.breadcrumb \.here \{ color: var\(--ink\); font-weight: 700;/.test(테마), '상단 길 안내: 글자 1rem · 버튼 높이 44px · 현재 화면 굵게(공통 한 곳)');
+ok(/\.crumb-bar \.cb-back \{ min-height: 44px;/.test(fs.readFileSync(path.join(R, 'new.html'), 'utf8')), '새 영상 만들기 화면 상단 길 안내도 같은 크기(버튼 44px)');
 ok(['dashboard.html', 'project.html', 'editor.html'].every(f => /rw-theme\.css\?v=20261130c/.test(fs.readFileSync(path.join(R, f), 'utf8'))), '공통 스타일 새 버전 주소(캐시 갱신)');
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);

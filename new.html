@@ -947,6 +947,15 @@
   .crumb-bar .cb-here { color: var(--ink); font-weight: 600; }
   .crumb-bar .cb-root.is-here { color: var(--ink); font-weight: 600; cursor: default; }
   @media (max-width: 760px) { .crumb-bar { padding: 10px 16px 0; } }
+  /* [2026-11-30] 상단 길 안내: 프로젝트 화면(rw-theme.css .breadcrumb)과 같은 크기·색. 휴대폰은 접기 줄이 있어 크기만 살짝 */
+  .crumb-bar { font-size: 1rem; color: var(--ink-dim); }
+  .crumb-bar .cb-root { color: color-mix(in srgb, var(--ink) 68%, transparent); font-weight: 500; }
+  .crumb-bar .cb-root:hover { color: var(--ink); }
+  .crumb-bar .cb-sep { opacity: .75; color: var(--ink-dim); }
+  .crumb-bar .cb-here, .crumb-bar .cb-root.is-here { color: var(--ink); font-weight: 700; }
+  .crumb-bar .cb-back { min-height: 44px; padding: 0 18px 0 14px; font-size: .95rem; font-weight: 600; color: var(--ink); border-color: var(--line-strong, var(--line)); }
+  .crumb-bar .cb-root, .crumb-bar .cb-link { min-height: 44px; display: inline-flex; align-items: center; }
+  @media (max-width: 760px) { .crumb-bar { font-size: .95rem; } .crumb-bar .cb-back { min-height: 40px; } }
 
   /* [모바일] 왼쪽 메뉴가 숨겨지는 대신 아래쪽에 메뉴 줄을 둔다 */
   .mobile-nav, .mobile-more { display: none; }
