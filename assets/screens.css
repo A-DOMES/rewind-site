@@ -29,10 +29,7 @@
 #guide-hub .gd-row:last-child { border-bottom: 0; }
 
 /* ── 2. 대본 만들기 ── */
-#script-hub .sh-priv { position: relative; max-height: 2.9em; overflow: hidden; cursor: help; transition: max-height .25s; background: var(--sc-card); border-color: var(--sc-line); }
-#script-hub .sh-priv::after { content: "자세히"; position: absolute; right: 10px; bottom: 6px; font-size: .74rem; color: #9bc4ff; background: #0e0e12; padding-left: 8px; }
-#script-hub .sh-priv:hover, #script-hub .sh-priv:focus-within, #script-hub .sh-priv:active { max-height: 12em; }
-#script-hub .sh-priv:hover::after, #script-hub .sh-priv:focus-within::after { display: none; }
+#script-hub .sh-priv { background: var(--sc-card); border-color: var(--sc-line); }   /* [2026-11-30] 마우스로 펼치던 접기 동작 제거 — 안내는 처음부터 전부 보인다 */
 #script-hub .kd { background: var(--sc-card); border-color: var(--sc-line); transition: transform .15s, border-color .15s, box-shadow .15s; }
 #script-hub .kd:hover { border-color: var(--sc-line-hi); box-shadow: 0 0 12px rgba(80,150,255,.22); transform: translateY(-2px); }
 #script-hub .sh-h { color: var(--sc-gold); }
@@ -83,7 +80,6 @@ html[data-theme="light"] { --sc-card: #fff; --sc-line: #e3dccf; --sc-line-hi: #9
 html[data-theme="light"] #guide-hub .gd-seg .on, html[data-theme="light"] #guide-hub .gd-card.on, html[data-theme="light"] #guide-hub .gd-o.on, html[data-theme="light"] #guide-hub .gd-steps li.on > * { color: #1d3f9e; }
 html[data-theme="light"] #guide-hub .gd-seg .on small, html[data-theme="light"] #guide-hub .gd-card.on p, html[data-theme="light"] #guide-hub .gd-o.on small { color: #3d5aa8; }
 html[data-theme="light"] #guide-hub input.gd-in { background: #fffdf9; border-color: #d9d0c0; }
-html[data-theme="light"] #script-hub .sh-priv::after { background: #fff; color: #2a4fb0; }
 html[data-theme="light"] #script-hub .sh-et > :first-child, html[data-theme="light"] #script-hub .sh-et b { color: #2d241a; }
 html[data-theme="light"] #script-hub .sh-empty, html[data-theme="light"] #topic-hub .cal-empty { border-color: #e0d8c8; background: #fffdf9; }
 html[data-theme="light"] #topic-hub .tf-glyph { background: color-mix(in srgb, var(--tc) 14%, #fff) !important; color: color-mix(in srgb, var(--tc) 85%, #000) !important; }
@@ -96,7 +92,6 @@ html[data-theme="system"] { --sc-card: #fff; --sc-line: #e3dccf; --sc-line-hi: #
 html[data-theme="system"] #guide-hub .gd-seg .on, html[data-theme="system"] #guide-hub .gd-card.on, html[data-theme="system"] #guide-hub .gd-o.on, html[data-theme="system"] #guide-hub .gd-steps li.on > * { color: #1d3f9e; }
 html[data-theme="system"] #guide-hub .gd-seg .on small, html[data-theme="system"] #guide-hub .gd-card.on p, html[data-theme="system"] #guide-hub .gd-o.on small { color: #3d5aa8; }
 html[data-theme="system"] #guide-hub input.gd-in { background: #fffdf9; border-color: #d9d0c0; }
-html[data-theme="system"] #script-hub .sh-priv::after { background: #fff; color: #2a4fb0; }
 html[data-theme="system"] #script-hub .sh-et > :first-child, html[data-theme="system"] #script-hub .sh-et b { color: #2d241a; }
 html[data-theme="system"] #script-hub .sh-empty, html[data-theme="system"] #topic-hub .cal-empty { border-color: #e0d8c8; background: #fffdf9; }
 html[data-theme="system"] #topic-hub .tf-glyph { background: color-mix(in srgb, var(--tc) 14%, #fff) !important; color: color-mix(in srgb, var(--tc) 85%, #000) !important; }
