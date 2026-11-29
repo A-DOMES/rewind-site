@@ -535,6 +535,29 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .pl-foot{padding:12px 16px;border-top:1px solid var(--line)}
 .pl-go{width:100%;background:var(--amber);color:var(--on-amber);border-radius:10px;padding:14px;font-size:16px;font-weight:700;transition:filter .15s}.pl-go:hover{filter:brightness(1.08)}.pl-go:disabled{opacity:.5;cursor:not-allowed}
 @media (max-width:860px){.pl-ov{padding:0}.pl-box{border-radius:0;height:100%}.pl-tabs{display:flex}.pl-ws{grid-template-columns:1fr;padding:10px}.pl-ws[data-t=chat] .pl-card,.pl-ws[data-t=plan] .pl-chat{display:none}.aimode{grid-template-columns:1fr}}
+/* [2026-11-29 화면 정리] 한 가지 규칙: 라벨 = 아이콘 칩 + 굵은 이름 + 흐린 설명 / 입력 = 같은 테두리 칸 / 안내 = 같은 모양 한 종류 */
+.ttlai-row[hidden],.ttlpick[hidden]{display:none}   /* hidden 이 display:flex 에 눌려 버튼이 늘 보이던 것 */
+.ttl-lb{flex-wrap:wrap;gap:4px 8px}
+.ttl-lb .hi{margin-right:0}
+.ttl-note,.topicbar label small{font:400 .78rem var(--sans);color:var(--faint);letter-spacing:-.01em}
+.ttl{font:700 1.1rem var(--sans);padding:10px 12px;margin-left:0;border:1px solid var(--line2);border-radius:12px;background:var(--bg);box-sizing:border-box}
+.ttl:hover{background:var(--bg);border-color:var(--faint)}
+.ttl:focus{background:var(--bg);border-color:var(--amber)}
+.ttlai-row{margin:8px 0 4px}
+.topicbar label{gap:4px 8px;font-size:1rem}
+.topicbar label::before{content:'';flex:none;width:28px;height:28px;border-radius:9px;background:var(--wash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2a23c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E") center/16px no-repeat}
+.topicbar input{border-radius:12px;padding:11px 14px}
+.scrcard,.guardnote{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:transparent;border:1px solid var(--line);font-size:.84rem;line-height:1.55;color:var(--dim)}
+.scrcard b{color:var(--amber)}.scrcard small{color:var(--faint);font-size:.78rem}
+.guardnote{margin:0 0 14px;font-size:.8rem;color:var(--faint)}
+.lite .paths{margin:0 0 22px}
+.lite .dz{border:1px solid var(--line);border-radius:20px;padding:26px 24px 24px}
+.lite .dz #dzH{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:700 1rem var(--sans);letter-spacing:-.01em}
+.lite .dz #dzH::before{content:'';flex:none;width:28px;height:28px;border-radius:9px;background:var(--wash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2a23c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V3h6v1M9 11h6M9 15h4'/%3E%3C/svg%3E") center/16px no-repeat}
+.lite .dz #dzP{margin:0 0 14px;font-size:.82rem;line-height:1.55;color:var(--faint)}
+.lite .paths b{font-size:.95rem}
+.lite .paths em{position:static;margin-top:6px;font-size:.7rem;padding:0 7px}
+.lite .dz textarea{border-radius:12px}
 </style>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261117f">
 
@@ -562,8 +585,8 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
     <aside class="lp" id="lp">
       <div class="lp-in">
         <div class="lp-head">
-          <label class="ttl-lb" for="ttl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/></svg></span>제목</label>
-          <input class="ttl" id="ttl" aria-label="대본 제목" placeholder="제목을 입력하세요" value=""><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI 후크 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div>
+          <label class="ttl-lb" for="ttl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/></svg></span>영상 제목<span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요</span></label>
+          <input class="ttl" id="ttl" aria-label="영상 제목" placeholder="영상 제목을 입력하세요" value=""><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI 후크 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div>
           <details class="metabox" id="metaBox" hidden><summary>유튜브 설명·태그 <span class="opt" style="font-weight:400;color:var(--faint)">선택</span></summary><div class="mb-in"><p class="mb-help">영상을 유튜브에 올릴 때 설명란과 태그에 들어가요. 비워 두면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 직접 써도 돼요. 낭독형 영상에는 쓰이지 않아요.</p><label for="metaDesc">설명</label><textarea id="metaDesc" maxlength="300" placeholder="예: 아침에 하면 좋은 스트레칭 3가지를 소개해요."></textarea><div class="mb-cnt" id="metaCnt">0/300</div><label for="metaTags">태그 <span style="font-weight:400">쉼표로 구분 · 최대 12개</span></label><input id="metaTags" placeholder="예: 스트레칭, 아침 루틴, 건강 습관"></div></details><div class="sub"><span class="save" id="save"><i class="dot"></i><span id="saveTxt">자동 저장됨</span></span><span id="subinfo"></span></div>
         </div>
         <div class="srch">
@@ -1461,7 +1484,7 @@ function ttlPickRender(){
 }
 /* ---------- AI 후크 추천: 대본 본문을 읽고 위쪽 제목 후보 3개 (새 워크플로 후크_추천, 내 대본·일반 쇼츠만) ---------- */
 function ttlAiBody(){return ch.filter(function(c){return !c.off}).map(function(c){return c.text}).join(' ').replace(/\s+/g,' ').trim()}
-function ttlAiRefresh(){var row=$('ttlAiRow');if(!row)return;var on=cfg.kind==='gen'&&cfg.form==='쇼츠'&&cfg.mode!=='review'&&ttlAiBody().length>=10;row.hidden=!on}
+function ttlAiRefresh(){var nt=$('ttlNote');if(nt)nt.hidden=!(cfg.kind==='gen'&&cfg.form==='쇼츠');var row=$('ttlAiRow');if(!row)return;var on=cfg.kind==='gen'&&cfg.form==='쇼츠'&&cfg.mode!=='review'&&ttlAiBody().length>=10;row.hidden=!on}
 var ttlAiBusy=false,ttlAiSeen=[];
 async function ttlAiAsk(){
   var btn=$('ttlAi'),msg=$('ttlAiMsg');if(ttlAiBusy||!btn)return;
