@@ -585,8 +585,8 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
     <aside class="lp" id="lp">
       <div class="lp-in">
         <div class="lp-head">
-          <label class="ttl-lb" for="ttl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/></svg></span>영상 제목<span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요</span></label>
-          <input class="ttl" id="ttl" aria-label="영상 제목" placeholder="영상 제목을 입력하세요" value=""><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI 후크 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div>
+          <label class="ttl-lb" for="ttl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/></svg></span><span id="ttlLbT">대본 제목</span><span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요</span></label>
+          <input class="ttl" id="ttl" aria-label="대본 제목" placeholder="대본 제목을 입력하세요" value=""><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI 후크 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div>
           <details class="metabox" id="metaBox" hidden><summary>유튜브 설명·태그 <span class="opt" style="font-weight:400;color:var(--faint)">선택</span></summary><div class="mb-in"><p class="mb-help">영상을 유튜브에 올릴 때 설명란과 태그에 들어가요. 비워 두면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 직접 써도 돼요. 낭독형 영상에는 쓰이지 않아요.</p><label for="metaDesc">설명</label><textarea id="metaDesc" maxlength="300" placeholder="예: 아침에 하면 좋은 스트레칭 3가지를 소개해요."></textarea><div class="mb-cnt" id="metaCnt">0/300</div><label for="metaTags">태그 <span style="font-weight:400">쉼표로 구분 · 최대 12개</span></label><input id="metaTags" placeholder="예: 스트레칭, 아침 루틴, 건강 습관"></div></details><div class="sub"><span class="save" id="save"><i class="dot"></i><span id="saveTxt">자동 저장됨</span></span><span id="subinfo"></span></div>
         </div>
         <div class="srch">
@@ -1484,7 +1484,7 @@ function ttlPickRender(){
 }
 /* ---------- AI 후크 추천: 대본 본문을 읽고 위쪽 제목 후보 3개 (새 워크플로 후크_추천, 내 대본·일반 쇼츠만) ---------- */
 function ttlAiBody(){return ch.filter(function(c){return !c.off}).map(function(c){return c.text}).join(' ').replace(/\s+/g,' ').trim()}
-function ttlAiRefresh(){var nt=$('ttlNote');if(nt)nt.hidden=!(cfg.kind==='gen'&&cfg.form==='쇼츠');var row=$('ttlAiRow');if(!row)return;var on=cfg.kind==='gen'&&cfg.form==='쇼츠'&&cfg.mode!=='review'&&ttlAiBody().length>=10;row.hidden=!on}
+function ttlAiRefresh(){var vt=cfg.kind==='gen'&&cfg.form==='쇼츠',nt=$('ttlNote'),lt=$('ttlLbT'),ti=$('ttl');if(nt)nt.hidden=!vt;if(lt)lt.textContent=vt?'영상 제목':'대본 제목';if(ti){ti.placeholder=vt?'영상 제목을 입력하세요':'대본 제목을 입력하세요';ti.setAttribute('aria-label',vt?'영상 제목':'대본 제목')}   /* 영상 맨 위에 찍히는 제목(후크)은 쇼츠 일반뿐 — 롱폼·야담·영상 편지는 대본의 이름 */var row=$('ttlAiRow');if(!row)return;var on=cfg.kind==='gen'&&cfg.form==='쇼츠'&&cfg.mode!=='review'&&ttlAiBody().length>=10;row.hidden=!on}
 var ttlAiBusy=false,ttlAiSeen=[];
 async function ttlAiAsk(){
   var btn=$('ttlAi'),msg=$('ttlAiMsg');if(ttlAiBusy||!btn)return;

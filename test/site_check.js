@@ -81,7 +81,7 @@ ok(/id="df-ol-hook"/.test(nw) && /h\.value = e\.target\.value/.test(nw) && /비�
 ok(/class="lbi"[^>]*><svg[\s\S]{0,200}<\/i>주제 /.test(nw) && /<\/i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요/.test(nw) && /무슨 내용으로 만들지 적는 곳이에요/.test(nw), '주제·영상 제목 라벨: 색감 아이콘 + 설명 문구');
 const ws = fs.readFileSync(path.join(R, 'script.html'), 'utf8');
 ok(/id="ttlAi"/.test(ws) && /webhook\/hook-suggest/.test(ws) && /hook:\(hookUsed&&cfg\.kind==='gen'&&cfg\.form==='쇼츠'/.test(ws), '대본 작업실: AI 후크 추천 버튼·후보 선택 줄·확정 때 hook 전달(내 대본 일반 쇼츠만)');
-ok(/<\/span>영상 제목<span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요/.test(ws) && /\.ttlai-row\[hidden\],\.ttlpick\[hidden\]\{display:none\}/.test(ws), '대본 작업실: 왼쪽 이름 "영상 제목"+설명(쇼츠 일반만 보임), AI 후크 추천 줄은 hidden 이면 안 보임');
+ok(/id="ttlLbT">대본 제목<\/span><span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요/.test(ws) && /lt\.textContent=vt\?'영상 제목':'대본 제목'/.test(ws) && /\.ttlai-row\[hidden\],\.ttlpick\[hidden\]\{display:none\}/.test(ws), '대본 작업실: 왼쪽 이름 "영상 제목"+설명(쇼츠 일반만 보임), AI 후크 추천 줄은 hidden 이면 안 보임');
 ok(/hook:String\(d\.hook\|\|''\)/.test(nw) && /__rwGenScript \|\| \{\}\)\.hook/.test(nw), '신청 화면: 작업실에서 고른 후크를 위쪽 문구에 먼저 채움');
 
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);
