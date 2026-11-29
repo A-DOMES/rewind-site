@@ -57,5 +57,8 @@ ok(/window\.__rwOneKeep/.test(nw) && /고른 \? String\(Math\.round\(고른 \/ 6
 ok(/가운데\.disabled = on/.test(nw), '한마디: 가운데영상형 선택 막음');
 ok(/function 한마디제목채우기\(on\)/.test(nw) && /gnHookShow = h\.value\.trim\(\) \? 'all' : '0s'/.test(nw), '한마디: 주제·내 대본 제목을 꾸미기 위쪽 문구에 채우고, 제목이 있으면 보이기가 기본');
 ok(!/df-ol-est|한마디분량|df-oneline-note/.test(nw) && /tb\.id = 'df-ol-title'/.test(nw), '한마디: 예전 전용 흐리기·분량 안내 없음, 제목 숨기기·보이기 카드는 있음');
+ok(/function 제목카드쓰기\(/.test(nw) && /tb\.hidden = !제목카드쓰기\(\)/.test(nw), '제목 카드: 일반 쇼츠 전체에서 보임(롱폼·상품쇼츠 제외)');
+ok(/webhook\/hook-suggest/.test(nw) && /async function 후크추천받기/.test(nw) && /filter\(t => t && !pdHookProblem\(t\)\)/.test(nw), 'AI 후크 추천: 후보를 받아 금지 표현 사전검사 뒤 보여줌');
+ok(/id="df-ol-hook"/.test(nw) && /data-cand/.test(nw) && /h\.value = e\.target\.value/.test(nw), 'AI 후크 추천: 직접 쓰기 칸과 후보 선택이 위쪽 문구(df-hookText) 한 곳으로 모임 — 추천 문구도 고칠 수 있음');
 
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);

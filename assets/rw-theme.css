@@ -677,3 +677,15 @@ html:root[data-theme] body #df-fields#df-fields .pw-hint b{color:var(--stc,#ff5a
 /* 2026-11-17 민구 님: 코랄 바탕 글씨는 모두 흰색(검정은 잘 안 보임) · 코랄 버튼 글씨만 한 단계 크게(보조·회색 버튼은 그대로) */
 html:root[data-theme] .pw-nav .pw-next:not(.is-blocked){font-size:1.08rem!important}
 html:root[data-theme] .btn.gold,html:root[data-theme] .proceed-btn,html:root[data-theme] .tpv-go,html:root[data-theme] .sh-go,html:root[data-theme] .pd-kindgo,html:root[data-theme] #df-fields .rf-go,html:root[data-theme] .vp-btn:not(:disabled),html:root[data-theme] #guide-hub .gd-btn,html:root[data-theme] .banner .acts button.go,html:root[data-theme] .askai .aigo .reqs button.main{font-size:1.04rem!important}
+
+#df-fields .ol-t-edit{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+#df-fields .ol-t-edit[hidden]{display:none}
+#df-fields .ol-t-row{display:flex;gap:8px}
+#df-fields .ol-t-row input{flex:1 1 auto;min-width:0;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md,10px);padding:0 12px;font:inherit}
+#df-fields .ol-t-ai{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--r-md,10px);background:transparent;color:inherit;font-weight:700;cursor:pointer}
+#df-fields .ol-t-ai:hover:not(:disabled){border-color:var(--pick);color:var(--pick)}
+#df-fields .ol-t-ai:disabled{opacity:.6;cursor:default}
+#df-fields .ol-t-cands{display:flex;flex-direction:column;gap:6px}
+#df-fields .ol-t-cands button{text-align:left;min-height:40px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-md,10px);background:transparent;color:inherit;font:inherit;cursor:pointer}
+#df-fields .ol-t-cands button:hover{border-color:currentColor}
+#df-fields .ol-t-cands button.on{border:2px solid var(--pick);background:rgba(201,162,74,.08)}
