@@ -4727,12 +4727,14 @@ ${비율칸Html(kind, 상태)}</div>`;
     const msg = document.getElementById('df-ol-msg'), btn = document.getElementById('df-ol-ai'), box = document.getElementById('df-ol-cands'); if (!msg || !btn || 추천중) return;
     const tok = window.__rwAI && window.__rwAI.token && window.__rwAI.token();
     const 주제 = String((document.getElementById('df-topic') || {}).value || '').trim(), 대본제목 = String((window.__rwGenScript || {}).title || '').trim();
+    // 고른 내 대본의 본문(보관함, 이 브라우저에만 있음)을 읽고 후크를 만든다 — 없으면 제목만
+    const 대본글 = (() => { try { const g = window.__rwGenScript, x = g && window.__rwGenLib && window.__rwGenLib().find(y => y.id === g.id && y.chapters && y.chapters.length); return x ? x.chapters.map(c => c.text || '').join(' ').replace(/\s+/g, ' ').trim().slice(0, 600) : ''; } catch (e) { return ''; } })();
     if (!tok) { msg.textContent = '로그인하면 AI 후크 추천을 쓸 수 있어요. 직접 적어도 돼요.'; return; }
-    if (주제.length < 2 && !대본제목) { msg.textContent = '주제를 먼저 적어 주세요.'; return; }
+    if (주제.length < 2 && !대본제목 && !대본글) { msg.textContent = '주제나 대본을 먼저 적어 주세요.'; return; }
     추천중 = true; btn.disabled = true; btn.textContent = '만드는 중…'; msg.textContent = '';
     try {
       const f = document.getElementById('df-form'), ac = new AbortController(), 끊기 = setTimeout(() => ac.abort(), 25000);
-      const r = await fetch('https://bald-buffalo.pikapod.net/webhook/hook-suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac.signal, body: JSON.stringify({ idToken: tok, 주제, 대본: 대본제목, 초: gnSnapLen((document.getElementById('df-gnLen') || {}).value), 형식: f && f.value === '롱폼' ? '롱폼' : '쇼츠', 이미본: 지난후보.slice(-9) }) });
+      const r = await fetch('https://bald-buffalo.pikapod.net/webhook/hook-suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac.signal, body: JSON.stringify({ idToken: tok, 주제, 대본: 대본글 || 대본제목, 초: gnSnapLen((document.getElementById('df-gnLen') || {}).value), 형식: f && f.value === '롱폼' ? '롱폼' : '쇼츠', 이미본: 지난후보.slice(-9) }) });
       clearTimeout(끊기); const j = await r.json().catch(() => null);
       if (!j || !j.ok) { msg.textContent = (j && j.message) || '후보를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'; return; }
       const 후보 = (j.후보 || []).map(c => String(c.문구 || '').trim()).filter(t => t && !pdHookProblem(t));
