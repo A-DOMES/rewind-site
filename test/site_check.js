@@ -56,6 +56,6 @@ ok(/data-m="skip" aria-pressed="'\+\(mode==='skip'\)\+'"'\+\(ol\?' disabled/.tes
 ok(/window\.__rwOneKeep/.test(nw) && /고른 \? String\(Math\.round\(고른 \/ 60 \* 1000\) \/ 1000\)/.test(nw), '한마디: 대본이 고른 길이 안이면 길이 그대로 보냄');
 ok(/가운데\.disabled = on/.test(nw), '한마디: 가운데영상형 선택 막음');
 ok(/function 한마디제목채우기\(on\)/.test(nw) && /gnHookShow = h\.value\.trim\(\) \? 'all' : '0s'/.test(nw), '한마디: 주제·내 대본 제목을 꾸미기 위쪽 문구에 채우고, 제목이 있으면 보이기가 기본');
-ok(!/id="df-ol-title"|df-ol-est|한마디분량|df-oneline-note/.test(nw), '한마디: 예전 전용 화면 조각 없음');
+ok(!/df-ol-est|한마디분량|df-oneline-note/.test(nw) && /tb\.id = 'df-ol-title'/.test(nw), '한마디: 예전 전용 흐리기·분량 안내 없음, 제목 숨기기·보이기 카드는 있음');
 
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);
