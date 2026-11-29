@@ -84,4 +84,7 @@ ok(/id="ttlAi"/.test(ws) && /webhook\/hook-suggest/.test(ws) && /hook:\(hookUsed
 ok(/id="ttlLbT">대본 제목<\/span><span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요 \(18자까지\)/.test(ws) && /lt\.textContent=vt\?'영상 제목':'대본 제목'/.test(ws) && /\.ttlai-row\[hidden\],\.ttlpick\[hidden\]\{display:none\}/.test(ws), '대본 작업실: 왼쪽 이름 "영상 제목"+설명(쇼츠 일반만 보임), AI 후크 추천 줄은 hidden 이면 안 보임');
 ok(/hook:String\(d\.hook\|\|''\)/.test(nw) && /__rwGenScript \|\| \{\}\)\.hook/.test(nw), '신청 화면: 작업실에서 고른 후크를 위쪽 문구에 먼저 채움');
 
+const 테마 = fs.readFileSync(path.join(R, 'assets', 'rw-theme.css'), 'utf8');
+ok(/html:root \.breadcrumb \{ font-size: 1rem;/.test(테마) && /\.breadcrumb \.crumb-back \{ min-height: 44px;/.test(테마) && /\.breadcrumb \.here \{ color: var\(--ink\); font-weight: 700;/.test(테마), '상단 길 안내: 글자 1rem · 버튼 높이 44px · 현재 화면 굵게(공통 한 곳)');
+ok(['dashboard.html', 'project.html', 'editor.html'].every(f => /rw-theme\.css\?v=20261130c/.test(fs.readFileSync(path.join(R, f), 'utf8'))), '공통 스타일 새 버전 주소(캐시 갱신)');
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);
