@@ -53,7 +53,18 @@ ok(!걸림.length, '비밀값·시트 ID 없음' + (걸림.length ? '\n   ' + �
 ok(!/payload\.script = \{ title: t\.slice/.test(nw), '한마디: 주제 칸을 대본으로 보내는 예전 처리 없음');
 ok(/function 한마디중\(\) \{[\s\S]{0,420}return gnSnapLen\(inp\.value\) <= ONE_LINE_MAX;/.test(nw) && !/!inp \|\| window\.__rwGenScript\) return false/.test(nw), '한마디: 내 대본이 있어도 길이만 보고 판정');
 ok(/data-m="skip" aria-pressed="'\+\(mode==='skip'\)\+'"'\+\(ol\?' disabled/.test(nw) && /if\(!g&&olNow&&mode==='skip'\)\{mode='mine'/.test(nw), '한마디: AI 대본 버튼만 막고 시작은 내 대본');
-ok(/window\.__rwOneKeep/.test(nw) && /고른 \? String\(Math\.round\(고른 \/ 60 \* 1000\) \/ 1000\)/.test(nw), '한마디: 대본이 고른 길이 안이면 길이 그대로 보냄');
+ok(/window\.__rwOneKeep/.test(nw) && /function genLen\(x,opt\)\{[^\n]*__rwOneKeep\(charsOf\(x\),sp\)[^\n]*Math\.round\(k\/60\*1000\)\/1000/.test(nw), '한마디: 대본이 고른 길이 안이면 길이 그대로 — 고르는 식은 genLen 한 곳');
+ok(/\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(x, \{/.test(nw) && /\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(gx, \{/.test(nw) && /function lenText\(x\)\{var um=genLen\(x\)/.test(nw), '길이 정하기: pinGen·신청 값·길이 글이 모두 genLen');
+// 행동 시험: genLen·__rwOneKeep 을 꺼내 가짜 화면으로 돌린다 (10초·49자 → 10초 유지, 20초·150자 → 대본 길이, 긴 대본·롱폼 불변)
+{
+  const vm = require('vm'), 키 = nw.match(/window\.__rwOneKeep = function[\s\S]*?\n  \};/)[0], 길 = nw.match(/function genLen\(x,opt\)\{[^\n]*\}/)[0];
+  const 만들기 = (초, 한마디) => { const w = {}; vm.runInNewContext('var window=w;var ONE_LINE_CPS=6.05;function 한마디중(){return ON}function gnSnapLen(v){return Number(v)}var document={getElementById:function(){return{value:SEC}}};function narSpeed(){return 1}function useMin(x,o){return Math.round(x.chars/6.05)/60}function charsOf(x){return x.chars}' + 키 + 길 + ';w.g=genLen;w.k=window.__rwOneKeep;', Object.assign(w, { w, ON: 한마디, SEC: 초 })); return w; };
+  const a = 만들기(10, true), b = 만들기(20, true), c = 만들기(10, true), d = 만들기(10, false);
+  ok(Math.abs(a.g({ chars: 49 }) * 60 - 10) < 0.05, '10초·49자 → 10초 유지(15초 바닥으로 올리지 않음)');
+  ok(Math.abs(b.g({ chars: 150 }) * 60 - Math.round(150 / 6.05)) < 1e-6 && b.g({ chars: 100 }) * 60 > 19.9 && b.g({ chars: 100 }) * 60 < 20.1, '20초·150자 → 고른 안이면 20초, 넘치면 대본 길이: ' + b.g({ chars: 150 }) * 60);
+  ok(Math.abs(c.g({ chars: 200 }) * 60 - Math.round(200 / 6.05)) < 1e-6, '10초인데 200자 → 대본 길이(고른 초를 넘음)');
+  ok(Math.abs(d.g({ chars: 49 }) - Math.round(49 / 6.05) / 60) < 1e-9, '한마디 아님(롱폼·20초 초과) → 대본 길이 그대로');
+}
 ok(/가운데\.disabled = on/.test(nw), '한마디: 가운데영상형 선택 막음');
 ok(/function 한마디제목채우기\(on\)/.test(nw) && /gnHookShow = h\.value\.trim\(\) \? 'all' : '0s'/.test(nw), '한마디: 주제·내 대본 제목을 꾸미기 위쪽 문구에 채우고, 제목이 있으면 보이기가 기본');
 ok(!/df-ol-est|한마디분량|df-oneline-note/.test(nw) && /tb\.id = 'df-ol-title'/.test(nw), '한마디: 예전 전용 흐리기·분량 안내 없음, 제목 숨기기·보이기 카드는 있음');

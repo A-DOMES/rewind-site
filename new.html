@@ -5688,7 +5688,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     answers.topic = (genPin && genPin.topic) || 대본제목(x);
     if (genPin && genPin.motion && planMode === 'paid') answers.motion = genPin.motion;
     if (genPin && genPin.narrate && answers.form === '롱폼') answers.narrate = true; else delete answers.narrate;   // 낭독형 여부도 입력 화면에서 고른 값을 따른다
-    if (window.__rwGenMin) answers.videoLength = String(window.__rwGenMin(x, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed }));
+    if (window.__rwGenMin) answers.videoLength = String((window.__rwGenLen || window.__rwGenMin)(x, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed }));
     delete answers.videoType; delete answers.tier;
   }
   function pdSrcLabel(d) { return d.src === 'write' ? '직접 씀 (' + d.info.length + '자)' : d.src === 'link' ? '링크의 상품 페이지를 읽어요' : '이름만으로 검색 (정확도가 낮을 수 있어요)'; }
@@ -6688,7 +6688,7 @@ ${비율칸Html(kind, 상태)}</div>`;
         if (!answers.productShort && val('df-hookText')) answers.hookText = val('df-hookText');
         if (!answers.productShort && val('df-videoLength')) answers.videoLength = val('df-videoLength');
         formPin = !answers.productShort ? { videoLength: answers.videoLength || '', form: answers.form } : null;   // 첫 상담 답이 길이·형태를 바꿔 돌려줘도 입력 화면 값을 따른다(한 번만 — 그 뒤 고객이 채팅으로 바꾸는 것은 허용)
-        if (answers.genScriptId && window.__rwGenMin) { const gx = window.__rwGenLib().find(x => x.id === answers.genScriptId); if (gx) { const 속도 = planMode === 'paid' && answers.voice && answers.voice.speed > 0 ? Math.min(2, Math.max(0.5, Math.round(answers.voice.speed * 100) / 100)) : 1, 고른 = window.__rwOneKeep ? window.__rwOneKeep(window.__rwGenChars ? window.__rwGenChars(gx) : 0, 속도) : 0; answers.videoLength = 고른 ? String(Math.round(고른 / 60 * 1000) / 1000) : String(window.__rwGenMin(gx, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed })); } }   // 길이는 대본 글자 수에 맞춘다 [한마디] 대본이 고른 길이 안이면 길이는 고객이 고른 초 그대로
+        if (answers.genScriptId && window.__rwGenMin) { const gx = window.__rwGenLib().find(x => x.id === answers.genScriptId); if (gx) { answers.videoLength = String((window.__rwGenLen || window.__rwGenMin)(gx, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed })); } }   // 길이는 대본 글자 수에 맞춘다 [한마디] 대본이 고른 길이 안이면 길이는 고객이 고른 초 그대로
         if (!answers.productShort && val('df-sceneCount')) answers.sceneCount = val('df-sceneCount');
         if (val('df-directorNote')) answers.directorNote = window.__rwJudgedNote ? window.__rwJudgedNote(val('df-directorNote'), answers.genScriptId, val('df-topic')) : val('df-directorNote');   // [기획 단계 ②] 판정 결과(대본·원문이 같을 때만)
         if (!answers.directorNote) delete answers.directorNote;
@@ -7142,12 +7142,15 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     return RWPace.영상분(charsOf(x),cpsNow(),narSpeed())}   /* [2026-11-07] 낭독형만이 아니라 모든 내 대본에 말속도를 반영한다(빠르게 읽으면 영상이 짧아진다). 접수 v3.90 과 같은 식 */
   window.__rwNarSpeed=narSpeed;
   document.addEventListener('input',function(e){if(e.target&&e.target.id==='vp-speed'){if(window.__rwGenScript)render()}});
-  function lenText(x){var um=useMin(x);if(x.form==='롱폼')return '약 '+um+'분';var sec=Math.round(um*60);return '약 '+(sec<60?sec+'초':(sec%60?Math.floor(sec/60)+'분 '+(sec%60)+'초':(sec/60)+'분'))}
+  function lenText(x){var um=genLen(x);if(x.form==='롱폼')return '약 '+um+'분';var sec=Math.round(um*60);return '약 '+(sec<60?sec+'초':(sec%60?Math.floor(sec/60)+'분 '+(sec%60)+'초':(sec/60)+'분'))}
   function kindVal(){return (document.querySelector('input[name="df-type"]:checked')||{}).value}
   function isProd(){return kindVal()==='상품쇼츠'}   /* 상품쇼츠도 같은 대본 카드를 쓴다(소리 뒤 5단계). 형태는 늘 쇼츠, 길이 칸만 상품쇼츠 것(df-prodLen)을 잠근다 */
   function curForm(){if(isProd())return '쇼츠';var f=document.getElementById('df-form');return f&&f.value==='롱폼'?'롱폼':'쇼츠'}
   function isGen(){var k=kindVal();return k==='일반'||k==='상품쇼츠'}
   window.__rwGenMin=useMin;
+  /* [2026-11-29] 고른 길이 정하기 한 곳: 한마디(대본이 고른 초 안에 들어옴)면 고른 초 그대로, 아니면 대본 글자 수에 맞춘 분. pinGen·신청 값·길이 글이 모두 이 함수를 쓴다 */
+  function genLen(x,opt){var sp=opt?(opt.paid&&opt.speed>0?Math.min(2,Math.max(0.5,Math.round(opt.speed*100)/100)):1):narSpeed();var k=window.__rwOneKeep?window.__rwOneKeep(charsOf(x),sp):0;return k?Math.round(k/60*1000)/1000:useMin(x,opt)}
+  window.__rwGenLen=genLen;
   window.__rwPlanBrief=function(){var v=function(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''};return{상품:isProd(),주제:v('df-topic'),분위기:v('df-style'),연출요청:v('df-directorNote'),사진수:(window.__rwGenMedia?window.__rwGenMedia():[]).length}};   /* [기획 단계 ③] 대본 작업실 '같이 기획하고 쓰기'가 앞 단계 값을 읽음(같은 출처) */
   /* 대본 만들기를 열 때 넘겨 줄 목표 길이(초). 2단계 길이 칸 값, 비었으면 0(대본 만들기 기본값) */
   window.__rwGenTargetSec=function(form){if(!isGen())return 0;if(isProd()){var p=document.getElementById('df-prodLen');var ps=p?parseFloat(p.value):0;return ps>0?Math.round(ps):0}var li=document.getElementById('df-videoLength');var m=li?parseFloat(li.value):0;if(!(m>0))return 0;return Math.round(m*60)};
