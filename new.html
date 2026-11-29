@@ -588,7 +588,7 @@
   .kd::after{content:"";position:absolute;right:10px;top:10px;bottom:10px;width:40%;z-index:-1;border-radius:12px;background:var(--kd-img) center/contain no-repeat #1a160d;pointer-events:none}
   .kd[data-kd="yadam"]{--kd-img:url(assets/kind-yadam.webp)}
   .kd[data-kd="mood"]{--kd-img:url(assets/kind-mood.webp)}
-  .kd[data-kd="short"]{--kd-img:url(assets/kind-short.webp)}
+  .kd[data-kd="short"]{--kd-img:url(assets/kind-short.webp?v=20261130)}
   .kd[data-kd="long"]{--kd-img:url(assets/kind-long.webp)}
   .kd[data-kd="mood"]::after{background-size:cover}
   /* 종류별 색: 야담 금 · 분위기 보라핑크 · 쇼츠 코랄 · 롱폼 파랑 (글자색은 테마의 글자색과 섞어 라이트/다크 모두 읽히게) */
@@ -1695,7 +1695,7 @@
   /* [2026-11-30] 주제 찾기 영상 종류 카드: 대본 만들기 첫 화면(.kd)과 같은 오른쪽 그림·종류 색. 그림은 assets/kind-*.webp 를 함께 쓴다 */
   #topic-hub .tf-card:not(.tf-prod) { position: relative; overflow: hidden; isolation: isolate; min-height: 170px; align-content: space-between; }
   #topic-hub .tf-card:not(.tf-prod)::after { content: ""; position: absolute; right: 10px; top: 10px; bottom: 10px; width: 40%; z-index: -1; border-radius: 12px; background: var(--kd-img) center/contain no-repeat var(--kp, #1a160d); pointer-events: none; }
-  #topic-hub .tf-card[data-k="short"] { --c: #ec6a47 !important; --kp: #1c110d; --kd-img: url(assets/kind-short.webp); }
+  #topic-hub .tf-card[data-k="short"] { --c: #ec6a47 !important; --kp: #1c110d; --kd-img: url(assets/kind-short.webp?v=20261130); }
   #topic-hub .tf-card[data-k="long"] { --c: #4a9be8 !important; --kp: #0c131b; --kd-img: url(assets/kind-long.webp); }
   #topic-hub .tf-card[data-k="yadam"] { --c: #d89a1e !important; --kp: #1a160d; --kd-img: url(assets/kind-yadam.webp); }
   #topic-hub .tf-card[data-k="mood"] { --c: #c455a8 !important; --kp: #31192a; --kd-img: url(assets/kind-mood.webp); }
