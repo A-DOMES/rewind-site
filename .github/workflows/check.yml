@@ -8,3 +8,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node test/site_check.js
+  screen:
+    # 화면 확인 시험(Playwright): 실제 브라우저로 화면을 띄워 오류·핵심 칸·가로 넘침 확인
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node test/screen_check.js

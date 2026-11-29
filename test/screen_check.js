@@ -1,0 +1,35 @@
+// 화면 확인 시험(Playwright): 실제 브라우저로 화면을 띄워 오류·핵심 칸·가로 넘침을 확인한다. 출력은 ✓/✗ 한 줄씩(토큰 절약).
+// 실행: npm i --no-save playwright && npx playwright install chromium && node test/screen_check.js
+// 로컬에 크롬이 있으면 PW_CHROME=/usr/bin/google-chrome 로 지정.
+const http = require('http'), fs = require('fs'), path = require('path');
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(path.join(process.env.PW_MODULE || '/home/claude/.npm-global/lib/node_modules/playwright'))); }
+const R = path.join(__dirname, '..'), 형식 = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) bad++; };
+const srv = http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0].replace(/^\/+/, '') || 'index.html')); if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': (형식[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8' }); fs.createReadStream(f).pipe(r); });
+const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'script.html?type=long&src=mine&mode=pre&lite=1&';
+(async () => {
+  await new Promise(r => srv.listen(0, r)); const base = 'http://localhost:' + srv.address().port + '/';
+  const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined, args: ['--no-sandbox'] });
+  const 열기 = async (주소, w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120))); await p.route('**/*', r => /localhost/.test(r.request().url()) ? r.continue() : r.abort()); await p.goto(base + 주소, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500); return { c, p, 오류 }; };
+  const 넘침 = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  try {
+    // 1) 대본 작업실 쇼츠 일반: 이름·설명·시작 화면 칸, 후크 추천 줄은 대본이 없으면 숨김
+    let { c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900);
+    ok(오류.length === 0, '대본 작업실(쇼츠): 스크립트 오류 없음 ' + 오류.join(' | '));
+    ok(/영상 제목/.test(await p.innerText('.ttl-lb')) && await p.isVisible('#ttlNote'), '대본 작업실(쇼츠): 왼쪽 "영상 제목" + 설명 보임');
+    ok(await p.isVisible('#topicIn') && (await p.locator('.paths button').count()) === 3, '대본 작업실(쇼츠): 주제 칸 + 시작 방법 카드 3개');
+    ok(!(await p.isVisible('#ttlAiRow')), '대본 작업실(쇼츠): 대본이 없으면 AI 후크 추천 줄 숨김');
+    await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
+    ok(await p.isVisible('#ttlAiRow'), '대본 작업실(쇼츠): 대본을 쓰면 AI 후크 추천 줄 보임'); await c.close();
+    // 2) 롱폼: 이름 "대본 제목", 설명 없음
+    ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 롱폼, 1280, 900));
+    ok(오류.length === 0 && /대본 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(롱폼): "대본 제목", 설명 없음 ' + 오류.join(' | ')); await c.close();
+    // 3) 휴대폰 폭 가로 넘침 없음
+    ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 390, 844)); ok(await 넘침(p), '대본 작업실(휴대폰 폭): 가로 넘침 없음'); await c.close();
+    // 4) 신청 화면: 오류 없음 + 휴대폰 폭 넘침 없음
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
+    ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
+  } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
+  await b.close(); srv.close();
+  console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 화면 시험 모두 통과'); process.exit(bad ? 1 : 0);
+})();
