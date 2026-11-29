@@ -561,6 +561,18 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .ttlai-row .ttlai{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:1.5px solid var(--amber);background:var(--wash);color:var(--amber);font:700 .86rem var(--sans)}
 .ttlai-row .ttlai::before{content:'';flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2a23c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z'/%3E%3Cpath d='M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z'/%3E%3C/svg%3E") center/contain no-repeat}
 .ttlai-row .ttlai:hover:not(:disabled){background:var(--raised);border-color:var(--amber);color:var(--amber)}
+.ttlcard{display:none;margin:10px 0 4px;padding:12px;border:1px solid var(--line2);border-radius:14px;background:var(--raised)}
+.ttlcard:has(#ttlAiRow:not([hidden]),#ttlPick:not([hidden])){display:block}
+.ttlcard .ttlai-row{margin:0}
+.ttlcard .ttlai-msg{display:block;flex-basis:100%;font-size:.8rem}
+.ttlcard .ttlai-msg:empty{display:none}
+.ttlcard .ttlpick{margin:10px 0 0;flex-direction:column;gap:8px}
+.ttlcard .ttlpick button{flex:none;width:100%;position:relative;padding:12px 40px 12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);color:var(--ink)}
+.ttlcard .ttlpick button:hover{border-color:var(--amber)}
+.ttlcard .ttlpick .tp-k{display:none}
+.ttlcard .ttlpick .tp-v{font-size:1.02rem;font-weight:700;white-space:normal;line-height:1.4}
+.ttlcard .ttlpick button[aria-pressed=true]{border:1.5px solid var(--amber);background:var(--wash)}
+.ttlcard .ttlpick button[aria-pressed=true]::after{content:'';position:absolute;right:12px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l3 3 5-6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 </style>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261117f">
 
@@ -589,7 +601,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
       <div class="lp-in">
         <div class="lp-head">
           <label class="ttl-lb" for="ttl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/></svg></span><span id="ttlLbT">대본 제목</span><span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요 (18자까지)</span></label>
-          <input class="ttl" id="ttl" aria-label="대본 제목" placeholder="대본 제목을 입력하세요" value=""><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI가 영상 제목 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div>
+          <input class="ttl" id="ttl" aria-label="대본 제목" placeholder="대본 제목을 입력하세요" value=""><div class="ttlcard" id="ttlCard"><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI가 영상 제목 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div></div>
           <details class="metabox" id="metaBox" hidden><summary>유튜브 설명·태그 <span class="opt" style="font-weight:400;color:var(--faint)">선택</span></summary><div class="mb-in"><p class="mb-help">영상을 유튜브에 올릴 때 설명란과 태그에 들어가요. 비워 두면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 직접 써도 돼요. 낭독형 영상에는 쓰이지 않아요.</p><label for="metaDesc">설명</label><textarea id="metaDesc" maxlength="300" placeholder="예: 아침에 하면 좋은 스트레칭 3가지를 소개해요."></textarea><div class="mb-cnt" id="metaCnt">0/300</div><label for="metaTags">태그 <span style="font-weight:400">쉼표로 구분 · 최대 12개</span></label><input id="metaTags" placeholder="예: 스트레칭, 아침 루틴, 건강 습관"></div></details><div class="sub"><span class="save" id="save"><i class="dot"></i><span id="saveTxt">자동 저장됨</span></span><span id="subinfo"></span></div>
         </div>
         <div class="srch">
