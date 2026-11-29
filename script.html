@@ -588,8 +588,8 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
     <aside class="lp" id="lp">
       <div class="lp-in">
         <div class="lp-head">
-          <label class="ttl-lb" for="ttl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/></svg></span><span id="ttlLbT">대본 제목</span><span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요</span></label>
-          <input class="ttl" id="ttl" aria-label="대본 제목" placeholder="대본 제목을 입력하세요" value=""><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI가 영상 제목 3가지 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div>
+          <label class="ttl-lb" for="ttl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/></svg></span><span id="ttlLbT">대본 제목</span><span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요 (18자까지)</span></label>
+          <input class="ttl" id="ttl" aria-label="대본 제목" placeholder="대본 제목을 입력하세요" value=""><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI가 영상 제목 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div>
           <details class="metabox" id="metaBox" hidden><summary>유튜브 설명·태그 <span class="opt" style="font-weight:400;color:var(--faint)">선택</span></summary><div class="mb-in"><p class="mb-help">영상을 유튜브에 올릴 때 설명란과 태그에 들어가요. 비워 두면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 직접 써도 돼요. 낭독형 영상에는 쓰이지 않아요.</p><label for="metaDesc">설명</label><textarea id="metaDesc" maxlength="300" placeholder="예: 아침에 하면 좋은 스트레칭 3가지를 소개해요."></textarea><div class="mb-cnt" id="metaCnt">0/300</div><label for="metaTags">태그 <span style="font-weight:400">쉼표로 구분 · 최대 12개</span></label><input id="metaTags" placeholder="예: 스트레칭, 아침 루틴, 건강 습관"></div></details><div class="sub"><span class="save" id="save"><i class="dot"></i><span id="saveTxt">자동 저장됨</span></span><span id="subinfo"></span></div>
         </div>
         <div class="srch">
@@ -1481,7 +1481,7 @@ function ttlPickRender(){
   var el=$('ttlPick');if(!el)return;
   if(!ttlOpts){el.hidden=true;return}
   var cur=String(title||'').trim();
-  el.innerHTML='<span class="tp-h">제목을 골라 보세요. 위 칸에서 직접 고쳐도 돼요.</span>'+ttlOpts.map(function(o,i){return '<button type="button" data-i="'+i+'" aria-pressed="'+(cur===o.v?'true':'false')+'" title="'+esc(o.v)+'"><span class="tp-k">'+esc(o.k)+'</span><span class="tp-v">'+esc(o.v)+'</span></button>'}).join('');
+  el.innerHTML=ttlOpts.map(function(o,i){return '<button type="button" data-i="'+i+'" aria-pressed="'+(cur===o.v?'true':'false')+'" title="'+esc(o.v)+'"><span class="tp-k">'+esc(o.k)+'</span><span class="tp-v">'+esc(o.v)+'</span></button>'}).join('');
   el.hidden=false;
   el.querySelectorAll('button').forEach(function(b){b.onclick=function(){var o=ttlOpts[+b.getAttribute('data-i')];if(!o)return;if(o.k==='AI 추천')hookUsed=true;snap();title=o.v;$('ttl').value=title;markDirty();renderRail();ttlPickRender()}})
 }
@@ -1503,9 +1503,9 @@ async function ttlAiAsk(){
     if(!c.length){msg.textContent='쓸 수 있는 후보가 없었어요. 다시 눌러 보세요.';return}
     ttlAiSeen=ttlAiSeen.concat(c);
     ttlOpts=c.map(function(v){return{k:'AI 추천',v:v}});ttlPickRender();
-    msg.textContent='마음에 드는 제목을 누르면 들어가요. 고쳐 써도 돼요(18자까지 영상 위쪽 제목으로 쓰여요).'
+    msg.textContent=''
   }catch(e){msg.textContent='연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.'}
-  finally{ttlAiBusy=false;btn.disabled=false;btn.textContent='AI가 영상 제목 3가지 추천'}
+  finally{ttlAiBusy=false;btn.disabled=false;btn.textContent='AI가 영상 제목 추천'}
 }
 $('ttlAi').addEventListener('click',ttlAiAsk);
 /* ---------- 가져온 글을 우리 형식으로 재구성 ---------- */
