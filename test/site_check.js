@@ -49,4 +49,12 @@ const 걸림 = [];
 for (const f of [...htmls, ...jss]) { const s = fs.readFileSync(path.join(R, f), 'utf8'); 금지.forEach(re => { if (re.test(s)) 걸림.push(f + ' ← ' + re.source.slice(0, 12)); }); }
 ok(!걸림.length, '비밀값·시트 ID 없음' + (걸림.length ? '\n   ' + 걸림.join('\n   ') : ''));
 
+// 5) 한마디 영상(20초 이하) — 20초 이상과 같은 대본 단계, AI 대본만 막힘 (통합 설계서 2026-11-29)
+ok(!/payload\.script = \{ title: t\.slice/.test(nw), '한마디: 주제 칸을 대본으로 보내는 예전 처리 없음');
+ok(/function 한마디중\(\) \{[\s\S]{0,420}return gnSnapLen\(inp\.value\) <= ONE_LINE_MAX;/.test(nw) && !/!inp \|\| window\.__rwGenScript\) return false/.test(nw), '한마디: 내 대본이 있어도 길이만 보고 판정');
+ok(/data-m="skip" aria-pressed="'\+\(mode==='skip'\)\+'"'\+\(ol\?' disabled/.test(nw) && /if\(!g&&olNow&&mode==='skip'\)\{mode='mine'/.test(nw), '한마디: AI 대본 버튼만 막고 시작은 내 대본');
+ok(/window\.__rwOneKeep/.test(nw) && /고른 \? String\(Math\.round\(고른 \/ 60 \* 1000\) \/ 1000\)/.test(nw), '한마디: 대본이 고른 길이 안이면 길이 그대로 보냄');
+ok(/가운데\.disabled = on/.test(nw), '한마디: 가운데영상형 선택 막음');
+ok(!/id="df-ol-title"|df-ol-est|한마디분량|df-oneline-note/.test(nw), '한마디: 예전 전용 화면 조각 없음');
+
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);

@@ -3724,8 +3724,6 @@ ${비율칸Html(kind, 상태)}</div>`;
     } else {
       payload.topic = answers.topic || '';
       payload.form = answers.form || '쇼츠';
-      // [한마디 영상] 20초 이하 일반 쇼츠: 주제 칸의 한 문장이 그대로 대본(접수 v3.98 이 고객 대본으로 받고 길이는 고른 초 그대로)
-      if (!answers.productShort && !answers.genScriptId && payload.form !== '롱폼' && Number(answers.videoLength) > 0 && Math.round(Number(answers.videoLength) * 60) <= ONE_LINE_MAX && String(answers.topic || '').trim()) { const t = String(answers.topic).trim(); payload.script = { title: t.slice(0, 40), chapters: [{ title: '', text: t }] }; }
       // [수정] "없음"처럼 링크가 아닌 답은 시트 제품링크 칸에 적지 않는다 (예전엔 '없음'이 그대로 들어갈 수 있었음)
       const 링크 = v => /^https?:\/\//i.test(String(v || '').trim());
       if (링크(answers.productLink)) { payload.productLink = answers.productLink; if (gnSeller) payload.sellerType = gnSeller; }
@@ -4428,7 +4426,6 @@ ${비율칸Html(kind, 상태)}</div>`;
     const 첫사진 = ([...document.querySelectorAll('.pimg-th img')].map(i => i.src).find(Boolean)) || '';   // 앞 단계에서 올린 첫 사진(없으면 기본 배경)
     const 대본전체 = (() => { try { const g = window.__rwGenScript, s = g && window.__rwGenLib && window.__rwGenLib().find(x => x.id === g.id && x.chapters && x.chapters.length); return s ? s.chapters.map(c => c.text || '').join(' ').replace(/\s+/g, ' ').trim().slice(0, 4000) : ''; } catch (e) { return ''; } })();
     const 대본첫줄 = (() => { try { const g = window.__rwGenScript, s = g && window.__rwGenLib && window.__rwGenLib().find(x => x.id === g.id && x.chapters && x.chapters.length), t = (s && s.chapters[0] && s.chapters[0].text) || ''; return t.split(/[.!?。\n]/)[0].trim().slice(0, 40); } catch (e) { return ''; } })();   // 쓰기로 한 대본의 첫 줄
-    const 한줄글 = !상품 && 한마디중() ? String((document.getElementById('df-topic') || {}).value || '').replace(/\s+/g, ' ').trim() : '';   // [한마디 영상] 대본 대신 '화면에 나올 한 문장'을 꾸미기 창 자막 미리보기·타임라인에 쓴다
     // 작업장(왼쪽): 앞 단계에서 올린 사진·영상 목록과 순서 바꾸기(원래 목록의 카드 순서를 그대로 옮긴다)
     const 자료목록 = document.getElementById(상품 ? 'df-pimgs' : 'df-gimgs');
     const 자료카드 = () => 내자료카드(상품);
@@ -4496,7 +4493,7 @@ ${비율칸Html(kind, 상태)}</div>`;
       if (sg) sg.value = 성 === '여' ? '여성' : '남성'; if (sa && v) sa.value = voiceAgeOf(id);
     } : undefined;
     const 지금목소리 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값()) || '', 지금성별 = (document.getElementById('df-voiceGender') || {}).value === '여성' ? '여' : '남';
-    RWCompose.open({ 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 컴퓨터올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '', 값, 자막위치: 거꾸로[지금] || '아래', 대본: 한줄글 || 대본전체, 샘플: 한줄글.slice(0, 40) || 대본첫줄 || document.getElementById('df-hookText')?.value || '',
+    RWCompose.open({ 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 컴퓨터올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '', 값, 자막위치: 거꾸로[지금] || '아래', 대본: 대본전체, 샘플: 대본첫줄 || document.getElementById('df-hookText')?.value || '',
       onDone: res => {
         composeState = Object.keys(res.compose).length ? res.compose : null; composeKind = composeState ? 종류표 : '';
         const 고르기 = (name, v) => { const r = [...document.querySelectorAll(`input[name="${name}"]`)].find(x => x.value === v); if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } };
@@ -4685,10 +4682,16 @@ ${비율칸Html(kind, 상태)}</div>`;
   // [한마디 영상] 일반 쇼츠가 '한마디_기준초' 이하면: 대본 고르기 카드를 숨기고 주제 칸이 '화면에 나올 한 문장' 칸이 된다. 접수 때 이 문장이 그대로 대본이 된다(서버 접수 v3.98 도 같은 규칙)
   function 한마디중() {
     const k = (document.querySelector('input[name="df-type"]:checked') || {}).value, f = document.getElementById('df-form'), inp = document.getElementById('df-gnLen');
-    if (k !== '일반' || (f && f.value === '롱폼') || !inp || window.__rwGenScript) return false;
+    if (k !== '일반' || (f && f.value === '롱폼') || !inp) return false;
     return gnSnapLen(inp.value) <= ONE_LINE_MAX;
   }
   window.__rwOneLine = 한마디중;
+  // [한마디] 내 대본이 고른 길이 안에 들어오면 길이는 고객이 고른 초 그대로(= 접수 v3.103 의 글자 상한과 같은 식). 못 들어오면 0 = 대본 길이에 맞춘다
+  window.__rwOneKeep = function (글자, 속도) {
+    if (!한마디중()) return 0;
+    const 초 = gnSnapLen((document.getElementById('df-gnLen') || {}).value), 배 = Number(속도) > 0 ? Number(속도) : 1;
+    return 글자 > 0 && 글자 <= Math.floor((초 + 0.5) * ONE_LINE_CPS * 배 + 1e-6) ? 초 : 0;   // 접수 v3.104 의 글자 상한과 같은 식
+  };
   // [제목 숨기기] 뒤 단계(5·6)에서 숨기면 3단계 선택도 결과와 같게: 띠 있는 구성(제목고정형·가운데영상형) → 전체화면형으로 옮기고 알린다
   let 숨김알림글 = '';   // 숨겨서 구성을 옮겼을 때 제목 버튼 아래 알림(보이기를 누르면 지움)
   function 숨김구성맞추기() {
@@ -4698,54 +4701,25 @@ ${비율칸Html(kind, 상태)}</div>`;
     전체.checked = true; 전체.dispatchEvent(new Event('change', { bubbles: true }));   // 사람이 누른 것이 아니므로(isTrusted=false) 제목을 다시 켜지 않는다
     return '제목을 숨겨서 화면 구성을 전체화면형으로 바꿨어요.';
   }
-  // [한마디] 문장 분량 안내: 말 약 (공백 뺀 글자 ÷ 4.3)초 + 앞 여백 2초 + 끝 카드 3~5초 = 추천 길이. 끝 카드가 6초를 넘으면 한 줄 안내(막지는 않음)
-  function 한마디분량() {
-    const t = document.getElementById('df-topic'), n = document.getElementById('df-ol-est'); if (!t || !n) return;
-    const 글 = String(t.value || '').replace(/\s+/g, ''), on = 한마디중();
-    if (!on || !글) { n.hidden = true; return; }
-    const 말 = Math.max(1, Math.ceil(글.length / 4.3)), 길이 = gnSnapLen((document.getElementById('df-gnLen') || {}).value);
-    const 낮 = Math.min(ONE_LINE_MAX, 말 + 5), 높 = Math.min(ONE_LINE_MAX, 말 + 7), 남 = Math.max(0, 길이 - 말), 앞 = 남 >= 1 ? Math.min(2, Math.max(1, 남 / 3)) : 0, 카드 = Math.round(남 - 앞);
-    n.hidden = false;
-    n.innerHTML = `약 ${말}초 분량이에요 · 추천 길이 ${낮 === 높 ? 낮 : 낮 + '~' + 높}초` + (말 > 길이 ? ` <b>· 말이 ${길이}초보다 길어요. 문장을 줄이거나 길이를 늘려 주세요</b>` : 카드 > 6 ? ` <b>· 지금 길이면 끝에 문장만 보이는 시간이 약 ${카드}초예요</b>` : '');
-  }
+  // [한마디] 20초 이하: 대본 단계는 20초 이상과 같다(통합 설계서 2026-11-29). 여기서는 제목 숨김 기본·가운데영상형 막기·안내 한 줄만 한다. AI 대본 버튼은 대본 카드(render)가 막는다
+  let 한마디표식 = '', 한마디구성알림 = '';
   function 한마디그리기() {
     const on = 한마디중(), ff = document.getElementById('df-fields'); if (!ff) return;
     ff.dataset.oneline = on ? '1' : '';
-    // 한 문장으로만 만들므로 대본 고르기 카드·분위기(영상 이렇게 만들어주세요·내 말로 적기)·꼭 넣고 싶은 연출은 흐리게 하고 누를 수 없게 한다
-    const card = document.getElementById('df-gen-script-card');
-    const 끌것 = [card, (document.getElementById('df-style') || {}).closest && document.getElementById('df-style').closest('.df-field'), (document.getElementById('df-directorNote') || {}).closest && document.getElementById('df-directorNote').closest('.df-field')].filter(Boolean);
-    끌것.forEach(el => { el.classList.toggle('oneline-off', on); if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
-    if (card) { let n = document.getElementById('df-oneline-note'); if (!n) { n = document.createElement('p'); n.id = 'df-oneline-note'; n.className = 'oneline-note'; n.textContent = '한마디 영상은 위 한 문장만으로 만들어요. 대본·분위기·연출 칸은 쓰지 않아요.'; card.parentNode.insertBefore(n, card); } n.hidden = !on; }
-    // 제목 [숨기기 | 보이기] — 한 문장 칸 바로 아래. 한마디일 땐 '화면 상단 문구' 칸 대신 여기서 정한다
-    const t = document.getElementById('df-topic'); if (!t) return;
-    // 문장 분량 안내 줄(제목 버튼 위)
-    let est = document.getElementById('df-ol-est');
-    if (!est && t.parentElement) { est = document.createElement('p'); est.id = 'df-ol-est'; est.className = 'df-hint ol-est'; t.insertAdjacentElement('afterend', est); t.addEventListener('input', 한마디분량); }
-    한마디분량();
-    let tb = document.getElementById('df-ol-title');
-    if (!tb && t.parentElement) {
-      tb = document.createElement('div'); tb.id = 'df-ol-title'; tb.className = 'ol-title';
-      tb.innerHTML = '<div class="ol-t-card"><span class="ol-t-lab">제목</span><div class="ol-t-seg" role="group" aria-label="제목"><button type="button" data-v="hide"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph full" aria-hidden="true"><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>숨기기</b><small>문장만</small></button><button type="button" data-v="show"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph" aria-hidden="true"><span class="ol-ph-tb">제목</span><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>보이기</b><small>맨 위 제목</small></button></div></div><input type="text" id="df-ol-titleText" maxlength="18" placeholder="비워 두면 AI가 만들어요 · 18자"><p class="df-hint ol-t-hint"></p>';   // [제목 카드] 휴대폰 미리보기 두 칸(2026-11-17)
-      t.parentElement.appendChild(tb);
-      tb.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; gnHookTouched = true; gnHookShow = b.dataset.v === 'hide' ? '0s' : 'all'; 숨김알림글 = 숨김구성맞추기(); 한마디그리기(); b.dispatchEvent(new Event('change', { bubbles: true })); });   // 미리보기도 다시 그리게
-      tb.querySelector('#df-ol-titleText').addEventListener('input', e => { const h = document.getElementById('df-hookText'); if (h) { h.value = e.target.value; h.dispatchEvent(new Event('input', { bubbles: true })); } });   // 제목은 '화면 상단 문구' 칸 하나에 모은다(꾸미기·미리보기·신청이 같은 칸을 읽음)
+    if (on && !gnHookTouched) gnHookShow = '0s'; else if (!on && !gnHookTouched && gnHookShow === '0s') gnHookShow = 'all';   // 한마디 영상은 제목 숨기기가 기본(영상 꾸미기에서 바꿈)
+    const 가운데 = document.querySelector('input[name="df-layout"][value="가운데영상형"]'), 칸 = 가운데 && 가운데.closest('.lp-opt');
+    if (가운데) {
+      가운데.disabled = on; if (칸) 칸.classList.toggle('oneline-off', on);
+      if (on && 가운데.checked) { const 전체 = document.querySelector('input[name="df-layout"][value="전체화면형"]'); if (전체) { 전체.checked = true; 한마디구성알림 = '한 줄 영상은 가운데영상형을 쓰지 않아 화면 구성을 전체화면형으로 바꿨어요.'; 전체.dispatchEvent(new Event('change', { bubbles: true })); } }
     }
-    if (on && !gnHookTouched) gnHookShow = '0s'; else if (!on && !gnHookTouched && gnHookShow === '0s') gnHookShow = 'all';   // 한마디 영상은 제목 숨기기가 기본
-    const 한마디제목 = gnHookShow === '0s' ? 'hide' : 'show';
-    if (tb) {
-      tb.hidden = !on;
-      tb.querySelectorAll('button[data-v]').forEach(b => { const 고름 = b.dataset.v === 한마디제목; b.classList.toggle('on', 고름); b.setAttribute('aria-pressed', 고름 ? 'true' : 'false'); });
-      const ti = document.getElementById('df-ol-titleText'); if (ti) { ti.hidden = 한마디제목 !== 'show'; const hv = (document.getElementById('df-hookText') || {}).value || ''; if (document.activeElement !== ti) ti.value = hv; }
-      const h = tb.querySelector('.ol-t-hint'); if (h) h.textContent = 한마디제목 === 'show' ? '영상 맨 위에 나와요. 보이는 시간은 영상 꾸미기에서 바꿀 수 있어요.' : (숨김알림글 || '영상에는 위 한 문장만 나와요.');
-    }
-    const hk = document.getElementById('df-hookText'), hkf = hk && hk.closest('.df-field');
-    if (hkf) { hkf.classList.toggle('oneline-off', on); if (on) hkf.setAttribute('inert', ''); else hkf.removeAttribute('inert'); }
-    const lab = t.parentElement && t.parentElement.querySelector('label');
-    if (t.dataset.ph0 === undefined) { t.dataset.ph0 = t.placeholder; t.dataset.lb0 = lab ? lab.innerHTML : ''; }
-    if (t.dataset.ml0 === undefined) t.dataset.ml0 = t.maxLength;
-    t.maxLength = on ? Math.floor(gnSnapLen(document.getElementById('df-gnLen').value) * ONE_LINE_CPS) : Number(t.dataset.ml0) || 300;   // 접수 v3.100 과 같은 상한(초 × 실제 읽기 속도)
-    if (on) { const 자 = Math.max(8, Math.round(gnSnapLen(document.getElementById('df-gnLen').value) * 5)); t.placeholder = '예: 오늘도 넌 충분히 잘하고 있어'; if (lab) lab.innerHTML = '화면에 나올 한 문장 <em class="req">*</em> <span class="opt">' + ONE_LINE_MAX + '초 이하 한마디 영상 · 약 ' + 자 + '자</span>'; }
-    else { t.placeholder = t.dataset.ph0; if (lab) lab.innerHTML = t.dataset.lb0; }
+    if (!on) 한마디구성알림 = '';
+    const 읽기 = document.getElementById('df-gnLen-read'); if (!읽기) return;
+    let 안내 = document.getElementById('df-ol-hint');
+    if (!안내) { 안내 = document.createElement('p'); 안내.id = 'df-ol-hint'; 안내.className = 'df-hint'; 읽기.insertAdjacentElement('afterend', 안내); }
+    안내.hidden = !on;
+    안내.textContent = on ? ONE_LINE_MAX + '초 이하는 한 줄 영상이에요. 직접 쓴 대본으로 만들고, 큰 자막과 끝 문장 카드가 자동으로 붙어요. 제목은 기본으로 숨겨져요.' + (한마디구성알림 ? ' ' + 한마디구성알림 : '') : '';
+    const 표식 = (on ? 1 : 0) + '|' + gnSnapLen((document.getElementById('df-gnLen') || {}).value);   // 길이·한마디 여부가 바뀌면 대본 카드(AI 버튼 막기·길이 잠금)를 다시 그린다
+    if (표식 !== 한마디표식) { 한마디표식 = 표식; if (window.__rwRefreshGenCard) window.__rwRefreshGenCard(); }
   }
   function setupGnLength() {
     const li = document.getElementById('df-videoLength'), inp = document.getElementById('df-gnLen'), chips = document.getElementById('df-gnLen-chips'), read = document.getElementById('df-gnLen-read'), formSel = document.getElementById('df-form'), fld = document.querySelector('#df-fields .gn-len2');
@@ -5371,7 +5345,8 @@ ${비율칸Html(kind, 상태)}</div>`;
     }
     // 대본 방식(내 대본·보관함)을 골랐는데 아직 대본을 못 골랐으면, 주제가 아니라 대본을 고르게 안내한다
     const gm = window.__rwGenMode || 'skip';
-    if (!topic && !script && !gsel && gm !== 'skip') add('content', '대본', '쓸 대본을 골라 주세요. 대본이 없으면 위에서 "주제만 적으면 AI가 써 줘요"를 골라 주세요.', g('df-gen-script-card'));
+    if (!script && !gsel && window.__rwOneLine && window.__rwOneLine()) add('content', '대본', ONE_LINE_MAX + '초 이하는 AI가 대본을 쓰지 않아요. 위에서 "내 대본"을 골라 직접 써 주세요.', g('df-gen-script-card'));
+    else if (!topic && !script && !gsel && gm !== 'skip') add('content', '대본', '쓸 대본을 골라 주세요. 대본이 없으면 위에서 "주제만 적으면 AI가 써 줘요"를 골라 주세요.', g('df-gen-script-card'));
     else if (!topic && !script && !gsel) add('content', '주제', '어떤 영상인지 주제를 적어 주세요.', g('df-topic'));
     // 참고 영상: 분석이 끝나기 전에 넘어가면 참고가 빠지므로 잠깐 기다리게 한다(참고 없이 계속하기도 가능)
     const rfs = (window.RWReference && RWReference.state) ? RWReference.state() : null;
@@ -6633,7 +6608,7 @@ ${비율칸Html(kind, 상태)}</div>`;
         if (!answers.productShort && val('df-hookText')) answers.hookText = val('df-hookText');
         if (!answers.productShort && val('df-videoLength')) answers.videoLength = val('df-videoLength');
         formPin = !answers.productShort ? { videoLength: answers.videoLength || '', form: answers.form } : null;   // 첫 상담 답이 길이·형태를 바꿔 돌려줘도 입력 화면 값을 따른다(한 번만 — 그 뒤 고객이 채팅으로 바꾸는 것은 허용)
-        if (answers.genScriptId && window.__rwGenMin) { const gx = window.__rwGenLib().find(x => x.id === answers.genScriptId); if (gx) answers.videoLength = String(window.__rwGenMin(gx, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed })); }   // 길이는 대본 글자 수에 맞춘다
+        if (answers.genScriptId && window.__rwGenMin) { const gx = window.__rwGenLib().find(x => x.id === answers.genScriptId); if (gx) { const 속도 = planMode === 'paid' && answers.voice && answers.voice.speed > 0 ? Math.min(2, Math.max(0.5, Math.round(answers.voice.speed * 100) / 100)) : 1, 고른 = window.__rwOneKeep ? window.__rwOneKeep(window.__rwGenChars ? window.__rwGenChars(gx) : 0, 속도) : 0; answers.videoLength = 고른 ? String(Math.round(고른 / 60 * 1000) / 1000) : String(window.__rwGenMin(gx, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed })); } }   // 길이는 대본 글자 수에 맞춘다 [한마디] 대본이 고른 길이 안이면 길이는 고객이 고른 초 그대로
         if (!answers.productShort && val('df-sceneCount')) answers.sceneCount = val('df-sceneCount');
         if (val('df-directorNote')) answers.directorNote = window.__rwJudgedNote ? window.__rwJudgedNote(val('df-directorNote'), answers.genScriptId, val('df-topic')) : val('df-directorNote');   // [기획 단계 ②] 판정 결과(대본·원문이 같을 때만)
         if (!answers.directorNote) delete answers.directorNote;
@@ -7071,7 +7046,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 /* 직접 설정하기(일반 영상) '내 대본' 카드: 주제만 적어 AI가 쓰게 하거나 / 대본 만들기에서 쓴 쇼츠·롱폼 대본을 불러온다.
    대본을 고르면 영상 길이는 대본 글자 수에 맞춰 정해진다(서버와 같은 식: assets/shared/pace.js 영상분 = 글자 ÷ (설정 초당글자 × 말속도), 초 반올림) */
 (function(){
-  var mode='skip',note='';
+  var mode='skip',note='',olAuto=false;
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function redraw(){if(window.__rwFormRedraw)window.__rwFormRedraw()}
   /* 서버와 같은 방식으로 본문에서 다시 센다: \r 제거, 빈 줄 3개 이상→2개, 장별 앞뒤 공백 제거, 빈 장 제외, 장 사이 빈 줄 하나 */
@@ -7105,10 +7080,11 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   function lock(on){
     if(isProd()){lockProd(on);return}
     var li=document.getElementById('df-videoLength'),ch=document.getElementById('df-len-chips');
-    if(on){var g=window.__rwGenScript;if(li&&g){var gx=(window.__rwGenLib?window.__rwGenLib():[]).filter(function(y){return y.id===g.id})[0]||g,v=String(useMin(gx));if(li.value!==v){li.value=v;li.dispatchEvent(new Event('input',{bubbles:true}))}li.readOnly=true;li.classList.add('gn-lk')}if(ch){ch.classList.add('gn-lk');ch.setAttribute('inert','')}}
-    else{if(li){li.readOnly=false;li.classList.remove('gn-lk')}if(ch){ch.classList.remove('gn-lk');ch.removeAttribute('inert')}}
+    if(on&&window.__rwOneKeep&&window.__rwGenScript){var kx=(window.__rwGenLib?window.__rwGenLib():[]).filter(function(y){return y.id===window.__rwGenScript.id})[0]||window.__rwGenScript;if(window.__rwOneKeep(charsOf(kx),narSpeed()))on=false}   /* 한마디: 고른 길이 안에 들어오면 길이를 잠그지 않는다 */
+    if(on){var g=window.__rwGenScript;if(li&&g){var gx=(window.__rwGenLib?window.__rwGenLib():[]).filter(function(y){return y.id===g.id})[0]||g,v=String(useMin(gx));if(li.value!==v){li.value=v;li.dispatchEvent(new Event('input',{bubbles:true}))}var kx2=window.__rwOneKeep&&g?window.__rwOneKeep(charsOf((window.__rwGenLib?window.__rwGenLib():[]).filter(function(y){return y.id===g.id})[0]||g),narSpeed()):0;if(kx2)on=false;else{li.readOnly=true;li.classList.add('gn-lk')}}if(ch&&on){ch.classList.add('gn-lk');ch.setAttribute('inert','')}}   /* 길이를 대본 길이로 옮기면 한마디가 될 수 있다 → 고른 길이 안이면 잠그지 않는다 */
+    if(!on){if(li){li.readOnly=false;li.classList.remove('gn-lk')}if(ch){ch.classList.remove('gn-lk');ch.removeAttribute('inert')}}
   }
-  function drop(){window.__rwGenScript=null;lock(false);var li=isProd()?null:document.getElementById('df-videoLength');if(li&&li.value){li.value='';li.dispatchEvent(new Event('input',{bubbles:true}))}}
+  function drop(){window.__rwGenScript=null;lock(false);var li=isProd()||(window.__rwOneLine&&window.__rwOneLine())?null:document.getElementById('df-videoLength');if(li&&li.value){li.value='';li.dispatchEvent(new Event('input',{bubbles:true}))}}
   function render(){
     var host=document.getElementById('df-gen-script-card');if(!host)return;
     var gn=isGen();host.style.display=gn?'':'none';
@@ -7119,9 +7095,11 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     var f=curForm(),g=window.__rwGenScript;
     if(mmS)mmS.classList.toggle('gn-mm-off',!(f==='쇼츠'&&window.__pwOn&&window.__pwOn()));   /* 내 사진·영상은 일반 쇼츠(단계 화면)에서만 */
     if(g&&g.form!==f){drop();note='영상 형태가 바뀌어서 '+g.form+' 대본을 뺐어요.';g=null}
-    if(tpf)tpf.classList.toggle('df-hide',!!g);   /* 내 대본을 골랐으면 주제는 따로 받지 않는다 (대본 제목을 써요) */
+    if(tpf)tpf.classList.toggle('df-hide',!!g&&!(window.__rwOneLine&&window.__rwOneLine()));   /* 내 대본을 골랐으면 주제는 따로 받지 않는다 (대본 제목을 써요) */
     var L=(window.__rwGenLib?window.__rwGenLib():[]).filter(function(x){return x.form===f&&x.chapters&&x.chapters.length});
-    if(mode==='lib'&&!L.length)mode='skip';   /* 보관함이 비었으면(형태를 바꿨을 때 등) 빈 목록을 보이지 않고 처음 방식으로 */
+    if(mode==='lib'&&!L.length)mode='skip';
+    var olNow=!!(window.__rwOneLine&&window.__rwOneLine());   /* 20초 이하: AI 대본은 없으니 시작을 내 대본으로(21초 이상으로 돌아오면 원래대로) */
+    if(!g&&olNow&&mode==='skip'){mode='mine';olAuto=true}else if(!g&&!olNow&&olAuto&&mode==='mine'){mode='skip';olAuto=false}else if(!olNow)olAuto=false;   /* 보관함이 비었으면(형태를 바꿨을 때 등) 빈 목록을 보이지 않고 처음 방식으로 */
     window.__rwGenMode=mode;
     if(ff)ff.classList.toggle('gn-pick-script',!g&&mode!=='skip');   /* 내 대본·보관함을 고르는 중에는 대본 카드만 보인다(주제·분위기·연출은 대본을 고른 뒤에) */
     if(g){
@@ -7143,9 +7121,10 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
       lock(true);return;
     }
     lock(false);
+    var ol=olNow;   /* 20초 이하: AI 대본만 막고 내 대본·보관함은 그대로 */
     host.className='sc-card gn-script';
     var nt=note;note='';
-    host.innerHTML='<h4>대본</h4><div class="sc-opts"><button type="button" data-m="skip" aria-pressed="'+(mode==='skip')+'">'+(isProd()?'제품 내용으로 AI가 써 줘요':'주제만 적으면 AI가 써 줘요')+'</button><button type="button" data-m="mine" aria-pressed="'+(mode==='mine')+'">내 대본</button>'+(L.length?'<button type="button" data-m="lib" aria-pressed="'+(mode==='lib')+'">보관함에서 불러오기</button>':'')+'</div>'+
+    host.innerHTML='<h4>대본</h4><div class="sc-opts"><button type="button" data-m="skip" aria-pressed="'+(mode==='skip')+'"'+(ol?' disabled title="20초 이하는 직접 써요"':'')+'>'+(isProd()?'제품 내용으로 AI가 써 줘요':'주제만 적으면 AI가 써 줘요')+(ol?' (20초 이하는 직접 써요)':'')+'</button><button type="button" data-m="mine" aria-pressed="'+(mode==='mine')+'">내 대본</button>'+(L.length?'<button type="button" data-m="lib" aria-pressed="'+(mode==='lib')+'">보관함에서 불러오기</button>':'')+'</div>'+
     '<p class="sc-note">'+({skip:(isProd()?'앞에서 적은 제품 이름과 내용을 바탕으로':'아래 주제를 바탕으로')+' AI가 '+f+' 대본을 써서 영상으로 만들어요. 만들기 전에 대본을 먼저 보고 고치고 싶다면 "내 대본"을 골라 주세요.',mine:'왼쪽 <b>대본 만들기</b>와 같은 작업실에서 '+f+' 대본을 쓰고 고쳐요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 '+f+' 대본을 골라요.'})[mode]+(mode==='skip'&&f==='롱폼'?' 이야기·해설처럼 길게 듣는 영상은 "내 대본"을 고르면 낭독형으로도 만들 수 있어요.':'')+(nt?' <b>'+esc(nt)+'</b>':'')+'</p>'+
     (L.length&&mode==='skip'?'<button type="button" class="sc-hint" data-m="lib">저장해 둔 '+f+' 대본이 '+L.length+'개 있어요 · 눌러서 불러오기</button>':'')+
     (mode==='skip'?'':mode==='lib'?'<div class="sh-lib">'+L.map(function(y,i){return'<div class="sh-item"><span>'+esc(y.title)+' <small>'+(f==='롱폼'&&typeof y.narrate==='boolean'?(y.narrate?'낭독형 · ':'AI 영상형 · '):'')+lenText(y)+'</small></span><button type="button" data-use="'+i+'">이 대본 쓰기</button><button type="button" class="sh-del" data-gdel="'+i+'" aria-label="'+esc(y.title)+' 삭제">삭제</button></div>'}).join('')+'</div>'+(L.length?'<button type="button" class="sc-act sh-delall" id="gs-delall">'+f+' 대본 모두 삭제 ('+L.length+'개)</button>':''):'<button type="button" class="sc-act" id="gs-open">'+f+' 대본 만들기</button>');
