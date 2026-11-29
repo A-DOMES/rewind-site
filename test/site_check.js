@@ -58,11 +58,18 @@ ok(/\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(x, \{/.test(nw) && /\(window
 // 행동 시험: genLen·__rwOneKeep 을 꺼내 가짜 화면으로 돌린다 (10초·49자 → 10초 유지, 20초·150자 → 대본 길이, 긴 대본·롱폼 불변)
 {
   const vm = require('vm'), 키 = nw.match(/window\.__rwOneKeep = function[\s\S]*?\n  \};/)[0], 길 = nw.match(/function genLen\(x,opt\)\{[^\n]*\}/)[0];
-  const 만들기 = (초, 한마디) => { const w = {}; vm.runInNewContext('var window=w;var ONE_LINE_CPS=6.05;function 한마디중(){return ON}function gnSnapLen(v){return Number(v)}var document={getElementById:function(){return{value:SEC}}};function narSpeed(){return 1}function useMin(x,o){return Math.round(x.chars/6.05)/60}function charsOf(x){return x.chars}' + 키 + 길 + ';w.g=genLen;w.k=window.__rwOneKeep;', Object.assign(w, { w, ON: 한마디, SEC: 초 })); return w; };
+  const 상 = nw.match(/function 한마디상한\([^\n]*\}/)[0], 넘 = nw.match(/window\.__rwOneOver = function[\s\S]*?\n  \};/)[0];
+  const 만들기 = (초, 한마디) => { const w = {}; vm.runInNewContext('var window=w;var ONE_LINE_CPS=6.05;var ONE_LINE_MAX=20;function 한마디중(){return ON}function gnSnapLen(v){return Number(v)}var document={getElementById:function(){return{value:SEC}}};function narSpeed(){return 1}function useMin(x,o){return Math.round(x.chars/6.05)/60}function charsOf(x){return x.chars}' + 상 + 키 + 넘 + 길 + ';w.g=genLen;w.o=window.__rwOneOver;w.k=window.__rwOneKeep;', Object.assign(w, { w, ON: 한마디, SEC: 초 })); return w; };
   const a = 만들기(10, true), b = 만들기(20, true), c = 만들기(10, true), d = 만들기(10, false);
   ok(Math.abs(a.g({ chars: 49 }) * 60 - 10) < 0.05, '10초·49자 → 10초 유지(15초 바닥으로 올리지 않음)');
   ok(Math.abs(b.g({ chars: 150 }) * 60 - Math.round(150 / 6.05)) < 1e-6 && b.g({ chars: 100 }) * 60 > 19.9 && b.g({ chars: 100 }) * 60 < 20.1, '20초·150자 → 고른 안이면 20초, 넘치면 대본 길이: ' + b.g({ chars: 150 }) * 60);
   ok(Math.abs(c.g({ chars: 200 }) * 60 - Math.round(200 / 6.05)) < 1e-6, '10초인데 200자 → 대본 길이(고른 초를 넘음)');
+  // 넘침 안내: 10초 상한 = floor(10.5×6.05)=63자
+  ok(a.o(63, 1) === null && a.o(0, 1) === null, '10초·63자 이내 → 경고 없음');
+  const 초과1 = a.o(200, 1); ok(초과1 && 초과1.초 === 10 && 초과1.상한 === 63 && 초과1.맞는초 > 20 && 초과1.한마디유지 === false, '10초·200자 → 경고, 맞는 길이 안내(20초 넘으면 일반 영상 알림): ' + JSON.stringify(초과1));
+  const 넘2 = a.o(90, 1); ok(넘2 && 넘2.맞는초 <= 20 && 넘2.한마디유지 === true && 90 <= Math.floor((넘2.맞는초 + 0.5) * 6.05), '10초·90자 → 20초 안의 맞는 길이 안내: ' + JSON.stringify(넘2));
+  ok(d.o(200, 1) === null, '한마디 아님 → 경고 없음');
+  ok(a.g({ chars: 90 }) * 60 > 10.5, '넘으면 영상 길이는 대본 따라(경고로 알림)');
   ok(Math.abs(d.g({ chars: 49 }) - Math.round(49 / 6.05) / 60) < 1e-9, '한마디 아님(롱폼·20초 초과) → 대본 길이 그대로');
 }
 ok(/가운데\.disabled = on/.test(nw), '한마디: 가운데영상형 선택 막음');

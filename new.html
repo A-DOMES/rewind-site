@@ -4703,7 +4703,16 @@ ${비율칸Html(kind, 상태)}</div>`;
   window.__rwOneKeep = function (글자, 속도) {
     if (!한마디중()) return 0;
     const 초 = gnSnapLen((document.getElementById('df-gnLen') || {}).value), 배 = Number(속도) > 0 ? Number(속도) : 1;
-    return 글자 > 0 && 글자 <= Math.floor((초 + 0.5) * ONE_LINE_CPS * 배 + 1e-6) ? 초 : 0;   // 접수 v3.104 의 글자 상한과 같은 식
+    return 글자 > 0 && 글자 <= 한마디상한(초, 배) ? 초 : 0;   // 접수 v3.104 의 글자 상한과 같은 식
+  };
+  // [2026-11-29] 한마디 글자 상한 식 한 곳(접수 v3.104 와 같음). 내 대본이 고른 초를 넘으면 알리고, 그 대본이 들어가는 가장 짧은 길이를 안내한다
+  function 한마디상한(초, 배) { return Math.floor((초 + 0.5) * ONE_LINE_CPS * 배 + 1e-6); }
+  window.__rwOneOver = function (글자, 속도) {
+    if (!한마디중() || !(글자 > 0)) return null;
+    const 초 = gnSnapLen((document.getElementById('df-gnLen') || {}).value), 배 = Number(속도) > 0 ? Number(속도) : 1, 상한 = 한마디상한(초, 배);
+    if (글자 <= 상한) return null;
+    let 맞는 = 초; for (let i = 0; i < 400; i++) { if (글자 <= 한마디상한(맞는, 배)) break; const n = gnSnapLen(맞는 + 1); if (n <= 맞는) break; 맞는 = n; }
+    return { 초, 상한, 글자, 맞는초: 맞는, 한마디유지: 맞는 <= ONE_LINE_MAX };
   };
   // [제목 숨기기] 뒤 단계(5·6)에서 숨기면 3단계 선택도 결과와 같게: 띠 있는 구성(제목고정형·가운데영상형) → 전체화면형으로 옮기고 알린다
   let 숨김알림글 = '';   // 숨겨서 구성을 옮겼을 때 제목 버튼 아래 알림(보이기를 누르면 지움)
@@ -7197,6 +7206,8 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
       var pv=((x.chapters||[]).map(function(c){return c.text||''}).join(' ').replace(/\s+/g,' ').trim()).slice(0,90);
       var spn=narSpeed(),T=function(t,c){return '<span class="gs-tag'+(c?' gold':'')+'">'+esc(t)+'</span>'},IC=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
       host.innerHTML='<h4>내 대본으로 만들어요</h4><div class="gs-pick"><div class="gs-tags">'+(g.mode==='read'?T('낭독형'):f==='롱폼'?T('AI 영상형'):'')+T(f)+T(lenText(x),1)+T(nc.toLocaleString('ko-KR')+'자')+(olNow?T('한 줄 영상',1):'')+'</div><b>'+esc((window.__rwGenTitle?window.__rwGenTitle(x):((g.title||'').trim()||'내 대본')))+'</b>'+(pv?'<p class="gs-quote">'+esc(pv)+(pv.length>=90?'…':'')+'</p>':'')+'</div><div class="gs-info"><p>'+IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'<span><b>영상 길이는 대본에 맞춰 정해져요.</b>'+(Math.abs(spn-1)>0.001?' 말 속도 ×'+spn+'로 읽는 길이예요. 속도를 바꾸면 길이도 함께 바뀌어요.':'')+'</span></p><p>'+IC('<rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>')+'<span>제작을 시작하면 이 대본이 서버로 전달되고, 프로젝트와 함께 보관돼요.'+(isProd()&&nc>1080?' <b>상품쇼츠는 최대 3분(약 1,080자)이에요. 대본을 줄여 주세요.</b>':'')+'</span></p></div>'+how+'<div class="vf-cards gs-acts"><button type="button" class="vf-card act" id="gs-edit"><span class="vf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>영상 대본 편집 열기</b><small>대본 작업실에서 고쳐요</small></button><button type="button" class="vf-card act" id="gs-clear"><span class="vf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><b>이 대본 안 쓰기</b><small>이번 신청에서만 빼요. 보관함엔 남아요</small></button></div>';
+      var ov=f==='롱폼'?null:(window.__rwOneOver?window.__rwOneOver(nc,spn):null);   /* 20초 이하: 대본이 고른 길이를 넘으면 알린다(영상이 대본 길이로 늘어나 요금·한 줄 영상 처리가 바뀜) */
+      if(ov){var pk=host.querySelector('.gs-pick');if(pk)pk.insertAdjacentHTML('afterend','<p class="sc-note gs-over" id="gs-ol-over">대본이 고른 길이 '+ov.초+'초보다 길어요 ('+nc.toLocaleString('ko-KR')+'자 / 최대 '+ov.상한.toLocaleString('ko-KR')+'자). 글을 줄이거나 길이를 바꿔 주세요. '+(ov.한마디유지?'':'바꾸면 '+ONE_LINE_MAX+'초를 넘어 일반 영상으로 만들어져요. ')+'<button type="button" class="gs-warn-b" id="gs-ol-fit">'+ov.맞는초+'초로 바꾸기</button></p>');var fb=host.querySelector('#gs-ol-fit');if(fb)fb.onclick=function(){var li2=document.getElementById('df-gnLen');if(li2){li2.value=String(ov.맞는초);li2.dispatchEvent(new Event('change',{bubbles:true}))}render();redraw()}}
       host.querySelectorAll('[data-how]').forEach(function(b){b.onclick=function(){g.mode=b.dataset.how;if(g.mode!=='read')g.art='';render();redraw()}});
       host.querySelectorAll('[data-art]').forEach(function(b){b.onclick=function(){g.art=b.dataset.art;render();redraw()}});
       host.querySelector('#gs-edit').onclick=function(){var y=(window.__rwGenLib?window.__rwGenLib():[]).filter(function(z){return z.id===g.id})[0];window.__rwOpenStudio('long','mine',y?{title:y.title,chapters:y.chapters,meta:y.meta}:null,'gen',f,f==='롱폼'?g.mode==='read':undefined)};
