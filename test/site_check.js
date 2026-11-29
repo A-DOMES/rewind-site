@@ -89,5 +89,6 @@ ok(/html:root \.breadcrumb \{ font-size: 1rem;/.test(테마) && /\.breadcrumb \.
 ok(/\.crumb-bar \.cb-back \{ min-height: 44px;/.test(fs.readFileSync(path.join(R, 'new.html'), 'utf8')), '새 영상 만들기 화면 상단 길 안내도 같은 크기(버튼 44px)');
 const 신청화면 = fs.readFileSync(path.join(R, 'new.html'), 'utf8');
 ok(/mode==='mine'&&window\.__rwOpenStudio\)window\.__rwOpenStudio\('long','mine',null,'gen',f\)/.test(신청화면) && !/id="gs-open"/.test(신청화면), '내 대본을 누르면 바로 대본 작업실이 열리고 별도 "대본 만들기" 버튼은 없다');
+ok(/const TF_DESC = \{/.test(신청화면) && !/kd\.ex\.forEach/.test(신청화면), '주제 찾기 첫 화면: 주제 예시 대신 짧은 설명(아이콘 그대로)');
 ok(['dashboard.html', 'project.html', 'editor.html'].every(f => /rw-theme\.css\?v=20261130c/.test(fs.readFileSync(path.join(R, f), 'utf8'))), '공통 스타일 새 버전 주소(캐시 갱신)');
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);
