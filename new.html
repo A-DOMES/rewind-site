@@ -2178,7 +2178,7 @@
 <link rel="stylesheet" href="./assets/compose.css?v=20261116a">
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
-<script src="./assets/shared/pace.js?v=20261123"></script>
+<script src="./assets/shared/pace.js?v=20261130"></script>
 <script src="./assets/compose.js?v=20261117a"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261130d">
@@ -4323,7 +4323,9 @@ ${비율칸Html(kind, 상태)}</div>`;
   let SITE_SFX = null;
   function applySiteSfx(x) { if (x && typeof x === 'object' && !Array.isArray(x)) SITE_SFX = x; }
   // 나레이션 엔진(관리자 설정 목소리엔진, 사이트설정_조회 v12 voice): 목소리 미리 듣기 샘플·자동 추천·미리 듣기 엔진이 따른다(voice-catalog.js·voice-panel.js). 받지 못하면 minimax
-  function applySiteVoice(v) { if (v && (v.engine === 'gemini' || v.engine === 'minimax')) { window.RWVoiceEngine = v.engine; window.RWVoiceModel = typeof v.model === 'string' ? v.model : ''; const cps = Number(v.cps); if (Number.isFinite(cps) && cps >= 3 && cps <= 12) { ONE_LINE_CPS = cps; window.__rwCps = cps; try { const f = document.getElementById('studio-frame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'rw-cps', cps }, '*'); } catch (e) {} } } }   /* [2026-11-23] 말 속도 한 곳: 대본 길이·대본 만들기(script.html)도 이 값 */
+  /* [2026-11-30 길이 정확도] 지금 고른 목소리의 말 속도: 설정 길이추정_방식 = 목소리별 이면 사이트설정 voice.cpsBy 에서(없으면 성별 기본 · 표에 없으면 기본 cps), 아니면 예전처럼 하나. 접수 v3.105 가 같은 표·같은 함수(assets/shared/pace.js 목소리초당)로 다시 계산 */
+  window.__rwCpsNow = function () { const 기본 = window.__rwCps || 6.05, 표 = window.__rwCpsBy; if (!표 || !window.RWPace || !RWPace.목소리초당) return 기본; let 아이디 = '', 성별 = ''; try { 아이디 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값()) || ''; const sg = document.getElementById('df-voiceGender'); 성별 = sg ? sg.value : ''; } catch (e) {} return RWPace.목소리초당(기본, 표, 아이디, 성별); };
+  function applySiteVoice(v) { if (v && (v.engine === 'gemini' || v.engine === 'minimax')) { window.RWVoiceEngine = v.engine; window.RWVoiceModel = typeof v.model === 'string' ? v.model : ''; const cps = Number(v.cps); if (Number.isFinite(cps) && cps >= 3 && cps <= 12) { ONE_LINE_CPS = cps; window.__rwCps = cps; window.__rwCpsBy = (v.mode === '목소리별' && v.cpsBy && typeof v.cpsBy === 'object') ? v.cpsBy : null; try { const f = document.getElementById('studio-frame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'rw-cps', cps }, '*'); } catch (e) {} } } }   /* [2026-11-23] 말 속도 한 곳: 대본 길이·대본 만들기(script.html)도 이 값 */
   async function 최신가격받기() {
     try {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 3000);
@@ -4793,7 +4795,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     return 글자 > 0 && 글자 <= 한마디상한(초, 배) ? 초 : 0;   // 접수 v3.104 의 글자 상한과 같은 식
   };
   // [2026-11-29] 한마디 글자 상한 식 한 곳(접수 v3.104 와 같음). 내 대본이 고른 초를 넘으면 알리고, 그 대본이 들어가는 가장 짧은 길이를 안내한다
-  function 한마디상한(초, 배) { return Math.floor((초 + 0.5) * ONE_LINE_CPS * 배 + 1e-6); }
+  function 한마디상한(초, 배) { return Math.floor((초 + 0.5) * (window.__rwCpsNow ? __rwCpsNow() : ONE_LINE_CPS) * 배 + 1e-6); }   /* [2026-11-30] 고른 목소리의 말 속도(접수와 같은 식) */
   window.__rwOneOver = function (글자, 속도) {
     if (!한마디중() || !(글자 > 0)) return null;
     const 초 = gnSnapLen((document.getElementById('df-gnLen') || {}).value), 배 = Number(속도) > 0 ? Number(속도) : 1, 상한 = 한마디상한(초, 배);
@@ -5085,7 +5087,8 @@ ${비율칸Html(kind, 상태)}</div>`;
       if (__rwVP[키]) __rwVP[키].소리멈춤();
       const 박스 = document.createElement('div'); 박스.className = 'df-vpbox'; 박스.style.marginTop = '8px';
       숨길.style.display = 'none'; 숨길.insertAdjacentElement('beforebegin', 박스);
-      __rwVP[키] = RWVoicePicker.mount(박스, { 종류, 성별, 바뀜: id => 동기(id, null), 성별바뀜: g => 동기(null, g) });
+      const 알림 = () => { try { if (window.__rwCpsChanged) __rwCpsChanged(); } catch (e) {} };   // [2026-11-30] 목소리별 말 속도
+      __rwVP[키] = RWVoicePicker.mount(박스, { 종류, 성별, 바뀜: id => { 동기(id, null); 알림(); }, 성별바뀜: g => { 동기(null, g); 알림(); } });
     };
     // 쇼츠·상품쇼츠
     const sg = document.getElementById('df-voiceGender'), sa = document.getElementById('df-voiceAge');
@@ -7199,7 +7202,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   /* 서버와 같은 방식으로 본문에서 다시 센다: \r 제거, 빈 줄 3개 이상→2개, 장별 앞뒤 공백 제거, 빈 장 제외, 장 사이 빈 줄 하나 */
   function charsOf(x){if(!x||!x.chapters||!x.chapters.length)return x&&x.chars||0;return x.chapters.map(function(c){return String(c.text||'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim()}).filter(Boolean).join('\n\n').length}
   window.__rwGenChars=charsOf;
-  function cpsNow(){return window.__rwCps||6.05}   /* [2026-11-23] 사이트설정 voice.cps(= 설정 초당글자_gemini). 접수 v3.102 와 같은 값·같은 식(assets/shared/pace.js) */
+  function cpsNow(){return window.__rwCpsNow?window.__rwCpsNow():(window.__rwCps||6.05)}   /* [2026-11-23] 사이트설정 voice.cps(= 설정 초당글자_gemini). 접수 v3.102 와 같은 값·같은 식(assets/shared/pace.js) */
   function minOf(x){return RWPace.영상분(charsOf(x),cpsNow(),1)}
   /* 낭독형은 말속도에 따라 영상 길이가 달라진다 (분 = 글자수/360/말속도). 서버(접수 v3.40)와 같은 식. 말속도를 안 건드렸으면 1.0 */
   function narSpeed(){if(!(window.__rwAI&&window.__rwAI.mode&&window.__rwAI.mode()==='paid'))return 1;var v=window.RWVoice&&RWVoice.value&&RWVoice.value();var s=v&&v.speed>0?v.speed:1;return Math.min(2,Math.max(0.5,Math.round(s*100)/100))}
@@ -7209,6 +7212,8 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     return RWPace.영상분(charsOf(x),cpsNow(),narSpeed())}   /* [2026-11-07] 낭독형만이 아니라 모든 내 대본에 말속도를 반영한다(빠르게 읽으면 영상이 짧아진다). 접수 v3.90 과 같은 식 */
   window.__rwNarSpeed=narSpeed;
   document.addEventListener('input',function(e){if(e.target&&e.target.id==='vp-speed'){if(window.__rwGenScript)render()}});
+  /* [2026-11-30] 목소리를 바꾸면 말 속도가 달라질 수 있다(길이추정_방식 = 목소리별): 대본 작업실(script.html)·고른 대본의 길이를 다시 계산 */
+  window.__rwCpsChanged=function(){try{var f=document.getElementById('studio-frame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'rw-cps'},'*')}catch(e){}try{if(window.__rwGenScript)render()}catch(e){}};
   function fmtUm(form,um){if(form==='롱폼')return '약 '+um+'분';var sec=Math.round(um*60);return '약 '+(sec<60?sec+'초':(sec%60?Math.floor(sec/60)+'분 '+(sec%60)+'초':(sec/60)+'분'))}
   function lenText(x){return fmtUm(x.form,genLen(x))}
   /* [2026-11-30] 속도가 길이를 바꾼 만큼 비교해 보여 준다: 속도 1이면 길이가 얼마인지(추정 · 한마디 고정 길이는 제외) */

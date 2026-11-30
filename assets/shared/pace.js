@@ -7,5 +7,8 @@ function 속도값(s) { const n = Number(s); return n > 0 ? Math.min(2, Math.max
 function 영상분(글자수, cps, 말속도 = 1) { const 초 = Math.round(Math.max(0, Number(글자수) || 0) / (초당값(cps) * 속도값(말속도))); return Math.max(0.25, Math.round(초 / 60 * 1000) / 1000); }
 // 영상 길이(초) → 대본 글자 수
 function 대본글자(초, cps, 말속도 = 1) { return Math.max(0, Math.round((Number(초) || 0) * 초당값(cps) * 속도값(말속도))); }
-const 말속도내보내기 = { 초당값, 속도값, 영상분, 대본글자 };
+// [2026-11-30 목소리별 초당글자] 설정 길이추정_방식 = 목소리별 일 때: 이 신청의 목소리(고른 Korean_* ID, 없으면 성별 기본 — 렌더링의 기본 목소리와 같음)의 초당글자.
+//  표 = 사이트설정_조회 voice.cpsBy { 'Korean_CalmGentleman': 7.3, ... } (설정 행 '초당글자_<목소리ID>'), 값은 장면 쉼 포함 총 길이 기준. 표에 없으면 기본(초당글자_gemini).
+function 목소리초당(기본, 표, 목소리, 성별) { const 고름 = String(목소리 || '').trim(), 여 = ['여성', '여'].includes(String(성별 || '').trim()), id = /^Korean_[A-Za-z]{3,40}$/.test(고름) ? 고름 : (여 ? 'Korean_SweetGirl' : 'Korean_CalmGentleman'), v = Number(표 && 표[id]); return v >= 3 && v <= 12 ? Math.round(v * 100) / 100 : 기본; }
+const 말속도내보내기 = { 초당값, 속도값, 영상분, 대본글자, 목소리초당 };
 if (typeof module !== 'undefined' && module.exports) module.exports = 말속도내보내기; else this.RWPace = 말속도내보내기;
