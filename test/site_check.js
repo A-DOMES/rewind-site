@@ -96,4 +96,7 @@ ok(!/\.kd::after\{display:none!important\}/.test(테마2) && /rw-theme\.css\?v=2
 ok(!/sh-priv[^}]*max-height/.test(fs.readFileSync(path.join(R, 'assets', 'screens.css'), 'utf8')) && /대본은 <b>이 브라우저의 보관함<\/b>에만 저장되고, 영상 제작을 시작할 때만/.test(신청화면), '대본 보관함 안내: 마우스로 접고 펴는 동작 없이 전부 보이고 문구는 짧게');
 ok(/localeCompare\(b\[0\], 'ko'\)/.test(신청화면) && /localeCompare\(b\.p, 'ko'\)/.test(신청화면) && /cal-layout/.test(신청화면) && /cal-card/.test(신청화면) && /calCnt\(/.test(신청화면) && /\.cal-list \{ overflow-y: auto/.test(신청화면) && /is-drag/.test(신청화면) && /\.cal-chips \{ display: grid;/.test(신청화면) && !/cal-bar/.test(신청화면), '상품 캘린더: 왼쪽 보는 방법 버튼 · 오른쪽 세부 항목(가나다 순) · 상품은 줄 목록');
 ok(['dashboard.html', 'project.html', 'editor.html'].every(f => /rw-theme\.css\?v=20261130c/.test(fs.readFileSync(path.join(R, f), 'utf8'))), '공통 스타일 새 버전 주소(캐시 갱신)');
+{ const 카탈로그 = fs.readFileSync(path.join(R, 'assets', 'voice-catalog.js'), 'utf8'), 아이디 = [...new Set([...카탈로그.matchAll(/\['(Korean_[A-Za-z]+)', '[남여]'/g)].map(m => m[1]))];   // [2026-11-30] 목소리 목록 ↔ Gemini 샘플 파일
+  const 없다고함 = (카탈로그.match(/제미니샘플없음 = \[([^\]]*)\]/) || [, ''])[1].match(/Korean_[A-Za-z]+/g) || [], 실제없음 = 아이디.filter(i => !fs.existsSync(path.join(R, 'assets', 'voice-samples', 'gemini', i + '.mp3')));
+  ok(아이디.length > 30 && JSON.stringify([...없다고함].sort()) === JSON.stringify(실제없음.sort()), 'Gemini 미리 듣기 파일이 없는 목소리 = 목록에서 숨기는 목소리' + (실제없음.length ? ' (' + 실제없음.length + '개)' : '')); }
 console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 모두 통과'); process.exit(bad ? 1 : 0);

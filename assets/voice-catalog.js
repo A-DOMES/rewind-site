@@ -79,6 +79,9 @@
   };
   const 엔진 = () => (global.RWVoiceEngine === 'gemini' ? 'gemini' : 'minimax');   // new.html 이 사이트 설정(voice)을 받아 정한다
 
+  // [2026-11-30] Gemini 엔진용 미리 듣기 파일(assets/voice-samples/gemini/)이 없는 목소리: Gemini 엔진일 때 목록에서 숨긴다(눌러도 무음이라). 이름 번호는 그대로 둔다. 샘플을 넣으면 여기서 뺀다 (test/site_check.js 가 파일과 맞는지 확인)
+  const 제미니샘플없음 = ['Korean_ElegantPrincess', 'Korean_ReliableSister', 'Korean_SassyGirl', 'Korean_ShyGirl', 'Korean_StrictBoss'];
+
   // 화면에 보일 이름 붙이기: 같은 성별·분위기끼리 1, 2, 3 …
   const 세는판 = {};
   const 목록 = 목소리들.map(([id, 성별, 나이, 분, 설명]) => {
@@ -86,6 +89,7 @@
     세는판[키] = (세는판[키] || 0) + 1;
     return { id, 성별, 나이, 나이대: 나이표[나이] || '', 분위기: 분, 이름: 분위기[분].이름 + ' ' + (성별 === '남' ? '남자' : '여자') + ' ' + 세는판[키],
       설명: 설명 || (분위기[분].설명 + ' · ' + (나이표[나이] || '')),
+      get 들림() { return 엔진() !== 'gemini' || !제미니샘플없음.includes(id); },   // 고를 수 있는 목소리(샘플이 있음)
       get 샘플() { return './assets/voice-samples/' + (엔진() === 'gemini' ? 'gemini/' : '') + id + '.mp3'; } };   // 엔진에 맞는 미리 듣기 파일
   });
 

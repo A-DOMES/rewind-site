@@ -69,7 +69,7 @@
       칩들.forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vp-chip'; b.dataset.tone = k; b.textContent = t; b.setAttribute('aria-pressed', String(상태.분위기 === k)); b.addEventListener('click', () => { 상태.분위기 = k; 그리기(); }); 분.appendChild(b); });
       el.appendChild(분);
       const g = document.createElement('div'); g.className = 'vp-grid';
-      const 목록 = C.목록.filter(v => v.성별 === 상태.성별 && (상태.분위기 === 'all' || v.분위기 === 상태.분위기));
+      const 목록 = C.목록.filter(v => v.들림 && v.성별 === 상태.성별 && (상태.분위기 === 'all' || v.분위기 === 상태.분위기));
       if (!목록.length) { const e = document.createElement('div'); e.className = 'vp-empty'; e.textContent = '이 분위기의 목소리는 아직 없어요.'; el.appendChild(e); }
       const 처음개수 = 6, 접힘 = 목록.length > 처음개수 && !상태.펼침;   // 처음엔 6개만 보여 주고 '더 보기'로 펼친다(고른 목소리는 항상 보인다)
       const 고른것 = 목록.find(v => v.id === 상태.값), 앞 = 목록.slice(0, 처음개수), 보임 = 접힘 ? (고른것 && !앞.includes(고른것) ? 앞.concat(고른것) : 앞) : 목록;
