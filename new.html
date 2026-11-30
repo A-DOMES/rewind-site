@@ -4324,7 +4324,7 @@ ${비율칸Html(kind, 상태)}</div>`;
   function applySiteSfx(x) { if (x && typeof x === 'object' && !Array.isArray(x)) SITE_SFX = x; }
   // 나레이션 엔진(관리자 설정 목소리엔진, 사이트설정_조회 v12 voice): 목소리 미리 듣기 샘플·자동 추천·미리 듣기 엔진이 따른다(voice-catalog.js·voice-panel.js). 받지 못하면 minimax
   /* [2026-11-30 길이 정확도] 지금 고른 목소리의 말 속도: 설정 길이추정_방식 = 목소리별 이면 사이트설정 voice.cpsBy 에서(없으면 성별 기본 · 표에 없으면 기본 cps), 아니면 예전처럼 하나. 접수 v3.105 가 같은 표·같은 함수(assets/shared/pace.js 목소리초당)로 다시 계산 */
-  window.__rwCpsNow = function () { const 기본 = window.__rwCps || 6.05, 표 = window.__rwCpsBy; if (!표 || !window.RWPace || !RWPace.목소리초당) return 기본; let 아이디 = '', 성별 = ''; try { 아이디 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값()) || ''; const sg = document.getElementById('df-voiceGender'); 성별 = sg ? sg.value : ''; } catch (e) {} return RWPace.목소리초당(기본, 표, 아이디, 성별); };
+  window.__rwCpsNow = function (고른) { const 기본 = window.__rwCps || 6.05, 표 = window.__rwCpsBy; if (!표 || !window.RWPace || !RWPace.목소리초당) return 기본; let 아이디 = '', 성별 = ''; if (고른 && typeof 고른 === 'object') return RWPace.목소리초당(기본, 표, 고른.id, 고른.gender); try { 아이디 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값()) || ''; const sg = document.getElementById('df-voiceGender'); 성별 = sg ? sg.value : ''; } catch (e) {} return RWPace.목소리초당(기본, 표, 아이디, 성별); };
   function applySiteVoice(v) { if (v && (v.engine === 'gemini' || v.engine === 'minimax')) { window.RWVoiceEngine = v.engine; window.RWVoiceModel = typeof v.model === 'string' ? v.model : ''; const cps = Number(v.cps); if (Number.isFinite(cps) && cps >= 3 && cps <= 12) { ONE_LINE_CPS = cps; window.__rwCps = cps; window.__rwCpsBy = (v.mode === '목소리별' && v.cpsBy && typeof v.cpsBy === 'object') ? v.cpsBy : null; try { const f = document.getElementById('studio-frame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'rw-cps', cps }, '*'); } catch (e) {} } } }   /* [2026-11-23] 말 속도 한 곳: 대본 길이·대본 만들기(script.html)도 이 값 */
   async function 최신가격받기() {
     try {
@@ -5758,7 +5758,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     answers.topic = (genPin && genPin.topic) || 대본제목(x);
     if (genPin && genPin.motion && planMode === 'paid') answers.motion = genPin.motion;
     if (genPin && genPin.narrate && answers.form === '롱폼') answers.narrate = true; else delete answers.narrate;   // 낭독형 여부도 입력 화면에서 고른 값을 따른다
-    if (window.__rwGenMin) answers.videoLength = String((window.__rwGenLen || window.__rwGenMin)(x, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed }));
+    if (window.__rwGenMin) answers.videoLength = String((window.__rwGenLen || window.__rwGenMin)(x, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed, voice: { id: answers.voiceId || '', gender: answers.voiceGender || '' } }));   // [2026-11-30] 서버로 가는 목소리(answers)로 길이를 정한다 — 챗봇이 돌려준 값이 화면 선택과 달라도 가격이 어긋나지 않게
     delete answers.videoType; delete answers.tier;
   }
   function pdSrcLabel(d) { return d.src === 'write' ? '직접 씀 (' + d.info.length + '자)' : d.src === 'link' ? '링크의 상품 페이지를 읽어요' : '이름만으로 검색 (정확도가 낮을 수 있어요)'; }
@@ -7202,13 +7202,13 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   /* 서버와 같은 방식으로 본문에서 다시 센다: \r 제거, 빈 줄 3개 이상→2개, 장별 앞뒤 공백 제거, 빈 장 제외, 장 사이 빈 줄 하나 */
   function charsOf(x){if(!x||!x.chapters||!x.chapters.length)return x&&x.chars||0;return x.chapters.map(function(c){return String(c.text||'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim()}).filter(Boolean).join('\n\n').length}
   window.__rwGenChars=charsOf;
-  function cpsNow(){return window.__rwCpsNow?window.__rwCpsNow():(window.__rwCps||6.05)}   /* [2026-11-23] 사이트설정 voice.cps(= 설정 초당글자_gemini). 접수 v3.102 와 같은 값·같은 식(assets/shared/pace.js) */
+  function cpsNow(v){return window.__rwCpsNow?window.__rwCpsNow(v):(window.__rwCps||6.05)}   /* [2026-11-23] 사이트설정 voice.cps(= 설정 초당글자_gemini). 접수 v3.102 와 같은 값·같은 식(assets/shared/pace.js) */
   function minOf(x){return RWPace.영상분(charsOf(x),cpsNow(),1)}
   /* 낭독형은 말속도에 따라 영상 길이가 달라진다 (분 = 글자수/360/말속도). 서버(접수 v3.40)와 같은 식. 말속도를 안 건드렸으면 1.0 */
   function narSpeed(){if(!(window.__rwAI&&window.__rwAI.mode&&window.__rwAI.mode()==='paid'))return 1;var v=window.RWVoice&&RWVoice.value&&RWVoice.value();var s=v&&v.speed>0?v.speed:1;return Math.min(2,Math.max(0.5,Math.round(s*100)/100))}
   /* opt 가 있으면(신청 직전·새로고침 뒤) 화면 상태 대신 신청 값(answers)의 낭독 여부·말속도를 쓴다. 서버로 가는 값과 같아야 가격이 어긋나지 않는다 */
   function useMin(x,opt){
-    if(opt){var sp=opt.paid&&opt.speed>0?Math.min(2,Math.max(0.5,Math.round(opt.speed*100)/100)):1;return RWPace.영상분(charsOf(x),cpsNow(),sp)}
+    if(opt){var sp=opt.paid&&opt.speed>0?Math.min(2,Math.max(0.5,Math.round(opt.speed*100)/100)):1;return RWPace.영상분(charsOf(x),cpsNow(opt.voice),sp)}
     return RWPace.영상분(charsOf(x),cpsNow(),narSpeed())}   /* [2026-11-07] 낭독형만이 아니라 모든 내 대본에 말속도를 반영한다(빠르게 읽으면 영상이 짧아진다). 접수 v3.90 과 같은 식 */
   window.__rwNarSpeed=narSpeed;
   document.addEventListener('input',function(e){if(e.target&&e.target.id==='vp-speed'){if(window.__rwGenScript)render()}});
