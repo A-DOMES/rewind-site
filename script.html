@@ -1239,7 +1239,7 @@ function select(id,scroll){
 /* ---------- 길이·포인트 ---------- */
 function stats(){
   setPace();var n=total(), m=n/PACE, base, now, ok=true;
-  $('len').textContent=n?('약 '+fmtLen(m)+' · '+n.toLocaleString('ko-KR')+'자'+(cfg.kind==='gen'&&Math.abs(genSpeed()-1)>0.001?' · 말 속도 ×'+genSpeed():'')):'아직 비어 있어요';
+  $('len').textContent=n?('약 '+fmtLen(m)+' · '+n.toLocaleString('ko-KR')+'자'+(cfg.kind==='gen'&&Math.abs(genSpeed()-1)>0.001?' · 말 속도 ×'+genSpeed()+' (×1이면 약 '+fmtLen(m*genSpeed())+')':'')):'아직 비어 있어요';
   var hasT=cfg.mode==='review'||cfg.src==='ai';
   var tgtG=(!hasT&&cfg.kind==='gen'&&cfg.sec>0)?cfg.sec/60:0;   /* [2026-11-30] 내 대본도 2단계에서 고른 길이와 견줘 알려만 준다(막지 않음·요금은 대본 기준 그대로) */
   var g=$('gauge');g.style.display=(hasT||tgtG)&&n?'':'none';

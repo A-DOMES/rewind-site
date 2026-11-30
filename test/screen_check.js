@@ -34,6 +34,15 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(!(await p.isVisible('#gauge')) && !/목표/.test(await p.textContent('#verdict')), '대본 작업실(쇼츠, 2단계 길이 없음): 비교 표시 없음(예전과 같음)'); await c.close();
+    // 1-3) [2026-11-30] 말 속도가 1이 아니면 길이 줄에 "(×1이면 약 N초)"를 붙이고, 1이면 아무것도 붙이지 않는다(속도는 부모 화면이 주므로 같은 주소의 바깥 페이지에서 iframe 으로 연다)
+    for (const [속도, 보임] of [[1, false], [1.2, true]]) {
+      ({ c, p, 오류 } = await 열기('terms.html', 1280, 900));
+      await p.evaluate(([v, u]) => { window.__rwNarSpeed = () => v; const f = document.createElement('iframe'); f.id = 'sp'; f.style.cssText = 'width:1200px;height:800px'; f.src = u; document.body.prepend(f); }, [속도, base + 기본 + 'kind=gen&form=' + 쇼츠]);
+      const fr = await (await p.waitForSelector('#sp')).contentFrame(); await fr.waitForSelector('#pasteBox');
+      await fr.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요. 먼저 목을 천천히 돌려 줍니다.'); await fr.click('#pasteGo'); await p.waitForTimeout(800);
+      const t = await fr.textContent('#len');
+      ok(보임 ? /말 속도 ×1\.2 \(×1이면 약 \d+초\)/.test(t) : !/말 속도/.test(t), '대본 작업실(속도 ×' + 속도 + '): 길이 줄 ' + (보임 ? '"(×1이면 약 N초)" 보임' : '속도 안내 없음')); await c.close();
+    }
     // 2) 롱폼: 이름 "대본 제목", 설명 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 롱폼, 1280, 900));
     ok(오류.length === 0 && /대본 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(롱폼): "대본 제목", 설명 없음 ' + 오류.join(' | ')); await c.close();

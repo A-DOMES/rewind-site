@@ -54,7 +54,7 @@ ok(!/payload\.script = \{ title: t\.slice/.test(nw), '한마디: 주제 칸을 �
 ok(/function 한마디중\(\) \{[\s\S]{0,420}return gnSnapLen\(inp\.value\) <= ONE_LINE_MAX;/.test(nw) && !/!inp \|\| window\.__rwGenScript\) return false/.test(nw), '한마디: 내 대본이 있어도 길이만 보고 판정');
 ok(/data-m="skip" aria-pressed="'\+\(mode==='skip'\)\+'"'\+\(ol\?' disabled/.test(nw) && /if\(!g&&olNow&&mode==='skip'\)\{mode='mine'/.test(nw), '한마디: AI 대본 버튼만 막고 시작은 내 대본');
 ok(/window\.__rwOneKeep/.test(nw) && /function genLen\(x,opt\)\{[^\n]*__rwOneKeep\(charsOf\(x\),sp\)[^\n]*Math\.round\(k\/60\*1000\)\/1000/.test(nw), '한마디: 대본이 고른 길이 안이면 길이 그대로 — 고르는 식은 genLen 한 곳');
-ok(/\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(x, \{/.test(nw) && /\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(gx, \{/.test(nw) && /function lenText\(x\)\{var um=genLen\(x\)/.test(nw), '길이 정하기: pinGen·신청 값·길이 글이 모두 genLen');
+ok(/\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(x, \{/.test(nw) && /\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(gx, \{/.test(nw) && /function lenText\(x\)\{return fmtUm\(x\.form,genLen\(x\)\)\}/.test(nw), '길이 정하기: pinGen·신청 값·길이 글이 모두 genLen');
 // 행동 시험: genLen·__rwOneKeep 을 꺼내 가짜 화면으로 돌린다 (10초·49자 → 10초 유지, 20초·150자 → 대본 길이, 긴 대본·롱폼 불변)
 {
   const vm = require('vm'), 키 = nw.match(/window\.__rwOneKeep = function[\s\S]*?\n  \};/)[0], 길 = nw.match(/function genLen\(x,opt\)\{[^\n]*\}/)[0];
