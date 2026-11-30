@@ -25,6 +25,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&sec=30&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요. 먼저 목을 천천히 돌려 줍니다.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(/목표보다 .*짧아요 · 약 \d+자 늘리면 맞아요/.test(await p.textContent('#verdict')) && !(await p.isDisabled('#approve')), '대본 작업실(쇼츠 30초 목표): 내 대본이 짧으면 부족한 글자 수를 알려 주고 막지는 않음');
+    { const 팁 = await p.locator('#shortTip').boundingBox(), 합 = await p.locator('.lp-sum').boundingBox();   // [2026-11-30] 안내 카드 + '영상 예상 길이' 가 붙어 있고(빈칸 작음) 라벨이 바뀜
+      ok(await p.isVisible('#shortTip') && /영상 예상 길이/.test(await p.innerText('#lenLbl')) && 팁 && 합 && 합.y - (팁.y + 팁.height) < 40, '대본 작업실(쇼츠): 안내 카드와 "영상 예상 길이"가 붙어 있음(사이 ' + (합 && 팁 ? Math.round(합.y - 팁.y - 팁.height) : '?') + 'px)'); }
     await c.close(); ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&sec=30&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '안녕하세요. '.repeat(40)); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(/목표보다 .*길어요 · 약 \d+자 줄이면 맞아요/.test(await p.textContent('#verdict')), '대본 작업실(쇼츠 30초 목표): 내 대본이 길면 줄일 글자 수를 알려 줌'); await c.close();

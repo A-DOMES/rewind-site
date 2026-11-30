@@ -463,6 +463,8 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .rm{font-size:.84rem}.hit{font-size:.78rem}
 .add{padding:11px;font-size:.92rem;font-weight:600}
 .tip{font-size:.88rem}
+.tip{display:flex;align-items:center;gap:10px;padding:10px 12px;line-height:1.45}.tip[hidden]{display:none}   /* [2026-11-30] 명함카드: 아이콘 + 글 */
+.lp-scroll.short{flex:0 0 auto;padding-bottom:0}.lp-scroll.short~.lp-sum{border-top:0;padding-top:4px}.lp-scroll.short~.lp-foot{margin-top:auto}   /* 숏폼: 안내 카드와 영상 예상 길이를 붙이고 확정 버튼만 아래에 */
 .lp-sum{padding:14px 16px 8px}
 .lrow{font-size:.95rem;font-weight:600;color:var(--ink);align-items:center}
 .lrow>span{display:flex;align-items:center;gap:8px}
@@ -641,10 +643,10 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
           <div id="list"></div>
           <button class="add" id="add">+ 챕터 추가</button>
           <button class="add intro-btn" id="addIntro">+ 인트로 붙이기</button>
-          <div class="tip" id="shortTip" hidden>숏폼은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.</div>
+          <div class="tip" id="shortTip" hidden><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span id="shortTipTx">숏폼은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.</span></div>
         </div>
         <div class="lp-sum">
-          <div class="lrow"><span id="lenLbl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span>예상 길이</span><b id="len"></b></div>
+          <div class="lrow"><span id="lenLbl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span>영상 예상 길이</span><b id="len"></b></div>
           <div class="gauge" id="gauge"><div class="g-track"><div class="g-band" id="band"></div><div class="g-pin" id="pin"></div></div></div>
           <div class="verdict" id="verdict"></div>
           <div class="pts"><span id="ptsLbl">제작 포인트</span><span><b id="pts"></b> <button class="eye" id="eye" aria-label="포인트 보기/숨기기" title="포인트 보기/숨기기">👁</button></span></div>
@@ -1150,7 +1152,7 @@ function init(o){
   $('tRead').setAttribute('aria-pressed','false');
   hideBanner();
   var short=cfg.type==='short';
-  $('listH').style.display=short?'none':'';$('list').style.display=short?'none':'';$('add').style.display=short?'none':'';$('shortTip').hidden=!short;
+  $('listH').style.display=short?'none':'';$('list').style.display=short?'none':'';$('add').style.display=short?'none':'';$('shortTip').hidden=!short;$('lpscroll').classList.toggle('short',short);
   ['prev','next','bSplit','bMerge'].forEach(function(i){$(i).style.display=short?'none':''});
   $('mobtools').style.display=short&&isM()?'none':'';
   $('mprev').textContent=short?'‹ 맨 위':'‹ 앞 챕터';$('mmenu').style.flex=short?'1':'';
@@ -1793,7 +1795,7 @@ function setupKind(){
   $('pSub1').textContent=mood?'이미 쓴 글이 있어요':'이미 쓴 대본이 있어요';
   $('pSub2').textContent=mood?'여기서 바로 Claude가 영상 편지 글을 써 드려요':'여기서 바로 Claude가 대본을 써 드려요';
   aiRefresh();
-  $('shortTip').textContent=mood?'영상 편지는 한 편으로 이어져요. 문단은 빈 줄로 나눠요.':'숏폼은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.';
+  $('shortTipTx').textContent=mood?'영상 편지는 한 편으로 이어져요. 문단은 빈 줄로 나눠요.':'숏폼은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.';
   $('dz').dataset.path='paste';
   document.querySelectorAll('.paths button').forEach(function(x){x.classList.toggle('on',x.dataset.p==='paste')});
   renderBrief()
