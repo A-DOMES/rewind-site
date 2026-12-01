@@ -98,7 +98,30 @@
   .status-line { width: 2px; flex: 1; background: var(--line); margin: 4px 0; min-height: 28px; }
   .status-step-body { padding-bottom: 22px; }
   .status-step-label { font-weight: 500; color: var(--ink-faint); font-size: 0.96rem; }
-  .status-step-hint { font-size: 0.84rem; color: var(--ink-faint); margin-top: 3px; }
+  /* ---- [2026-12-01] 제작 현황 띠: 6단계(대본 · 장면 그림 · 목소리 · 최종 확인 · 영상 합성 · 완성) + 진행 바 ---- */
+  .sb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 16px; }
+  .sb-head strong { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+  .sb-eta { font-size: 0.86rem; font-weight: 600; color: var(--gold); white-space: nowrap; }
+  .sb-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; }
+  .sb-st { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; min-width: 0; }
+  .sb-dot { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 0.86rem; font-weight: 700; border: 1.5px dashed var(--line); color: var(--ink-faint); background: transparent; }
+  .sb-st.done .sb-dot { background: var(--gold); border: 1.5px solid var(--gold); color: var(--on-gold); }
+  .sb-st.current .sb-dot { border: 2px solid var(--gold); color: var(--gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent); }
+  .sb-st.error .sb-dot { border: 2px solid var(--err); color: var(--err); box-shadow: 0 0 0 4px color-mix(in srgb, var(--err) 18%, transparent); }
+  .sb-name { font-size: 0.82rem; font-weight: 500; color: var(--ink-faint); line-height: 1.3; }
+  .sb-st.done .sb-name { color: var(--ink); }
+  .sb-st.current .sb-name { color: var(--gold); font-weight: 700; }
+  .sb-st.error .sb-name { color: var(--err); font-weight: 700; }
+  .status-step-hint { font-size: 0.74rem; color: var(--ink-faint); line-height: 1.3; min-height: 1em; }
+  .sb-st.current .status-step-hint { color: var(--ink-dim); }
+  .sb-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .sb-bar i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .5s ease; }
+  .sb-bar.run i { width: 40% !important; animation: sb-run 1.6s ease-in-out infinite; }
+  @keyframes sb-run { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+  .sb-note { margin: 12px 0 0; font-size: 0.86rem; line-height: 1.55; color: var(--ink-dim); }
+  .sb-note.err { color: var(--err); }
+  @media (max-width: 520px) { .sb-dot { width: 26px; height: 26px; font-size: 0.78rem; } .sb-name { font-size: 0.74rem; } .status-step-hint { font-size: 0.68rem; } }
+  @media (prefers-reduced-motion: reduce) { .sb-bar.run i { animation: none; width: 100% !important; } .sb-bar i { transition: none; } }
 
   .status-step-row.done .status-dot { border-color: var(--olive); background: var(--olive); }
   .status-step-row.done .status-line { background: var(--olive); }
@@ -188,8 +211,8 @@
   .lv-count { font-size: 0.88rem; font-weight: 600; color: var(--gold); white-space: nowrap; }
   .lv-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 0 0 14px; }
   .lv-bar i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .5s ease; }
-  .lv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .lv-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+  .lv-grid.wide { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .lv-slot { position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--bg-input); border: 1px solid var(--line); font: inherit; color: inherit; }
   .lv-grid.wide .lv-slot { aspect-ratio: 16 / 9; }
   .lv-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -204,8 +227,11 @@
   .lv-new { animation: lv-in .6s ease-out; }
   @keyframes lv-sweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
   @keyframes lv-in { 0% { opacity: 0; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
-  .lv-cap { margin: 12px 0 0; padding: 10px 12px; background: var(--bg-input); border-radius: 10px; font-size: 0.84rem; line-height: 1.55; color: var(--ink-dim); }
-  .lv-cap b { color: var(--gold); font-weight: 600; }
+  .lv-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .lv-sc { font-size: 0.72rem; line-height: 1.35; color: var(--ink-faint); min-height: 2.7em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .lv-st { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 0.74rem; font-weight: 600; color: var(--ink-faint); }
+  .lv-wait.now .lv-st { color: var(--gold); }
+  .lv-wait.idle { border-style: dashed; }
   .lv-foot { margin: 10px 2px 0; font-size: 0.78rem; color: var(--ink-faint); }
   @media (prefers-reduced-motion: reduce) { .lv-wait:before, .lv-new { animation: none; } .lv-bar i { transition: none; } }
   .review-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
@@ -320,22 +346,6 @@
   .agent-input-row textarea { background: var(--bg); border-radius: 22px; padding: 12px 16px; font-size: 0.95rem; }
   .agent-send { width: 44px; height: 44px; }
 
-  /* 넓은 화면: 진행 단계를 가로 막대로, 현재 단계 문구는 크게 */
-  @media (min-width: 720px) {
-    #stepper { display: flex; gap: 8px; position: relative; padding: 28px 28px 104px; }
-    #stepper .status-step-row { flex: 1; display: block; }
-    #stepper .rail-col { display: block; height: 5px; border-radius: 3px; background: var(--line); }
-    #stepper .status-dot, #stepper .status-line { display: none; }
-    #stepper .status-step-row.done .rail-col { background: #8a7a62; }
-    #stepper .status-step-row.current .rail-col { background: var(--amber); }
-    #stepper .status-step-row.error .rail-col { background: var(--err); }
-    #stepper .status-step-body { display: none; }
-    #stepper .status-step-row.current .status-step-body,
-    #stepper .status-step-row.error .status-step-body { display: block; position: absolute; left: 28px; right: 28px; bottom: 26px; padding: 0; }
-    #stepper .status-step-row.current .status-step-label,
-    #stepper .status-step-row.error .status-step-label { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
-    #stepper .status-step-hint { font-size: 0.92rem; margin-top: 4px; }
-  }
 
   /* ===== 로그인 화면 v2: 왼쪽 쇼츠 미리보기(자동 순환) + 오른쪽 로그인 ===== */
   #gate.gate-v2 { position: fixed; inset: 0; z-index: 300; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); padding: 0; margin: 0; background: var(--bg); color: var(--ink); text-align: left; font-size: 1rem; overflow: auto; }
@@ -385,7 +395,6 @@
   :root[data-theme="light"] .rv-save { border: 1px solid #d4d4d8 }
   :root[data-theme="light"] .rv-approve:hover, :root[data-theme="light"] .upgrade-card button:hover { background: #9a2a16 }
   :root[data-theme="light"] .amsg.user .bubble { background: #f4f4f5; border: 1px solid #d4d4d8 }
-  :root[data-theme="light"] #stepper .status-step-row.done .rail-col { background: #b8a488 }
   @media (prefers-color-scheme: light) {
     :root[data-theme="system"] .btn-primary:hover { background: #9a2a16 }
     :root[data-theme="system"] .btn-ghost { border-color: #d4d4d8 }
@@ -394,7 +403,6 @@
     :root[data-theme="system"] .rv-save { border: 1px solid #d4d4d8 }
     :root[data-theme="system"] .rv-approve:hover, :root[data-theme="system"] .upgrade-card button:hover { background: #9a2a16 }
     :root[data-theme="system"] .amsg.user .bubble { background: #f4f4f5; border: 1px solid #d4d4d8 }
-    :root[data-theme="system"] #stepper .status-step-row.done .rail-col { background: #b8a488 }
   }
 
   /* 색 역할 정리 */
@@ -840,50 +848,42 @@
   }
 
 
-  function renderStepper(status, errorLog, paid) {
-    const idx = STEP_ORDER.indexOf(status);
+  // [2026-12-01] 제작 현황 띠: 서버 상태(STEP_ORDER)를 고객이 보는 6단계로 묶어 보여 준다.
+  // 목소리는 장면 단계와 함께 만들어지므로(서버가 따로 알려 주지 않음) 장면 단계 동안은 둘 다 '지금'으로 표시한다.
+  const 띠단계 = [
+    { 이름: '대본', 상태: ['기획', '대본검수대기'] },
+    { 이름: '장면 그림', 상태: ['장면구성대기', '장면구성중'] },
+    { 이름: '목소리', 상태: ['장면구성대기', '장면구성중'] },
+    { 이름: '최종 확인', 상태: ['검수 대기'] },
+    { 이름: '영상 합성', 상태: ['검수완료', '제작 중'] },
+    { 이름: '완성', 상태: ['배포'] },
+  ];
+  function renderStepper(status, errorLog, paid, p) {
+    const idx = Math.max(0, STEP_ORDER.indexOf(status)), 끝 = status === '배포';
     const container = document.getElementById('stepper');
-    const STEP_LABEL_EFFECTIVE = { ...STEP_LABEL };
-    if (!paid) {
-      STEP_LABEL_EFFECTIVE['검수완료'] = '체험 제작을 준비하고 있어요';
-      STEP_LABEL_EFFECTIVE['제작 중'] = '체험 영상을 만들고 있어요';
-    }
-
-    // 연속된 단계가 화면 문구(STEP_LABEL)까지 똑같으면, 한 줄로 합쳐서 보여준다
-    // (예: 장면구성대기/장면구성중 둘 다 "장면과 목소리를 만들고 있어요")
-    const groups = [];
-    STEP_ORDER.forEach((step, i) => {
-      const label = STEP_LABEL_EFFECTIVE[step] || step;
-      const last = groups[groups.length - 1];
-      if (last && last.label === label) {
-        last.steps.push(step);
-      } else {
-        groups.push({ label, steps: [step] });
-      }
+    const 문구 = { ...STEP_LABEL };
+    if (!paid) { 문구['검수완료'] = '체험 제작을 준비하고 있어요'; 문구['제작 중'] = '체험 영상을 만들고 있어요'; }
+    const sp = p && p.sceneProgress && Array.isArray(p.sceneProgress.done) ? p.sceneProgress : null, 총 = sp ? Math.max(Number(sp.total) || 0, ...sp.done.map(x => Number(x.n) || 0)) : 0;
+    let 끝낸 = 0, 분수 = 0;
+    const 칸 = 띠단계.map((d, i) => {
+      const 번호들 = d.상태.map(x => STEP_ORDER.indexOf(x)), 작 = Math.min(...번호들), 큼 = Math.max(...번호들);
+      let cls = 끝 || idx > 큼 ? 'done' : (idx >= 작 && idx <= 큼 ? 'current' : 'wait');
+      if (i === 5 && 끝) cls = 'done';
+      if (errorLog && cls === 'current' && i !== 2) cls = 'error';
+      if (cls === 'done') 끝낸++;
+      let 부 = '';
+      if (cls === 'done') 부 = i === 3 ? '승인함' : i === 5 ? '메일도 보냈어요' : i === 1 && 총 ? `${총} / ${총}` : '완료';
+      else if (cls === 'current' || cls === 'error') 부 = i === 0 ? (status === '대본검수대기' ? '내 승인' : '쓰는 중') : i === 1 ? (총 ? `${sp.done.length} / ${총}` : '만드는 중') : i === 2 ? '함께 만드는 중' : i === 3 ? '내 승인 필요' : '합치는 중';
+      if (i === 1 && cls === 'current' && 총) 분수 = sp.done.length / 총;
+      return `<div class="sb-st status-step-row ${cls}"><div class="sb-dot">${cls === 'done' ? '✓' : (i + 1)}</div><div class="sb-name">${escapeHtml(d.이름)}</div><div class="status-step-hint">${escapeHtml(부)}</div></div>`;
     });
-
-    container.innerHTML = groups.map((group, gi) => {
-      const groupIdxs = group.steps.map(s => STEP_ORDER.indexOf(s));
-      const minIdx = Math.min(...groupIdxs), maxIdx = Math.max(...groupIdxs);
-      let cls = '';
-      if (errorLog && idx >= minIdx && idx <= maxIdx) cls = 'error';
-      else if (idx > maxIdx) cls = 'done';
-      else if (idx >= minIdx && idx <= maxIdx) cls = 'current';
-      const isLast = gi === groups.length - 1;
-      const activeStep = (idx >= minIdx && idx <= maxIdx) ? status : group.steps[group.steps.length - 1];
-      const hint = cls === 'error' ? errorLog : (cls === 'current' || cls === 'done' || cls === 'error') ? STEP_HINT[activeStep] : '';
-      return `
-        <div class="status-step-row ${cls}">
-          <div class="rail-col">
-            <div class="status-dot"></div>
-            ${isLast ? '' : '<div class="status-line"></div>'}
-          </div>
-          <div class="status-step-body">
-            <div class="status-step-label">${escapeHtml(group.label)}</div>
-            ${hint ? `<div class="status-step-hint">${escapeHtml(hint)}</div>` : ''}
-          </div>
-        </div>`;
-    }).join('');
+    const 진행 = Math.min(100, Math.round(((끝낸 > 5 ? 6 : 끝낸) + 분수) / 6 * 100));
+    const 합성 = ['검수완료', '제작 중'].includes(status) && !errorLog;
+    container.innerHTML = `
+      <div class="sb-head"><strong>${escapeHtml(문구[status] || '진행 중')}</strong><span class="sb-eta">${escapeHtml(STEP_HINT[status] || '')}</span></div>
+      <div class="sb-row">${칸.join('')}</div>
+      <div class="sb-bar${합성 ? ' run' : ''}" role="progressbar" aria-label="제작 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${진행}"><i style="width:${진행}%"></i></div>
+      ${errorLog ? `<p class="sb-note err">${escapeHtml(errorLog)}</p>` : ''}`;
   }
 
   // [신규] 기다리는 단계에서는 "창을 닫아도 된다, 이메일로 알려드린다"를 먼저 보여줘서 앉아서 기다리지 않게 한다.
@@ -948,7 +948,7 @@
     document.getElementById('proj-date').textContent = 만든시각글(p) ? ('신청 ' + 만든시각글(p)) : '';
 
     renderVideoCard(p);
-    renderStepper(p.status, (p.errorLog && !String(p.errorLog).startsWith('[안내]')) ? p.errorLog : '', p.paid); // [안내] 메모는 오류로 표시하지 않음
+    renderStepper(p.status, (p.errorLog && !String(p.errorLog).startsWith('[안내]')) ? p.errorLog : '', p.paid, p); // [안내] 메모는 오류로 표시하지 않음
     if (p.원래상태 === '대본실패') { // 평소 '약 5분 이내' 대신, 늦어지고 있다는 안내를 보여준다
       const h = document.querySelector('#stepper .status-step-row.current .status-step-hint');
       if (h) h.textContent = '평소보다 오래 걸리고 있어요. 확인해서 이어서 진행해 드릴게요';
@@ -997,29 +997,32 @@
       const 기준 = document.getElementById('wait-note') || document.getElementById('stepper');
       기준.parentNode.insertBefore(el, 기준.nextSibling);
     }
-    const sp = p.sceneProgress, 오류 = p.errorLog && !String(p.errorLog).startsWith('[안내]');
-    if (오류 || !sp || !Array.isArray(sp.done) || !sp.done.length || !['장면구성대기', '장면구성중'].includes(p.status)) { el.style.display = 'none'; return; }
-    const 서명 = JSON.stringify([sp.total, sp.done.map(x => x.n + x.url)]);
+    const 오류 = p.errorLog && !String(p.errorLog).startsWith('[안내]');
+    const 만드는중 = ['장면구성대기', '장면구성중'].includes(p.status), 합성중 = ['검수완료', '제작 중'].includes(p.status);
+    // 장면 단계: 완성되는 대로 채워지는 sceneProgress · 합성 단계: 이미 끝난 장면(sceneImages)을 그대로 보여 준다(모두 완성)
+    const sp =만드는중 ? p.sceneProgress : (합성중 && Array.isArray(p.sceneImages) && p.sceneImages.length ? { done: p.sceneImages, total: p.sceneImages.length } : null);
+    if (오류 || !sp || !Array.isArray(sp.done) || !sp.done.length) { el.style.display = 'none'; return; }
+    const 서명 = JSON.stringify([p.status, sp.total, sp.done.map(x => x.n + x.url)]);
     el.style.display = 'block';
     if (서명 === 진행본서명) return;
     const 이전 = 진행본번호; 진행본서명 = 서명; 진행본번호 = new Set(sp.done.map(x => x.n));
-    const 완성 = new Map(sp.done.map(x => [x.n, x]));
+    const 완성 = new Map(sp.done.map(x => [Number(x.n), x]));
     const 총 = Math.max(Number(sp.total) || 0, Math.max(...sp.done.map(x => Number(x.n) || 0)));
     const 가로 = (p.form || '쇼츠') === '롱폼';
     const 다음 = (() => { for (let n = 1; n <= 총; n++) if (!완성.has(n)) return n; return 0; })();
+    const 짧게 = t => { t = String(t || '').trim(); return t.length > 22 ? t.slice(0, 22) + '…' : t; };
     const 칸 = [];
     for (let n = 1; n <= 총; n++) {
       const s = 완성.get(n);
-      if (s) 칸.push(`<button type="button" class="lv-slot${이전 && !이전.has(n) ? ' lv-new' : ''}" data-n="${n}" aria-label="${reviewEscapeHtml(`장면 ${n} 크게 보기`)}"><img src="${reviewEscapeHtml(s.url)}" alt="" loading="lazy" onerror="this.remove()"><span class="lv-no">${n}</span><span class="lv-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>`);
-      else 칸.push(`<div class="lv-slot lv-wait${n === 다음 ? ' now' : ' idle'}" aria-label="${reviewEscapeHtml(`장면 ${n} ${n === 다음 ? '만드는 중' : '대기 중'}`)}"><span class="lv-no">${n}</span></div>`);
+      if (s) 칸.push(`<div class="lv-cell"><button type="button" class="lv-slot${이전 && !이전.has(n) ? ' lv-new' : ''}" data-n="${n}" aria-label="${reviewEscapeHtml(`장면 ${n} 크게 보기`)}"><img src="${reviewEscapeHtml(s.url)}" alt="" loading="lazy" onerror="this.remove()"><span class="lv-no">${n}</span><span class="lv-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><div class="lv-sc">${reviewEscapeHtml(짧게(s.text))}</div></div>`);
+      else 칸.push(`<div class="lv-cell"><div class="lv-slot lv-wait${n === 다음 ? ' now' : ' idle'}" aria-label="${reviewEscapeHtml(`장면 ${n} ${n === 다음 ? '그리는 중' : '대기 중'}`)}"><span class="lv-no">${n}</span><span class="lv-st">${n === 다음 ? '그리는 중' : '대기'}</span></div><div class="lv-sc"></div></div>`);
     }
-    const 마지막 = sp.done.reduce((a, b) => (Number(b.n) > Number(a.n) ? b : a));
+    const 힌트 = 만드는중 ? '완성된 그림은 누르면 크게 볼 수 있어요. 다 만들어지면 이 화면에서 확인하고 승인해요.' : '이 장면들이 영상으로 이어 붙여지고 있어요. 그림은 누르면 크게 볼 수 있어요.';
     el.innerHTML = `
-      <div class="lv-head"><strong>장면 그림을 만들고 있어요</strong><span class="lv-count">${총 ? `${sp.done.length} / ${총} 완성` : `${sp.done.length}장 완성`}</span></div>
+      <div class="lv-head"><strong>장면 그림</strong><span class="lv-count">${총 ? `${sp.done.length} / ${총} 완성` : `${sp.done.length}장 완성`}</span></div>
       <div class="lv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${총}" aria-valuenow="${sp.done.length}"><i style="width:${총 ? Math.min(100, Math.round(sp.done.length / 총 * 100)) : 0}%"></i></div>
       <div class="lv-grid${가로 ? ' wide' : ''}">${칸.join('')}</div>
-      ${마지막.text ? `<p class="lv-cap"><b>${reviewEscapeHtml(마지막.n)}번 장면</b> ${reviewEscapeHtml(마지막.text)}</p>` : ''}
-      <p class="lv-foot">완성된 그림은 누르면 크게 볼 수 있어요. 다 만들어지면 이 화면에서 확인하고 승인해요.</p>`;
+      <p class="lv-foot">${힌트}</p>`;
     el.querySelectorAll('button.lv-slot').forEach(b => b.addEventListener('click', () => { const s = 완성.get(Number(b.dataset.n)); if (s) 장면그림크게({ n: s.n, url: s.url, text: s.text }); }));
   }
 
