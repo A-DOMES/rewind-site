@@ -2078,7 +2078,9 @@ async function aiRun(){
   aiRefresh()
 }
 /* 글자 수 한도(공백 포함): 일반 영상(쇼츠·롱폼)의 한 번짜리 요청만. 길이의 10% 여유, 체험은 1,080자까지. 서버가 넘으면 알아서 줄여 줘요 */
-function aiMaxChars(a,minutes,total){if(cfg.kind!=='gen'||total!==1)return 0;var n=Math.round(minutes*PACE*1.1);if(a.mode()!=='paid')n=Math.min(n,1080);return n}
+/* [2026-12-01] AI 쓰기 글자 수 상한 배율: 관리자 설정 AI쓰기_글자상한배율(사이트설정 ai.maxRatio). 못 읽으면 1.03 */
+function aiRatio(){var r=1.03;try{var v=window.parent&&window.parent!==window?Number(window.parent.__rwAiMaxRatio):0;if(v>=1&&v<=1.3)r=v}catch(e){}return r}
+function aiMaxChars(a,minutes,total){if(cfg.kind!=='gen'||total!==1)return 0;var n=Math.round(minutes*PACE*aiRatio());if(a.mode()!=='paid')n=Math.min(n,1080);return n}
 async function aiCall(a,prompt,minutes,idx,total){
   var r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:a.token(),planMode:a.mode(),kind:cfg.kind,prompt:prompt,minutes:(cfg.kind==='gen'&&!narrOn())?Math.min(6,Math.round(minutes*genSpeed()*100)/100):minutes,partIndex:idx,partTotal:total,maxChars:aiMaxChars(a,minutes,total),withMeta:(cfg.kind==='gen'&&total===1&&!narrOn()&&$('aiMeta')&&$('aiMeta').checked)?true:undefined,form:cfg.kind==='gen'?cfg.form:undefined})});
   var d=await r.json().catch(function(){return null});
