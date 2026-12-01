@@ -340,6 +340,14 @@ h4 b{color:var(--amber);margin-left:2px}
 .dz .ex2{margin-top:14px;font-size:.78rem;color:var(--faint)}
 .dz .ex2 button{color:var(--amber);padding:2px 6px;text-decoration:underline}
 .blank .rbar .pill,.blank .lp-sum,.blank .lp-foot .approve{opacity:.4;pointer-events:none}
+.blank.stage .lp-sum{opacity:1;pointer-events:auto}   /* [2026-12-01] 시작 화면에서도 입력 칸의 영상 예상 길이를 바로 보여 준다 */
+.dzback:not([hidden]){display:flex;align-items:center;gap:12px;margin:0 0 14px;text-align:left;flex-wrap:wrap}
+.dzback[hidden],.dzback .held[hidden]{display:none!important}
+.dzback button{border:1px solid var(--line2);border-radius:999px;padding:6px 14px;font-size:.86rem;font-weight:600;color:var(--ink);background:var(--bg);cursor:pointer}
+.dzback button:hover{border-color:var(--amber)}
+.dzback .held{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--faint)}
+.dzback .held button{color:var(--amber);border-color:var(--amber)}
+#bStart[hidden]{display:none}
 .focus .lp,.focus .grab{display:none}
 .focus .rbar{display:none}
 .focus{--lpw:0px!important}
@@ -663,6 +671,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
     <button class="fold" id="fold" aria-label="왼쪽 패널 접기/펴기" title="접기 (Ctrl+\)">‹</button>
     <section class="rp" id="rp">
       <div class="rbar" id="rbar">
+        <button class="pill" id="bStart" hidden title="붙여넣기 · 파일 · AI 쓰기 중 다른 방법으로 다시 시작해요">‹ 시작 방법</button>
         <div class="cur" id="cur"></div>
         <button class="pill dsk" id="prev">‹</button>
         <button class="pill dsk" id="next">›</button>
@@ -676,6 +685,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
         <div class="sheet" id="sheet"></div>
         <div class="empty" id="empty">
           <div class="dz" id="dz" data-path="paste">
+            <div class="dzback" id="dzBack" hidden><button type="button" id="dzPrev">‹ 이전</button><span class="held" id="heldBox" hidden><span>쓰던 대본이 보관돼 있어요 · 새로 시작하면 사라져요</span><button type="button" id="heldBack">쓰던 대본으로 돌아가기</button></span></div>
             <h3 id="dzH">대본을 붙여넣거나 파일을 끌어다 놓으세요</h3>
             <p id="dzP">다른 AI로 쓴 글, 시나리오, 자막 파일도 괜찮아요.<br>대본 형식은 자동으로 맞춰 드려요.</p>
             <p class="guardnote" id="guardNote" hidden>건강식품·화장품·의료·의약품 관련 대본은 치료·예방·효능을 단정하는 표현을 쓸 수 없어요. 확정하기 전에 이 표현이 있는지 확인해요. 영상 내용의 책임은 올리는 분께 있어요.</p><div class="topicbar" id="topicBar" hidden><label for="topicIn">주제 <small id="topicSm"></small></label><input type="text" id="topicIn" maxlength="120" autocomplete="off"></div><div class="scrcard" id="scrCard" hidden></div><div class="paths" role="tablist"><button type="button" data-p="paste" class="on"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><b>붙여넣기 · 파일</b><small id="pSub1">이미 쓴 대본이 있어요</small></button><button type="button" data-p="ai" id="aiTab"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>AI로 쓰기</b><small id="pSub2">여기서 바로 Claude가 대본을 써 드려요</small><em id="aiTabNote" hidden>로그인 후</em></button><button type="button" data-p="other"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><b>다른 AI로 쓰기</b><small>요청문을 복사해 내가 쓰는 AI에 붙여넣어요</small></button></div>
@@ -1128,6 +1138,7 @@ EX.plain=(function(){var p='박 서방은 새벽 일찍 길을 나섰습니다. 
 
 /* ---------- 초기화 ---------- */
 function init(o){
+  held=null;staged=null;stageMemo={raw:null,n:0};   /* [2026-12-01] 다른 종류로 다시 들어오면 보관·대기 글을 비운다 */
   cfg.kind=o.kind==='mood'?'mood':(o.kind==='gen'?'gen':'yadam');
   cfg.form=o.form==='롱폼'?'롱폼':'쇼츠';   /* 일반 영상(gen)의 형태 */
   setPace();
@@ -1235,7 +1246,7 @@ function renderSheet(){
   document.querySelectorAll('#sheet textarea').forEach(fit);
   applyCur();
 }
-function renderAll(){renderRail();renderSheet();stats();$('studio').classList.toggle('blank',cfg.blank);ttlPickRender();ttlAiRefresh()}
+function renderAll(){renderRail();renderSheet();$('studio').classList.toggle('blank',cfg.blank);stats();ttlPickRender();ttlAiRefresh();$('bStart').hidden=cfg.blank||cfg.mode==='review';$('heldBox').hidden=!(held&&cfg.blank);$('dzBack').hidden=!inFrame&&$('heldBox').hidden;$('dzPrev').hidden=!inFrame}
 function select(id,scroll){
   sel=id;
   document.querySelectorAll('.chap').forEach(function(e){e.classList.toggle('on',+e.dataset.id===id)});
@@ -1244,8 +1255,21 @@ function select(id,scroll){
 }
 
 /* ---------- 길이·포인트 ---------- */
+/* [2026-12-01] 시작 화면 입력 칸(붙여넣기·파일·다른 AI·AI가 쓴 글)의 글자 수 — 가져오기와 같은 정리(RWNormalize)를 거친 뒤 센다 */
+var stageMemo={raw:null,n:0}, staged=null, held=null;
+function stageN(){
+  var raw=String($('pasteBox').value||'').trim();
+  if(!raw)return 0;
+  if(stageMemo.raw===raw)return stageMemo.n;
+  var n=0;
+  try{var res=RWNormalize.normalize(raw,{type:cfg.type});
+    if(res&&res.chars){var tx=res.chapters.map(function(c){return String(c.text||'')});
+      n=cfg.kind==='gen'?tx.join('\n\n').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim().length:tx.reduce(function(a,t){return a+chars(t)},0)}}catch(e){n=0}
+  stageMemo={raw:raw,n:n};return n
+}
 function stats(){
-  setPace();var n=total(), m=n/PACE, base, now, ok=true;
+  setPace();var n=cfg.blank?stageN():total(), m=n/PACE, base, now, ok=true;
+  $('studio').classList.toggle('stage',!!(cfg.blank&&n));
   $('len').textContent=n?('약 '+fmtLen(m)+(cfg.kind==='gen'&&Math.abs(genSpeed()-1)>0.001?' · 말 속도 ×'+genSpeed()+' (×1이면 약 '+fmtLen(m*genSpeed())+')':'')):'아직 비어 있어요';
   var hasT=cfg.mode==='review'||cfg.src==='ai';
   var tgtG=(!hasT&&cfg.kind==='gen'&&cfg.sec>0)?cfg.sec/60:0;   /* [2026-11-30] 내 대본도 2단계에서 고른 길이와 견줘 알려만 준다(막지 않음·요금은 대본 기준 그대로) */
@@ -1278,6 +1302,7 @@ function stats(){
     if(!gover&&!gshort&&cfg.form==='롱폼'&&n>GEN_AI_LONG){v.className='verdict';v.textContent='3,600자(약 10분)가 넘어서 신청할 때 "낭독형"으로 만들 수 있어요.'}
     if(gover||gshort){v.className='verdict bad';v.textContent=gover?cfg.form+' 대본은 약 '+Math.round(gmax/(60*cpsNow())*10)/10+'분('+gmax.toLocaleString('ko-KR')+'자)까지예요. '+(n-gmax).toLocaleString('ko-KR')+'자 줄여 주세요.':'대본이 너무 짧아요 ('+GEN_MIN+'자 이상 필요해요).';$('approve').disabled=true}
   }
+  if(cfg.blank)$('approve').disabled=true;   /* 시작 화면에서는 '이 글로 시작'이 먼저 */
   return {n:n,m:m,ok:ok,prod:prod,base:base,hasT:hasT};
 }
 $('eye').onclick=function(){showPts=!showPts;try{localStorage.setItem('ls_pts',showPts?'1':'0')}catch(e){}stats();syncRwBtn();toast(showPts?'포인트를 보여드릴게요':'포인트를 숨겼어요. 승인과 다시 쓰기 전에는 항상 보여드려요')};
@@ -1468,7 +1493,7 @@ function readFile(f){
     if(/\.json$/i.test(f.name)){
       try{var o=JSON.parse(txt);if(o&&o.format==='rewind-script'&&Array.isArray(o.chapters)){snap();ch=o.chapters.map(function(c){return C(c.title||'제목 없음',c.text||'')});if(cfg.type==='short')ch=[C('대본',ch.map(function(c){return c.text}).join('\n\n'))];sel=ch[0].id;if(o.title)title=o.title;$('ttl').value=title;ttlPickClear();cfg.blank=false;imported=true;renderAll();markDirty();showBanner('저장해 둔 대본을 그대로 불러왔어요 · 챕터 '+ch.length+'개',[['되돌리기',doUndo]]);return}}catch(e){}
     }
-    importText(txt,'replace');
+    if(cfg.blank){stagePut(txt);toast('파일을 불러왔어요 · 길이를 확인하고 "이 글로 시작"을 눌러 주세요')}else importText(txt,'replace');
   };
   r.readAsText(f,'utf-8');
 }
@@ -1477,8 +1502,28 @@ function readFile(f){
 $('pane').addEventListener('drop',function(e){if(!cfg.blank&&!(e.dataTransfer&&e.dataTransfer.files.length))return;e.preventDefault();var f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('pickFile').onclick=function(){$('fin').click()};
 $('startTyping').onclick=function(){cfg.blank=false;renderAll();document.querySelector('#ch'+sel+' textarea').focus()};
-$('pasteGo').onclick=function(){var v=$('pasteBox').value;if(!v.trim()){toast('붙여넣을 글이 아직 없어요');return}importText(v,'replace');$('pasteBox').value='';var tp=String((B&&B.topic)||'').replace(/\s+/g,' ').trim();if(tp&&!String(title||'').trim()){title=tp.length>40?tp.slice(0,40).replace(/\s+\S*$/,'')||tp.slice(0,40):tp;$('ttl').value=title;markDirty()}};
-$('pasteBox').addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');if(!t)return;e.preventDefault();importText(t,'replace')});
+$('pasteGo').onclick=function(){var v=$('pasteBox').value;if(!v.trim()){toast('붙여넣을 글이 아직 없어요');return}
+  var heldKeep=held;
+  if(staged&&norm(staged.raw)===norm(v)){var sg=staged;staged=null;held=null;$('pasteBox').value='';aiFitted=!!sg.fitted;aiApply(sg.texts,sg.charged,sg.m);return}
+  staged=null;importText(v,'replace');if(cfg.blank){held=heldKeep;return}held=null;$('pasteBox').value='';var tp=String((B&&B.topic)||'').replace(/\s+/g,' ').trim();if(tp&&!String(title||'').trim()){title=tp.length>40?tp.slice(0,40).replace(/\s+\S*$/,'')||tp.slice(0,40):tp;$('ttl').value=title;markDirty()}};
+/* [2026-12-01] 붙여넣기는 바로 편집 화면으로 넘기지 않고 입력 칸에 두어 영상 예상 길이를 먼저 보여 준다. '이 글로 시작'이 최종 선택 */
+$('pasteBox').addEventListener('input',function(){clearTimeout(stageT);stageT=setTimeout(stats,120)});
+var stageT=0;
+function norm(t){return String(t||'').replace(/\r/g,'').trim()}
+function stagePut(txt){
+  if($('dz').dataset.path==='ai'){$('dz').dataset.path='paste';document.querySelectorAll('.paths button').forEach(function(x){x.classList.toggle('on',x.dataset.p==='paste')})}
+  staged=null;$('pasteBox').value=String(txt||'');stageMemo={raw:null,n:0};stats();try{$('pasteBox').focus()}catch(e){}
+}
+$('dzPrev').onclick=function(){if(staged&&!confirm('방금 쓴 대본이 아직 시작 전이에요. 나가면 사라져요. 나갈까요?'))return;try{window.parent.postMessage({type:'rw-script-back'},'*')}catch(e){}};
+function backToStart(){
+  if(cfg.blank||!ch.length)return;
+  held=snapObj();
+  ch=[C(cfg.type==='short'?'대본':'1장','')];sel=ch[0].id;title='';$('ttl').value='';ttlPickClear();ttlOpts=null;imported=false;cfg.blank=true;staged=null;$('pasteBox').value='';stageMemo={raw:null,n:0};
+  $('dz').dataset.path='paste';document.querySelectorAll('.paths button').forEach(function(x){x.classList.toggle('on',x.dataset.p==='paste')});
+  if(metaAI){metaSet(null);metaAI=false}hideBanner();renderAll();$('pane').scrollTo({top:0})
+}
+$('bStart').onclick=backToStart;
+$('heldBack').onclick=function(){if(!held)return;var h=held;held=null;restore(h);$('ttl').value=title;$('pasteBox').value='';stageMemo={raw:null,n:0};hideBanner();renderAll()};
 var ex2=$('ex2');if(!inFrame){ex2.innerHTML='써 보기: <button data-ex="md">챗봇 마크다운</button><button data-ex="scn">시나리오</button><button data-ex="srt">자막 파일</button><button data-ex="plain">긴 글</button><button data-ex="en">영어</button>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ex]');if(b){if(!cfg.blank){snap();ch=[C(cfg.type==='short'?'대본':'1장','')];sel=ch[0].id;cfg.blank=true;renderAll()}importText(EX[b.dataset.ex],'replace')}var d=e.target.closest('[data-d]');if(d){var p=d.dataset.d.split('-');init({type:p[0],src:p[1],mode:'pre'})}});
 
@@ -1488,7 +1533,7 @@ document.addEventListener('paste',function(e){
   if(t.id==='pasteBox'||t.id==='q'||t.id==='rq'||t.id==='ttl'||t.id==='rwreq')return;
   if(t&&t.closest&&t.closest('#brief'))return;   /* 요청문 칸(주제·말투 등)에 붙여넣은 글은 대본으로 가져오지 않는다 */
   if(cfg.blank&&t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
-  if(cfg.blank){e.preventDefault();importText(txt,'replace');return}
+  if(cfg.blank){e.preventDefault();stagePut(txt);return}
   if(t.tagName==='TEXTAREA'&&txt.length>=600){e.preventDefault();pendingPaste=txt;$('pbnote').textContent='긴 글('+txt.replace(/\s/g,'').length.toLocaleString('ko-KR')+'자)이 붙여넣어졌어요. 형식은 자동으로 맞춰서 넣을게요.';$('pbar').classList.add('show');$('scrim').classList.add('show')}
 });
 $('pbReplace').onclick=function(){var t=pendingPaste;closeAll();importText(t,'replace')};
@@ -1925,6 +1970,14 @@ function aiShow(html,acts){var el=$('aiProg');el.hidden=false;el.innerHTML=html+
 function aiFinish(texts,charged,m){
   var all=texts.join('\n\n').trim();
   if(!all){toast('쓴 글이 없어요');return}
+  if(cfg.blank){   /* [2026-12-01] 시작 화면: 쓴 글을 입력 칸에 올려 영상 예상 길이를 먼저 보여 주고, '이 글로 시작'이 최종 선택 */
+    stagePut(all);staged={raw:all,texts:texts,charged:charged,m:m,fitted:aiFitted};aiFitted=false;$('aiProg').hidden=true;
+    toast('대본을 만들었어요'+(charged?' · '+Math.round(charged*10)/10+'P 사용':'')+' · 길이를 확인하고 "이 글로 시작"을 눌러 주세요');return
+  }
+  aiApply(texts,charged,m)
+}
+function aiApply(texts,charged,m){
+  var all=texts.join('\n\n').trim();
   var prevTitle=String(title||'').trim();   /* AI가 쓰기 전에 사용자가 이미 적어 둔 제목 */
   importText(all,'replace');
   var aiT=String(title||'').trim();
@@ -1941,6 +1994,7 @@ function aiFinish(texts,charged,m){
 }
 async function aiRun(){
   var a=aiCtx();if(!a||aiBusy)return;
+  if(staged&&!confirm('방금 쓴 대본이 아직 시작 전이에요. 새로 쓰면 그 대본은 사라져요. 계속할까요?'))return;
   var M=aiMinutes(),parts=aiParts(M),withIntro=cfg.kind==='yadam'&&$('aiIntro').checked,texts=[],plot='',tail='',charged=0,gotMeta=null;
   var wantMeta=cfg.kind==='gen'&&!narrOn()&&!!$('aiMeta')&&$('aiMeta').checked&&parts.length===1;
   aiBusy=true;aiStop=false;$('aiRun').disabled=true;

@@ -52,6 +52,16 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     // 3) 휴대폰 폭 가로 넘침 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 390, 844)); ok(await 넘침(p), '대본 작업실(휴대폰 폭): 가로 넘침 없음'); await c.close();
     // 4) 신청 화면: 오류 없음 + 휴대폰 폭 넘침 없음
+    // [2026-12-01] 시작 화면: 붙여넣으면 바로 넘어가지 않고 길이를 먼저 보여 줌 · '이 글로 시작'이 최종 선택 · ‹ 시작 방법으로 돌아오기
+    ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&sec=30&form=' + 쇼츠, 1280, 900));
+    await p.fill('#pasteBox', '가나다라마바사 '.repeat(23)); await p.waitForTimeout(500);
+    ok(await p.locator('#studio.blank').count() === 1 && await p.isVisible('#gauge') && /약 \d+초/.test(await p.textContent('#len')) && await p.isDisabled('#approve'), '대본 작업실(시작 화면): 입력하면 편집 화면으로 넘어가지 않고 영상 예상 길이가 바로 보임');
+    await p.click('#pasteGo'); await p.waitForTimeout(600);
+    ok(await p.locator('#studio.blank').count() === 0 && await p.isVisible('#bStart'), '대본 작업실: "이 글로 시작"을 누르면 편집 화면 + "‹ 시작 방법" 보임');
+    await p.click('#bStart'); await p.waitForTimeout(500);
+    ok(await p.locator('#studio.blank').count() === 1 && await p.isVisible('#heldBack'), '대본 작업실: "‹ 시작 방법" → 시작 화면, 쓰던 대본 보관');
+    await p.click('#heldBack'); await p.waitForTimeout(500);
+    ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }

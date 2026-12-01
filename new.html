@@ -7122,6 +7122,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     if(d.type==='rw-studio-focus')document.body.classList.toggle('studio-focus',!!d.on);
     if(d.type==='rw-plan-full')document.body.classList.toggle('plan-full',!!d.on);
     if(d.type==='rw-studio-approve')close();
+    if(d.type==='rw-script-back'){if(ret==='direct')close();else openHub()}   /* [2026-12-01] 시작 화면의 ‹ 이전 = 위쪽 ‹ 이전과 같은 동작 */
     if(d.type==='rw-script-confirm'){
       var kd=d.kind==='mood'?'mood':d.kind==='gen'?'gen':'yadam';var gf=d.form==='롱폼'?'롱폼':'쇼츠';var a=lib();a.unshift({id:d.scriptId,title:d.title,hook:String(d.hook||''),type:'long',kind:kd,form:kd==='gen'?gf:'',occ:d.occ||'',src:'mine',imported:!!d.imported,chapters:d.chapters,meta:(kd==='gen'&&d.meta&&typeof d.meta==='object')?d.meta:undefined,chars:d.chars,minutes:d.minutes,prod:d.prod,narrate:(kd==='gen'&&gf==='롱폼'&&typeof d.narrate==='boolean')?d.narrate:undefined,at:Date.now()});saveLib(a);
       if(kd==='gen'){window.__rwGenScript={id:d.scriptId,title:d.title,hook:String(d.hook||''),form:gf,chars:d.chars,minutes:d.minutes};if(gf==='롱폼'&&typeof d.narrate==='boolean')window.__rwGenScript.mode=d.narrate?'read':'ai'}else if(kd==='mood')window.__rwMoodScript={id:d.scriptId,title:d.title,kind:'mood',minutes:d.minutes,occ:d.occ||''};else window.__rwScript={id:d.scriptId,title:d.title,type:'long',src:'ready',imported:!!d.imported,minutes:d.minutes};
