@@ -181,6 +181,33 @@
   .sg-zoom { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: zoom-out; }
   .sg-zoom img { max-width: 100%; max-height: 78vh; border-radius: 12px; }
   .sg-zoom p { margin: 0; max-width: 520px; text-align: center; font-size: 0.92rem; color: #fff; line-height: 1.6; }
+  /* [2026-12-01] 장면 그림 만드는 중: 완성되는 대로 한 칸씩 채워지는 진행 카드 */
+  .lv-card { display: none; border: 1px solid var(--line); background: var(--bg-raised); border-radius: 20px; padding: 22px 24px; margin-bottom: 20px; }
+  .lv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 10px; }
+  .lv-head strong { font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+  .lv-count { font-size: 0.88rem; font-weight: 600; color: var(--gold); white-space: nowrap; }
+  .lv-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 0 0 14px; }
+  .lv-bar i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .5s ease; }
+  .lv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .lv-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv-slot { position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--bg-input); border: 1px solid var(--line); font: inherit; color: inherit; }
+  .lv-grid.wide .lv-slot { aspect-ratio: 16 / 9; }
+  .lv-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  button.lv-slot { cursor: zoom-in; transition: border-color .15s, transform .15s; }
+  button.lv-slot:hover, button.lv-slot:focus-visible { border-color: var(--gold); transform: translateY(-2px); outline: none; }
+  .lv-no { position: absolute; left: 6px; top: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .lv-ok { position: absolute; right: 6px; bottom: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: var(--on-gold); display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .lv-ok svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .lv-wait:before { content: ""; position: absolute; top: 0; bottom: 0; width: 45%; background: rgba(255,255,255,.07); animation: lv-sweep 1.6s ease-in-out infinite; }
+  .lv-wait.idle:before { display: none; }
+  .lv-wait.now { border-color: var(--gold); }
+  .lv-new { animation: lv-in .6s ease-out; }
+  @keyframes lv-sweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+  @keyframes lv-in { 0% { opacity: 0; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
+  .lv-cap { margin: 12px 0 0; padding: 10px 12px; background: var(--bg-input); border-radius: 10px; font-size: 0.84rem; line-height: 1.55; color: var(--ink-dim); }
+  .lv-cap b { color: var(--gold); font-weight: 600; }
+  .lv-foot { margin: 10px 2px 0; font-size: 0.78rem; color: var(--ink-faint); }
+  @media (prefers-reduced-motion: reduce) { .lv-wait:before, .lv-new { animation: none; } .lv-bar i { transition: none; } }
   .review-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .review-actions button { flex: 1; min-width: 120px; padding: 11px; border-radius: 8px; font-size: 0.86rem; cursor: pointer; font-family: inherit; }
   .rv-approve { background: var(--amber); color: var(--on-amber); border: none; font-weight: 600; }
@@ -927,6 +954,7 @@
       if (h) h.textContent = '평소보다 오래 걸리고 있어요. 확인해서 이어서 진행해 드릴게요';
     }
     renderWaitNote(p);
+    renderSceneLive(p);
     renderReviewCard(p);
     보냄적용(p);
     renderUpgradeCard(p);
@@ -957,6 +985,42 @@
     const esc = e => { if (e.key === 'Escape') 닫기(); };
     z.addEventListener('click', 닫기); document.addEventListener('keydown', esc);
     document.body.appendChild(z);
+  }
+
+  // [2026-12-01] 장면 그림이 만들어지는 동안(장면구성대기·장면구성중) 완성된 그림을 한 칸씩 채워 보여 준다.
+  // 진행 숫자는 셀 수 있는 것(완성 장수/총 장면)만 쓰고, 새로 완성된 칸만 나타나는 움직임을 준다(새로 열었을 땐 움직임 없음).
+  let 진행본서명 = '', 진행본번호 = null;
+  function renderSceneLive(p) {
+    let el = document.getElementById('scene-live');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'scene-live'; el.className = 'lv-card'; el.setAttribute('aria-live', 'off');
+      const 기준 = document.getElementById('wait-note') || document.getElementById('stepper');
+      기준.parentNode.insertBefore(el, 기준.nextSibling);
+    }
+    const sp = p.sceneProgress, 오류 = p.errorLog && !String(p.errorLog).startsWith('[안내]');
+    if (오류 || !sp || !Array.isArray(sp.done) || !sp.done.length || !['장면구성대기', '장면구성중'].includes(p.status)) { el.style.display = 'none'; return; }
+    const 서명 = JSON.stringify([sp.total, sp.done.map(x => x.n + x.url)]);
+    el.style.display = 'block';
+    if (서명 === 진행본서명) return;
+    const 이전 = 진행본번호; 진행본서명 = 서명; 진행본번호 = new Set(sp.done.map(x => x.n));
+    const 완성 = new Map(sp.done.map(x => [x.n, x]));
+    const 총 = Math.max(Number(sp.total) || 0, Math.max(...sp.done.map(x => Number(x.n) || 0)));
+    const 가로 = (p.form || '쇼츠') === '롱폼';
+    const 다음 = (() => { for (let n = 1; n <= 총; n++) if (!완성.has(n)) return n; return 0; })();
+    const 칸 = [];
+    for (let n = 1; n <= 총; n++) {
+      const s = 완성.get(n);
+      if (s) 칸.push(`<button type="button" class="lv-slot${이전 && !이전.has(n) ? ' lv-new' : ''}" data-n="${n}" aria-label="${reviewEscapeHtml(`장면 ${n} 크게 보기`)}"><img src="${reviewEscapeHtml(s.url)}" alt="" loading="lazy" onerror="this.remove()"><span class="lv-no">${n}</span><span class="lv-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>`);
+      else 칸.push(`<div class="lv-slot lv-wait${n === 다음 ? ' now' : ' idle'}" aria-label="${reviewEscapeHtml(`장면 ${n} ${n === 다음 ? '만드는 중' : '대기 중'}`)}"><span class="lv-no">${n}</span></div>`);
+    }
+    const 마지막 = sp.done.reduce((a, b) => (Number(b.n) > Number(a.n) ? b : a));
+    el.innerHTML = `
+      <div class="lv-head"><strong>장면 그림을 만들고 있어요</strong><span class="lv-count">${총 ? `${sp.done.length} / ${총} 완성` : `${sp.done.length}장 완성`}</span></div>
+      <div class="lv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${총}" aria-valuenow="${sp.done.length}"><i style="width:${총 ? Math.min(100, Math.round(sp.done.length / 총 * 100)) : 0}%"></i></div>
+      <div class="lv-grid${가로 ? ' wide' : ''}">${칸.join('')}</div>
+      ${마지막.text ? `<p class="lv-cap"><b>${reviewEscapeHtml(마지막.n)}번 장면</b> ${reviewEscapeHtml(마지막.text)}</p>` : ''}
+      <p class="lv-foot">완성된 그림은 누르면 크게 볼 수 있어요. 다 만들어지면 이 화면에서 확인하고 승인해요.</p>`;
+    el.querySelectorAll('button.lv-slot').forEach(b => b.addEventListener('click', () => { const s = 완성.get(Number(b.dataset.n)); if (s) 장면그림크게({ n: s.n, url: s.url, text: s.text }); }));
   }
 
   function renderReviewCard(p) {
