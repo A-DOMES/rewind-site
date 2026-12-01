@@ -274,7 +274,7 @@ h4 b{color:var(--amber);margin-left:2px}
 /* 접기 */
 [data-rail=thin]{--lpw:60px}
 [data-rail=hide]{--lpw:0px}
-[data-rail=thin] .lp-head,[data-rail=thin] .srch,[data-rail=thin] .trow,[data-rail=thin] h4,[data-rail=thin] .lp-sum,[data-rail=thin] .lp-foot,[data-rail=thin] .rt,[data-rail=thin] .rm,[data-rail=thin] .ra,[data-rail=thin] .mod,[data-rail=thin] .hit,[data-rail=thin] .add,[data-rail=thin] .tip{display:none!important}
+[data-rail=thin] .tool-card,[data-rail=thin] .lp-head,[data-rail=thin] .srch,[data-rail=thin] .trow,[data-rail=thin] h4,[data-rail=thin] .lp-sum,[data-rail=thin] .lp-foot,[data-rail=thin] .rt,[data-rail=thin] .rm,[data-rail=thin] .ra,[data-rail=thin] .mod,[data-rail=thin] .hit,[data-rail=thin] .add,[data-rail=thin] .tip{display:none!important}
 [data-rail=thin] .row{justify-content:center;padding:8px 0}
 [data-rail=thin] .lp-scroll{padding:12px 6px}
 [data-rail=hide] .lp{border:0;overflow:hidden}
@@ -457,7 +457,7 @@ h4 b{color:var(--amber);margin-left:2px}
   .lp.show{transform:none}
   [data-rail]{--lpw:0px}
   .grab,.fold,.dots,.rbar .dsk{display:none!important}
-  [data-rail=thin] .lp-head,[data-rail=thin] .srch,[data-rail=thin] .trow,[data-rail=thin] h4,[data-rail=thin] .lp-sum,[data-rail=thin] .lp-foot,[data-rail=thin] .rt,[data-rail=thin] .rm,[data-rail=thin] .add,[data-rail=thin] .tip{display:revert!important}
+  [data-rail=thin] .tool-card,[data-rail=thin] .lp-head,[data-rail=thin] .srch,[data-rail=thin] .trow,[data-rail=thin] h4,[data-rail=thin] .lp-sum,[data-rail=thin] .lp-foot,[data-rail=thin] .rt,[data-rail=thin] .rm,[data-rail=thin] .add,[data-rail=thin] .tip{display:revert!important}
   [data-rail=thin] .row{justify-content:flex-start;padding:8px 10px}
   .menu{position:static;box-shadow:none;margin:0 12px 6px}
   .mobtools{display:flex;gap:6px;padding:0 12px 6px}
@@ -599,6 +599,19 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .ttl:hover{background:var(--bg);border-color:var(--faint)}
 .ttl:focus{background:var(--bg);border-color:var(--amber)}
 .ttlai-row{margin:8px 0 4px}
+/* [2026-12-01] 왼쪽 패널 명함카드: 제목 카드 · 도구 카드(찾기 + 도구 5개) */
+.lp-head{margin:12px 12px 0;padding:14px 14px 12px;background:var(--raised);border:1px solid var(--line);border-radius:16px}
+.tool-card{margin:12px 12px 0;padding:12px 10px 8px;background:var(--raised);border:1px solid var(--line);border-radius:16px}
+.tool-card .srch{padding:0 2px 8px}
+.tool-card .trow{padding:4px 0 0;gap:6px}
+.tool-card .tbtn{padding:8px 2px 6px;border:1px solid var(--line);background:var(--bg);gap:4px}
+.tool-card .tbtn b{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--input)}
+.tool-card .tbtn b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tool-card .tbtn:hover:not(:disabled){border-color:var(--amber);background:var(--wash)}
+.tool-card .tbtn[aria-pressed=true]{border-color:var(--amber)}
+.tool-card .tbtn[aria-pressed=true] b{background:var(--amber);color:var(--on-amber)}
+.lp-scroll .tip{margin:12px 2px 8px}
+
 .topicbar label{gap:4px 8px;font-size:1rem}
 .topicbar label::before{content:'';flex:none;width:28px;height:28px;border-radius:9px;background:var(--wash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2a23c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E") center/16px no-repeat}
 .topicbar input{border-radius:12px;padding:11px 14px}
@@ -659,6 +672,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
           <input class="ttl" id="ttl" aria-label="대본 제목" placeholder="대본 제목을 입력하세요" value=""><div class="ttlcard" id="ttlCard"><div class="ttlai-row" id="ttlAiRow" hidden><button type="button" class="ttlai" id="ttlAi">AI가 영상 제목 추천</button><span class="ttlai-msg" id="ttlAiMsg" role="status"></span></div><div class="ttlpick" id="ttlPick" hidden></div></div>
           <details class="metabox" id="metaBox" hidden><summary>유튜브 설명·태그 <span class="opt" style="font-weight:400;color:var(--faint)">선택</span></summary><div class="mb-in"><p class="mb-help">영상을 유튜브에 올릴 때 설명란과 태그에 들어가요. 비워 두면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 직접 써도 돼요. 낭독형 영상에는 쓰이지 않아요.</p><label for="metaDesc">설명</label><textarea id="metaDesc" maxlength="300" placeholder="예: 아침에 하면 좋은 스트레칭 3가지를 소개해요."></textarea><div class="mb-cnt" id="metaCnt">0/300</div><label for="metaTags">태그 <span style="font-weight:400">쉼표로 구분 · 최대 12개</span></label><input id="metaTags" placeholder="예: 스트레칭, 아침 루틴, 건강 습관"></div></details><div class="sub"><span class="save" id="save"><i class="dot"></i><span id="saveTxt">자동 저장됨</span></span><span id="subinfo"></span></div>
         </div>
+        <div class="tool-card">
         <div class="srch">
           <div class="sbox">
             <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
@@ -689,6 +703,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
             <button data-f="blank">지우고 새로 붙여넣기</button>
           </div>
           <input type="file" id="fin" accept=".txt,.md,.srt,.vtt,.json,text/plain" hidden>
+        </div>
         </div>
         <div class="mobtools" id="mobtools"><button id="mSplit">여기서 나누기</button><button id="mMerge">위와 합치기</button></div>
         <div class="lp-scroll" id="lpscroll">
@@ -1821,6 +1836,7 @@ function cards(list,k,cur,desc,cls,ico){return '<div class="cgrid '+(cls||'')+'"
 var TONE_D={'정보를 쉽게 전달':'차분하고 또렷하게','친근하게 설명':'옆에서 말해 주듯이','감성적으로':'마음에 남는 이야기처럼','유쾌하게':'가볍고 재미있게','진지하게':'무게 있고 믿음직하게','박진감 있게':'빠르고 긴장감 있게'};
 var MOOD_D={'무서운':'오싹한 긴장감','따뜻한':'마음이 훈훈해지는','반전 있는':'끝에서 뒤집히는','슬픈':'눈시울이 붉어지는','해학·웃음':'웃음이 나는 이야기'};
 var VF_D={'AI 영상형':'장면마다 AI가 영상을 만들어요','낭독형':'책·해설을 읽어 주고 그림이 천천히 바뀌어요'};
+var TONE_I={'정보를 쉽게 전달':'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5"/><path d="M9.5 18h5M10.5 21h3M12 13.5V16"/></svg>','친근하게 설명':'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10h7"/></svg>','감성적으로':'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>','유쾌하게':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 1.8 2.2 2.5 3.5 2.5s2.5-.7 3.5-2.5M9 9.5h.01M15 9.5h.01"/></svg>','진지하게':'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>','박진감 있게':'<svg viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>'},MOOD_I={'무서운':'<svg viewBox="0 0 24 24"><path d="M5 20V10a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><path d="M9.5 10.5h.01M14.5 10.5h.01"/></svg>','따뜻한':'<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3 .5-5 1-8z"/></svg>','반전 있는':'<svg viewBox="0 0 24 24"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>','슬픈':'<svg viewBox="0 0 24 24"><path d="M12 3.5c3.5 4.5 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2-5.5 5.5-10z"/></svg>','해학·웃음':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 13h9a4.5 4.5 0 0 1-9 0zM9 9.2h.01M15 9.2h.01"/></svg>'};
 var VF_I={'AI 영상형':'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>','낭독형':'<svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V18c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v12.5"/></svg>'};
 /* 글자 수 범위: 목표의 85~97%. '이하'만 쓰면 AI가 너무 짧게 써서, 아래·위를 같이 알려 준다 */
 function sentCount(n){if(!(n>0)||n>400)return '';var hi=lenRange(n).hi,lo=lenRange(n).lo,m=Math.max(3,Math.round(lo/20)),M=Math.max(m,Math.round(hi/20));return m===M?String(m):m+'~'+M}   /* [2026-11-30] 쇼츠 분량(400자 이하)만. AI 가 글자 수를 잘못 세서 상한을 넘기는 일이 잦아(30초 200자 상한에 226자) 문장 수(한 문장 평균 20자)로도 알려 준다. 추가 AI 호출 없음 */
@@ -1861,14 +1877,14 @@ function renderBrief(){
     var lg=cfg.form==='롱폼';
     var nr=lg&&B.vf==='낭독형';
     h=(lg?'<div class="f"><label>영상 형태</label>'+cards(['AI 영상형','낭독형'],'vf',nr?'낭독형':'AI 영상형',VF_D,'c2',VF_I)+(nr?'<div class="lennote ai-only"><b>AI로 쓰기는 최대 30분</b>(약 10,800자)까지 쓸 수 있어요. 더 긴 글은 책·해설처럼 직접 쓰거나, 다른 AI로 쓴 글을 붙여넣어 주세요. 낭독 영상은 <b>최대 약 125분</b>까지 만들 수 있어요.</div><div class="lennote other-only">낭독 영상은 <b>최대 약 125분</b>(45,000자)까지 만들 수 있어요. 요청문으로 받은 글이나 직접 쓴 글을 붙여넣어 주세요.</div>':'')+'</div>':'')+'<div class="f"><label for="brTopic">주제 <small>예: 통돌이 세탁기 고르는 법</small></label><input type="text" id="brTopic" data-b="topic" value="'+esc(B.topic)+'" maxlength="120" placeholder="무엇에 대한 영상인가요?"></div>'+
-      '<div class="f"><label>말투 <small>고르지 않으면 AI가 알아서</small></label>'+cards(TONES,'tone',B.tone,TONE_D)+'</div>'+
+      '<div class="f"><label>말투 <small>고르지 않으면 AI가 알아서</small></label>'+cards(TONES,'tone',B.tone,TONE_D,null,TONE_I)+'</div>'+
       '<div class="f"><label>길이</label>'+(lg?stp('min',B.min,'분','약 '+Math.round(B.min*PACE).toLocaleString('ko-KR')+'자'):stp('sec',B.sec,'초','약 '+Math.round(B.sec*PACE/60)+'자'))+'</div>'+(Math.abs(genSpeed()-1)>0.001?'<p class="sc-note" style="margin:4px 0 0">말 속도 ×'+genSpeed()+'에 맞춰 글자 수를 정해요.</p>':'');
     $('briefHead').innerHTML='<span class="bh-o">칸을 채우고(몰라도 돼요) 요청문을 복사해 쓰시는 AI에 보내세요.</span><span class="bh-a">칸을 채우면 그대로 '+cfg.form+' 대본을 써 드려요. 한 줄 주제만 있어도 돼요.'+(nr?' 낭독형은 최대 약 125분(45,000자)까지 만들 수 있어요.':(lg?' 이야기·해설·에세이처럼 듣는 긴 영상은 위에서 "낭독형"을 고르세요.':''))+'</span>';
     $('askSteps').innerHTML='<b>1</b> 요청문을 복사해 AI에 붙여넣어요. 길이와 주제는 이미 들어 있어요.<br><b>2</b> AI가 써 준 글을 <b>붙여넣기·파일</b> 탭의 칸에 붙여넣어요.<br><b>3</b> 읽기 좋게 자동으로 정리해 드려요. 고쳐서 확정하세요.';
     $('copyAsk').textContent=cfg.form+' 대본 요청문 복사';
   }else{
     h='<div class="f"><label for="brTopic">주제 <small>비우면 AI가 골라요</small></label><input type="text" id="brTopic" data-b="topic" value="'+esc(B.topic)+'" maxlength="120" placeholder="예: 효심 깊은 나무꾼과 호랑이"></div>'+
-      '<div class="f"><label>분위기 <small>고르지 않으면 AI가 알아서</small></label>'+cards(MOODS,'mood',B.mood,MOOD_D)+'</div>'+
+      '<div class="f"><label>분위기 <small>고르지 않으면 AI가 알아서</small></label>'+cards(MOODS,'mood',B.mood,MOOD_D,null,MOOD_I)+'</div>'+
       '<div class="g2"><div class="f"><label>길이</label>'+stp('min',B.min,'분','약 '+(B.min*350).toLocaleString('ko-KR')+'자')+'</div>'+
       '<div class="f"><label>인트로 <small>대본+인트로 요청문에만</small></label>'+stp('intro',B.intro,'초','')+'</div></div>';
     $('briefHead').innerHTML='<span class="bh-o">칸을 채우고(몰라도 돼요) 요청문을 복사해 쓰시는 AI에 보내세요.</span><span class="bh-a">칸을 채우면(몰라도 돼요) 그대로 대본을 써 드려요. 비워 두면 AI가 알아서 골라요.</span>';
