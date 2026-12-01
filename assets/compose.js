@@ -1345,9 +1345,9 @@
       [판, 판2].forEach(function (c) { if (c && c.parentNode) c.parentNode.removeChild(c); });
       // 작업장(왼쪽): 앞 단계에서 올린 내 사진·영상을 모아 보여 준다. 누르면 미리보기 배경이 되고, 끌면 순서(= 장면 순서)가 바뀐다. 올리기·지우기는 앞 단계에서 한다
       var 자료 = (Array.isArray(opt.자료) ? opt.자료 : []).filter(function (x) { return !!x; });   // 그림이 없는 드라이브 사진·영상도 한 장면으로 센다(순서가 앞 단계 목록과 같아야 한다)
-      var 작업장 = el('section', 'cz-card cz-wb'); 작업장.setAttribute('aria-label', '내 사진·영상');
+      var 작업장 = el('section', 'cz-card cz-wb'); 작업장.setAttribute('aria-label', '미디어');
       (function () {
-        var 머리 = el('div', 'cz-ch cz-wb-h'); var 제 = el('h3', '', '내 사진·영상'); 머리.appendChild(제); var 수 = el('b', 'cz-now', ''); 제.appendChild(수); 작업장.appendChild(머리);
+        var 머리 = el('div', 'cz-ch cz-wb-h'); var 제 = el('h3', '', '미디어'); 머리.appendChild(제); var 수 = el('b', 'cz-now', ''); 제.appendChild(수); 작업장.appendChild(머리);
         var 격자 = el('div', 'cz-wb-grid'); 격자.setAttribute('role', 'list'); var 안내 = el('p', 'cz-hint cz-wb-note', ''); 작업장.appendChild(격자); 작업장.appendChild(안내);
         var 고른 = -1;
         function 쓰기그림(src) { var u = /^(blob:|https:\/\/|data:image\/)/.test(String(src || '')) ? String(src).replace(/["\\\n]/g, encodeURIComponent) : ''; if (!u) { bg.style.background = ''; ctr.style.background = '#222'; bg.setAttribute('data-ph', '사진 없음'); bgb.style.background = ''; return; } bg.removeAttribute('data-ph'); bg.style.background = '#222 center / cover no-repeat url("' + u + '")'; ctr.style.background = '#222 center / cover no-repeat url("' + u + '")';  bgb.style.background = bg.style.background; }
@@ -1355,6 +1355,17 @@
           격자.textContent = '';
           수.textContent = 자료.length ? '지금: ' + 자료.length + '개' : '';
           안내.textContent = 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '앞 단계에서 올린 사진이 여기에 모여요. 올리지 않으면 AI가 장면 그림을 만들어요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');
+          var AI장면수 = 자료.length ? 0 : (function () { var 길 = Number(T.길이초) > 0 ? Number(T.길이초) : (영상종류 === '쇼츠' ? 30 : 1800), 긴것 = 길 > 180; return Math.max(1, Number(T.사진수) || Number(T.장면수) || (긴것 ? Math.min(24, Math.max(3, Math.round(길 / 300))) : Math.min(12, Math.max(3, Math.round(길 / 5))))); })();   /* 타임라인과 같은 장면 수 식 */   // [12-01] 올린 사진이 없으면 AI 가 만들 장면 자리를 보여 준다(누르면 편집 화면이 그 장면으로)
+          if (AI장면수) {
+            수.textContent = '지금: AI 장면 ' + AI장면수 + '개'; 안내.textContent = '장면을 누르면 편집 화면에서 볼 수 있어요 · 그림은 영상을 만들 때 AI가 그려요';
+            for (var a = 1; a <= AI장면수; a++) (function (n) {
+              var t = el('div', 'cz-wb-t cz-wb-ai'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.n = String(n); t.title = n + '번 장면 (AI 그림)'; t.setAttribute('aria-pressed', String(n === 편집장));
+              var im = el('span', 'cz-wb-img cz-wb-ph', 'AI'); t.appendChild(im); t.appendChild(el('i', 'cz-wb-n', String(n)));
+              var 고르기 = function () { 편집고르기(n); [].forEach.call(격자.children, function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.n) === n)); }); };
+              t.addEventListener('click', 고르기); t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); 고르기(); } });
+              격자.appendChild(t);
+            })(a);
+          }
           자료.forEach(function (it, i) {
             var t = el('div', 'cz-wb-t'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.i = String(i); t.title = (it.이름 || '') + (it.영상 ? ' (영상)' : '');
             var im = el('span', 'cz-wb-img'); if (it.src) im.style.backgroundImage = 'url("' + String(it.src).replace(/["\\\n]/g, encodeURIComponent) + '")'; else { im.classList.add('cz-wb-ph'); im.textContent = it.영상 ? '영상' : (it.이름 || '사진'); } t.appendChild(im);

@@ -775,3 +775,7 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 
 /* 좁은 화면: 눈금 끝 글자와 바로 앞 글자가 겹치지 않게 앞 글자를 숨긴다 */
 @media (max-width: 520px) { .cz-ruler .cz-lane .cz-tick-pre span { display: none; } }
+
+/* AI 장면 자리(올린 사진이 없을 때): 끌 수 없고 누르면 장면 선택 */
+.cz-wb-ai { cursor: pointer; touch-action: auto; }
+.cz-wb-ai .cz-wb-ph { display: grid; place-items: center; font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: var(--ink-faint); background: linear-gradient(135deg, #17171c, #101014); }
