@@ -785,3 +785,24 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 /* AI 장면 자리(올린 사진이 없을 때): 끌 수 없고 누르면 장면 선택 */
 .cz-wb-ai { cursor: pointer; touch-action: auto; }
 .cz-wb-ai .cz-wb-ph { display: grid; place-items: center; font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: var(--ink-faint); background: linear-gradient(135deg, #17171c, #101014); }
+
+/* 트랙 머리: 잠금 */
+.cz-trk-n.cz-trk-n-l { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 3px 0 6px; }
+.cz-trk-lock { flex: 0 0 auto; display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--ink-dim); cursor: pointer; opacity: .55; }
+.cz-trk-lock:hover, .cz-trk-lock:focus-visible { opacity: 1; border-color: var(--rz-ac); color: #fff; outline: none; }
+.cz-trk-lock[aria-pressed="true"] { opacity: 1; color: var(--gold); border-color: var(--gold); }
+.cz-trk.cz-locked .cz-lane { opacity: .55; }
+.cz-trk.cz-locked .cz-t-edge { display: none; }
+/* 영상 조각 가장자리 손잡이: 끌어서 쓸 구간 시작·끝 */
+.cz-t-edge { position: absolute; top: 0; bottom: 0; width: min(8px, 30%); cursor: ew-resize; touch-action: none; z-index: 2; }
+.cz-t-edge[data-k="시작"] { left: 0; } .cz-t-edge[data-k="끝"] { right: 0; }
+.cz-t-edge:hover, .cz-t-edge:active { background: var(--gold); opacity: .8; }
+.cz-tl.cz-knife-on .cz-t-edge { pointer-events: none; }
+/* 좁은 화면: 타임라인 머리 줄이 글자 단위로 깨지지 않게 도구 줄을 아래로 접는다 */
+.cz-tbtn-t { white-space: nowrap; }
+.cz-tl .cz-tl-h > b { white-space: nowrap; }
+@media (max-width: 900px) {
+  .cz-tl .cz-tl-h { flex-wrap: wrap; gap: 4px 8px; }
+  .cz-tl .cz-tl-edit { margin-left: 0; flex-wrap: wrap; order: 4; width: 100%; }
+}
+@media (pointer: coarse) { .cz-t-edge { width: min(14px, 30%); } }

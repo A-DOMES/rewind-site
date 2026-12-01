@@ -46,6 +46,25 @@ const srv = http.createServer((q, r) => {
     카드 = await p.evaluate(() => window.cards.map(c => [c.영상, c.시작, c.끝]));
     ok(카드.length === 2 && 카드[0][2] === 10, '칼: 되돌리기로 한 장면으로 돌아옴');
     await p.keyboard.press('Escape'); ok(await 선택.getAttribute('aria-pressed') === 'true' && await p.locator('.cz-tl-edit').count() === 1, '칼: Esc = 선택으로(창은 안 닫힘)');
+    {   // 4단계: 영상 조각 가장자리 끌기 · 트랙 잠금
+      const 읽 = () => p.evaluate(() => window.cards.map(c => [c.영상, c.시작, c.끝]));
+      const 끌기 = async (쪽, 비) => { const 손 = await p.locator('.cz-t-clip').first().locator('.cz-t-edge[data-k="' + 쪽 + '"]').boundingBox(), 칸 = await p.locator('.cz-t-clip').first().boundingBox(); const x = 손.x + 손.width / 2, y = 손.y + 손.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 칸.width * 비 / 2, y, { steps: 3 }); await p.mouse.move(x + 칸.width * 비, y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(250); };
+      ok(await p.locator('.cz-t-clip').first().locator('.cz-t-edge').count() === 2 && await p.locator('.cz-t-clip').nth(1).locator('.cz-t-edge').count() === 0, '조각 끌기: 영상 장면에만 시작·끝 손잡이(사진 장면엔 없음)');
+      await 끌기('끝', -1 / 3); let 카드 = await 읽();
+      ok(Math.abs(카드[0][2] - 5) <= 0.3 && 카드[0][1] === 0, '조각 끌기: 끝 손잡이를 왼쪽으로 1/3 끌면 쓸 구간 끝이 10→약 5초 ' + JSON.stringify(카드[0]));
+      await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200); 카드 = await 읽();
+      ok(카드[0][1] === 0 && 카드[0][2] === 10, '조각 끌기: 되돌리기로 0–10 으로 돌아옴');
+      await 끌기('시작', 0.2); 카드 = await 읽();
+      ok(Math.abs(카드[0][1] - 3) <= 0.3 && 카드[0][2] === 10, '조각 끌기: 시작 손잡이를 오른쪽으로 끌면 시작이 약 3초 ' + JSON.stringify(카드[0]));
+      await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200);
+      const 잠금 = p.locator('.cz-trk-n', { hasText: '영상' }).locator('.cz-trk-lock'); await 잠금.click();
+      ok(await 잠금.getAttribute('aria-pressed') === 'true' && await p.locator('.cz-t-clip').first().locator('.cz-t-edge').first().isHidden(), '잠금: 영상 트랙을 잠그면 손잡이가 사라짐');
+      ok(await p.locator('.cz-insp-num').first().isDisabled(), '잠금: 잠긴 영상 트랙은 속성의 쓸 구간 칸도 못 바꿈');
+      await p.keyboard.press('s'); await p.waitForTimeout(150); ok((await 읽()).length === 2, '잠금: 잠긴 영상 트랙은 S(나누기)가 막힘');
+      await p.locator('.cz-tl-edit [data-m="칼"]').click(); const 상2 = await p.locator('.cz-t-clip').first().boundingBox(); await p.mouse.click(상2.x + 상2.width * 0.5, 상2.y + 상2.height / 2); await p.waitForTimeout(150);
+      ok((await 읽()).length === 2, '잠금: 잠긴 영상 트랙은 칼도 막힘'); await p.keyboard.press('Escape');
+      await 잠금.click(); ok(await 잠금.getAttribute('aria-pressed') === 'false', '잠금: 다시 누르면 풀림');
+    }
     if (!영상있음) console.log('· ffmpeg 가 없어 영상 시험(I/O·넣기)은 건너뜀');
     else {
       await p.locator('.cz-t-clip').first().click();
