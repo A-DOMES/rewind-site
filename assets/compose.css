@@ -795,7 +795,7 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-trk.cz-locked .cz-t-edge { display: none; }
 /* 영상 조각 가장자리 손잡이: 끌어서 쓸 구간 시작·끝 */
 .cz-t-edge { position: absolute; top: 0; bottom: 0; width: min(8px, 30%); cursor: ew-resize; touch-action: none; z-index: 2; }
-.cz-t-edge[data-k="시작"] { left: 0; } .cz-t-edge[data-k="끝"] { right: 0; }
+.cz-t-edge[data-k="시작"] { left: 0; } .cz-t-edge[data-k="끝"], .cz-t-edge[data-k="제목끝"] { right: 0; }
 .cz-t-edge:hover, .cz-t-edge:active { background: var(--gold); opacity: .8; }
 .cz-tl.cz-knife-on .cz-t-edge { pointer-events: none; }
 /* 좁은 화면: 타임라인 머리 줄이 글자 단위로 깨지지 않게 도구 줄을 아래로 접는다 */
@@ -806,3 +806,9 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
   .cz-tl .cz-tl-edit { margin-left: 0; flex-wrap: wrap; order: 4; width: 100%; }
 }
 @media (pointer: coarse) { .cz-t-edge { width: min(14px, 30%); } }
+
+.cz-trk-mute[aria-pressed="true"] { color: #e5483d; border-color: #e5483d; }
+.cz-trk.cz-muted .cz-lane { opacity: .45; }
+.cz-trk { grid-template-columns: 96px minmax(0, 1fr); }
+@media (max-width: 900px) { .cz-trk { grid-template-columns: 78px minmax(0, 1fr); } .cz-trk-lock { width: 15px; height: 15px; } .cz-trk-n.cz-trk-n-l { padding: 0 2px 0 4px; } }
+.cz-t-title .cz-t-del { right: 16px; }   /* 오른쪽 끝은 길이 손잡이 자리 */

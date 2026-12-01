@@ -16,7 +16,7 @@ RWCompose.open({ 종류: '쇼츠', 자료: window.cards.map(복), 자료읽기: 
   구간바꿈: (i, s, e) => { const c = window.cards[i]; if (c && c.영상) { c.시작 = s; c.끝 = e; } },
   자료떼기: i => window.cards.length <= 1 ? null : window.cards.splice(i, 1)[0], 자료붙이기: (c, i) => { window.cards.splice(i, 0, c); },
   자료복사: i => window.cards[i] ? 복(window.cards[i]) : null, 자료복제: (원, j) => { const 틀 = typeof 원 === 'number' ? window.cards[원] : 원; if (!틀) return { 오류: '없음' }; const n = 복(틀); window.cards.splice(j, 0, n); return { 카드: n }; },
-  타임라인: { 길이초: 30, 사진: window.cards.map(c => c.src), 사진수: 2, 소리: '' }, 화면목록: [{ 값: '제목고정형' }], 화면구성: '제목고정형', 문구: '제목', 샘플: '샘플 문장', 대본: '', onDone() {} });
+  타임라인: { 길이초: 30, 사진: window.cards.map(c => c.src), 사진수: 2, 소리: '', 효과음: { auto: true, lead: 0.15, max: 6, vol: 0.6, list: [{ id: 'sfx:w1', kind: 'whoosh', name: 'w' }] } }, 화면목록: [{ 값: '제목고정형' }, { 값: '전체화면형' }], 화면구성: '전체화면형', 문구시간: 'all', 문구: '제목', 샘플: '샘플 문장', 대본: '', onDone() {} });
 </script>`;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/__h') { r.writeHead(200, { 'content-type': 'text/html' }); r.end(쪽); return; }
@@ -64,6 +64,25 @@ const srv = http.createServer((q, r) => {
       await p.locator('.cz-tl-edit [data-m="칼"]').click(); const 상2 = await p.locator('.cz-t-clip').first().boundingBox(); await p.mouse.click(상2.x + 상2.width * 0.5, 상2.y + 상2.height / 2); await p.waitForTimeout(150);
       ok((await 읽()).length === 2, '잠금: 잠긴 영상 트랙은 칼도 막힘'); await p.keyboard.press('Escape');
       await 잠금.click(); ok(await 잠금.getAttribute('aria-pressed') === 'false', '잠금: 다시 누르면 풀림');
+    }
+    {   // 4단계 2차: 트랙 끔(실제 설정과 연결) · 제목 길이 끌기
+      const 끔 = t => p.locator('.cz-trk-n', { hasText: t }).locator('.cz-trk-mute'), 눌림 = async t => await 끔(t).getAttribute('aria-pressed');
+      ok(await 끔('제목').count() === 1 && await 끔('자막').count() === 1 && await 끔('효과음').count() === 1 && await 끔('영상').count() === 0, '끔: 제목·자막·효과음 줄에만 끔 단추');
+      const 줄상자 = async () => ({ 줄: await p.locator('.cz-trk', { hasText: '제목' }).first().locator('.cz-lane').boundingBox(), 조각: await p.locator('.cz-t-title').boundingBox() });
+      let 상 = await 줄상자(); ok(Math.abs(상.조각.width / 상.줄.width - 1) < 0.03, '제목: 처음엔 영상 내내(전체 폭)');
+      const 손 = await p.locator('.cz-t-title .cz-t-edge').boundingBox(); await p.mouse.move(손.x + 손.width / 2, 손.y + 손.height / 2); await p.mouse.down(); await p.mouse.move(손.x - 상.줄.width / 3, 손.y + 손.height / 2, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(250);
+      상 = await 줄상자(); ok(Math.abs(상.조각.width / 상.줄.width - 2 / 3) < 0.05, '제목: 오른쪽 끝을 1/3 끌면 처음 약 20초만 보임');
+      await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200); 상 = await 줄상자(); ok(Math.abs(상.조각.width / 상.줄.width - 1) < 0.03, '제목: 되돌리기로 영상 내내');
+      { const 손2 = await p.locator('.cz-t-title .cz-t-edge').boundingBox(); await p.mouse.click(손2.x + 손2.width / 2, 손2.y + 손2.height / 2); await p.waitForTimeout(150); const 상2 = await 줄상자(); ok(Math.abs(상2.조각.width / 상2.줄.width - 1) < 0.03, '제목: 손잡이를 끌지 않고 누르기만 하면 값이 바뀌지 않음'); }
+      await 끔('제목').click(); await p.waitForTimeout(150);
+      ok(await 눌림('제목') === 'true' && await p.locator('.cz-t-title').count() === 0, '끔: 제목 끔 = 제목 숨기기(조각이 사라짐)');
+      await 끔('제목').click(); await p.waitForTimeout(150); ok(await 눌림('제목') === 'false' && await p.locator('.cz-t-title').count() === 1, '끔: 다시 누르면 제목이 돌아옴');
+      await 끔('자막').click(); await p.waitForTimeout(150); ok(await 눌림('자막') === 'true' && /자막 끔/.test(await p.locator('.cz-trk', { hasText: '자막' }).first().innerText()), '끔: 자막 끔 = 자막 끄기');
+      await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200); ok(await 눌림('자막') === 'false', '끔: 되돌리기로 자막이 켜짐');
+      await 끔('효과음').click(); await p.waitForTimeout(150); ok(await 눌림('효과음') === 'true' && await p.locator('.cz-sfx-off').count() >= 1, '끔: 효과음 끔 = 자동 전환음 전부 끔');
+      await 끔('효과음').click(); await p.waitForTimeout(150); ok(await 눌림('효과음') === 'false' && await p.locator('.cz-sfx-off').count() === 0, '끔: 다시 누르면 전환음이 켜짐');
+      const 제잠 = p.locator('.cz-trk-n', { hasText: '제목' }).locator('.cz-trk-lock:not(.cz-trk-mute)'); await 제잠.click(); await 끔('제목').click(); await p.waitForTimeout(120);
+      ok(await 눌림('제목') === 'false', '잠금: 잠긴 제목 줄은 끔도 막힘'); await 제잠.click();
     }
     if (!영상있음) console.log('· ffmpeg 가 없어 영상 시험(I/O·넣기)은 건너뜀');
     else {

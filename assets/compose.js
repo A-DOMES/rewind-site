@@ -355,7 +355,7 @@
     if (저장.독 > 0) dlg.style.setProperty('--dock-h', Math.max(130, Math.min(저장.독, Math.round(window.innerHeight * 0.4))) + 'px');
     컨트롤놓기();
 
-    function 제목숨기기() { if (잠김('제목')) { 잠긴알림('제목'); return; } 문구시간 = 'hide'; 갱신(); 타임라인그리기(); }   // 타임라인 제목 조각 ✕·Delete = 제목 설정의 '숨기기'
+    function 제목숨기기() { if (잠김('제목')) { 잠긴알림('제목'); return; } if (문구시간 !== 'hide') 제목끄기전 = 문구시간; 문구시간 = 'hide'; 갱신(); 타임라인그리기(); }   // 타임라인 제목 조각 ✕·Delete = 제목 설정의 '숨기기'
     function 그리기미리보기() {
       var 화면 = 보일화면();
       var m = 합치기(선택, 종류), v = m.값;
@@ -600,11 +600,32 @@
     function 눈금간격(초) { var 후보 = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200]; for (var i = 0; i < 후보.length; i++) if (초 / 후보[i] <= 10) return 후보[i]; return 7200; }
     var 잠금 = {}, 잠금아이콘 = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1" fill="currentColor"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';   // 트랙 잠금: 그 트랙의 편집(자르기·끌기·지우기·넣기)만 막는다. 화면·결과에는 영향이 없다
     function 잠김(t) { return !!잠금[t]; }
+    var 효과끄기전 = null;   // 효과음 트랙을 끄기 직전의 값(개별로 꺼 둔 전환을 켤 때 그대로 살리려고)
+    var 끔아이콘 = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><circle cx="6" cy="6" r="4.3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 9L9 3" stroke="currentColor" stroke-width="1.3"/></svg>', 제목끄기전 = 'all';   // 트랙 끔: 실제 결과가 바뀌는 설정(제목 숨기기 · 자막 끄기 · 자동 효과음 끄기)과 같은 값을 바꾼다
+    function 효과전환수() { var S = 효과음설정(); return Math.min(Math.max(0, (클립목록.length || 1) - 1), S.최대); }
+    function 끔가능(t) { return 영상종류 === '쇼츠' && ((t === '제목' && 문구시간쓰기 && 종류 !== '상품쇼츠' && !가로) || t === '자막' || (t === '효과음' && 효과음설정().켜짐 && 효과전환수() >= 1)); }
+    function 끔상태(t) { if (t === '제목') return 문구시간 === 'hide'; if (t === '자막') return !!v0().자막끄기; var n = 효과전환수(); if (n < 1) return false; for (var e = 1; e <= n; e++) if (!효과음값(e).끔) return false; return true; }
+    function 트랙끔(t, 끔) {
+      if (잠김(t)) { 잠긴알림(t); return; } var 다시함, 되돌림;
+      if (t === '제목') {
+        var 전시간 = 문구시간; if (끔 && 문구시간 !== 'hide') 제목끄기전 = 문구시간; var 후시간 = 끔 ? 'hide' : 제목끄기전;
+        다시함 = function () { 문구시간 = 후시간; 갱신(); 타임라인그리기(); }; 되돌림 = function () { 문구시간 = 전시간; 갱신(); 타임라인그리기(); };
+      } else if (t === '자막') {
+        var 전값 = 선택.자막끄기, 새로고침 = function () { 갱신(); 타임라인그리기(); 속성키 = ''; 편집고르기(편집장); };
+        다시함 = function () { if (끔) 선택.자막끄기 = true; else delete 선택.자막끄기; 새로고침(); }; 되돌림 = function () { if (전값) 선택.자막끄기 = 전값; else delete 선택.자막끄기; 새로고침(); };
+      } else {
+        var 옛 = 선택.효과음 ? JSON.parse(JSON.stringify(선택.효과음)) : undefined, 복귀 = 끔 ? null : 효과끄기전, 적용 = function (v) { if (v && Object.keys(v).length) 선택.효과음 = v; else delete 선택.효과음; 속성키 = ''; 타임라인그리기(); };
+        다시함 = function () { if (!끔 && 복귀) { 적용(JSON.parse(JSON.stringify(복귀.v || {}))); return; } if (끔) 효과끄기전 = { v: 옛 }; var 새 = JSON.parse(JSON.stringify(옛 || {})), n = 효과전환수(); for (var e = 1; e <= n; e++) { var 설 = Object.assign({}, 새[e] || {}); if (끔) 설.끔 = true; else delete 설.끔; if (Object.keys(설).length) 새[e] = 설; else delete 새[e]; } 적용(새); }; 되돌림 = function () { 적용(옛 ? JSON.parse(JSON.stringify(옛)) : undefined); };
+      }
+      다시함(); 기록하기({ 이름: t + (끔 ? ' 끔' : ' 켬'), undo: 되돌림, redo: 다시함 }); 알리기(t + (끔 ? ' 트랙을 껐어요 · 결과에서도 빠져요' : ' 트랙을 켰어요'));
+    }
+    function 가장원복() { var g = 끌가장; 끌가장 = null; if (!g) return; if (g.종류 !== '제목') opt.구간바꿈(g.i, g.s0, g.e0); }   // 제목은 놓을 때 정하므로 되돌릴 값이 없다(막대는 다시 그려진다)   // 끌던 가장자리를 원래 값으로
     function 잠긴알림(t) { 알리기(t + ' 트랙이 잠겨 있어요 · 줄 왼쪽 자물쇠로 풀어요'); return true; }
     function 잠글수있음(t) { return (t === '영상' && 편집가능()) || (영상종류 === '쇼츠' && (t === '제목' || t === '효과음' || (t === '자막' && 대본켜짐()))); }
     function 트랙줄(이름, 칸) { var 줄 = el('div', 'cz-trk'), 이름칸 = el('span', 'cz-trk-n', 이름); 줄.appendChild(이름칸);
       if (잠글수있음(이름)) { 이름칸.classList.add('cz-trk-n-l'); var 잠 = el('button', 'cz-trk-lock'); 잠.type = 'button'; 잠.innerHTML = 잠금아이콘; 잠.title = 이름 + ' 트랙 잠금 · 잠그면 이 줄은 고칠 수 없어요'; 잠.setAttribute('aria-label', 이름 + ' 트랙 잠금'); 잠.setAttribute('aria-pressed', String(잠김(이름))); 줄.classList.toggle('cz-locked', 잠김(이름));
-        잠.addEventListener('click', function () { 잠금[이름] = !잠금[이름]; 잠.setAttribute('aria-pressed', String(잠김(이름))); 줄.classList.toggle('cz-locked', 잠김(이름)); 알리기(이름 + ' 트랙을 ' + (잠김(이름) ? '잠갔어요' : '풀었어요')); if (이름 === '영상') { 속성키 = ''; 편집고르기(편집장); } }); 이름칸.appendChild(잠); }
+        잠.addEventListener('click', function () { 잠금[이름] = !잠금[이름]; 잠.setAttribute('aria-pressed', String(잠김(이름))); 줄.classList.toggle('cz-locked', 잠김(이름)); 알리기(이름 + ' 트랙을 ' + (잠김(이름) ? '잠갔어요' : '풀었어요')); if (이름 === '영상' || 이름 === '효과음') { 속성키 = ''; 편집고르기(편집장); } else if (이름 === '제목') 눌림갱신(); }); 이름칸.appendChild(잠); }
+      if (끔가능(이름)) { 이름칸.classList.add('cz-trk-n-l'); var 끔단추 = el('button', 'cz-trk-lock cz-trk-mute'); 끔단추.type = 'button'; 끔단추.innerHTML = 끔아이콘; var 켜짐끔 = 끔상태(이름); 끔단추.title = 이름 + ' 끔 · 끄면 결과에서도 빠져요'; 끔단추.setAttribute('aria-label', 이름 + ' 끔'); 끔단추.setAttribute('aria-pressed', String(켜짐끔)); 줄.classList.toggle('cz-muted', 켜짐끔); 끔단추.addEventListener('click', function () { 트랙끔(이름, !끔상태(이름)); }); 이름칸.appendChild(끔단추); }
       var 레인 = el('div', 'cz-lane'); 줄.appendChild(레인); tl.appendChild(줄); return 레인; }
     function 조각(레인, 시작, 끝, 길이, 글, 클래스, 배경) { var p = el('i', 'cz-seg' + (클래스 ? ' ' + 클래스 : '')); p.style.left = (시작 / 길이 * 100) + '%'; p.style.width = Math.max(0.3, (끝 - 시작) / 길이 * 100) + '%'; if (글) p.appendChild(el('span', '', 글)); if (배경) p.style.backgroundImage = 'url("' + 배경 + '")'; 레인.appendChild(p); return p; }
     function 분초(초) { var m = Math.floor(초 / 60), r = 초 - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
@@ -760,7 +781,7 @@
         if (자료.재생주소) {
           영 = el('video', 'cz-edvid'); 영.controls = true; 영.preload = 'metadata'; 영.playsInline = true; 영.muted = false; 영.setAttribute('referrerpolicy', 'no-referrer'); 영.setAttribute('aria-label', '장면 ' + 장 + ' 영상'); 영.src = 자료.재생주소;
           if (탭식) { 편집영상 = 영; phone.insertBefore(영, gbox); 편집영상맞춤(); 변형틀맞춤();   // 쇼츠: 편집 화면에서 재생. 안내선 칸이 영상 조작 단추를 가리지 않게
-            try { new IntersectionObserver(function (es) { if (!es[0].isIntersecting && !영.paused) 영.pause(); }).observe(영); } catch (x) {} }   // 편집 화면이 안 보이면(좁은 화면·보기 바꿈) 멈춘다
+            try { new IntersectionObserver(function (es) { if (!es[0].isIntersecting && 영 && !영.paused) 영.pause(); }).observe(영); } catch (x) {} }   // 편집 화면이 안 보이면(좁은 화면·보기 바꿈) 멈춘다
           else { 영.className = 'cz-insp-vid'; 구.appendChild(영); }   // 영상은 편집 화면에서 재생한다(결과 화면에는 복제하지 않음)
           영.addEventListener('loadedmetadata', function () { if (isFinite(영.duration) && 영.duration > 0) { 총 = 영.duration; [막시, 막끝].forEach(function (m) { m.min = '0'; m.max = String(내림(총)); m.disabled = 잠김('영상'); }); var 앞시 = 시초, 앞끝 = 끝초; if (시초 >= 총) 시초 = 0; 보정('시작'); if (시초 !== 앞시 || 끝초 !== 앞끝) 반영(); else 글자(); 영.currentTime = 시초; } });   // 열기만 해서는 카드 값을 바꾸지 않는다(범위를 벗어난 값만 고친다)
           영.addEventListener('error', function () { var p = el('p', 'cz-hint', '이 영상은 여기서 재생할 수 없어요. 아래 숫자로 정해 주세요.'); 구.insertBefore(p, 구.children[1] || null); 영.remove(); if (편집영상 === 영) 편집영상 = null; 영 = null; 막시.disabled = true; 막끝.disabled = true; if (버튼줄) { 버튼줄.remove(); 버튼줄 = null; } });
@@ -828,8 +849,9 @@
           판.소리.appendChild(소칸);
         }
         판.소리.appendChild(칸2);
-        if (효과음있는장면(장, 수)) 효과음칸그리기(판.소리, 장);
+        if (효과음있는장면(장, 수)) 효과음칸그리기(판.소리, 장);   // (아래에서 잠금이면 이 칸들의 단추를 막는다)
         if (효과음설정().받음 && 효과음설정().목록.length) 넣은칸그리기(판.소리, 장, 수, 길이);
+        if (잠김('효과음')) [].forEach.call(판.소리.querySelectorAll('.cz-insp-sfx button:not(.cz-insp-play), .cz-insp-sfx select, .cz-insp-sfx input'), function (x) { x.disabled = true; });
       }
       if (탭식 && typeof opt.목소리바꿈 === 'function' && window.RWVoicePicker && window.RWVoiceCatalog) {   // 소리 탭 맨 위: 대본 목소리(영상 전체). 신청 화면의 목소리 고르기와 같은 값을 바꾼다
         var 목칸 = el('div', 'cz-insp-set'); 목칸.appendChild(el('div', 'cz-insp-sh', '대본 목소리 · 영상 전체'));
@@ -1032,7 +1054,7 @@
     function 복사하기() { if (!편집가능()) return; var 틀 = opt.자료복사 ? opt.자료복사(편집장 - 1) : null; if (!틀) { 알리기('올리는 중인 장면은 복사할 수 없어요'); return; } 붙여넣을틀 = 틀; 알리기('복사했어요 · 장면 ' + 편집장); 도구갱신(); }
     function 붙여넣기() { if (잠김('영상')) { 잠긴알림('영상'); return; } if (!편집가능() || !붙여넣을틀) { 알리기('복사한 장면이 없어요'); return; } 알리기(복제끼우기(붙여넣을틀, 편집장, '붙여넣기') || '붙여넣었어요 · 선택한 장면 뒤'); }
     function 타임라인그리기() {
-      if (끌가장) { opt.구간바꿈(끌가장.i, 끌가장.s0, 끌가장.e0); 끌가장 = null; }   // 끄는 도중 목록이 바뀌어 다시 그리면, 끌던 값은 원래대로(기록 없는 중간값을 남기지 않는다)
+      if (끌가장) 가장원복();   // 끄는 도중 목록이 바뀌어 다시 그리면, 끌던 값은 원래대로(기록 없는 중간값을 남기지 않는다)
       var 옛왼쪽 = tl.scrollLeft; tl.style.setProperty('--tz', String(줌));
       tl.textContent = '';
       var 길이 = Number(T.길이초) > 0 ? Number(T.길이초) : (영상종류 === '쇼츠' ? 30 : 1800), 긴 = 길이 > 180;
@@ -1071,6 +1093,7 @@
       var 달기 = function (t, f) { tl.addEventListener(t, f); tl.__핸들.push([t, f]); };
       달기('pointerdown', function (e) { if (e.target.closest('.cz-trk-n') || e.target.closest('.cz-tl-h')) return;
         var 가장 = e.target.closest && e.target.closest('.cz-t-edge');   // 영상 조각 가장자리: 끌어서 쓸 구간의 시작·끝을 조절
+        if (가장 && 가장.dataset.k === '제목끝' && !칼모드 && e.button === 0) { if (잠김('제목')) { 잠긴알림('제목'); return; } var 제칸 = 가장.parentNode; 끌가장 = { 종류: '제목', x: e.clientX, 폭: Math.max(8, 제칸.parentNode.getBoundingClientRect().width), 전시간: 문구시간, 전초: 문구초, 끝0: Math.round(제목끝), 조각: 제칸, 값: Math.round(제목끝) }; try { tl.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); return; }   // 제목 오른쪽 끝: 끌어서 문구가 보이는 시간(처음 N초만)
         if (가장 && !칼모드 && 편집가능() && e.button === 0) { if (잠김('영상')) { 잠긴알림('영상'); return; } var 칸 = 가장.parentNode, 번 = 클립목록.indexOf(칸), 자 = (Array.isArray(opt.자료) ? opt.자료 : [])[번]; if (번 >= 0 && 자 && 자.영상) { var s0 = Number(자.시작) >= 0 ? Number(자.시작) : 0, e0 = Number(자.끝) > s0 ? Number(자.끝) : s0 + 10; 끌가장 = { i: 번, 쪽: 가장.dataset.k, x: e.clientX, 폭: Math.max(8, 칸.getBoundingClientRect().width), s0: s0, e0: e0, s: s0, e: e0 }; try { tl.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); return; } }
         if (칼모드 && 편집가능() && e.button === 0 && e.target.closest('.cz-t-clip')) { if (잠김('영상')) { 잠긴알림('영상'); return; } if (e.pointerType === 'touch') { 칼터치 = { x: e.clientX, y: e.clientY }; return; } e.preventDefault(); 위치계산(e, false); 나누기(); return; }   // 칼: 누른 자리에서 그 장면을 둘로(재생선도 그 자리로)
         var 문조각 = e.target.closest('.cz-t-txt'); if (문조각) { 문구열기훅(문조각.dataset.kind, Number(문조각.dataset.i)); return; } var 효과 = e.target.closest('.cz-t-sfx'); var 문 = e.target.closest('.cz-t-sent'); if (문) { if (잠김('자막')) { 문장고르기(Number(문.dataset.s), Number(문.dataset.k)); return; } 끌문장 = { 장: Number(문.dataset.s), k: Number(문.dataset.k), x: e.clientX, 움직임: false, 조각: 문 }; try { tl.setPointerCapture(e.pointerId); } catch (x) {} return; }
@@ -1080,6 +1103,7 @@
         끌고있음 = true; 위치계산(e); try { tl.setPointerCapture(e.pointerId); } catch (x) {} });
       var 이동끝내기 = function () { if (이동중 && 클립목록[눌린클립]) 클립목록[눌린클립].classList.remove('cz-t-drag'); 표시선.hidden = true; 이동중 = false; };
       달기('pointermove', function (e) {
+        if (끌가장 && 끌가장.종류 === '제목') { var 게 = 끌가장, 최소초 = 1; if (Math.abs(e.clientX - 게.x) > 4) 게.움직임 = true; if (!게.움직임) return; 게.값 = Math.round(Math.min(Math.min(60, 길이), Math.max(최소초, 게.끝0 + (e.clientX - 게.x) / 게.폭 * 길이))); 게.조각.style.width = Math.max(0.3, 게.값 / 길이 * 100) + '%'; 알리기('제목 · 처음 ' + 게.값 + '초만 보여요'); return; }
         if (끌가장) { var 초 = (e.clientX - 끌가장.x) / 끌가장.폭 * (길이 / 수), g = 끌가장, 반 = function (n) { return Math.round(n * 10) / 10; };   // 장면 폭 = 장면 시간(어림) 이라 그만큼 끌면 그 초만큼 바뀐다
           if (g.쪽 === '시작') { g.s = 반(Math.min(g.e0 - 0.5, Math.max(0, g.e0 - 60, g.s0 + 초))); g.e = g.e0; } else { g.e = 반(Math.max(g.s0 + 0.5, Math.min(g.s0 + 60, g.e0 + 초))); g.s = g.s0; }
           opt.구간바꿈(g.i, g.s, g.e); 알리기('장면 ' + (g.i + 1) + ' · 쓸 구간 ' + 반(g.s) + '–' + 반(g.e) + 's (' + 반(g.e - g.s) + 's)'); return; }
@@ -1093,6 +1117,7 @@
         }
         if (눌린클립 >= 0 && !끌고있음 && Math.abs(e.clientX - 눌린자리) > 4) 끌고있음 = true; if (끌고있음) 위치계산(e); });
       달기('pointerup', function (e) {
+        if (끌가장 && 끌가장.종류 === '제목') { var 제끈 = 끌가장; 끌가장 = null; var 후시간 = '초', 후초 = 제끈.값; if (제끈.움직임 && (후시간 !== 제끈.전시간 || 후초 !== 제끈.전초)) { 문구시간 = 후시간; 문구초 = 후초; 갱신(); 기록하기({ 이름: '제목 시간', undo: function () { 문구시간 = 제끈.전시간; 문구초 = 제끈.전초; 갱신(); 타임라인그리기(); }, redo: function () { 문구시간 = 후시간; 문구초 = 후초; 갱신(); 타임라인그리기(); } }); } 타임라인그리기(); return; }
         if (끌가장) { var 끈가 = 끌가장; 끌가장 = null; if (끈가.s !== 끈가.s0 || 끈가.e !== 끈가.e0) { 구간기록(끈가.i, 끈가.s0, 끈가.e0, 끈가.s, 끈가.e); 편집끝(끈가.i + 1); } else 편집고르기(끈가.i + 1); return; }
         if (칼터치) { var 터 = 칼터치; 칼터치 = null; if (칼모드 && 편집가능() && Math.abs(e.clientX - 터.x) <= 6 && Math.abs(e.clientY - 터.y) <= 6 && e.target.closest && e.target.closest('.cz-t-clip')) { 위치계산(e, false); 나누기(); } return; }   // 터치: 밀어서 옮기는 손가락은 자르지 않고, 거의 안 움직이고 뗄 때만 자른다
         if (끌문장) { var 끈문 = 끌문장; 끌문장 = null; if (!끈문.움직임) { 문장고르기(끈문.장, 끈문.k); return; }
@@ -1105,10 +1130,10 @@
         if (이동중) { var a = 눌린클립, 도착 = 슬롯 > a ? 슬롯 - 1 : 슬롯; 이동끝내기(); 눌린클립 = -1; 끌고있음 = false; if (도착 !== a && 장면옮기기) { 편집장 = 도착 + 1; 장면옮기기(a, 도착); 알리기('순서를 바꿨어요 · 장면 ' + (a + 1) + ' → ' + (도착 + 1)); } return; }
         if (눌린클립 >= 0 && !끌고있음) { 장면쪽으로(); 편집고르기(눌린클립 + 1); } 눌린클립 = -1; 끌고있음 = false; });   // 장면을 누르면 속성 칸이 장면 속성으로
       달기('pointerleave', function () { var 선 = tl.querySelector('.cz-t-knife'); if (선) 선.hidden = true; });
-      달기('pointercancel', function () { 칼터치 = null; if (끌가장) { opt.구간바꿈(끌가장.i, 끌가장.s0, 끌가장.e0); 끌가장 = null; } if (끌문장) { 끌문장.조각.style.transform = ''; 끌문장 = null; } 끌넣은 = null; 눌린효과 = 0; 이동끝내기(); 눌린클립 = -1; 끌고있음 = false; });
+      달기('pointercancel', function () { 칼터치 = null; if (끌가장) { var 제취소 = 끌가장.종류 === '제목'; 가장원복(); if (제취소) 타임라인그리기(); } if (끌문장) { 끌문장.조각.style.transform = ''; 끌문장 = null; } 끌넣은 = null; 눌린효과 = 0; 이동끝내기(); 눌린클립 = -1; 끌고있음 = false; });
       var 문구있음 = !!String(opt.문구 || '').trim(), 제목끝 = 문구초값() !== null ? Math.min(문구초값(), 길이) : 길이, 구성 = 보일화면() === '자동' ? '전체화면형' : 보일화면();
       if (영상종류 === '쇼츠' && !가로) {
-        var 제 = 트랙줄('제목'); if ((문구있음 || 구성 === '제목고정형' || 구성 === '가운데영상형') && 제목끝 > 0) { var 제조각 = 조각(제, 0, 제목끝, 길이, 문구있음 ? String(opt.문구).trim() : '제목', 'cz-t-title'); if (문구시간쓰기 && 종류 !== '상품쇼츠') { var 지움 = el('button', 'cz-t-del', '✕'); 지움.type = 'button'; 지움.title = '제목 숨기기 (Delete)'; 지움.setAttribute('aria-label', '제목 숨기기'); 지움.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); 지움.addEventListener('click', function (e) { e.stopPropagation(); 제목숨기기(); }); 제조각.appendChild(지움); 제조각.tabIndex = 0; 제조각.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); 제목숨기기(); } }); } } else 제.appendChild(el('em', 'cz-empty', '제목 없음'));
+        var 제 = 트랙줄('제목'); if ((문구있음 || 구성 === '제목고정형' || 구성 === '가운데영상형') && 제목끝 > 0) { var 제조각 = 조각(제, 0, 제목끝, 길이, 문구있음 ? String(opt.문구).trim() : '제목', 'cz-t-title'); if (문구시간쓰기 && 화면 !== '제목고정형' && 화면 !== '가운데영상형') { var 제손 = el('b', 'cz-t-edge'); 제손.dataset.k = '제목끝'; 제손.title = '끌어서 문구가 보이는 시간 조절'; 제조각.appendChild(제손); } if (문구시간쓰기 && 종류 !== '상품쇼츠') { var 지움 = el('button', 'cz-t-del', '✕'); 지움.type = 'button'; 지움.title = '제목 숨기기 (Delete)'; 지움.setAttribute('aria-label', '제목 숨기기'); 지움.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); 지움.addEventListener('click', function (e) { e.stopPropagation(); 제목숨기기(); }); 제조각.appendChild(지움); 제조각.tabIndex = 0; 제조각.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); 제목숨기기(); } }); } } else 제.appendChild(el('em', 'cz-empty', '제목 없음'));
       }
       var 수 = Math.max(1, Number(T.사진수) || Number(T.장면수) || (긴 ? Math.min(24, Math.max(3, Math.round(길이 / 300))) : Math.min(12, Math.max(3, Math.round(길이 / 5))))), 영 = 트랙줄(영상종류 === '쇼츠' ? '영상' : '장면'), 썸 = T.사진 || [];
       클립목록 = []; for (var i = 0; i < 수; i++) { var 새조각 = 조각(영, 길이 * i / 수, 길이 * (i + 1) / 수, 길이, 썸[i] ? '' : String(i + 1), 'cz-t-clip', /^(blob:|https:\/\/|data:image\/)/.test(썸[i] || '') ? 썸[i] : ''), 영상자료 = 편집가능() ? (Array.isArray(opt.자료) ? opt.자료 : [])[i] : null;
@@ -1238,11 +1263,12 @@
       if (문구시간쓰기) {
         var c1c = 카드('문구가 보이는 시간', '화면 위쪽 문구가 나오는 시간', '제목');
         var 시간줄 = el('div', 'cz-chips'); c1c.appendChild(시간줄);
-        칩묶음(시간줄, [['all', '계속 보이기'], ['초', '처음 N초만']].concat(종류 !== '상품쇼츠' ? [['hide', '숨기기']] : [])   /* 상품쇼츠는 신청 때 제목고정형이면 항상 보이므로 예전처럼 처음 N초 → 0 */, function () { return 문구시간; }, function (v) { if (v === '초' && (화면 === '제목고정형' || 화면 === '가운데영상형')) return; 문구시간 = v; 타임라인그리기(); }, '문구가 보이는 시간');
+        칩묶음(시간줄, [['all', '계속 보이기'], ['초', '처음 N초만']].concat(종류 !== '상품쇼츠' ? [['hide', '숨기기']] : [])   /* 상품쇼츠는 신청 때 제목고정형이면 항상 보이므로 예전처럼 처음 N초 → 0 */, function () { return 문구시간; }, function (v) { if (v === '초' && (화면 === '제목고정형' || 화면 === '가운데영상형')) return; if (v === 'hide' && 문구시간 !== 'hide') 제목끄기전 = 문구시간; 문구시간 = v; 타임라인그리기(); }, '문구가 보이는 시간');
         var 초줄 = el('div', 'cz-secrow'), 초칸 = el('input', 'cz-secin'); 초칸.type = 'number'; 초칸.min = '0'; 초칸.max = '60'; 초칸.step = '1'; 초칸.inputMode = 'numeric'; 초칸.setAttribute('aria-label', '문구가 보이는 초'); 초칸.value = String(문구초); 초줄.appendChild(초칸); 초줄.appendChild(el('span', '', '초')); c1c.appendChild(초줄);
         초칸.addEventListener('input', function () { if (초칸.value === '') return; var n = Number(초칸.value); if (!(n >= 0)) return; 문구초 = Math.min(60, Math.round(n)); 문구시간 = '초'; 갱신(); 타임라인그리기(); });
         초칸.addEventListener('blur', function () { 초칸.value = String(문구초); });
         var 시간글 = el('p', 'cz-hint', ''); c1c.appendChild(시간글);
+        눌림목록.push(function () { Array.prototype.forEach.call(시간줄.querySelectorAll('.cz-chip'), function (b) { b.disabled = 잠김('제목'); }); 초칸.disabled = 잠김('제목'); });   // 제목 트랙이 잠기면 이 카드도 막는다
         눌림목록.push(function () { var 띠 = 화면 === '제목고정형' || 화면 === '가운데영상형'; if (띠 && 문구시간 === '초') 문구시간 = 'all'; 초줄.style.display = !띠 && 문구시간 === '초' ? '' : 'none'; Array.prototype.forEach.call(시간줄.querySelectorAll('.cz-chip'), function (b) { if (b.textContent === '처음 N초만') b.style.display = 띠 ? 'none' : ''; });   /* [2026-11-19] 띠 구성은 제목이 계속 보이므로(결정 2026-11-04) 누를 수 없는 '처음 N초만'을 숨긴다 */ 시간글.textContent = 문구시간 === 'hide' ? (띠 ? '제목을 숨기면 띠 없이 화면 가득 만들어요.' : '영상에 제목이 나오지 않아요.') : 띠 ? (화면 === '제목고정형' ? '제목고정형' : '가운데영상형') + '은 위 띠가 계속 있어서 문구도 계속 보여요.' : (문구시간 === '초' ? (문구초 > 0 ? '영상이 시작하고 ' + 문구초 + '초 동안 보이다 서서히 사라져요.' : '0초로 두면 문구가 나오지 않아요.') : ''); });
       }
       if (opt.자막방식 !== undefined) {   // 자막 방식은 상품쇼츠만(렌더 서버가 한 줄씩·문장째·한두 단어씩을 그린다)
@@ -1568,7 +1594,7 @@
       })();
       타임라인만들기();
     }
-    function 닫기(결과) { if (끌가장) { opt.구간바꿈(끌가장.i, 끌가장.s0, 끌가장.e0); 끌가장 = null; } 효과음멈춤(); if (목고르기) { try { 목고르기.소리멈춤(); } catch (x) {} } if (!결과 && 되돌림통.length) { try { while (되돌림통.length) 되돌림통.pop().undo(); } catch (x) {} }   /* 취소: 이 창에서 한 장면 편집(카드)도 함께 되돌린다 */
+    function 닫기(결과) { if (끌가장) 가장원복(); 효과음멈춤(); if (목고르기) { try { 목고르기.소리멈춤(); } catch (x) {} } if (!결과 && 되돌림통.length) { try { while (되돌림통.length) 되돌림통.pop().undo(); } catch (x) {} }   /* 취소: 이 창에서 한 장면 편집(카드)도 함께 되돌린다 */
       파일메뉴닫기(); window.__rwPoolRefresh = null; window.__rwPoolNow = null; try { if (넓은.removeEventListener) 넓은.removeEventListener('change', 넓은바뀜); else if (넓은.removeListener) 넓은.removeListener(넓은바뀜); } catch (x) {} if (폭관찰) 폭관찰.disconnect(); if (결과관찰) 결과관찰.disconnect(); if (결과예약) cancelAnimationFrame(결과예약); 읽기멈춤(); 재생멈춤(); if (끌기중단) 끌기중단(); document.removeEventListener('keydown', 키); document.body.style.overflow = 이전스크롤; ov.remove(); if (이전포커스 && 이전포커스.focus) 이전포커스.focus(); if (결과 && typeof opt.onDone === 'function') opt.onDone(결과); }
     function 키(e) {
       if (e.key === 'Escape') { e.preventDefault(); if (칼모드) { 모드바꿈(false); return; } if (선택풀기()) return; 닫기(null); return; }   // 고른 요소가 있으면 선택만 풀고, 없을 때만 창을 닫는다
