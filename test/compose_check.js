@@ -19,7 +19,7 @@ RWCompose.open({ 종류: '쇼츠', 자료: window.cards.map(복), 자료읽기: 
   타임라인: { 길이초: 30, 사진: window.cards.map(c => c.src), 사진수: 2, 소리: '', 효과음: { auto: true, lead: 0.15, max: 6, vol: 0.6, list: [{ id: 'sfx:w1', kind: 'whoosh', name: 'w' }] } }, 화면목록: [{ 값: '제목고정형' }, { 값: '전체화면형' }], 화면구성: '전체화면형', 문구시간: 'all', 문구: '제목', 샘플: '샘플 문장', 대본: '', onDone() {} });
 </script>`;
 const srv = http.createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/__h') { r.writeHead(200, { 'content-type': 'text/html' }); r.end(쪽); return; }
+  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/__h') { const g = (/[?&]g=([^&]+)/.exec(q.url) || [])[1]; r.writeHead(200, { 'content-type': 'text/html' }); r.end(g ? 쪽.replace("화면구성: '전체화면형'", "화면구성: '" + decodeURIComponent(g) + "', 문구: '얼음이 뜨는 이유', 화면목록: [{ 값: '전체화면형' }, { 값: '제목고정형' }, { 값: '자막바형' }, { 값: '가운데영상형' }]") : 쪽); return; }
   const f = u === '/__clip.webm' ? 영상 : path.join(R, u.replace(/^\/+/, '')); if (!(f === 영상 || f.startsWith(R)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   const 크기 = fs.statSync(f).size, 범위 = /bytes=(\d*)-(\d*)/.exec(q.headers.range || ''), 헤더 = { 'content-type': 형식[path.extname(f)] || 'application/octet-stream', 'accept-ranges': 'bytes' };
   if (범위) { const a = Number(범위[1]) || 0, b = 범위[2] ? Number(범위[2]) : 크기 - 1; r.writeHead(206, Object.assign(헤더, { 'content-range': `bytes ${a}-${b}/${크기}`, 'content-length': b - a + 1 })); fs.createReadStream(f, { start: a, end: b }).pipe(r); return; }
@@ -102,6 +102,28 @@ const srv = http.createServer((q, r) => {
       await p.locator('.cz-t-clip').first().click(); await p.waitForTimeout(300);
       await p.getByRole('button', { name: '타임라인에 넣기' }).click(); await p.waitForTimeout(150);
       ok(await p.evaluate(() => window.cards.length) === 2, '넣기: 표시가 없으면 아무것도 넣지 않음');
+      }
+    }
+    {   // 제목은 모든 세로 구성에서 같게: 그려지고, 끌어 옮기고, 글자색·크기·위아래·좌우가 있다(띠 높이·띠 색만 띠 구성에서)
+      for (const g of ['전체화면형', '제목고정형', '자막바형', '가운데영상형']) {
+        const q = await c.newPage(); q.on('pageerror', e => 오류.push(g + ': ' + String(e).slice(0, 120))); await q.goto(base + '/__h?g=' + encodeURIComponent(g)); await q.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await q.waitForTimeout(500);
+        const 띠 = g === '제목고정형' || g === '가운데영상형';
+        const 상태 = await q.evaluate(() => { const ttx = [...document.querySelectorAll('.cz-phone > div')].find(d => d.style.fontWeight === '800' || d.style.fontWeight === '800'); const r = ttx && ttx.getBoundingClientRect(); return { 보임: !!ttx && getComputedStyle(ttx).display !== 'none' && r.width > 5, 글: ttx ? ttx.textContent : '' }; });
+        ok(상태.보임 && /제목/.test(상태.글), g + ': 미리보기에 제목이 나옴 ' + JSON.stringify(상태));
+        await q.locator('.cz-insp-tab, .cz-page').filter({ hasText: /^제목$/ }).first().click().catch(() => {}); await q.waitForTimeout(200);
+        const 행 = await q.evaluate(() => [...document.querySelectorAll('.cz-row label')].filter(l => l.offsetParent !== null).map(l => l.textContent.trim()));
+        ok(['글자 크기', '위·아래', '왼쪽·오른쪽'].every(t => 행.includes(t)), g + ': 제목 탭에 글자 크기·위·아래·좌우 ' + JSON.stringify(행));
+        ok(행.includes('띠 높이') === 띠, g + ': 띠 높이는 띠 구성에서만 ' + 띠);
+        await q.locator('.cz-insp-tab, .cz-page').filter({ hasText: /^색$/ }).first().click().catch(() => {}); await q.waitForTimeout(200);
+        const 색 = await q.evaluate(() => [...document.querySelectorAll('.cz-colpg *')].filter(e => e.children.length === 0 && e.offsetParent !== null).map(e => e.textContent.trim()).filter(Boolean));
+        ok(색.some(t => t === '제목 글자색'), g + ': 색 탭에 제목 글자색 ' + JSON.stringify(색.slice(0, 6)));
+        ok(색.some(t => t === '제목 띠 색') === 띠, g + ': 제목 띠 색은 띠 구성에서만');
+        const 앞 = await q.evaluate(() => { const t = [...document.querySelectorAll('.cz-phone > div')].find(d => d.style.fontWeight === '800'); return t.getBoundingClientRect().top; });
+        const 상자 = await q.evaluate(() => { const t = [...document.querySelectorAll('.cz-phone > div')].find(d => d.style.fontWeight === '800'); const r = t.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+        await q.mouse.move(상자[0], 상자[1]); await q.mouse.down(); await q.mouse.move(상자[0], 상자[1] + 60, { steps: 6 }); await q.mouse.up(); await q.waitForTimeout(250);
+        const 뒤 = await q.evaluate(() => { const t = [...document.querySelectorAll('.cz-phone > div')].find(d => d.style.fontWeight === '800'); return t.getBoundingClientRect().top; });
+        ok(뒤 - 앞 > 8, g + ': 제목을 끌어 아래로 옮기면 따라 움직임 (' + Math.round(앞) + '→' + Math.round(뒤) + ')');
+        await q.close();
       }
     }
     ok(오류.length === 0, '꾸미기 창: 시험 중 오류 없음 ' + 오류.join(' | '));

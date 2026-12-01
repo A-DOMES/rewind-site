@@ -363,11 +363,11 @@
       ttl.style.display = 제목형 || 가운데형 ? 'block' : 'none';
       var 줄들 = 제목줄(문구샘플), 상자 = RWLayout.제목상자(W, H, { 줄수: 줄들.length, 최대폭: Math.max.apply(null, 줄들.map(제목폭).concat([1])), 띠: 제목형, 높이: v.제목높이, 크기: v.제목크기, 위: v.제목위, 세로: v.제목세로, 가로: v.제목가로 });
       ttl.style.background = 헥스.test(v.제목띠색 || '') ? v.제목띠색 : (가운데형 && !헥스.test(v.가운데색 || '') ? 'transparent' : '#15110e');   /* [2026-11-19] 가운데영상형 기본: 띠 대신 흐린 그림 + 검정 50% 바탕이 위까지(서버와 같음) */ ttl.style.height = (상자.띠 / H * 100) + '%';
-      ttx.textContent = 줄들.join('\n'); ttx.style.display = 제목형 || 가운데형 ? 'block' : 'none'; ttx.style.color = 헥스.test(v.제목글자색 || '') ? v.제목글자색 : '#fff200'; ttx.style.textShadow = 'none';
-      제목상태 = { 세로범위: 제목형 ? [(상자.높이 / 2 - Math.round(상자.크기 * 0.18)) / H, (상자.띠 - 상자.높이 / 2 + Math.round(상자.크기 * 0.18)) / H] : [(H * 0.133 + 상자.높이 / 2) / H, (H * 0.133 + 상자.높이 / 2) / H], 상자: 상자, 제목형: 제목형, 기본세로: 제목형 ? 상자.띠 / 2 / H : (H * 0.133 + 상자.높이 / 2) / H, 폭: Math.max.apply(null, 줄들.map(제목폭).concat([1])) * 상자.크기 };
+      ttx.textContent = 줄들.join('\n'); ttx.style.display = !가로 ? 'block' : 'none'; ttx.style.color = 헥스.test(v.제목글자색 || '') ? v.제목글자색 : '#fff200';   /* [2026-12-01] 제목은 모든 세로 구성에서 그린다(서버 문구배치와 같음). 띠가 없으면 서버처럼 검은 테두리 */ var 테 = (Math.max(2, Math.round(상자.크기 * 0.07)) / W * 100).toFixed(3) + 'cqw'; ttx.style.textShadow = (제목형 || 가운데형) ? 'none' : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]].map(function (d) { return (d[0] * 테.replace('cqw', '')) + 'cqw ' + (d[1] * 테.replace('cqw', '')) + 'cqw 0 #000'; }).join(',');
+      제목상태 = { 세로범위: 제목형 ? [(상자.높이 / 2 - Math.round(상자.크기 * 0.18)) / H, (상자.띠 - 상자.높이 / 2 + Math.round(상자.크기 * 0.18)) / H] : [(상자.높이 / 2) / H, (H * 0.25 + 상자.높이 / 2) / H], 상자: 상자, 제목형: 제목형, 기본세로: 제목형 ? 상자.띠 / 2 / H : (Math.round(H * 0.065) + 상자.높이 / 2) / H, 폭: Math.max.apply(null, 줄들.map(제목폭).concat([1])) * 상자.크기 };
       띠손잡이.style.display = 제목형 ? 'block' : 'none'; 띠손잡이.style.top = (상자.띠 / H * 100) + '%';
       ttx.style.fontSize = (상자.크기 * 0.66 / W * 100) + 'cqw'; ttx.style.lineHeight = (상자.크기 / W * 100) + 'cqw';   // ASS 의 크기는 줄 높이, 한글 폭은 그 0.66배(서버 render.js 글자폭과 같음)
-       ttx.style.left = (상자.x / W * 100) + '%'; ttx.style.top = ((상자.위 !== null ? 상자.위 : H * 0.133) / H * 100) + '%';
+       ttx.style.left = (상자.x / W * 100) + '%'; ttx.style.top = ((상자.위 !== null ? 상자.위 : Math.round(H * 0.065)) / H * 100) + '%';
       if (가운데형) {   // 영상 칸: 위는 문구 아래(서버와 같은 식), 아래 끝은 꾸미기에서 정한 값(없으면 화면 아래 안전선 78% — 유튜브 설명·채널 칸이 시작되는 자리)
         var 위비 = 상자.띠 / H,   /* [2026-11-19] 제목 띠 바로 아래(서버 render.js 가운데칸과 같음) */ 아래비 = typeof v.가운데아래 === 'number' ? Math.max(위비 + 0.12, Math.min(0.9, v.가운데아래)) : Math.max(위비 + 0.12, 0.78);
         칸상태 = { 위: 위비, 아래: 아래비 }; ctr.style.top = (위비 * 100) + '%'; ctr.style.height = ((아래비 - 위비) * 100) + '%'; 칸손잡이.style.top = (아래비 * 100) + '%';
@@ -455,7 +455,7 @@
     var 띠있음 = function () { var 보 = 보일화면(); return !가로 && (보 === '제목고정형' || 보 === '가운데영상형'); };
     var 대상표 = {
       '제목띠': { 이름: '제목 띠', 탭: '제목', 가능: function () { return 띠있음(); } },
-      '제목글자': { 이름: '제목 글자', 탭: '제목', 가능: function () { return 띠있음(); } },
+      '제목글자': { 이름: '제목 글자', 탭: '제목', 가능: function () { return !가로; } },
       '자막': { 이름: '자막', 탭: '자막', 가능: function () { return !v0().자막끄기; } },
       '블록': { 이름: '문구', 탭: '문구', 가능: function (n) { return n < 블록목록().length; } },
       '바깥': { 이름: '위·아래 빈 곳', 탭: '제목', 가능: function () { return 화면 === '가운데영상형' && !가로; } }
@@ -1258,8 +1258,8 @@
       var 기본세로 = function () { return 제목상태 ? 제목상태.기본세로 : 0.09; };
       제목슬라이더('위·아래', '제목세로', 0.09, function (v) { var g = 기본세로(), r = 세로범위(); return Math.round((v > 0 ? g - (g - r[0]) * (v / 50) : g + (r[1] - g) * (-v / 50)) * 1000) / 1000; }, function (x) { var g = 기본세로(), r = 세로범위(); return -(x - g) / (((x < g ? g - r[0] : r[1] - g) / 50) || 1); }, false, 'cz-fd');   // 위쪽이 + (글자가 위로)
       제목슬라이더('왼쪽·오른쪽', '제목가로', 0.5, function (v) { return Math.round((0.5 + v / 100) * 100) / 100; }, function (x) { return (x - 0.5) * 100; }, false, 'cz-fd-h');
-      c1b.appendChild(el('p', 'cz-hint', '띠 높이를 바꾸면 글자가 띠에 맞춰져요. 글자는 띠 아래 화면 위로도 옮길 수 있어요'));
-      눌림목록.push(function () { var 보임 = !가로 && (화면 === '제목고정형' || 화면 === '가운데영상형'); c1b.style.display = 보임 ? '' : 'none'; 제목행들.forEach(function (h) { h.r.style.display = (h.띠만 === '가운데' && 화면 !== '가운데영상형') ? 'none' : ''; }); });
+      var 띠힌트 = el('p', 'cz-hint', '띠 높이를 바꾸면 글자가 띠에 맞춰져요. 글자는 띠 아래 화면 위로도 옮길 수 있어요'); c1b.appendChild(띠힌트);
+      눌림목록.push(function () { var 보임 = !가로, 띠 = 화면 === '제목고정형' || 화면 === '가운데영상형'; c1b.style.display = 보임 ? '' : 'none'; 제목행들.forEach(function (h) { h.r.style.display = ((h.띠만 === '가운데' && 화면 !== '가운데영상형') || (h.띠만 === true && !띠)) ? 'none' : ''; }); 띠힌트.style.display = 띠 ? '' : 'none'; });   // 띠 높이는 띠가 있는 구성에서만, 나머지(글자 크기·위아래·좌우)는 모든 세로 구성에서
       if (문구시간쓰기) {
         var c1c = 카드('문구가 보이는 시간', '화면 위쪽 문구가 나오는 시간', '제목');
         var 시간줄 = el('div', 'cz-chips'); c1c.appendChild(시간줄);
@@ -1546,7 +1546,7 @@
       };
       눌림목록.push(function () {
         var 보임 = !가로 && (화면 === '제목고정형' || 화면 === '가운데영상형'), 값 = 합치기(선택, 종류).값;
-        띠칸.style.display = 제글칸.style.display = 보임 ? '' : 'none'; 빈곳칸.style.display = !가로 && 화면 === '가운데영상형' ? '' : 'none'; 읽는칸.style.display = (값.읽는효과 || '끔') === '끔' ? 'none' : ''; 블록색맞추기();
+        띠칸.style.display = 보임 ? '' : 'none'; 제글칸.style.display = !가로 ? '' : 'none'; 빈곳칸.style.display = !가로 && 화면 === '가운데영상형' ? '' : 'none'; 읽는칸.style.display = (값.읽는효과 || '끔') === '끔' ? 'none' : ''; 블록색맞추기();
       });
       블록색다시();
       독몸.appendChild(색판);
