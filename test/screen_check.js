@@ -59,7 +59,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('#pasteGo'); await p.waitForTimeout(600);
     ok(await p.locator('#studio.blank').count() === 0 && await p.isVisible('#bStart'), '대본 작업실: "이 글로 시작"을 누르면 편집 화면 + "‹ 시작 방법" 보임');
     await p.click('#bStart'); await p.waitForTimeout(500);
-    ok(await p.locator('#studio.blank').count() === 1 && await p.isVisible('#heldBack'), '대본 작업실: "‹ 시작 방법" → 시작 화면, 쓰던 대본 보관');
+    ok(await p.locator('#studio.blank').count() === 1 && await p.isVisible("#heldBack"), '대본 작업실: "‹ 시작 방법" → 시작 화면, 쓰던 대본 보관');
     await p.click('#heldBack'); await p.waitForTimeout(500);
     ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
