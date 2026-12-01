@@ -446,6 +446,10 @@ label.cz-chip { display: inline-flex; align-items: center; }
 .cz-tbtn:hover:not(:disabled) { border-color: var(--rz-ac); color: #fff; }
 .cz-tbtn:disabled { opacity: .35; cursor: default; }
 .cz-tbtn:focus-visible { outline: 2px solid var(--rz-ac); outline-offset: 1px; }
+.cz-tbtn[aria-pressed="true"] { border-color: var(--gold); background: var(--accent-soft); color: #fff; }
+.cz-tl.cz-knife-on .cz-t-clip { cursor: crosshair; }
+.cz-t-knife { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px solid var(--gold); pointer-events: none; z-index: 4; }
+.cz-t-knife[hidden] { display: none; }
 
 /* 위쪽 줄 오른쪽: 처음 모양으로 · 적용하기 · 닫기 / 미리보기 머리줄 안내 / 속성 사진 세로 비율 */
 .cz-head > div:first-child, .cz-head > .cz-fm-wrap + div { min-width: 0; }
@@ -629,6 +633,8 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-trim[hidden] { display: none; }
 .cz-trim-t { position: relative; height: 22px; background: var(--rz-p1); border: 1px solid var(--rz-ln); border-radius: 4px; margin: 0 7px; }
 .cz-trim-r { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--rz-ac) 35%, transparent); border-top: 2px solid var(--rz-ac); border-bottom: 2px solid var(--rz-ac); pointer-events: none; }
+.cz-trim-m { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--gold) 45%, transparent); border-left: 2px solid var(--gold); border-right: 2px solid var(--gold); pointer-events: none; }
+.cz-trim-m[hidden] { display: none; }
 .cz-trim-h { position: absolute; top: -3px; bottom: -3px; width: 18px; margin-left: -9px; background: var(--rz-ac); border-radius: 3px; cursor: ew-resize; touch-action: none; }
 .cz-trim-h[data-k="시작"] { z-index: 2; }
 .cz-trim-h:hover, .cz-trim-h:focus-visible { outline: 2px solid #fff; }

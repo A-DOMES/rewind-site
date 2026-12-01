@@ -260,7 +260,7 @@
     // 구간 바(리졸브의 트림 막대): 영상 장면이 원본에서 쓸 구간. 양쪽 손잡이를 끌거나 화살표 키로 맞춘다. 값은 오른쪽 속성의 같은 칸과 하나로 이어진다
     var 구간바 = el('div', 'cz-trim'), 구간바연결 = null; 구간바.hidden = true;
     var 트랙 = el('div', 'cz-trim-t'), 구간띠 = el('i', 'cz-trim-r'), 손잡이 = [el('b', 'cz-trim-h'), el('b', 'cz-trim-h')], 구간글 = el('div', 'cz-trim-l'), 구간시 = el('span'), 구간길 = el('em'), 구간끝 = el('span');
-    손잡이.forEach(function (h, n) { h.tabIndex = 0; h.setAttribute('role', 'slider'); h.setAttribute('aria-label', n ? '쓸 구간 끝' : '쓸 구간 시작'); h.dataset.k = n ? '끝' : '시작'; 트랙.appendChild(h); }); 트랙.insertBefore(구간띠, 트랙.firstChild);
+    손잡이.forEach(function (h, n) { h.tabIndex = 0; h.setAttribute('role', 'slider'); h.setAttribute('aria-label', n ? '쓸 구간 끝' : '쓸 구간 시작'); h.dataset.k = n ? '끝' : '시작'; 트랙.appendChild(h); }); 트랙.insertBefore(구간띠, 트랙.firstChild); var 표시띠 = el('i', 'cz-trim-m'); 표시띠.hidden = true; 트랙.insertBefore(표시띠, 손잡이[0]);
     구간글.appendChild(구간시); 구간글.appendChild(구간길); 구간글.appendChild(구간끝); 구간바.appendChild(트랙); 구간바.appendChild(구간글); 편집칸.appendChild(구간바);
     function 구간바그리기() {
       if (!구간바연결) { 구간바.hidden = true; return; }
@@ -268,6 +268,7 @@
       구간띠.style.left = (시 / 눈 * 100) + '%'; 구간띠.style.width = Math.max(0.5, (끝 - 시) / 눈 * 100) + '%';
       손잡이[0].style.left = (시 / 눈 * 100) + '%'; 손잡이[1].style.left = (끝 / 눈 * 100) + '%';
       [[0, 시], [1, 끝]].forEach(function (d) { 손잡이[d[0]].setAttribute('aria-valuemin', d[0] ? String(시 + 0.5) : '0'); 손잡이[d[0]].setAttribute('aria-valuemax', d[0] ? String(눈) : String(끝 - 0.5)); 손잡이[d[0]].setAttribute('aria-valuenow', String(d[1])); 손잡이[d[0]].setAttribute('aria-valuetext', d[1] + '초'); });
+      var 표 = 표시훅 && 표시훅.읽기 ? 표시훅.읽기() : [null, null]; 표시띠.hidden = 표[0] == null; if (표[0] != null) { 표시띠.style.left = (표[0] / 눈 * 100) + '%'; 표시띠.style.width = Math.max(0.4, ((표[1] != null ? 표[1] : 표[0]) - 표[0]) / 눈 * 100) + '%'; }   // I/O 표시(금색)
       구간시.textContent = 분초(시); 구간끝.textContent = 분초(끝); 구간길.textContent = (Math.round((끝 - 시) * 10) / 10) + 's';
     }
     손잡이.forEach(function (h) {
@@ -710,7 +711,7 @@
       var 키 = [장, 수, 길이, T.소리, v0().자막끄기, 자막방식].join('|'); if (키 === 속성키 && 장면칸.firstChild) return;   // 재생 중 매 프레임 다시 그리면 입력 칸을 잡을 수 없다: 장면·값이 바뀔 때만 그린다
       var 옛영상 = 편집영상 || 장면칸.querySelector('video'); if (옛영상) { try { 옛영상.pause(); 옛영상.removeAttribute('src'); 옛영상.load(); } catch (x) {} if (옛영상.parentNode) 옛영상.parentNode.removeChild(옛영상); } 편집영상 = null;   // 이전 영상은 멈추고 받던 것도 끊고 편집 화면에서 뺀다
       if (목고르기) { try { 목고르기.소리멈춤(); } catch (x) {} 목고르기 = null; }
-      속성키 = 키; 장면칸.textContent = ''; 구간바연결 = null; 구간바그리기();
+      속성키 = 키; 장면칸.textContent = ''; 구간바연결 = null; 표시훅 = null; 구간바그리기();
       var 머리 = el('div', 'cz-insp-h'); 머리.appendChild(el('b', '', '속성')); 머리.appendChild(el('span', '', '장면 ' + 장 + ' / ' + 수)); var 접기 = el('button', 'cz-insp-mclose', '✕'); 접기.type = 'button'; 접기.setAttribute('aria-label', '속성 닫기'); 접기.addEventListener('click', function () { 속성창(false); }); 머리.appendChild(접기); 장면칸.appendChild(머리);
       var 몸 = el('div', 'cz-insp-b'), 시작 = 길이 * (장 - 1) / 수, 끝 = 길이 * 장 / 수, 사진 = (T.사진 || [])[장 - 1], 자료 = (Array.isArray(opt.자료) ? opt.자료 : [])[장 - 1];
       // 쇼츠: 다빈치 인스펙터처럼 탭(영상 · 소리 · 파일). 각 탭은 내용이 있을 때만 보인다. 야담·수면은 예전처럼 정보 한 칸
@@ -726,7 +727,7 @@
         var 앞구간 = [시초, 끝초]; var 영 = null, 막시 = el('input', 'cz-insp-rng'), 막끝 = el('input', 'cz-insp-rng'), 글 = el('div', 'cz-insp-r'), 소수 = function (n) { return Math.round(n * 10) / 10; };
         var 반영 = function () { 구간기록(번호, 앞구간[0], 앞구간[1], 시초, 끝초); 앞구간 = [시초, 끝초]; 자료.시작 = 시초; 자료.끝 = 끝초; try { opt.구간바꿈(번호, 시초, 끝초); } catch (x) {} 글자(); var 격 = lib.querySelector('.cz-wb-grid'), 칸 = 격 && 격.children[번호]; if (칸) { var 라 = 칸.querySelector('.cz-wb-r'); if (!라) { 라 = el('i', 'cz-wb-r', ''); 칸.appendChild(라); } 라.textContent = 소수(시초) + '–' + 소수(끝초) + 's'; } };
         var 시칸 = el('input', 'cz-insp-num'), 끝칸 = el('input', 'cz-insp-num');
-        function 글자() { 구간바그리기(); 글.textContent = ''; 글.appendChild(el('span', '', '길이')); 글.appendChild(el('b', '', 소수(끝초 - 시초) + 's')); 시칸.value = String(소수(시초)); 끝칸.value = String(소수(끝초)); if (총) { 막시.value = String(시초); 막끝.value = String(끝초); } }
+        function 글자() { 구간바그리기(); 글.textContent = ''; 글.appendChild(el('span', '', '길이')); 글.appendChild(el('b', '', 소수(끝초 - 시초) + 's')); if (표시 && 표시[0] != null) { 글.appendChild(el('span', '', '표시')); 글.appendChild(el('b', '', 소수(표시[0]) + '–' + (표시[1] != null ? 소수(표시[1]) : '?') + 's')); } 시칸.value = String(소수(시초)); 끝칸.value = String(소수(끝초)); if (총) { 막시.value = String(시초); 막끝.value = String(끝초); } }
         var 내림 = function (n) { return Math.floor(n * 10 + 1e-9) / 10; };
         function 보정(기준) {   // 시작 < 끝, 한 컷 0.5~60초, 영상 길이 안(끝은 내림: 영상 길이를 넘지 않게)
           if (총) { 시초 = Math.min(Math.max(0, 시초), Math.max(0, 총 - 0.5)); 끝초 = Math.min(끝초, 총); }
@@ -735,6 +736,19 @@
           시초 = Math.max(0, 소수(시초)); 끝초 = 내림(끝초); if (끝초 - 시초 < 0.4) 끝초 = 소수(시초 + 0.5);
         }
         function 맞추기(기준) { 보정(기준); 반영(); }
+        var 표시 = [null, null];   // I/O 표시: 이 장면의 구간은 그대로 두고, '타임라인에 넣기'로 새 장면을 만들 때만 쓴다
+        function 표시찍기(k) {
+          if (!영 || !영.readyState) { 알리기('이 영상은 여기서 재생할 수 없어요'); return; }
+          var t = 소수(영.currentTime); if (k === 0 && 표시[1] != null && 표시[1] < t + 0.5) 표시[1] = null; if (k === 1 && 표시[0] != null && t < 표시[0] + 0.5) 표시[0] = null;
+          표시[k] = t; 글자(); 알리기((k ? '끝 ' : '시작 ') + '표시 ' + 분초(t) + (표시[0] != null && 표시[1] != null ? ' · ' + 소수(표시[1] - 표시[0]) + 's · 타임라인에 넣을 수 있어요' : ''));
+        }
+        function 넣기실행() {
+          var a = 표시[0], b = 표시[1];
+          if (a == null || b == null) { 알리기('시작(I)과 끝(O)을 먼저 표시해 주세요'); return; }
+          if (b - a > 최대컷) { 알리기('한 장면은 ' + 최대컷 + '초까지예요. 표시를 줄여 주세요'); return; }
+          var 문제 = 복제끼우기(번호, 번호 + 1, '구간 넣기', function () { opt.구간바꿈(번호 + 1, a, b); return { undo: function () {}, redo: function () { opt.구간바꿈(번호 + 1, a, b); } }; });
+          알리기(문제 || '새 장면으로 넣었어요 · 장면 ' + (번호 + 2) + ' · ' + 소수(a) + '–' + 소수(b) + 's');
+        }
         var 버튼줄 = null;
         if (자료.재생주소) {
           영 = el('video', 'cz-edvid'); 영.controls = true; 영.preload = 'metadata'; 영.playsInline = true; 영.muted = false; 영.setAttribute('referrerpolicy', 'no-referrer'); 영.setAttribute('aria-label', '장면 ' + 장 + ' 영상'); 영.src = 자료.재생주소;
@@ -755,11 +769,12 @@
         구.appendChild(줄시); 구.appendChild(줄끝); 구.appendChild(글);
         if (영) {
           버튼줄 = el('div', 'cz-insp-btns');
-          [['지금 위치를 시작으로', function () { if (!영) return; 시초 = 소수(영.currentTime); if (끝초 <= 시초) 끝초 = 시초 + 소수(Math.min(10, Math.max(0.5, 총 - 시초))); 맞추기('시작'); }], ['지금 위치를 끝으로', function () { if (!영) return; 끝초 = 소수(영.currentTime); 맞추기('끝'); }], ['구간 재생', function () { if (!영) return; 영.currentTime = 시초; 영.dataset.미리 = '1'; 영.play(); }]].forEach(function (x) { var b = el('button', 'cz-btn', x[0]); b.type = 'button'; b.addEventListener('click', x[1]); 버튼줄.appendChild(b); });
+          [['지금 위치를 시작으로', function () { if (!영) return; 시초 = 소수(영.currentTime); if (끝초 <= 시초) 끝초 = 시초 + 소수(Math.min(10, Math.max(0.5, 총 - 시초))); 맞추기('시작'); }], ['지금 위치를 끝으로', function () { if (!영) return; 끝초 = 소수(영.currentTime); 맞추기('끝'); }], ['구간 재생', function () { if (!영) return; 영.currentTime = 시초; 영.dataset.미리 = '1'; 영.play(); }], ['시작 표시 (I)', function () { 표시찍기(0); }, '재생 위치를 가져올 구간의 시작으로 표시해요'], ['끝 표시 (O)', function () { 표시찍기(1); }, '재생 위치를 가져올 구간의 끝으로 표시해요'], ['타임라인에 넣기', 넣기실행, '표시한 구간을 새 장면으로, 이 장면 뒤에 넣어요(이 장면은 그대로)']].forEach(function (x) { var b = el('button', 'cz-btn', x[0]); if (x[2]) b.title = x[2]; b.type = 'button'; b.addEventListener('click', x[1]); 버튼줄.appendChild(b); });
           구.appendChild(버튼줄);
         }
         var 눈추정 = Math.max(60, Math.ceil((끝초 + 5) / 10) * 10);   // 영상 길이를 모를 때의 막대 눈금(끝을 끌어도 눈금이 흔들리지 않게 처음에 정한다)
         구간바연결 = { 읽기: function () { return [시초, 끝초, Math.max(총 || 눈추정, 끝초)]; }, 쓰기: function (기준, v) { if (!isFinite(v)) return; v = 기준 === '시작' ? Math.min(v, 끝초 - 0.5) : Math.max(v, 시초 + 0.5); if (기준 === '시작') 시초 = v; else 끝초 = v; 맞추기(기준); if (영 && 영.readyState) 영.currentTime = 기준 === '시작' ? 시초 : Math.max(0, 끝초 - 0.1); } };
+        if (영) 표시훅 = { 읽기: function () { return 표시; }, 시작: function () { 표시찍기(0); }, 끝: function () { 표시찍기(1); }, 넣기: 넣기실행 };
         글자(); (탭식 ? 판.영상 : 몸).appendChild(구);
         if (영 && !탭식) Array.prototype.slice.call(몸.querySelectorAll('.cz-insp-img, .cz-insp-name')).forEach(function (x) { x.remove(); });   // 재생기가 있으면 자리 표시 그림은 뺀다
       }
@@ -954,6 +969,9 @@
 
     // ── 편집 기록(되돌리기·다시하기)과 장면 편집 도구(나누기·삭제·복사·붙여넣기) ── 장면 = 앞 단계의 사진·영상 카드. 제목·자막·소리는 대본·목소리에서 자동으로 만들어져 직접 자르지 않는다
     var 되돌림통 = [], 다시통 = [], 붙여넣을틀 = null, 도구버튼 = {}, 도구글 = '', 장면옮기기 = null;
+    var 표시훅 = null;   // 소스 뷰어의 I/O 표시(고른 영상 장면이 있을 때만): { 읽기, 시작, 끝, 넣기 }
+    var 칼모드 = false, 스냅켜짐 = true, 칼터치 = null;   // 타임라인 도구: 선택/칼 · 스냅(재생선이 장면 경계에 붙음)
+    function 모드바꿈(칼) { var 전 = 칼모드; 칼모드 = !!칼 && 편집가능(); tl.classList.toggle('cz-knife-on', 칼모드); [].forEach.call(tl.querySelectorAll('.cz-tl-edit [data-m]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.m === '칼' ? 칼모드 : !칼모드)); }); var 선 = tl.querySelector('.cz-t-knife'); if (선) 선.hidden = true; if (전 !== 칼모드) 알리기(칼모드 ? '칼 · 장면을 누른 자리에서 잘라요 (선택으로 돌아가기: V)' : ''); }
     function 편집가능() { return 영상종류 === '쇼츠' && Array.isArray(opt.자료) && opt.자료.length > 0 && typeof opt.자료떼기 === 'function' && typeof opt.자료붙이기 === 'function' && typeof opt.자료복제 === 'function'; }
     function 도구갱신() { var n = 클립목록.length; if (도구버튼.되돌리기) 도구버튼.되돌리기.disabled = !되돌림통.length; if (도구버튼.다시하기) 도구버튼.다시하기.disabled = !다시통.length; if (도구버튼.삭제) 도구버튼.삭제.disabled = n <= 1; if (도구버튼.붙여넣기) 도구버튼.붙여넣기.disabled = !붙여넣을틀; if (도구버튼.글) 도구버튼.글.textContent = 도구글; }
     function 알리기(글) { 도구글 = 글 || ''; if (도구버튼.글) 도구버튼.글.textContent = 도구글; }
@@ -1014,10 +1032,12 @@
       도구버튼 = {};
       if (편집가능()) {   // 편집 도구(리졸브의 타임라인 도구): 나누기 · 삭제 · 복사 · 붙여넣기 · 되돌리기 · 다시하기
         var 편집줄 = el('div', 'cz-tl-tools cz-tl-edit'); 편집줄.setAttribute('role', 'toolbar'); 편집줄.setAttribute('aria-label', '편집 도구');
+        [['선택', function () { 모드바꿈(false); }, 'V', ' · 장면 고르기·끌기'], ['칼', function () { 모드바꿈(true); }, 'B', ' · 누른 자리에서 자르기 (키보드: S = 재생 위치에서 나누기)']].forEach(function (d) { var b = el('button', 'cz-tbtn cz-tbtn-t', d[0]); b.type = 'button'; b.title = d[0] + d[3] + ' (' + d[2] + ')'; b.dataset.m = d[0]; b.setAttribute('aria-keyshortcuts', d[2]); b.setAttribute('aria-pressed', String(d[0] === '칼' ? 칼모드 : !칼모드)); b.addEventListener('click', d[1]); 편집줄.appendChild(b); });
+        var 스냅단추 = el('button', 'cz-tbtn cz-tbtn-t', '스냅'); 스냅단추.type = 'button'; 스냅단추.title = '스냅 · 재생선이 장면 경계에 붙어요'; 스냅단추.setAttribute('aria-pressed', String(스냅켜짐)); 스냅단추.addEventListener('click', function () { 스냅켜짐 = !스냅켜짐; 스냅단추.setAttribute('aria-pressed', String(스냅켜짐)); }); 편집줄.appendChild(스냅단추);
         [['되돌리기', 되돌리기, 'Ctrl+Z', ''], ['다시하기', 다시하기, 'Ctrl+Shift+Z', ''], ['나누기', 나누기, 'S', ' · 재생 위치의 장면'], ['삭제', 삭제도구, 'Delete', ' · 고른 장면'], ['복사', 복사하기, 'Ctrl+C', ' · 고른 장면'], ['붙여넣기', 붙여넣기, 'Ctrl+V', ' · 고른 장면 뒤']].forEach(function (d) { var b = el('button', 'cz-tbtn cz-tbtn-t', d[0]); b.type = 'button'; b.title = d[0] + d[3] + ' (' + d[2] + ')'; b.dataset.n = d[0]; b.setAttribute('aria-keyshortcuts', d[2]); b.addEventListener('click', function () { d[1](); var 새 = tl.querySelector('.cz-tl-edit [data-n="' + d[0] + '"]'); if (새 && !새.disabled) 새.focus(); }); 도구버튼[d[0]] = b; 편집줄.appendChild(b); });
         머리.appendChild(편집줄); 도구버튼.글 = el('span', 'cz-tl-msg', 도구글); 도구버튼.글.setAttribute('role', 'status'); 머리.appendChild(도구버튼.글);
       }
-      머리.appendChild(도구); tl.appendChild(머리); 도구갱신();
+      머리.appendChild(도구); tl.appendChild(머리); 도구갱신(); tl.classList.toggle('cz-knife-on', 칼모드 && 편집가능());
       var 눈금줄 = el('div', 'cz-trk cz-ruler'); 눈금줄.appendChild(el('span', 'cz-trk-n', '')); var 눈금 = el('div', 'cz-lane'); 눈금줄.appendChild(눈금);
       var 간격 = 눈금간격(길이); for (var t = 0; t <= 길이 + 1e-6; t += 간격) { var k = el('i', 'cz-tick' + (t / 길이 > 0.94 ? ' cz-tick-end' : '')); k.style.left = (t / 길이 * 100) + '%'; k.appendChild(el('span', '', 시간글(t))); 눈금.appendChild(k); }
       var 끝눈금 = 눈금.querySelector('.cz-tick-end'); if (끝눈금 && 끝눈금.previousElementSibling && 끝눈금.previousElementSibling.classList.contains('cz-tick')) 끝눈금.previousElementSibling.classList.add('cz-tick-pre');   // 좁은 화면에서 끝 글자와 겹치는 바로 앞 눈금 글자(CSS 가 숨김)
@@ -1037,16 +1057,18 @@
         편집정보.textContent = ''; if (영상종류 === '쇼츠') { [['장면', n + ' / ' + 수], ['시작', 분초(길이 * (n - 1) / 수)], ['끝', 분초(길이 * n / 수)], ['길이', (길이 / 수).toFixed(1) + 's']].forEach(function (d) { var r = el('div'); r.appendChild(el('span', '', d[0])); r.appendChild(el('b', '', d[1])); 편집정보.appendChild(r); }); }
       };
       var 이동중 = false, 슬롯 = 0, 표시선 = el('i', 'cz-t-drop'); 표시선.hidden = true;
-      var 끌넣은 = null, 눌린클립 = -1, 눌린효과 = 0, 눌린자리 = 0, 끌고있음 = false, 위치계산 = function (e) { var r = 눈금.getBoundingClientRect(); 두는곳((e.clientX - r.left) / Math.max(1, r.width)); };
+      var 끌넣은 = null, 눌린클립 = -1, 눌린효과 = 0, 눌린자리 = 0, 끌고있음 = false, 위치계산 = function (e, 붙임) { var r = 눈금.getBoundingClientRect(), f = (e.clientX - r.left) / Math.max(1, r.width); if (붙임 !== false && 스냅켜짐 && !칼모드 && 수 > 1) { var k = Math.round(f * 수) / 수; if (Math.abs(k - f) * r.width <= 6) f = k; } 두는곳(f); };   // 스냅: 장면 경계 6px 안이면 붙는다 · 칼 모드에서는 누른 자리 그대로
       if (tl.__핸들) tl.__핸들.forEach(function (h) { tl.removeEventListener(h[0], h[1]); }); tl.__핸들 = [];   // 다시 그릴 때 옛 핸들러를 걷어낸다(쌓이지 않게)
       var 달기 = function (t, f) { tl.addEventListener(t, f); tl.__핸들.push([t, f]); };
-      달기('pointerdown', function (e) { if (e.target.closest('.cz-trk-n') || e.target.closest('.cz-tl-h')) return; var 문조각 = e.target.closest('.cz-t-txt'); if (문조각) { 문구열기훅(문조각.dataset.kind, Number(문조각.dataset.i)); return; } var 효과 = e.target.closest('.cz-t-sfx'); var 문 = e.target.closest('.cz-t-sent'); if (문) { 끌문장 = { 장: Number(문.dataset.s), k: Number(문.dataset.k), x: e.clientX, 움직임: false, 조각: 문 }; try { tl.setPointerCapture(e.pointerId); } catch (x) {} return; }
+      달기('pointerdown', function (e) { if (e.target.closest('.cz-trk-n') || e.target.closest('.cz-tl-h')) return; if (칼모드 && 편집가능() && e.button === 0 && e.target.closest('.cz-t-clip')) { if (e.pointerType === 'touch') { 칼터치 = { x: e.clientX, y: e.clientY }; return; } e.preventDefault(); 위치계산(e, false); 나누기(); return; }   // 칼: 누른 자리에서 그 장면을 둘로(재생선도 그 자리로)
+        var 문조각 = e.target.closest('.cz-t-txt'); if (문조각) { 문구열기훅(문조각.dataset.kind, Number(문조각.dataset.i)); return; } var 효과 = e.target.closest('.cz-t-sfx'); var 문 = e.target.closest('.cz-t-sent'); if (문) { 끌문장 = { 장: Number(문.dataset.s), k: Number(문.dataset.k), x: e.clientX, 움직임: false, 조각: 문 }; try { tl.setPointerCapture(e.pointerId); } catch (x) {} return; }
         if (효과 && 효과.dataset.a !== undefined) { 끌넣은 = { k: Number(효과.dataset.a), x: e.clientX, 조각: 효과, 왼: parseFloat(효과.style.left) || 0, 움직임: false }; try { tl.setPointerCapture(e.pointerId); } catch (x) {} return; } if (효과) { 눌린효과 = Number(효과.dataset.n); 눌린자리 = e.clientX; 끌고있음 = false; 눌린클립 = -1; try { tl.setPointerCapture(e.pointerId); } catch (x) {} return; }   // 효과음 조각: 누르면 그 장면을 골라 속성에 효과음 칸을 연다(재생선은 그대로)
         var 클립 = e.target.closest('.cz-t-clip'); 눌린클립 = 클립 ? 클립목록.indexOf(클립) : -1; 눌린자리 = e.clientX;
         if (눌린클립 >= 0) { try { tl.setPointerCapture(e.pointerId); } catch (x) {} return; }   // 클립 위: 움직임이 작으면 장면 고르기, 끌면 재생선 이동
         끌고있음 = true; 위치계산(e); try { tl.setPointerCapture(e.pointerId); } catch (x) {} });
       var 이동끝내기 = function () { if (이동중 && 클립목록[눌린클립]) 클립목록[눌린클립].classList.remove('cz-t-drag'); 표시선.hidden = true; 이동중 = false; };
       달기('pointermove', function (e) {
+        if (칼모드 && 편집가능() && !끌고있음 && !끌문장 && !끌넣은) { var 칼레인 = 클립목록[0] && 클립목록[0].parentNode, 칼대상 = e.target.closest && e.target.closest('.cz-t-clip'), 칼선 = tl.querySelector('.cz-t-knife'); if (칼레인 && 칼대상) { if (!칼선) { 칼선 = el('i', 'cz-t-knife'); 칼레인.appendChild(칼선); } var 칼r = 칼레인.getBoundingClientRect(); 칼선.style.left = ((e.clientX - 칼r.left) / Math.max(1, 칼r.width) * 100) + '%'; 칼선.hidden = false; } else if (칼선) 칼선.hidden = true; }
         if (끌문장) { if (Math.abs(e.clientX - 끌문장.x) > 4) 끌문장.움직임 = true; if (끌문장.움직임) { 끌문장.조각.style.transform = 'translateX(' + (e.clientX - 끌문장.x) + 'px)'; 끌문장.조각.classList.add('cz-dragging'); } return; }
         if (끌넣은) { var 레0 = 끌넣은.조각.parentNode.getBoundingClientRect(), d = (e.clientX - 끌넣은.x) / Math.max(1, 레0.width) * 100; if (Math.abs(e.clientX - 끌넣은.x) > 3) 끌넣은.움직임 = true; if (끌넣은.움직임) 끌넣은.조각.style.left = Math.max(0, Math.min(99.5, 끌넣은.왼 + d)) + '%'; return; }
         if (눌린클립 >= 0 && 편집가능() && !끌고있음) {   // 장면 조각을 끌면 순서가 바뀐다(리졸브처럼). 재생선 이동은 눈금을 끈다
@@ -1056,6 +1078,7 @@
         }
         if (눌린클립 >= 0 && !끌고있음 && Math.abs(e.clientX - 눌린자리) > 4) 끌고있음 = true; if (끌고있음) 위치계산(e); });
       달기('pointerup', function (e) {
+        if (칼터치) { var 터 = 칼터치; 칼터치 = null; if (칼모드 && 편집가능() && Math.abs(e.clientX - 터.x) <= 6 && Math.abs(e.clientY - 터.y) <= 6 && e.target.closest && e.target.closest('.cz-t-clip')) { 위치계산(e, false); 나누기(); } return; }   // 터치: 밀어서 옮기는 손가락은 자르지 않고, 거의 안 움직이고 뗄 때만 자른다
         if (끌문장) { var 끈문 = 끌문장; 끌문장 = null; if (!끈문.움직임) { 문장고르기(끈문.장, 끈문.k); return; }
           var 레1 = 끈문.조각.parentNode.getBoundingClientRect(), 비1 = Math.max(0, Math.min(0.999, (e.clientX - 레1.left) / Math.max(1, 레1.width))), 수1 = Math.max(1, 클립목록.length || 1), 새장 = Math.floor(비1 * 수1) + 1;
           var 같은 = [].filter.call(tl.querySelectorAll('.cz-t-sent[data-s="' + 새장 + '"]'), function (x) { return x.parentNode === 끈문.조각.parentNode && x !== 끈문.조각; }), 자리 = 같은.filter(function (x) { var b = x.getBoundingClientRect(); return b.left + b.width / 2 < e.clientX; }).length;
@@ -1065,7 +1088,8 @@
         if (눌린효과 > 0) { var 효번 = 눌린효과; 눌린효과 = 0; 끌고있음 = false; 눌린클립 = -1; if (Math.abs(e.clientX - 눌린자리) <= 4) 편집고르기(효번); return; }
         if (이동중) { var a = 눌린클립, 도착 = 슬롯 > a ? 슬롯 - 1 : 슬롯; 이동끝내기(); 눌린클립 = -1; 끌고있음 = false; if (도착 !== a && 장면옮기기) { 편집장 = 도착 + 1; 장면옮기기(a, 도착); 알리기('순서를 바꿨어요 · 장면 ' + (a + 1) + ' → ' + (도착 + 1)); } return; }
         if (눌린클립 >= 0 && !끌고있음) { 장면쪽으로(); 편집고르기(눌린클립 + 1); } 눌린클립 = -1; 끌고있음 = false; });   // 장면을 누르면 속성 칸이 장면 속성으로
-      달기('pointercancel', function () { if (끌문장) { 끌문장.조각.style.transform = ''; 끌문장 = null; } 끌넣은 = null; 눌린효과 = 0; 이동끝내기(); 눌린클립 = -1; 끌고있음 = false; });
+      달기('pointerleave', function () { var 선 = tl.querySelector('.cz-t-knife'); if (선) 선.hidden = true; });
+      달기('pointercancel', function () { 칼터치 = null; if (끌문장) { 끌문장.조각.style.transform = ''; 끌문장 = null; } 끌넣은 = null; 눌린효과 = 0; 이동끝내기(); 눌린클립 = -1; 끌고있음 = false; });
       var 문구있음 = !!String(opt.문구 || '').trim(), 제목끝 = 문구초값() !== null ? Math.min(문구초값(), 길이) : 길이, 구성 = 보일화면() === '자동' ? '전체화면형' : 보일화면();
       if (영상종류 === '쇼츠' && !가로) {
         var 제 = 트랙줄('제목'); if ((문구있음 || 구성 === '제목고정형' || 구성 === '가운데영상형') && 제목끝 > 0) { var 제조각 = 조각(제, 0, 제목끝, 길이, 문구있음 ? String(opt.문구).trim() : '제목', 'cz-t-title'); if (문구시간쓰기 && 종류 !== '상품쇼츠') { var 지움 = el('button', 'cz-t-del', '✕'); 지움.type = 'button'; 지움.title = '제목 숨기기 (Delete)'; 지움.setAttribute('aria-label', '제목 숨기기'); 지움.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); 지움.addEventListener('click', function (e) { e.stopPropagation(); 제목숨기기(); }); 제조각.appendChild(지움); 제조각.tabIndex = 0; 제조각.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); 제목숨기기(); } }); } } else 제.appendChild(el('em', 'cz-empty', '제목 없음'));
@@ -1073,7 +1097,7 @@
       var 수 = Math.max(1, Number(T.사진수) || Number(T.장면수) || (긴 ? Math.min(24, Math.max(3, Math.round(길이 / 300))) : Math.min(12, Math.max(3, Math.round(길이 / 5))))), 영 = 트랙줄(영상종류 === '쇼츠' ? '영상' : '장면'), 썸 = T.사진 || [];
       클립목록 = []; for (var i = 0; i < 수; i++) 클립목록.push(조각(영, 길이 * i / 수, 길이 * (i + 1) / 수, 길이, 썸[i] ? '' : String(i + 1), 'cz-t-clip', /^(blob:|https:\/\/|data:image\/)/.test(썸[i] || '') ? 썸[i] : ''));
       클립목록.forEach(function (c, k) {   // 키보드: 탭으로 닿고 Enter·Space 로 장면 고르기
-        c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', '장면 ' + (k + 1) + ' 고르기');
+        c.tabIndex = 0; c.setAttribute('role', 'button'); var 자 = (Array.isArray(opt.자료) ? opt.자료 : [])[k], 구간말 = 자 && 자.영상 && Number(자.끝) > Number(자.시작) ? ' · 영상 ' + (Math.round(Number(자.시작) * 10) / 10) + '–' + (Math.round(Number(자.끝) * 10) / 10) + 's (' + (Math.round((Number(자.끝) - Number(자.시작)) * 10) / 10) + 's)' : ''; c.title = '장면 ' + (k + 1) + 구간말; c.setAttribute('aria-label', '장면 ' + (k + 1) + 구간말 + ' 고르기');
         c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); 편집고르기(k + 1); } });
       });
       var 방식 = 자막방식 || '구절형', 자막칸 = 긴 ? 30 : ({ 구절형: 3, 문장형: 5, 단어형: 1.2 }[방식] || 3), 자막수 = Math.min(긴 && 수 ? 수 * 4 : 80, Math.max(1, Math.floor(길이 / 자막칸)));
@@ -1529,7 +1553,7 @@
     function 닫기(결과) { 효과음멈춤(); if (목고르기) { try { 목고르기.소리멈춤(); } catch (x) {} } if (!결과 && 되돌림통.length) { try { while (되돌림통.length) 되돌림통.pop().undo(); } catch (x) {} }   /* 취소: 이 창에서 한 장면 편집(카드)도 함께 되돌린다 */
       파일메뉴닫기(); window.__rwPoolRefresh = null; window.__rwPoolNow = null; try { if (넓은.removeEventListener) 넓은.removeEventListener('change', 넓은바뀜); else if (넓은.removeListener) 넓은.removeListener(넓은바뀜); } catch (x) {} if (폭관찰) 폭관찰.disconnect(); if (결과관찰) 결과관찰.disconnect(); if (결과예약) cancelAnimationFrame(결과예약); 읽기멈춤(); 재생멈춤(); if (끌기중단) 끌기중단(); document.removeEventListener('keydown', 키); document.body.style.overflow = 이전스크롤; ov.remove(); if (이전포커스 && 이전포커스.focus) 이전포커스.focus(); if (결과 && typeof opt.onDone === 'function') opt.onDone(결과); }
     function 키(e) {
-      if (e.key === 'Escape') { e.preventDefault(); if (선택풀기()) return; 닫기(null); return; }   // 고른 요소가 있으면 선택만 풀고, 없을 때만 창을 닫는다
+      if (e.key === 'Escape') { e.preventDefault(); if (칼모드) { 모드바꿈(false); return; } if (선택풀기()) return; 닫기(null); return; }   // 고른 요소가 있으면 선택만 풀고, 없을 때만 창을 닫는다
       if (편집가능() && !e.altKey && !e.repeat) {   // 타임라인 편집 단축키(글 쓰는 칸에서는 그대로 둔다. 슬라이더·체크 칸은 글 칸이 아니다)
         var 대 = e.target, 글칸 = 대 && (대.isContentEditable || 대.tagName === 'TEXTAREA' || 대.tagName === 'SELECT' || (대.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|color)$/i.test(대.type))), 모 = e.ctrlKey || e.metaKey, 키값 = String(e.key).toLowerCase();
         if (!글칸) {
@@ -1538,6 +1562,9 @@
           if (모 && !e.shiftKey && 키값 === 'c' && !String(window.getSelection && window.getSelection())) { e.preventDefault(); 복사하기(); return; }
           if (모 && !e.shiftKey && 키값 === 'v') { e.preventDefault(); 붙여넣기(); return; }
           if (!모 && !e.shiftKey && e.code === 'KeyS') { e.preventDefault(); 나누기(); return; }
+          if (!모 && !e.shiftKey && 표시훅 && (e.code === 'KeyI' || e.code === 'KeyO')) { e.preventDefault(); if (e.code === 'KeyI') 표시훅.시작(); else 표시훅.끝(); return; }
+          if (!모 && !e.shiftKey && e.code === 'KeyB') { e.preventDefault(); 모드바꿈(true); return; }
+          if (!모 && !e.shiftKey && e.code === 'KeyV') { e.preventDefault(); 모드바꿈(false); return; }
           if (!모 && e.key === 'Delete') { e.preventDefault(); 삭제도구(); return; }
         }
       }

@@ -18,3 +18,4 @@ jobs:
       - run: npm i --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node test/screen_check.js
+      - run: node test/compose_check.js

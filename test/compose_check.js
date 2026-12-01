@@ -1,0 +1,73 @@
+// 영상 꾸미기 창 동작 시험(Playwright): 타임라인 칼 · 소스 뷰어 I/O 표시 · 타임라인에 넣기 · 되돌리기.
+// 신청 화면 6단계까지 가지 않고, 작은 가짜 호스트로 RWCompose.open 을 직접 연다. 영상 시험은 ffmpeg 가 있을 때만(없으면 칼 시험만).
+// 실행: PW_CHROME=/usr/bin/google-chrome node test/compose_check.js   (출력은 ✓/✗ 한 줄씩)
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(path.join(process.env.PW_MODULE || '/home/claude/.npm-global/lib/node_modules/playwright'))); }
+const R = path.join(__dirname, '..'), 형식 = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) bad++; };
+const 임시 = fs.mkdtempSync(path.join(os.tmpdir(), 'rwc-')), 영상 = path.join(임시, 'clip.webm');   // 시험용 크롬은 H.264 를 못 틀 수 있어 VP8 webm 을 쓴다
+let 영상있음 = false; try { execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=160x284:rate=10', '-t', '12', '-c:v', 'libvpx', '-b:v', '200k', '-y', 영상]); 영상있음 = true; } catch (e) {}
+const 쪽 = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/compose.css"><body style="background:#000">
+<script src="/assets/shared/layout.js"></script><script src="/assets/shared/phrase.js"></script><script src="/assets/shared/pace.js"></script><script src="/assets/compose.js"></script>
+<script>
+window.cards = [{ 영상: true, src: '', 이름: 'a.mp4', 시작: 0, 끝: 10, 재생주소: '/__clip.webm' }, { 영상: false, src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', 이름: 'b.png', 시작: 0, 끝: 0, 재생주소: '' }];
+const 복 = c => JSON.parse(JSON.stringify(c));
+RWCompose.open({ 종류: '쇼츠', 자료: window.cards.map(복), 자료읽기: () => window.cards.map(복),
+  구간바꿈: (i, s, e) => { const c = window.cards[i]; if (c && c.영상) { c.시작 = s; c.끝 = e; } },
+  자료떼기: i => window.cards.length <= 1 ? null : window.cards.splice(i, 1)[0], 자료붙이기: (c, i) => { window.cards.splice(i, 0, c); },
+  자료복사: i => window.cards[i] ? 복(window.cards[i]) : null, 자료복제: (원, j) => { const 틀 = typeof 원 === 'number' ? window.cards[원] : 원; if (!틀) return { 오류: '없음' }; const n = 복(틀); window.cards.splice(j, 0, n); return { 카드: n }; },
+  타임라인: { 길이초: 30, 사진: window.cards.map(c => c.src), 사진수: 2, 소리: '' }, 화면목록: [{ 값: '제목고정형' }], 화면구성: '제목고정형', 문구: '제목', 샘플: '샘플 문장', 대본: '', onDone() {} });
+</script>`;
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/__h') { r.writeHead(200, { 'content-type': 'text/html' }); r.end(쪽); return; }
+  const f = u === '/__clip.webm' ? 영상 : path.join(R, u.replace(/^\/+/, '')); if (!(f === 영상 || f.startsWith(R)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  const 크기 = fs.statSync(f).size, 범위 = /bytes=(\d*)-(\d*)/.exec(q.headers.range || ''), 헤더 = { 'content-type': 형식[path.extname(f)] || 'application/octet-stream', 'accept-ranges': 'bytes' };
+  if (범위) { const a = Number(범위[1]) || 0, b = 범위[2] ? Number(범위[2]) : 크기 - 1; r.writeHead(206, Object.assign(헤더, { 'content-range': `bytes ${a}-${b}/${크기}`, 'content-length': b - a + 1 })); fs.createReadStream(f, { start: a, end: b }).pipe(r); return; }
+  r.writeHead(200, Object.assign(헤더, { 'content-length': 크기 })); fs.createReadStream(f).pipe(r);
+});
+(async () => {
+  await new Promise(r => srv.listen(0, r)); const base = 'http://localhost:' + srv.address().port;
+  const b = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+  try {
+    const c = await b.newContext({ viewport: { width: 1400, height: 900 } }), p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 160)));
+    await p.goto(base + '/__h'); await p.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await p.waitForTimeout(400);
+    ok(오류.length === 0, '꾸미기 창: 열기 오류 없음 ' + 오류.join(' | '));
+    const 칼 = p.locator('.cz-tl-edit [data-m="칼"]'), 선택 = p.locator('.cz-tl-edit [data-m="선택"]');
+    ok(await 선택.getAttribute('aria-pressed') === 'true' && await 칼.getAttribute('aria-pressed') === 'false', '도구: 처음엔 선택 모드');
+    await p.keyboard.press('b'); ok(await 칼.getAttribute('aria-pressed') === 'true' && await p.evaluate(() => !!document.querySelector('.cz-tl.cz-knife-on')), '도구: B 키 = 칼 모드');
+    await p.keyboard.press('v'); ok(await 선택.getAttribute('aria-pressed') === 'true', '도구: V 키 = 선택 모드');
+    await 칼.click(); const 클립 = p.locator('.cz-t-clip').first(), 상자 = await 클립.boundingBox();
+    await p.mouse.move(상자.x + 상자.width * 0.5, 상자.y + 상자.height / 2); await p.waitForTimeout(80);
+    ok(await p.evaluate(() => { const k = document.querySelector('.cz-t-knife'); return !!k && !k.hidden; }), '칼: 장면 위에 마우스를 올리면 자를 자리 선이 보임');
+    await p.mouse.click(상자.x + 상자.width * 0.5, 상자.y + 상자.height / 2); await p.waitForTimeout(250);
+    let 카드 = await p.evaluate(() => window.cards.map(c => [c.영상, c.시작, c.끝]));
+    ok(카드.length === 3 && 카드[0][1] === 0 && Math.abs(카드[0][2] - 5) < 0.2 && Math.abs(카드[1][1] - 5) < 0.2 && 카드[1][2] === 10, '칼: 영상 장면 가운데를 누르면 0–5 / 5–10 두 장면 ' + JSON.stringify(카드));
+    await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200);
+    카드 = await p.evaluate(() => window.cards.map(c => [c.영상, c.시작, c.끝]));
+    ok(카드.length === 2 && 카드[0][2] === 10, '칼: 되돌리기로 한 장면으로 돌아옴');
+    await p.keyboard.press('Escape'); ok(await 선택.getAttribute('aria-pressed') === 'true' && await p.locator('.cz-tl-edit').count() === 1, '칼: Esc = 선택으로(창은 안 닫힘)');
+    if (!영상있음) console.log('· ffmpeg 가 없어 영상 시험(I/O·넣기)은 건너뜀');
+    else {
+      await p.locator('.cz-t-clip').first().click();
+      const 재생됨 = await p.waitForFunction(() => { const v = document.querySelector('video.cz-edvid'); return v && v.readyState >= 1 && v.duration > 0; }, null, { timeout: 8000 }).then(() => true, () => false);
+      if (!재생됨) console.log('· 이 브라우저에서 시험 영상을 틀 수 없어 I/O·넣기 시험은 건너뜀'); else {
+      const 찍기 = async (초, 키) => { await p.evaluate(t => { const v = document.querySelector('video.cz-edvid'); v.pause(); v.currentTime = t; }, 초); await p.waitForTimeout(250); await p.keyboard.press(키); await p.waitForTimeout(100); };
+      await 찍기(2, 'i'); await 찍기(8, 'o');
+      ok(await p.evaluate(() => { const m = document.querySelector('.cz-trim-m'); return !!m && !m.hidden; }), 'I/O: 시작·끝을 표시하면 구간 바에 금색 표시띠');
+      카드 = await p.evaluate(() => window.cards.map(c => [c.영상, c.시작, c.끝]));
+      ok(카드.length === 2 && 카드[0][1] === 0 && 카드[0][2] === 10, 'I/O: 표시만으로는 이 장면의 쓸 구간이 바뀌지 않음');
+      await p.getByRole('button', { name: '타임라인에 넣기' }).click(); await p.waitForTimeout(300);
+      카드 = await p.evaluate(() => window.cards.map(c => [c.영상, c.시작, c.끝]));
+      ok(카드.length === 3 && 카드[0][1] === 0 && 카드[0][2] === 10 && 카드[1][1] === 2 && 카드[1][2] === 8, '넣기: 표시한 2–8초가 이 장면 뒤에 새 장면으로, 원래 장면은 그대로 ' + JSON.stringify(카드));
+      await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200);
+      ok((await p.evaluate(() => window.cards.length)) === 2, '넣기: 되돌리기로 새 장면이 빠짐');
+      await p.locator('.cz-t-clip').first().click(); await p.waitForTimeout(300);
+      await p.getByRole('button', { name: '타임라인에 넣기' }).click(); await p.waitForTimeout(150);
+      ok(await p.evaluate(() => window.cards.length) === 2, '넣기: 표시가 없으면 아무것도 넣지 않음');
+      }
+    }
+    ok(오류.length === 0, '꾸미기 창: 시험 중 오류 없음 ' + 오류.join(' | '));
+    await c.close();
+  } finally { await b.close(); srv.close(); fs.rmSync(임시, { recursive: true, force: true }); }
+  console.log(bad ? '\n== 실패 ' + bad + '개' : '\n== 모두 통과'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
