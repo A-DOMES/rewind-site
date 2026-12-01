@@ -33,7 +33,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&sec=30&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '가나다라마바사 '.repeat(23)); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(/목표 .*와 같아요/.test(await p.textContent('#verdict')), '대본 작업실(쇼츠 30초 목표): 목표 길이 안이면 "목표와 같아요"');
-    ok(!/자/.test(await p.textContent('#len')) && /^\d+초$/.test((await p.textContent('#pinLbl')).trim()) && (await p.textContent('#tgtLbl')).trim()==='목표 30초' && await p.locator('#pin.ok').count()===1, '대본 작업실(쇼츠 30초 목표): 머리 줄에 글자 수 없음 · 눈금에 예상 길이(세로선)·"목표 30초"·초록 세로선');   // [2026-12-01] await c.close();
+    ok(!/자/.test(await p.textContent('#len')) && /^\d+초$/.test((await p.textContent('#pinLbl')).trim()) && (await p.textContent('#tgtLbl')).trim()==='목표 30초' && await p.locator('#fill.ok').count()===1 && (await p.locator('#tick').boundingBox()) !== null, '대본 작업실(쇼츠 30초 목표): 머리 줄에 글자 수 없음 · 가로 막대(예상 길이, 안이면 초록) + 붉은 세로 눈금(목표 30초)'); await c.close();   // [2026-12-01]
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(!(await p.isVisible('#gauge')) && !/목표/.test(await p.textContent('#verdict')), '대본 작업실(쇼츠, 2단계 길이 없음): 비교 표시 없음(예전과 같음)'); await c.close();

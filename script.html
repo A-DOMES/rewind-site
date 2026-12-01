@@ -122,16 +122,16 @@ h4 b{color:var(--amber);margin-left:2px}
 .lp-sum{padding:10px 16px 6px;border-top:1px solid var(--line)}
 .lrow{display:flex;justify-content:space-between;align-items:baseline;font-size:.84rem;color:var(--dim)}
 .lrow b{color:var(--ink);font-variant-numeric:tabular-nums}
-.gauge{margin:8px 0 2px;position:relative;padding-top:16px}   /* [2026-12-01] 가로줄 = 영상 길이: 위에 예상 길이, 아래에 짧아요·목표·길어요 */
-.g-track{position:relative;height:6px;background:var(--line);border-radius:4px}
-.g-band{position:absolute;top:0;bottom:0;background:var(--green-wash);border:1px solid var(--green);border-radius:4px}
-.g-pin{position:absolute;top:-4px;width:4px;height:14px;border-radius:2px;background:var(--amber);transform:translateX(-2px);transition:left .25s}
-.g-pin.bad{background:var(--err)}
-.g-pin.ok{background:var(--green)}
-.g-pinlbl{position:absolute;top:0;font-size:.78rem;font-weight:600;color:var(--ink);transform:translateX(-50%);white-space:nowrap;transition:left .25s}
-.g-cap{position:relative;height:16px;margin-top:8px;font-size:.74rem;color:var(--faint)}
+.gauge{--goal:#ff4d3d;margin:12px 0 4px;position:relative;padding-top:20px}   /* [2026-12-01] 길이 막대: 왼쪽부터 채워지는 가로 막대 = 이 대본의 예상 길이, 붉은 세로 눈금 = 목표 길이 */
+.g-track{position:relative;height:16px;background:var(--line);border-radius:8px}
+.g-band{position:absolute;top:0;bottom:0;background:var(--green-wash);border:1px dashed var(--green);border-radius:4px;opacity:.9}
+.g-fill{position:absolute;left:0;top:0;bottom:0;min-width:8px;border-radius:8px;background:var(--faint);transition:width .25s,background .25s}
+.g-fill.ok{background:var(--green)}.g-fill.long{background:var(--err)}
+.g-tick{position:absolute;top:-6px;width:4px;height:28px;border-radius:2px;background:var(--goal);transform:translateX(-2px);box-shadow:0 0 0 2px var(--raised);transition:left .25s}
+.g-pinlbl{position:absolute;top:0;font-size:.8rem;font-weight:700;color:var(--ink);transform:translateX(-100%);white-space:nowrap;transition:left .25s}
+.g-cap{position:relative;height:18px;margin-top:10px;font-size:.76rem;color:var(--faint)}
 .g-cap span{position:absolute;top:0;white-space:nowrap}
-.g-cap .l{left:0}.g-cap .r{right:0}.g-cap .t{transform:translateX(-50%);color:var(--green)}
+.g-cap .l{left:0}.g-cap .t{transform:translateX(-50%);color:var(--goal);font-weight:700}
 .verdict{font-size:.78rem;font-weight:600;margin-top:2px}
 .verdict.ok{color:var(--green)}.verdict.bad{color:var(--err)}
 .askai{display:none;margin:2px 0 12px;font-size:.9rem;color:var(--dim)}
@@ -473,7 +473,8 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .lrow{font-size:.95rem;font-weight:600;color:var(--ink);align-items:center}
 .lrow>span{display:flex;align-items:center;gap:8px}
 .lrow b{font-size:1rem}
-.verdict{font-size:.88rem}
+.verdict{font-size:.95rem;font-weight:700}   /* [2026-12-01] 한눈에: 판정 문구를 크게 + 앞에 ✓(알맞음) / ▲(벗어남) 표시 */
+.verdict.ok::before{content:"✓ "}.verdict.bad::before{content:"▲ "}
 .pts{font-size:.92rem}
 .lp-foot{padding:10px 16px 18px}
 .approve{padding:15px 16px;font-size:1.02rem}
@@ -651,7 +652,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
         </div>
         <div class="lp-sum">
           <div class="lrow"><span id="lenLbl"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span>영상 예상 길이</span><b id="len"></b></div>
-          <div class="gauge" id="gauge"><div class="g-pinlbl" id="pinLbl"></div><div class="g-track"><div class="g-band" id="band"></div><div class="g-pin" id="pin"></div></div><div class="g-cap"><span class="l">짧아요</span><span class="t" id="tgtLbl"></span><span class="r">길어요</span></div></div>
+          <div class="gauge" id="gauge"><div class="g-pinlbl" id="pinLbl"></div><div class="g-track"><div class="g-band" id="band"></div><div class="g-fill" id="fill"></div><div class="g-tick" id="tick"></div></div><div class="g-cap"><span class="l">0초</span><span class="t" id="tgtLbl"></span></div></div>
           <div class="verdict" id="verdict"></div>
           <div class="pts"><span id="ptsLbl">제작 포인트</span><span><b id="pts"></b> <button class="eye" id="eye" aria-label="포인트 보기/숨기기" title="포인트 보기/숨기기">👁</button></span></div>
         </div>
@@ -1253,10 +1254,10 @@ function stats(){
   if((hasT||tgtG)&&n){
     var tgt=hasT?cfg.target:tgtG, lo=tgt*.9, hi=tgt*1.1, max=tgt*1.5;
     $('band').style.left=(lo/max*100)+'%';$('band').style.width=((hi-lo)/max*100)+'%';
-    $('pin').style.left=(Math.min(m,max)/max*100)+'%';
-    ok=m>=lo&&m<=hi;$('pin').classList.toggle('bad',!ok);$('pin').classList.toggle('ok',ok);
-    $('pinLbl').textContent=fmtLen(m);$('pinLbl').style.left=Math.min(92,Math.max(8,Math.min(m,max)/max*100))+'%';   /* [2026-12-01] 세로선 위 = 이 대본의 예상 길이 */
-    $('tgtLbl').textContent='목표 '+fmtLen(tgt);$('tgtLbl').style.left=(tgt/max*100)+'%';
+    var pc=Math.min(m,max)/max*100;
+    ok=m>=lo&&m<=hi;$('fill').style.width=pc+'%';$('fill').className='g-fill'+(ok?' ok':(m>hi?' long':''));   /* [2026-12-01] 가로 막대 = 이 대본의 예상 길이(왼쪽부터), 초록 = 목표 범위 안 · 붉은 막대 = 목표보다 김 */
+    $('pinLbl').textContent=fmtLen(m);$('pinLbl').style.left=Math.max(14,pc)+'%';
+    $('tick').style.left=(tgt/max*100)+'%';$('tgtLbl').textContent='목표 '+fmtLen(tgt);$('tgtLbl').style.left=(tgt/max*100)+'%';   /* 붉은 세로 눈금 = 목표 길이 */
     v.className='verdict '+(ok?'ok':'bad');
     v.textContent=ok?'목표 '+fmtLen(tgt)+'와 같아요':(m<lo?'목표보다 '+fmtLen(lo-m)+' 짧아요':'목표보다 '+fmtLen(m-hi)+' 길어요');
     if(!ok&&cfg.kind==='gen'){var dc=Math.round((m<lo?lo-m:m-hi)*PACE/5)*5;if(dc>0)v.textContent+=' · 약 '+dc.toLocaleString('ko-KR')+'자 '+(m<lo?'늘리면':'줄이면')+' 맞아요'}   /* 앞 문구의 N초와 같은 기준(허용 범위 가장자리)까지 필요한 글자 수(5자 단위) */
