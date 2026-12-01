@@ -106,6 +106,7 @@
   var 템플릿목록 = null, 불러옴 = null;
   // 제목 줄 나누기·폭 추정: 서버 render.js 의 문구줄(10자 이하 한 줄, 아니면 가운데 공백/반반)·글줄폭과 같은 규칙의 근사
   function 제목줄(문구) {
+    if (String(문구 || '').indexOf('|') >= 0) { var 직접 = String(문구).replace(/\*/g, '').split('|').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean).slice(0, 2); if (직접.length) return 직접; }   // 직접 줄바꿈 '|' (서버 render.js 문구줄과 같은 규칙)
     var ch = Array.from(String(문구 || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim()).slice(0, 18); if (ch.length <= 10) return [ch.join('')];
     var 최적 = -1, 차 = 1e9; ch.forEach(function (c, i) { if (c === ' ') { var a = i, b = ch.length - i - 1; if (a >= 1 && b >= 1 && a <= 10 && b <= 10 && Math.abs(a - b) < 차) { 차 = Math.abs(a - b); 최적 = i; } } });
     if (최적 > 0) return [ch.slice(0, 최적).join(''), ch.slice(최적 + 1).join('')];
@@ -237,7 +238,7 @@
     var ctrb = el('div', 'cz-ctrb'); phone.insertBefore(ctrb, gbox); var ctr = el('div', 'cz-ctr'); ctr.style.display = 'none'; phone.insertBefore(ctr, gbox); if (그림주소) ctr.style.background = '#222 center / cover no-repeat url("' + 그림주소 + '")';   // ctrb: 가운데 칸 뒤의 흐린 같은 그림
     var 칸손잡이 = el('div', 'cz-bandh'); 칸손잡이.style.display = 'none'; phone.appendChild(칸손잡이); var 칸상태 = { 위: 0.235, 아래: 0.595 };
     var sub = el('div', 'cz-sub'); phone.appendChild(sub); var blk = el('div'); blk.style.cssText = 'position:absolute;inset:0;pointer-events:none'; phone.appendChild(blk);
-    var tools = el('div', 'cz-pvtools'); var gl = el('label'); var gc = el('input'); gc.type = 'checkbox'; gc.checked = true; gl.appendChild(gc); gl.appendChild(document.createTextNode(' 점선')); gl.title = '유튜브가 쓰는 자리를 점선으로 보여 줘요'; tools.appendChild(gl);
+    var tools = el('div', 'cz-pvtools'); var gl = el('label'); var gc = el('input'); gc.type = 'checkbox'; gc.checked = true; gl.appendChild(gc); gl.appendChild(document.createTextNode(' 유튜브 영역')); gl.title = '유튜브가 쓰는 오른쪽·아래 자리를 점선으로 보여 줘요'; tools.appendChild(gl);
     var 다시 = el('button', 'cz-btn'); 다시.type = 'button'; 다시.textContent = '▶ 읽는 효과 다시 보기'; 다시.style.cssText = 'min-height:44px;display:none'; tools.appendChild(다시);
     var 재생줄 = el('div', 'cz-tp'); 재생줄.setAttribute('role', 'group'); 재생줄.setAttribute('aria-label', '재생');
     var 처음버튼 = el('button', 'cz-tpb', '⏮'), 재생버튼 = el('button', 'cz-tpb cz-tpb-main', '▶'), 끝버튼 = el('button', 'cz-tpb', '⏭'), 재생시간 = el('span', 'cz-tpt', '0:00');
@@ -578,7 +579,7 @@
     var 카드그림 = { '화면 구성': 'M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 9h6v6H9z', '영상 제작 방식': 'M4 6h16v12H4zM8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4', '문구가 보이는 시간': 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z', '자막 방식': 'M5 7h14M5 12h14M5 17h9', '모양 고르기': 'M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z', '제목 설정': 'M5 6h14M12 6v13M9 19h6', '자막 글자 모양': 'M4 7h16v10H4zM8 12h8M10 15h4', '읽는 글자 효과': 'M4 18l5-5 4 4 7-9M4 6h6', '자막 크기와 줄': 'M5 7h14M5 12h10M5 17h14', '자막 위치': 'M12 21s-6-5.2-6-10a6 6 0 0112 0c0 4.8-6 10-6 10zM12 11.5a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z', '문구': 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7' };
     function 카드(제목, 작은글, 탭) {
       var c = el('section', 'cz-card'); c.dataset.tab = 탭 || '*'; /* '*' = 모든 탭에서 보이는 카드(모양 고르기) */ var top = el('div', 'cz-ch'); var ic = el('i', 'cz-ico'); ic.setAttribute('aria-hidden', 'true');
-      ic.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (카드그림[제목] || 'M5 12h14') + '"/></svg>'; top.appendChild(ic);
+      ic.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (카드그림[제목 === '문구·로고' ? '문구' : 제목] || 'M5 12h14') + '"/></svg>'; top.appendChild(ic);
       var h = el('h3', '', 제목); if (작은글) h.appendChild(el('small', '', 작은글)); top.appendChild(h);
       var 화살 = el('span', 'cz-chev', '⌄'); 화살.setAttribute('aria-hidden', 'true'); top.appendChild(화살); top.setAttribute('role', 'button'); top.tabIndex = 0; top.setAttribute('aria-expanded', 'true'); top.title = '눌러서 접고 펴기';   // 카드 머리를 누르면 접힌다(편집기 패널처럼)
       var 접기 = function () { var 닫음 = c.classList.toggle('cz-fold'); top.setAttribute('aria-expanded', String(!닫음)); };
@@ -1019,6 +1020,7 @@
       머리.appendChild(도구); tl.appendChild(머리); 도구갱신();
       var 눈금줄 = el('div', 'cz-trk cz-ruler'); 눈금줄.appendChild(el('span', 'cz-trk-n', '')); var 눈금 = el('div', 'cz-lane'); 눈금줄.appendChild(눈금);
       var 간격 = 눈금간격(길이); for (var t = 0; t <= 길이 + 1e-6; t += 간격) { var k = el('i', 'cz-tick' + (t / 길이 > 0.94 ? ' cz-tick-end' : '')); k.style.left = (t / 길이 * 100) + '%'; k.appendChild(el('span', '', 시간글(t))); 눈금.appendChild(k); }
+      var 끝눈금 = 눈금.querySelector('.cz-tick-end'); if (끝눈금 && 끝눈금.previousElementSibling && 끝눈금.previousElementSibling.classList.contains('cz-tick')) 끝눈금.previousElementSibling.classList.add('cz-tick-pre');   // 좁은 화면에서 끝 글자와 겹치는 바로 앞 눈금 글자(CSS 가 숨김)
       var 헤드 = el('i', 'cz-play'); 눈금.appendChild(헤드); tl.appendChild(눈금줄);
       var 두는곳 = function (f) {   // 재생 위치선: 눈금·트랙을 눌러 옮긴다(리졸브의 플레이헤드). 위치는 다시 그려도 남고, 미리보기 위쪽 줄에 시각·장면이 나온다
         머리비 = Math.min(1, Math.max(0, f)); 헤드.style.left = (머리비 * 100) + '%';
@@ -1241,7 +1243,7 @@
       var rk = el('div', 'cz-row'); rk.appendChild(el('label', '', '자막')); var ck = el('div', 'cz-chips'); rk.appendChild(ck); c4.appendChild(rk);
       [[false, '보이기'], [true, '끄기']].forEach(function (it) { var b = el('button', 'cz-chip', it[1]); b.type = 'button'; b.addEventListener('click', function () { if (it[0]) 선택.자막끄기 = true; else delete 선택.자막끄기; 갱신(); }); ck.appendChild(b); 눌림목록.push(function () { b.setAttribute('aria-pressed', String(!!선택.자막끄기 === it[0])); }); });
       c4.appendChild(el('p', 'cz-hint', '자막을 끄면 목소리만 나오고 문구는 그대로 보여요'));
-      var c5 = 카드('문구', '영상 내내 보이는 글자·그림 · 합쳐서 최대 4개 (선택)', '문구'); c5.classList.add('cz-blk-card');
+      var c5 = 카드('문구·로고', '영상 내내 보이는 글자·그림 · 합쳐서 최대 4개 (선택)', '문구'); c5.classList.add('cz-blk-card');
       // [11-07] 추가 단추는 맨 위(목록이 길어져도 보인다). 문구는 한 줄씩 보이고 누르면 그 문구 설정만 열린다
       var 추가줄 = el('div', 'cz-blk-add'), 추가 = el('button', 'cz-btn', '+ 글자'), 그림추가 = el('button', 'cz-btn', '+ 그림'), 그림파일 = el('input'), 추가말 = el('span', 'cz-hint cz-blk-msg');
       추가.type = 그림추가.type = 'button'; 그림파일.type = 'file'; 그림파일.accept = 'image/png,image/jpeg,image/webp'; 그림파일.hidden = true; 추가말.setAttribute('aria-live', 'polite');
@@ -1490,10 +1492,10 @@
       function 페이지보기(k) {
         var 글자쪽 = 있는탭.indexOf(k) >= 0; dlg.dataset.pg = 글자쪽 ? 'text' : ({ '타임라인': 'tl', '색': 'color', '모양': 'shape' })[k] || 'tl'; dlg.dataset.tab = 글자쪽 ? k : ''; if (글자쪽) 탭보이기(k); 선택바갱신();   // tab: 선택 줄에서 이 쪽과 관계없는 칩을 숨긴다(제목 쪽에는 자막 칩 없음)
         Array.prototype.forEach.call(페이지줄.children, function (b) { var 선 = b.dataset.k === k; b.setAttribute('aria-selected', String(선)); b.tabIndex = 선 ? 0 : -1; }); if (k === '색') 눌림갱신();
-        설정머리.textContent = ''; 설정머리.appendChild(el('b', '', k)); var 장면으로 = el('button', 'cz-insp-btn', '장면 속성'); 장면으로.type = 'button'; 장면으로.addEventListener('click', function () { 페이지보기('타임라인'); }); 설정머리.appendChild(장면으로);
+        설정머리.textContent = ''; 설정머리.appendChild(el('b', '', k === '문구' ? '문구·로고' : k)); var 장면으로 = el('button', 'cz-insp-btn', '장면 속성'); 장면으로.type = 'button'; 장면으로.addEventListener('click', function () { 페이지보기('타임라인'); }); 설정머리.appendChild(장면으로);
         insp.scrollTop = 0; if (k !== '타임라인' && window.matchMedia && window.matchMedia('(max-width: 900px)').matches) 속성창(true);   // 휴대폰: 설정은 아래에서 올라오는 판으로
       }
-      쪽목록.forEach(function (n, i) { var b = el('button', 'cz-page'); b.type = 'button'; b.dataset.k = n; b.setAttribute('role', 'tab'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + 쪽그림[n] + '"/></svg><span>' + n + '</span>';
+      쪽목록.forEach(function (n, i) { var b = el('button', 'cz-page'); b.type = 'button'; b.dataset.k = n; b.setAttribute('role', 'tab'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + 쪽그림[n] + '"/></svg><span>' + (n === '문구' ? '문구·로고' : n) + '</span>';
         b.addEventListener('click', function () { 페이지보기(n); });
         b.addEventListener('keydown', function (e) { var 다음 = e.key === 'ArrowRight' ? (i + 1) % 쪽목록.length : e.key === 'ArrowLeft' ? (i + 쪽목록.length - 1) % 쪽목록.length : e.key === 'Home' ? 0 : e.key === 'End' ? 쪽목록.length - 1 : -1; if (다음 < 0) return; e.preventDefault(); 페이지보기(쪽목록[다음]); 페이지줄.children[다음].focus(); });
         페이지줄.appendChild(b); });
