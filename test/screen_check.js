@@ -64,6 +64,26 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
+    // 프로젝트 화면: 최종 확인(검수 대기) 카드의 장면 그림 갤러리 (가짜 로그인·가짜 응답으로 확인)
+    {
+      const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+      const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
+      const 그림 = i => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="hsl(${i * 40},50%,40%)"/></svg>`);
+      const 프로젝트 = withImg => ({ id: '261201000001', title: '시험', status: '검수 대기', form: '쇼츠', paid: true, planPaid: true, script: '첫째 문장입니다. 둘째 문장입니다.', scenesPreview: '1. [정지] 첫째 / 2. [정지] 둘째', 재작성횟수: 0, sceneImages: withImg ? [1, 2, 3].map(n => ({ n, url: 그림(n), text: '장면 ' + n })) : [] });
+      for (const withImg of [true, false]) {
+        const c = await b.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
+        const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
+        await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [프로젝트(withImg)] }) }); return r.abort(); });
+        await p.goto(base + 'project.html?id=261201000001', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
+        await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
+        if (withImg) {
+          ok(await p.locator('.sg-card').count() === 3 && 오류.length === 0, '프로젝트 최종 확인: 장면 그림 카드 3장 표시 ' + 오류.join(' | '));
+          await p.locator('.sg-card').nth(1).click(); ok(await p.locator('.sg-zoom').count() === 1, '프로젝트 최종 확인: 그림을 누르면 크게 보임'); await p.keyboard.press('Escape'); ok(await p.locator('.sg-zoom').count() === 0, '프로젝트 최종 확인: Esc 로 닫힘');
+          ok(await 넘침(p), '프로젝트 최종 확인(휴대폰 폭): 가로 넘침 없음');
+        } else ok(await p.locator('.sg-card').count() === 0 && await p.locator('.review-scenes').count() >= 3 && 오류.length === 0, '프로젝트 최종 확인: 그림 주소가 없으면 기존 글 미리보기');
+        await c.close();
+      }
+    }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
   await b.close(); srv.close();
   console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 화면 시험 모두 통과'); process.exit(bad ? 1 : 0);
