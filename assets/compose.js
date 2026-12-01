@@ -319,18 +319,28 @@
     var 파일동작 = {}, 파일메뉴닫기 = function () {};
     (function () {
       var 틀 = el('div', 'cz-fm-wrap'), 단추 = el('button', 'cz-fm-b', '파일'), 상자 = el('div', 'cz-fm'); 단추.type = 'button'; 단추.setAttribute('aria-haspopup', 'menu'); 단추.setAttribute('aria-expanded', 'false'); 상자.setAttribute('role', 'menu'); 상자.hidden = true;
-      var 항목들 = [];
+      var 항목들 = [], 펼침 = {};
       function 닫음(포커스) { if (상자.hidden) return; 상자.hidden = true; 단추.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', 밖, true); if (포커스) 단추.focus(); }
       function 밖(e) { if (!틀.contains(e.target)) 닫음(false); }
-      function 열기() {
+      function 열기(포커스종류) {
         상자.textContent = ''; 항목들 = [];
-        [['사진·영상을 컴퓨터에서 가져오기', 파일동작.컴퓨터], ['사진·영상을 주소로 가져오기', 파일동작.주소], null, ['처음 모양으로', function () { reset.click(); }], ['적용하기', function () { ok.click(); }, ok.disabled]].forEach(function (d) {
+        var 구성 = [['사진', 'image'], ['영상', 'video'], null, ['처음 모양으로', function () { reset.click(); }], ['적용하기', function () { ok.click(); }, ok.disabled]];
+        구성.forEach(function (d) {
           if (!d) { 상자.appendChild(el('hr', 'cz-fm-hr')); return; }
-          var b = el('button', 'cz-fm-i', d[0]); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !d[1] || !!d[2]; b.addEventListener('click', function () { 닫음(d[0].indexOf('주소로') < 0); d[1](); }); 상자.appendChild(b); 항목들.push(b);   // 닫고 나면 포커스를 「파일」 단추로 돌린다(주소 입력 칸으로 가는 항목만 예외)
+          if (typeof d[1] === 'string') {   // 사진 ▸ / 영상 ▸ : 누르면(또는 방향키 →) 내 컴퓨터 · 웹 주소가 펼쳐진다
+            var 종류 = d[1], 열림 = !!펼침[종류], 머리 = el('button', 'cz-fm-i cz-fm-g', d[0]); 머리.type = 'button'; 머리.setAttribute('role', 'menuitem'); 머리.setAttribute('aria-haspopup', 'menu'); 머리.setAttribute('aria-expanded', String(열림)); 머리.dataset.g = 종류;
+            머리.addEventListener('click', function () { 펼침[종류] = !펼침[종류]; 열기(종류); }); 상자.appendChild(머리); 항목들.push(머리);
+            if (열림) [['내 컴퓨터', 파일동작.컴퓨터, false], ['웹 주소', 파일동작.주소, true]].forEach(function (s) {
+              var b = el('button', 'cz-fm-i cz-fm-s', s[0]); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !s[1]; b.addEventListener('click', function () { 닫음(!s[2]); s[1](종류); }); 상자.appendChild(b); 항목들.push(b);
+            });
+            return;
+          }
+          var b = el('button', 'cz-fm-i', d[0]); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !d[1] || !!d[2]; b.addEventListener('click', function () { 닫음(true); d[1](); }); 상자.appendChild(b); 항목들.push(b);   // 닫고 나면 포커스를 「파일」 단추로 돌린다(웹 주소 항목만 예외: 주소 입력 칸으로 간다)
         });
+        if (포커스종류) { var 다시 = 상자.querySelector('.cz-fm-g[data-g="' + 포커스종류 + '"]'); if (다시) 다시.focus(); }
         상자.hidden = false; 단추.setAttribute('aria-expanded', 'true'); document.addEventListener('pointerdown', 밖, true);
       }
-      단추.addEventListener('click', function () { if (상자.hidden) { 열기(); var 첫 = 항목들.find(function (b) { return !b.disabled; }); if (첫) 첫.focus(); } else 닫음(true); });
+      단추.addEventListener('click', function () { if (상자.hidden) { 펼침 = {}; 열기(); var 첫 = 항목들.find(function (b) { return !b.disabled; }); if (첫) 첫.focus(); } else 닫음(true); });
       틀.addEventListener('keydown', function (e) {
         if (상자.hidden) return;
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); 닫음(true); return; }
@@ -375,8 +385,8 @@
       칸손잡이.style.display = 가운데형 ? 'block' : 'none';
       var 제목칸 = 제목형 && !가운데형;   // 제목고정형: 사진은 띠 아래부터 화면 맨 아래까지(서버 render.js 의 제목칸모드와 같다). 제목을 처음 몇 초만 보이게 하면 예전처럼 전체에 깔고 띠가 덮는다
       bg.style.top = 제목칸 ? (상자.띠 / H * 100) + '%' : ''; bg.style.height = 제목칸 ? ((H - 상자.띠) / H * 100) + '%' : '';
-      // 띠를 기본보다 내리면 그림은 잘리지 않고 그만큼 작아진다(렌더 서버 render.js 의 칸.폭과 같은 식). 양옆은 같은 그림을 흐리게
-      var 기본띠 = 제목칸 ? RWLayout.제목상자(W, H, { 줄수: 줄들.length, 최대폭: 1, 띠: true }).띠 : 0, 줄비 = 제목칸 ? Math.min(1, (H - Math.min(H * 0.5, 상자.띠)) / Math.max(1, H - Math.min(H * 0.5, 기본띠))) : 1, 줄음 = 줄비 < 0.995 && !!String(opt.문구 || '').trim();   // 렌더도 문구가 있을 때만 제목칸(줄이기)을 쓴다
+      // [2026-12-01] 띠를 내려도 그림은 폭을 그대로 두고 남는 높이에 맞춰 위아래만 잘라 채운다(렌더 서버 render.js 칸.폭 = 화면 폭과 같음). 예전엔 비율을 지키며 줄어 양옆이 검게 남았다
+      var 줄비 = 1, 줄음 = false;
       bg.style.left = 줄음 ? ((1 - 줄비) / 2 * 100) + '%' : ''; bg.style.width = 줄음 ? (줄비 * 100) + '%' : '';
       var 변 = 변형css(편집장); ctr.style.transform = 가운데형 ? 변 : '';
       if (편집영상) 편집영상.style.transform = 변; var 변있음 = !!변 || !!(변형값(편집장) && (변형값(편집장).왼 || 변형값(편집장).오 || 변형값(편집장).위 || 변형값(편집장).아래)); 줄음 = 줄음 || (변있음 && !가운데형); var 칸흐림 = 가운데형 && 변있음; ctrb.style.display = 칸흐림 ? 'block' : 'none'; if (칸흐림) { var cs2 = getComputedStyle(ctr); ctrb.style.top = ctr.style.top || cs2.top; ctrb.style.height = ctr.style.height || cs2.height; ctrb.style.background = ctr.style.background; } bgb.style.display = 줄음 ? 'block' : 'none'; if (줄음) { bgb.style.top = bg.style.top || '0'; bgb.style.height = bg.style.height || '100%'; bgb.style.background = bg.style.background; }   // 변형·자르기가 있으면 빈 곳에 흐린 같은 그림
@@ -1243,7 +1253,21 @@
         눌림목록.push(function () { var it = 제작방식.목록.filter(function (x) { return x.값 === 제작값; })[0]; 안내2.textContent = it ? (it.설명 || '') : ''; });
       }
       // 제목 설정: 위쪽 제목 띠(제목고정형)·제목 글자(제목고정형·가운데영상형). 슬라이더는 모두 가운데가 기본이다
-      var c1b = 카드('제목 설정', '위쪽 문구의 띠와 글자', '제목'); var 제목행들 = []; var 제목믹서 = el('div', 'cz-mix'); c1b.appendChild(제목믹서);   // 믹서처럼 세로 페이더를 나란히(스크롤 없이 한눈에)
+      var c1b = 카드('제목 설정', '위쪽 문구의 띠와 글자', '제목'); var 제목행들 = []; var 제목믹서 = el('div', 'cz-mix');
+      // 제목 문구 직접 고치기(2026-12-01): 글자 바꾸기 · 띄어쓰기 · 줄바꿈('|', 최대 2줄, 18자 안). 값은 신청 화면의 위쪽 문구와 같은 것이라 opt.문구바꿈 으로 거기에도 바로 쓴다. 취소하거나 처음 모양으로 하면 열 때의 문구로 돌아간다
+      var 원래문구 = String(opt.문구 || '');   // 제목문제 는 바깥(닫기 앞)에 둔다 — 적용상태가 읽는다
+      var 문구행 = el('div', 'cz-ttl-edit'); 문구행.appendChild(el('label', '', '제목 문구')); var 문구칸 = el('input', 'cz-ttl-in'); 문구칸.type = 'text'; 문구칸.maxLength = 18; 문구칸.value = 원래문구; 문구칸.placeholder = '화면 위쪽에 보일 제목'; 문구칸.setAttribute('aria-label', '제목 문구 (18자까지, | 로 줄바꿈)');
+      var 줄바꿈단추 = el('button', 'cz-btn', '줄바꿈 넣기'); 줄바꿈단추.type = 'button'; var 문구알림 = el('p', 'cz-hint cz-ttl-msg', '| 가 줄바꿈이에요 (한 번만, 최대 2줄) · 비우면 제목이 없어요'); 문구알림.setAttribute('role', 'status');
+      문구행.appendChild(문구칸); 문구행.appendChild(줄바꿈단추); c1b.appendChild(문구행); c1b.appendChild(문구알림); c1b.appendChild(제목믹서);
+      function 문구바꾸기(v, 칸도) {
+        opt.문구 = v; 문구샘플 = String(v).trim() || '화면 위 제목 문구'; if (칸도) 문구칸.value = v;
+        제목문제 = typeof opt.문구검사 === 'function' ? (opt.문구검사(v) || '') : ''; 문구알림.textContent = 제목문제 || '| 가 줄바꿈이에요 (한 번만, 최대 2줄) · 비우면 제목이 없어요'; 문구알림.classList.toggle('cz-bad', !!제목문제);
+        if (typeof opt.문구바꿈 === 'function') { try { opt.문구바꿈(v); } catch (x) {} } 적용상태(); 갱신(); 타임라인그리기();
+      }
+      문구칸.addEventListener('input', function () { 문구바꾸기(문구칸.value, false); });
+      줄바꿈단추.addEventListener('click', function () { var v = 문구칸.value; if (v.indexOf('|') >= 0 || v.length >= 18) { 문구칸.focus(); return; } var a = 문구칸.selectionStart == null ? v.length : 문구칸.selectionStart; 문구칸.value = v.slice(0, a) + '|' + v.slice(a); 문구바꾸기(문구칸.value, false); 문구칸.focus(); try { 문구칸.setSelectionRange(a + 1, a + 1); } catch (x) {} });
+      눌림목록.push(function () { 문구행.querySelectorAll('input,button').forEach(function (b) { b.disabled = 잠김('제목'); }); });
+      문구원래로 = function () { if (String(opt.문구 || '') !== 원래문구 || 문구칸.value !== 원래문구) 문구바꾸기(원래문구, true); };   // 믹서처럼 세로 페이더를 나란히(스크롤 없이 한눈에)
       function 제목슬라이더(이름, 키, 기본, 변환, 역변환, 띠만, 모양) {
         var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', '제목 ' + 이름 + ' (가운데가 기본)'); if (!모양 || 모양 === 'cz-fd') sl.setAttribute('aria-orientation', 'vertical');
         sl.addEventListener('input', function () { if (Number(sl.value) === 0) delete 선택[키]; else 선택[키] = 변환(Number(sl.value)); 갱신(); }); r.appendChild(sl); 제목믹서.appendChild(r);   // 가운데(0)는 건드리지 않은 것과 같다
@@ -1422,18 +1446,7 @@
         function 그리기() {
           격자.textContent = '';
           수.textContent = 자료.length ? '지금: ' + 자료.length + '개' : '';
-          안내.textContent = 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '앞 단계에서 올린 사진이 여기에 모여요. 올리지 않으면 AI가 장면 그림을 만들어요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');
-          var AI장면수 = 자료.length ? 0 : (function () { var 길 = Number(T.길이초) > 0 ? Number(T.길이초) : (영상종류 === '쇼츠' ? 30 : 1800), 긴것 = 길 > 180; return Math.max(1, Number(T.사진수) || Number(T.장면수) || (긴것 ? Math.min(24, Math.max(3, Math.round(길 / 300))) : Math.min(12, Math.max(3, Math.round(길 / 5))))); })();   /* 타임라인과 같은 장면 수 식 */   // [12-01] 올린 사진이 없으면 AI 가 만들 장면 자리를 보여 준다(누르면 편집 화면이 그 장면으로)
-          if (AI장면수) {
-            수.textContent = '지금: AI 장면 ' + AI장면수 + '개'; 안내.textContent = '장면을 누르면 편집 화면에서 볼 수 있어요 · 그림은 영상을 만들 때 AI가 그려요';
-            for (var a = 1; a <= AI장면수; a++) (function (n) {
-              var t = el('div', 'cz-wb-t cz-wb-ai'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.n = String(n); t.title = n + '번 장면 (AI 그림)'; t.setAttribute('aria-pressed', String(n === 편집장));
-              var im = el('span', 'cz-wb-img cz-wb-ph', 'AI'); t.appendChild(im); t.appendChild(el('i', 'cz-wb-n', String(n)));
-              var 고르기 = function () { 편집고르기(n); [].forEach.call(격자.children, function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.n) === n)); }); };
-              t.addEventListener('click', 고르기); t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); 고르기(); } });
-              격자.appendChild(t);
-            })(a);
-          }
+          안내.textContent = 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '위쪽 「파일」에서 사진·영상을 가져오면 여기에 모여요. 가져오지 않으면 영상을 만들 때 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
           자료.forEach(function (it, i) {
             var t = el('div', 'cz-wb-t'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.i = String(i); t.title = (it.이름 || '') + (it.영상 ? ' (영상)' : '');
             var im = el('span', 'cz-wb-img'); if (it.src) im.style.backgroundImage = 'url("' + String(it.src).replace(/["\\\n]/g, encodeURIComponent) + '")'; else { im.classList.add('cz-wb-ph'); im.textContent = it.영상 ? '영상' : (it.이름 || '사진'); } t.appendChild(im);
@@ -1501,8 +1514,8 @@
           폼.appendChild(주소); 폼.appendChild(종); 폼.appendChild(더);
           작업장.appendChild(폼); 작업장.appendChild(알림);
           // 위쪽 「파일」 메뉴가 부르는 동작: 주소로 가져오기(주소 칸을 열어 줌) · 컴퓨터에서 가져오기
-          파일동작.주소 = function () { 폼.hidden = false; 주소.focus(); };
-          if (typeof opt.컴퓨터올리기 === 'function') 파일동작.컴퓨터 = function () { if (opt.컴퓨터올리기() === false) { 폼.hidden = false; 알림.textContent = '지금은 컴퓨터에서 가져올 수 없어요.'; } };
+          파일동작.주소 = function (종류) { if (종류 === 'image' || 종류 === 'video') { 지금종류 = 종류; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === (종류 === 'video' ? 1 : 0))); }); } 폼.hidden = false; 주소.focus(); };
+          if (typeof opt.컴퓨터올리기 === 'function') 파일동작.컴퓨터 = function (종류) { if (opt.컴퓨터올리기(종류) === false) { 폼.hidden = false; 알림.textContent = '지금은 컴퓨터에서 가져올 수 없어요.'; } };
         }
         function 옮기기(a, b, 기록안함) { if (!기록안함 && 잠김('영상')) { 잠긴알림('영상'); return; }
           if (b < 0 || b >= 자료.length || a === b) return; if (!기록안함 && 영상종류 === '쇼츠') 기록하기({ 이름: '순서 바꾸기', undo: function () { 옮기기(b, a, true); }, redo: function () { 옮기기(a, b, true); } });
@@ -1594,7 +1607,8 @@
       })();
       타임라인만들기();
     }
-    function 닫기(결과) { if (끌가장) 가장원복(); 효과음멈춤(); if (목고르기) { try { 목고르기.소리멈춤(); } catch (x) {} } if (!결과 && 되돌림통.length) { try { while (되돌림통.length) 되돌림통.pop().undo(); } catch (x) {} }   /* 취소: 이 창에서 한 장면 편집(카드)도 함께 되돌린다 */
+    var 문구원래로 = function () {}, 제목문제 = '';
+    function 닫기(결과) { if (!결과) 문구원래로(); if (끌가장) 가장원복(); 효과음멈춤(); if (목고르기) { try { 목고르기.소리멈춤(); } catch (x) {} } if (!결과 && 되돌림통.length) { try { while (되돌림통.length) 되돌림통.pop().undo(); } catch (x) {} }   /* 취소: 이 창에서 한 장면 편집(카드)도 함께 되돌린다 */
       파일메뉴닫기(); window.__rwPoolRefresh = null; window.__rwPoolNow = null; try { if (넓은.removeEventListener) 넓은.removeEventListener('change', 넓은바뀜); else if (넓은.removeListener) 넓은.removeListener(넓은바뀜); } catch (x) {} if (폭관찰) 폭관찰.disconnect(); if (결과관찰) 결과관찰.disconnect(); if (결과예약) cancelAnimationFrame(결과예약); 읽기멈춤(); 재생멈춤(); if (끌기중단) 끌기중단(); document.removeEventListener('keydown', 키); document.body.style.overflow = 이전스크롤; ov.remove(); if (이전포커스 && 이전포커스.focus) 이전포커스.focus(); if (결과 && typeof opt.onDone === 'function') opt.onDone(결과); }
     function 키(e) {
       if (e.key === 'Escape') { e.preventDefault(); if (칼모드) { 모드바꿈(false); return; } if (선택풀기()) return; 닫기(null); return; }   // 고른 요소가 있으면 선택만 풀고, 없을 때만 창을 닫는다
@@ -1620,8 +1634,8 @@
     x.addEventListener('click', function () { 닫기(null); });
     ov.addEventListener('mousedown', function (e) { if (e.target === ov) 닫기(null); });
     gc.addEventListener('change', function () { 가이드켜짐 = gc.checked; 그리기미리보기(); });
-    reset.addEventListener('click', function () { 속성키 = ''; 고름 = null; 선택 = {}; 화면 = 기본화면(); 화면바꿈 = false; 자막위치 = '아래'; 위치바꿈 = false; 초기화함 = true; 블록다시(); 갱신(); });
-    function 적용상태() { var 막힘 = 블록검사().some(Boolean); ok.disabled = 막힘; ok.style.opacity = 막힘 ? '.5' : ''; ok.title = 막힘 ? '문구의 쓸 수 없는 표현을 먼저 고쳐 주세요' : ''; }
+    reset.addEventListener('click', function () { 문구원래로(); 속성키 = ''; 고름 = null; 선택 = {}; 화면 = 기본화면(); 화면바꿈 = false; 자막위치 = '아래'; 위치바꿈 = false; 초기화함 = true; 블록다시(); 갱신(); });
+    function 적용상태() { var 제목막힘 = !!제목문제, 막힘 = 블록검사().some(Boolean) || 제목막힘; ok.disabled = 막힘; ok.style.opacity = 막힘 ? '.5' : ''; ok.title = 제목막힘 ? '제목 문구를 먼저 고쳐 주세요' : (막힘 ? '문구의 쓸 수 없는 표현을 먼저 고쳐 주세요' : ''); }
     ok.addEventListener('click', function () { if (ok.disabled) return;
       if (선택.그림) { 선택.그림 = 선택.그림.filter(function (g) { return /^https:\/\//.test(String(g.주소 || '')); }).slice(0, Math.max(0, 4 - (선택.블록 || []).filter(function (b) { return String(b.글 || '').trim(); }).length)).map(function (g) { return { 주소: g.주소, 위치: { 기준: g.위치.기준, 거리: Math.round(g.위치.거리 * 100) / 100, 가로: Math.round(g.위치.가로 * 100) / 100 }, 폭: g.폭, 투명: g.투명 || 0, 장면: Array.isArray(g.장면) ? g.장면.slice() : undefined }; }); if (!선택.그림.length) delete 선택.그림; }   // 이름(화면용)은 빼고 보낸다
       if (선택.블록) { 선택.블록 = 선택.블록.filter(function (b) { return String(b.글 || '').trim(); }).map(function (b) { return Object.assign({ 글: String(b.글).trim(), 위치: b.위치, 크기: b.크기, 모양: b.모양, 글꼴: b.글꼴 }, 헥스.test(b.색 || '') ? { 색: b.색 } : {}, Array.isArray(b.장면) ? { 장면: b.장면.slice() } : {}); }); if (!선택.블록.length) delete 선택.블록; }

@@ -12,7 +12,7 @@ const 쪽 = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/
 <script>
 window.cards = [{ 영상: true, src: '', 이름: 'a.mp4', 시작: 0, 끝: 10, 재생주소: '/__clip.webm' }, { 영상: false, src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', 이름: 'b.png', 시작: 0, 끝: 0, 재생주소: '' }];
 const 복 = c => JSON.parse(JSON.stringify(c));
-RWCompose.open({ 종류: '쇼츠', 자료: window.cards.map(복), 자료읽기: () => window.cards.map(복),
+window.__올림 = []; window.__문구 = []; RWCompose.open({ 종류: '쇼츠', 문구바꿈: v => window.__문구.push(v), 문구검사: v => /금지/.test(v) ? '쓸 수 없는 표현' : '', 컴퓨터올리기: k => { window.__올림.push(k); return true; }, 자료더하기: window.__더 || (() => ''), 자료: window.cards.map(복), 자료읽기: () => window.cards.map(복),
   구간바꿈: (i, s, e) => { const c = window.cards[i]; if (c && c.영상) { c.시작 = s; c.끝 = e; } },
   자료떼기: i => window.cards.length <= 1 ? null : window.cards.splice(i, 1)[0], 자료붙이기: (c, i) => { window.cards.splice(i, 0, c); },
   자료복사: i => window.cards[i] ? 복(window.cards[i]) : null, 자료복제: (원, j) => { const 틀 = typeof 원 === 'number' ? window.cards[원] : 원; if (!틀) return { 오류: '없음' }; const n = 복(틀); window.cards.splice(j, 0, n); return { 카드: n }; },
@@ -103,6 +103,35 @@ const srv = http.createServer((q, r) => {
       await p.getByRole('button', { name: '타임라인에 넣기' }).click(); await p.waitForTimeout(150);
       ok(await p.evaluate(() => window.cards.length) === 2, '넣기: 표시가 없으면 아무것도 넣지 않음');
       }
+    }
+    {   // 파일 메뉴: 사진 ▸ / 영상 ▸ → 내 컴퓨터 · 웹 주소
+      await p.locator('.cz-fm-b').click(); await p.waitForTimeout(100);
+      const 메뉴 = () => p.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].map(b => b.textContent.trim()));
+      let m = await 메뉴(); ok(m[0] === '사진' && m[1] === '영상' && !m.includes('내 컴퓨터'), '파일 메뉴: 처음엔 사진·영상만 ' + JSON.stringify(m));
+      await p.locator('.cz-fm-g[data-g="image"]').click(); await p.waitForTimeout(80); m = await 메뉴();
+      ok(JSON.stringify(m.slice(0, 4)) === JSON.stringify(['사진', '내 컴퓨터', '웹 주소', '영상']), '파일 메뉴: 사진을 누르면 내 컴퓨터·웹 주소가 펼쳐짐 ' + JSON.stringify(m));
+      await p.locator('.cz-fm-s').first().click(); await p.waitForTimeout(80);
+      ok(JSON.stringify(await p.evaluate(() => window.__올림)) === '["image"]', '파일 메뉴: 사진 ▸ 내 컴퓨터 = 사진 파일만 고르기');
+      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="video"]').click(); await p.locator('.cz-fm-s').first().click(); await p.waitForTimeout(80);
+      ok(JSON.stringify(await p.evaluate(() => window.__올림)) === '["image","video"]', '파일 메뉴: 영상 ▸ 내 컴퓨터 = 영상 파일만 고르기');
+      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="video"]').click(); await p.locator('.cz-fm-s', { hasText: '웹 주소' }).click(); await p.waitForTimeout(100);
+      ok(await p.evaluate(() => { const f = document.querySelector('.cz-wb-add'); return !!f && !f.hidden && document.querySelectorAll('.cz-wb-add .cz-seg2 .cz-chip')[1].getAttribute('aria-pressed') === 'true'; }), '파일 메뉴: 영상 ▸ 웹 주소 = 주소 칸이 열리고 종류가 영상');
+    }
+    {   // 제목 문구 직접 고치기: 글자 바꾸기 · 줄바꿈 · 신청 화면에 바로 반영 · 쓸 수 없는 표현 막기 · 처음 모양으로/취소 = 원래 문구
+      const 제목탭 = p.locator('.cz-page[data-k="제목"]').first(); await 제목탭.click(); await p.waitForTimeout(200);
+      const 칸 = p.locator('.cz-ttl-in'); ok(await 칸.count() === 1 && await 칸.inputValue() === '제목', '제목 문구: 입력 칸이 있고 지금 문구가 들어 있음');
+      await 칸.fill('얼음이 뜨는 이유'); await p.waitForTimeout(150);
+      ok(await p.evaluate(() => window.__문구.slice(-1)[0]) === '얼음이 뜨는 이유', '제목 문구: 고치면 신청 화면 값(문구바꿈)에 바로 반영');
+      ok(await p.evaluate(() => [...document.querySelectorAll('.cz-phone > div')].some(d => d.style.fontWeight === '800' && d.textContent === '얼음이 뜨는 이유')), '제목 문구: 미리보기가 바로 바뀜');
+      await 칸.fill('얼음이뜨는'); await 칸.evaluate(e => e.setSelectionRange(3, 3)); await p.locator('.cz-ttl-edit .cz-btn').click(); await p.waitForTimeout(150);
+      ok(await 칸.inputValue() === '얼음이|뜨는', '제목 문구: 줄바꿈 넣기 = 커서 자리에 |');
+      ok(await p.evaluate(() => [...document.querySelectorAll('.cz-phone > div')].some(d => d.style.fontWeight === '800' && d.textContent === '얼음이\n뜨는')), '제목 문구: 미리보기에서 두 줄로 나뉨');
+      await p.locator('.cz-ttl-edit .cz-btn').click(); ok(await 칸.inputValue() === '얼음이|뜨는', '제목 문구: 줄바꿈은 한 번만');
+      await 칸.fill('금지어'); await p.waitForTimeout(120);
+      ok(await p.evaluate(() => { const o = document.querySelector('.cz-head-acts .cz-main'); return !!o && o.disabled; }), '제목 문구: 쓸 수 없는 표현이면 적용하기가 막힘');
+      await 칸.fill('얼음이 뜨는 이유'); await p.waitForTimeout(100);
+      await p.locator('.cz-head-acts .cz-btn', { hasText: '처음 모양으로' }).click(); await p.waitForTimeout(200);
+      ok(await 칸.inputValue() === '제목' && await p.evaluate(() => window.__문구.slice(-1)[0]) === '제목', '제목 문구: 처음 모양으로 = 열 때의 문구로');
     }
     {   // 제목은 모든 세로 구성에서 같게: 그려지고, 끌어 옮기고, 글자색·크기·위아래·좌우가 있다(띠 높이·띠 색만 띠 구성에서)
       for (const g of ['전체화면형', '제목고정형', '자막바형', '가운데영상형']) {

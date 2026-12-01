@@ -582,6 +582,9 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-fm-i:hover:not(:disabled), .cz-fm-i:focus-visible { background: #1f1f25; outline: none; }
 .cz-fm-i:focus-visible { box-shadow: inset 0 0 0 1px var(--rz-ac); }
 .cz-fm-i:disabled { opacity: .4; cursor: default; }
+.cz-fm-g::after { content: ' ▸'; float: right; opacity: .7; }
+.cz-fm-g[aria-expanded="true"]::after { content: ' ▾'; }
+.cz-fm-s { padding-left: 28px; }
 .cz-fm-hr { margin: 4px 6px; border: 0; border-top: 1px solid #2a2a30; }
 .cz-wb-add[hidden] { display: none; }
 .cz-head { justify-content: flex-start; }
@@ -782,9 +785,6 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 /* 좁은 화면: 눈금 끝 글자와 바로 앞 글자가 겹치지 않게 앞 글자를 숨긴다 */
 @media (max-width: 520px) { .cz-ruler .cz-lane .cz-tick-pre span { display: none; } }
 
-/* AI 장면 자리(올린 사진이 없을 때): 끌 수 없고 누르면 장면 선택 */
-.cz-wb-ai { cursor: pointer; touch-action: auto; }
-.cz-wb-ai .cz-wb-ph { display: grid; place-items: center; font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: var(--ink-faint); background: linear-gradient(135deg, #17171c, #101014); }
 
 /* 트랙 머리: 잠금 */
 .cz-trk-n.cz-trk-n-l { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 3px 0 6px; }
@@ -812,3 +812,11 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-trk { grid-template-columns: 96px minmax(0, 1fr); }
 @media (max-width: 900px) { .cz-trk { grid-template-columns: 78px minmax(0, 1fr); } .cz-trk-lock { width: 15px; height: 15px; } .cz-trk-n.cz-trk-n-l { padding: 0 2px 0 4px; } }
 .cz-t-title .cz-t-del { right: 16px; }   /* 오른쪽 끝은 길이 손잡이 자리 */
+
+/* 제목 문구 직접 고치기(제목 탭 맨 위) */
+.cz-ttl-edit { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; }
+.cz-ttl-edit label { flex: none; font-size: .86rem; color: var(--ink, #ddd); }
+.cz-ttl-in { flex: 1; min-width: 0; min-height: 34px; padding: 0 10px; background: #0b0b0d; color: var(--ink, #eee); border: 1px solid #2a2a30; border-radius: 6px; font: inherit; font-size: .9rem; }
+.cz-ttl-in:hover { border-color: #4a4a54; }
+.cz-ttl-in:focus-visible { outline: none; border-color: var(--rz-ac, #e2a23c); }
+.cz-ttl-msg.cz-bad { color: #ff8a7a; }
