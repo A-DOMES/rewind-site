@@ -102,9 +102,12 @@
   .sb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 16px; }
   .sb-head strong { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
   .sb-eta { font-size: 0.86rem; font-weight: 600; color: var(--gold); white-space: nowrap; }
-  .sb-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; }
-  .sb-st { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; min-width: 0; }
-  .sb-dot { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 0.86rem; font-weight: 700; border: 1.5px dashed var(--line); color: var(--ink-faint); background: transparent; }
+  .sb-row { --sb-dot: 30px; --sb-gap: 6px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sb-gap); margin: 0 0 16px; }
+  .sb-st { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; min-width: 0; }
+  /* [2026-12-06] 원과 원 사이 연결선: 앞 단계가 끝났으면 금색으로 채움 */
+  .sb-st + .sb-st::before { content: ""; position: absolute; top: calc(var(--sb-dot) / 2 - 1px); right: calc(50% + var(--sb-dot) / 2 + 8px); width: max(0px, calc(100% + var(--sb-gap) - var(--sb-dot) - 16px)); height: 2px; border-radius: 2px; background: var(--line); }
+  .sb-st.done + .sb-st::before { background: var(--gold); }
+  .sb-dot { width: var(--sb-dot); height: var(--sb-dot); border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 0.86rem; font-weight: 700; border: 1.5px dashed var(--line); color: var(--ink-faint); background: transparent; }
   .sb-st.done .sb-dot { background: var(--gold); border: 1.5px solid var(--gold); color: var(--on-gold); }
   .sb-st.current .sb-dot { border: 2px solid var(--gold); color: var(--gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent); }
   .sb-st.error .sb-dot { border: 2px solid var(--err); color: var(--err); box-shadow: 0 0 0 4px color-mix(in srgb, var(--err) 18%, transparent); }
@@ -120,7 +123,11 @@
   @keyframes sb-run { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
   .sb-note { margin: 12px 0 0; font-size: 0.86rem; line-height: 1.55; color: var(--ink-dim); }
   .sb-note.err { color: var(--err); }
-  @media (max-width: 520px) { .sb-dot { width: 26px; height: 26px; font-size: 0.78rem; } .sb-name { font-size: 0.74rem; } .status-step-hint { font-size: 0.68rem; } }
+  @media (max-width: 520px) { .sb-head { flex-wrap: wrap; } .sb-row { --sb-dot: 26px; } .sb-dot { font-size: 0.78rem; } .sb-name { font-size: 0.74rem; } .status-step-hint { font-size: 0.68rem; } }
+  /* [2026-12-06] 넓은 화면: 원 1.5배 · 라벨 16~18px 굵게 · 설명 13px. 진행 카드·장면 그림 카드·아래 상담 카드는 같은 폭(약 1.4배) */
+  @media (max-width: 374px) { .sb-st + .sb-st::before { display: none; } }   /* 아주 좁은 폭: 선이 점처럼 보여 숨김 */
+  @media (min-width: 640px) { .sb-row { --sb-dot: 45px; --sb-gap: 10px; } .sb-dot { font-size: 1.15rem; } .sb-name { font-size: 1.05rem; font-weight: 600; } .sb-st.current .sb-name, .sb-st.done .sb-name { font-weight: 700; } .status-step-hint { font-size: 0.82rem; } .sb-head strong { font-size: 1.2rem; } .sb-eta { font-size: 0.95rem; } }
+  @media (min-width: 1180px) { .stepper, .lv-card, .agent-card { margin-left: -160px; margin-right: -160px; } }
   @media (prefers-reduced-motion: reduce) { .sb-bar.run i { animation: none; width: 100% !important; } .sb-bar i { transition: none; } }
 
   .status-step-row.done .status-dot { border-color: var(--olive); background: var(--olive); }
