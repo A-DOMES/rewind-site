@@ -111,6 +111,28 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await c.close();
       }
     }
+    // 프로젝트 화면: 영상 합성 중(제작 중) 제작 타임라인 — 장면마다 그림 · 음성 · 장면 칩이 하나씩 켜짐, 장면을 누르면 소리와 함께 미리보기 [2026-12-06]
+    {
+      const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+      const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
+      const 그림 = i => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="hsl(${i * 40},50%,40%)"/></svg>`);
+      for (const compose of [{ stage: '장면', done: 2, total: 3, voices: [1, 2, 3].map(n => ({ n, url: 'https://b2.example/v' + n + '.mp3' })), clips: [1, 2].map(n => ({ n, url: 'https://b2.example/c' + n + '.mp4' })) }, null]) {
+        const c = await b.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
+        const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
+        await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [{ id: '261201000003', title: '시험', status: '제작 중', form: '쇼츠', paid: true, planPaid: true, sceneImages: [1, 2, 3].map(n => ({ n, url: 그림(n), text: '장면 ' + n })), compose }] }) }); if (/b2\.example/.test(u)) return r.fulfill({ status: 200, contentType: 'application/octet-stream', body: '' }); return r.abort(); });
+        await p.goto(base + 'project.html?id=261201000003', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
+        await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
+        if (compose) {
+          ok(await p.locator('#scene-live').isVisible() && /제작 타임라인/.test(await p.locator('.lv-head strong').innerText()) && /2 \/ 3 장면 합성/.test(await p.locator('.lv-count').innerText()) && /장면 합성 중/.test(await p.locator('.lv-stage').innerText()) && 오류.length === 0, '제작 타임라인: 머리글·"2 / 3 장면 합성"·단계 문구 ' + 오류.join(' | '));
+          ok(await p.locator('.lv-cell').count() === 3 && await p.locator('.lv-chip.on').count() === 3 + 3 + 2, '제작 타임라인: 칸 3개 · 켜진 칩 = 그림 3 + 음성 3 + 장면 2');
+          ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.lv-grid .lv-cell')].map(c => Math.round(c.getBoundingClientRect().top)); return t.length >= 2 && t.every(v => v === t[0]); }), '제작 타임라인: 장면 칸이 가로 한 줄');
+          await p.locator('button.lv-slot').first().click(); ok(await p.locator('.sg-zoom video').count() === 1 && await p.locator('.sg-zoom audio').count() === 1, '제작 타임라인: 완성된 장면을 누르면 영상 + 음성 미리보기'); await p.keyboard.press('Escape'); ok(await p.locator('.sg-zoom').count() === 0, '제작 타임라인: Esc 로 닫힘');
+          await p.locator('button.lv-slot').nth(2).click(); ok(await p.locator('.sg-zoom img').count() === 1 && await p.locator('.sg-zoom video').count() === 0, '제작 타임라인: 아직 합성 전 장면은 그림만 크게'); await p.keyboard.press('Escape');
+          ok(await 넘침(p), '제작 타임라인(휴대폰 폭): 가로 넘침 없음');
+        } else ok(await p.locator('#scene-live').isVisible() && /장면 그림/.test(await p.locator('.lv-head strong').innerText()) && await p.locator('.lv-chip').count() === 0 && 오류.length === 0, '제작 중 compose 없음: 이전처럼 "장면 그림" 카드(칩 없음) ' + 오류.join(' | '));
+        await c.close();
+      }
+    }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
   await b.close(); srv.close();
   console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 화면 시험 모두 통과'); process.exit(bad ? 1 : 0);
