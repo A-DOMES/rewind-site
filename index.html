@@ -81,6 +81,85 @@
   .hero-samples span { font-size: .88rem; color: var(--ink-dim); line-height: 1.5; }
   @media (max-width: 760px) { .hero-samples ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+
+  /* ----- cinema hero: 첫 화면을 영상으로 가득 ----- */
+  .cine { position: relative; overflow: hidden; background: #000; min-height: clamp(560px, calc(100vh - 72px), 820px); display: flex; align-items: center; justify-content: center; text-align: center; color: #f5f5f7; border-bottom: 1px solid #26262c; }
+  .cine-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: cine-drift 30s ease-in-out infinite alternate; }
+  .cine-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
+  .cine-in { position: relative; z-index: 1; width: 100%; max-width: 980px; padding: 56px var(--pad); }
+  .cine-tag { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 7px 15px; font-size: .86rem; font-weight: 600; color: #f5f5f7; background: rgba(0,0,0,.45); }
+  .cine-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ff5a3c; }
+  .cine h1 { margin: 22px 0 0; font-size: clamp(2.5rem, 6.4vw, 5.2rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.045em; word-break: keep-all; color: #fff; }
+  .cine h1 .soft { color: #ff5a3c; }
+  .cine h1 span.l { display: block; animation: cine-rise 1s cubic-bezier(.2,0,0,1) both; }
+  .cine h1 span.l + span.l { animation-delay: .12s; }
+  .cine .lede { text-shadow: 0 1px 3px rgba(0,0,0,.8); margin: 24px auto 0; max-width: 34em; font-size: clamp(1.02rem, 1.5vw, 1.25rem); line-height: 1.75; color: #e4e4ea; animation: cine-rise 1s cubic-bezier(.2,0,0,1) .3s both; }
+  .cine-bar { display: flex; align-items: center; gap: 12px; margin: 34px auto 0; max-width: 720px; padding: 9px 9px 9px 22px; border-radius: 999px; background: #0e0e10; border: 1px solid #2e2e35; text-decoration: none; color: inherit; text-align: left; animation: cine-rise 1s cubic-bezier(.2,0,0,1) .45s both; transition: border-color .2s; }
+  .cine-bar:hover { border-color: #ff5a3c; }
+  .cine-k { flex: none; font-size: .82rem; color: #8b8b94; }
+  .cine-typed { flex: 1; min-width: 0; font-size: clamp(1rem, 1.6vw, 1.2rem); font-weight: 600; color: #f5f5f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cine-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.2em; background: #ff5a3c; animation: cine-blink 1s steps(1) infinite; }
+  .cine-go { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 999px; background: #ff5a3c; color: #fff; font-weight: 700; font-size: 1rem; }
+  .cine-go svg { width: 16px; height: 16px; }
+  .cine-sub { margin-top: 16px; text-shadow: 0 1px 3px rgba(0,0,0,.9); font-size: .92rem; color: #c8c8d0; animation: cine-rise 1s cubic-bezier(.2,0,0,1) .6s both; }
+  .cine-chips { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; animation: cine-rise 1s cubic-bezier(.2,0,0,1) .7s both; }
+  .cine-chips a { border: 1px solid rgba(255,255,255,.28); background: rgba(0,0,0,.45); color: #f5f5f7; border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 600; text-decoration: none; transition: border-color .2s, background .2s; }
+  .cine-chips a:hover { border-color: #ff5a3c; background: rgba(0,0,0,.7); }
+  @keyframes cine-drift { from { transform: scale(1); } to { transform: scale(1.08); } }
+  @keyframes cine-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes cine-blink { 50% { opacity: 0; } }
+  @media (max-width: 640px) { .cine-k { display: none; } .cine-go { padding: 0 16px; } .cine-bar { padding-left: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .cine *, .cine-bg { animation: none !important; } }
+  .hero-samples-wrap { max-width: 1440px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) var(--pad) clamp(40px, 6vw, 72px); }
+  .hero-samples-wrap .hero-samples { margin-top: 0; border-top: 0; padding-top: 0; }
+
+
+  /* ----- made: 이렇게 완성돼요 (폰 모션 + 네 단계) ----- */
+  .made { background: #000; padding: clamp(72px, 9vw, 120px) var(--pad); }
+  .made-in { max-width: 1280px; margin: 0 auto; }
+  .made-head { text-align: center; margin-bottom: clamp(40px, 5vw, 72px); }
+  .made-head h2 { font-size: clamp(2.6rem, 6.4vw, 5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; color: #fff; }
+  .made-sub { margin-top: 14px; font-size: clamp(1.3rem, 2.6vw, 2rem); font-weight: 700; color: #ff5a3c; letter-spacing: -0.03em; }
+  .made-note { margin: 16px auto 0; max-width: 32em; color: #a8a8b2; font-size: 1.02rem; line-height: 1.7; }
+  .made-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .made-stage { justify-self: center; }
+  .made-steps { grid-template-columns: 1fr !important; gap: 12px !important; }
+  .made-steps li { display: grid !important; grid-template-columns: 3.2rem minmax(0, 1fr); column-gap: 14px; row-gap: 0 !important; align-items: start; padding: 20px 22px !important; background: #0e0e10 !important; border: 1px solid #26262c !important; opacity: .5; transition: opacity .35s, border-color .35s; }
+  .made-steps li::before { grid-column: 1; grid-row: 1 / span 3; font-size: 2rem !important; color: #ff5a3c !important; }
+  .made-steps li > * { grid-column: 2; }
+  .made-steps li > * { min-width: 0; }
+  .made-steps li.on { opacity: 1; border-color: #ff5a3c !important; }
+  .made-steps h3 { font-size: 1.15rem; color: #f5f5f7; }
+  .made-steps p { margin-top: 4px; font-size: .92rem; color: #a8a8b2; }
+  .made-steps .who { display: inline-block; margin-bottom: 4px; font-size: .78rem; color: #ff5a3c !important; }
+  .made-steps li > h3, .made-steps li > p, .made-steps li > .who { display: block; }
+  @media (max-width: 980px) { .made-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .made-steps li { opacity: 1; transition: none; } }
+
+
+  /* ----- 시안 D: 타임라인 눈금 · 재생 헤드 · 천공 띠 ----- */
+  .perf { height: 26px; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='26'%3E%3Crect x='9' y='8' width='12' height='10' rx='2.5' fill='none' stroke='%23303038' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x center; border-bottom: 1px solid #26262c; }
+  .made { position: relative; overflow: hidden; }
+  .made-in { position: relative; z-index: 1; }
+  .ruler { position: absolute; left: 0; right: 0; height: 34px; z-index: 0; pointer-events: none; overflow: hidden; }
+  .ruler.top { top: 0; border-bottom: 1px solid #1c1c21; }
+  .ruler.bot { bottom: 0; border-top: 1px solid #1c1c21; }
+  .ruler i { position: absolute; bottom: 0; width: 1px; height: 7px; background: #2e2e35; }
+  .ruler.bot i { bottom: auto; top: 0; }
+  .ruler i.m { height: 14px; background: #4a4a54; }
+  .ruler b { position: absolute; top: 5px; font: 500 .66rem 'IBM Plex Mono', monospace; color: #5c5c66; letter-spacing: .04em; transform: translateX(6px); }
+  .ruler.bot b { top: auto; bottom: 5px; }
+  .playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: rgba(255,90,60,.4); z-index: 0; pointer-events: none; transition: left .3s linear; }
+  .playhead::before { content: attr(data-tc); position: absolute; top: 6px; left: -34px; width: 68px; text-align: center; font: 600 .68rem 'IBM Plex Mono', monospace; color: #fff; background: #ff5a3c; border-radius: 4px; padding: 2px 0; }
+  .made-steps li { position: relative; overflow: hidden; }
+  .made-steps li::after { content: counter(s, decimal-leading-zero); position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 4.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px #212127; pointer-events: none; }
+  .made-steps li.on::after { -webkit-text-stroke-color: #3a3a44; }
+  .made-steps li > * { position: relative; z-index: 1; }
+  .made-steps li > p { padding-right: 64px; }
+  .made { padding-top: clamp(96px, 10vw, 140px); padding-bottom: clamp(96px, 10vw, 140px); }
+  @media (max-width: 640px) { .made-steps li::after { font-size: 3.6rem; } }
+  @media (prefers-reduced-motion: reduce) { .playhead { transition: none; } }
+
   /* film + phone */
   .stage { position: relative; height: 620px; display: flex; justify-content: center; }
   .strip { position: absolute; left: 0; top: 36px; width: 150px; height: 540px; background: var(--bg-deep); border-radius: 6px; transform: rotate(-4deg); padding: 14px 24px; display: flex; flex-direction: column; justify-content: space-between; opacity: .85; }
@@ -99,7 +178,7 @@
   .screen .bar i { display: block; width: 38%; height: 100%; background: var(--amber); animation: play 9s linear infinite; }
   @keyframes play { from { width: 4%; } to { width: 100%; } }
   /* [샘플 영상] 휴대폰 화면에서 실제로 만든 영상을 번갈아 재생 */
-  .screen video.wide { object-fit: contain; }
+  .screen video.wide { object-fit: cover; object-position: center; } /* 가로 영상도 폰 화면을 꽉 채움(전체형) */
   .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0a0a0b; transition: opacity .35s ease; }
   .screen video.is-fading { opacity: 0; }
   .screen.has-video .bar i { animation: none; width: 0; transition: width .25s linear; }
@@ -422,20 +501,34 @@ header .btn-amber{font-size:.98rem}
 </header>
 
 <main>
-<section class="hero">
-  <div>
-    <h1>세상의 모든 순간을<br><span class="soft">영상으로 담다</span></h1>
+<section class="cine">
+  <video class="cine-bg" id="cine-bg" src="./assets/hero-reel.mp4" poster="./assets/hero-reel.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true" tabindex="-1"></video>
+  <div class="cine-scrim"></div>
+  <div class="cine-in">
+    <span class="cine-tag">AI 영상 제작 · 쇼츠 · 롱폼</span>
+    <h1><span class="l">세상의 모든 순간을</span><span class="l soft">영상으로 담다</span></h1>
     <p class="lede">주제 한 줄이면 AI가 대본, 목소리, 장면 구성까지 만들어요. 촬영도 편집도 필요 없고, 중요한 순간마다 직접 확인하고 승인해요.</p>
-    <p class="aud">상품을 소개하는 셀러, 정보를 전하는 채널, 추억을 남기는 누구나</p>
-    <div class="ctas">
-      <a class="btn btn-amber" href="./new.html?mode=trial"><span>가입하고 체험 포인트 <span data-grant>50</span>P 받기</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <a class="btn btn-line" href="#how">만드는 과정 보기</a>
-    </div>
-    <p class="cta-note">체험 포인트로 먼저 만들어 보세요. 제작에 실패하면 포인트는 자동으로 돌아와요.</p>
+    <a class="cine-bar" href="./new.html?mode=trial" aria-label="영상 만들기">
+      <span class="cine-k">주제 한 줄</span>
+      <span class="cine-typed"><span id="cine-typed">AI가 바꾸는 우리의 하루</span><i class="cine-caret"></i></span>
+      <span class="cine-go">영상 만들기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <p class="cine-sub">체험 포인트로 먼저 만들어 보세요. 제작에 실패하면 포인트는 자동으로 돌아와요.</p>
+    <div class="cine-chips"><a href="#how">만드는 과정 보기</a></div>
   </div>
-
-  <div class="stage" aria-hidden="true">
+</section>
+<div class="perf" aria-hidden="true"></div>
+<section class="made band" id="how">
+  <div class="ruler top" aria-hidden="true"></div><div class="ruler bot" aria-hidden="true"></div>
+  <div class="playhead" id="playhead" data-tc="00:00:00" aria-hidden="true"></div>
+  <div class="made-in">
+    <div class="made-head">
+      <h2>이렇게 완성돼요</h2>
+      <p class="made-sub">네 단계면 한 편이 완성돼요</p>
+      <p class="made-note">맡겨두기만 하는 게 아니라, 대본과 최종 장면을 직접 확인하고 승인한 뒤에 완성본을 만들어요.</p>
+    </div>
+    <div class="made-grid">
+  <div class="stage made-stage" aria-hidden="true">
     <div class="strip">
       <div class="frame" style="background-image:url('./assets/strip-ai-1.jpg')"><span class="tc">00:00:01</span></div>
       <div class="frame" style="background-image:url('./assets/strip-ai-2.jpg')"><span class="tc">00:00:04</span></div>
@@ -451,30 +544,13 @@ header .btn-amber{font-size:.98rem}
     </div>
     <div class="timecode"><span class="tc" id="hero-tc-label">장면 3 / 8</span><b id="hero-tc">00:00:17:08</b></div>
   </div>
-
-  <div class="hero-samples">
-    <h2>이렇게 완성돼요</h2>
-    <ul>
-      <li><img src="./assets/sample-info.jpg" alt="" loading="lazy"><b>쇼츠</b><span>주제 한 줄로 만든 정보 영상</span></li>
-      <li><img src="./assets/sample-product.jpg" alt="" loading="lazy"><b>상품 쇼츠</b><span>상품 사진으로 만든 소개 영상</span></li>
-      <li><img src="./assets/sample-yadam.jpg" alt="" loading="lazy"><b>야담</b><span>이야기를 길게 풀어낸 롱폼</span></li>
-      <li><img src="./assets/sample-mood.jpg" alt="" loading="lazy"><b>분위기 영상</b><span>소리와 풍경으로 채우는 긴 영상</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="band alt" id="how">
-  <div class="inner">
-    <div class="sec-head">
-      <h2>네 단계면 한 편이 완성돼요</h2>
-      <p>맡겨두기만 하는 게 아니라, 대본과 최종 장면을 직접 확인하고 승인한 뒤에 완성본을 만들어요.</p>
+      <ol class="steps made-steps" id="made-steps">
+        <li><h3>대화로 설명하기</h3><p>만들고 싶은 영상을 편하게 말해주세요. 필요한 건 대화하면서 하나씩 여쭤볼게요. 직접 설정 화면에서 한 번에 고를 수도 있어요.</p></li>
+        <li class="gate"><span class="who">내가 확인</span><h3>대본 승인하기</h3><p>완성된 대본을 먼저 보여드려요. 그대로 승인하거나, 고치거나, 다시 써달라고 하시면 돼요.</p></li>
+        <li class="gate"><span class="who">내가 확인</span><h3>최종 장면 승인하기</h3><p>장면과 목소리가 만들어지면 전체 구성을 마지막으로 확인하고 제작을 승인해요.</p></li>
+        <li><h3>완성 영상 받기</h3><p>완성되면 이메일로 알려드려요. 내 프로젝트에서 받아보거나 유튜브에 바로 올릴 수 있어요. 정식 영상은 썸네일도 직접 만들고 고칠 수 있어요.</p></li>
+      </ol>
     </div>
-    <ol class="steps">
-      <li><h3>대화로 설명하기</h3><p>만들고 싶은 영상을 편하게 말해주세요. 필요한 건 대화하면서 하나씩 여쭤볼게요. 직접 설정 화면에서 한 번에 고를 수도 있어요.</p></li>
-      <li class="gate"><span class="who">내가 확인</span><h3>대본 승인하기</h3><p>완성된 대본을 먼저 보여드려요. 그대로 승인하거나, 고치거나, 다시 써달라고 하시면 돼요.</p></li>
-      <li class="gate"><span class="who">내가 확인</span><h3>최종 장면 승인하기</h3><p>장면과 목소리가 만들어지면 전체 구성을 마지막으로 확인하고 제작을 승인해요.</p></li>
-      <li><h3>완성 영상 받기</h3><p>완성되면 이메일로 알려드려요. 내 프로젝트에서 받아보거나 유튜브에 바로 올릴 수 있어요. 정식 영상은 썸네일도 직접 만들고 고칠 수 있어요.</p></li>
-    </ol>
   </div>
 </section>
 
@@ -875,7 +951,7 @@ header .btn-amber{font-size:.98rem}
     const c = clips[n];
     필름바꾸기(n); // 이미 바뀌어 있으면 아무것도 안 함
     v.poster = c.poster;
-    v.classList.toggle('wide', !!c.wide); // 가로 영상은 잘리지 않게 전체를 보여준다
+    v.classList.toggle('wide', !!c.wide); // 가로 영상도 폰 화면을 꽉 채운다(전체형)
     // 대부분 브라우저는 mp4, 일부(H.264 미지원 환경)는 webm
     v.src = v.canPlayType('video/mp4; codecs="avc1.4D401E"') ? c.src : c.src.replace(/\.mp4$/, '.webm');
     const p = v.play(); if (p && p.catch) p.catch(() => {});
@@ -986,6 +1062,39 @@ header .btn-amber{font-size:.98rem}
   document.querySelectorAll('[data-open-rates]').forEach(a => a.addEventListener('click', open));
   if (location.hash === '#rates') { open(); const d = document.getElementById('rates'); if (d) d.scrollIntoView(); }
   window.addEventListener('hashchange', () => { if (location.hash === '#rates') open(); });
+})();
+</script>
+<script>
+(function(){ // 첫 화면: 영상 재생 + 주제 문구 타이핑
+  const bg=document.getElementById('cine-bg'), out=document.getElementById('cine-typed'); if(!bg||!out) return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ bg.removeAttribute('autoplay'); bg.pause(); return; }
+  const go=()=>{const p=bg.play(); if(p&&p.catch)p.catch(()=>{});}; go();
+  if('IntersectionObserver' in window) new IntersectionObserver(e=>{e[0].isIntersecting?go():bg.pause();}).observe(bg);
+  const T=['AI가 바꾸는 우리의 하루','버튼 하나로 이불 빨래까지','안개 낀 마을에 울린 이상한 소리','밤하늘의 별은 왜 반짝일까요?'];
+  let n=0, 살아=true; const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  (async()=>{ await wait(1800); while(살아){ const t=T[n%T.length]; for(let i=out.textContent.length;i>0;i--){ if(document.hidden){await wait(300);continue;} out.textContent=t.slice(0,0)+out.textContent.slice(0,i-1); await wait(25);} await wait(250);
+    for(let i=1;i<=t.length;i++){ out.textContent=t.slice(0,i); await wait(60);} await wait(2600); n++; } })();
+})();
+</script>
+<script>
+(function(){ // 네 단계: 폰 영상 진행에 맞춰 차례로 켜짐
+  const ol=document.getElementById('made-steps'), scr=document.getElementById('hero-screen'); if(!ol||!scr) return;
+  const li=[...ol.children]; let cur=-1; const set=n=>{ if(n===cur) return; cur=n; li.forEach((e,i)=>e.classList.toggle('on',i===n)); };
+  const sec=document.getElementById('how'), ph=document.getElementById('playhead');
+  const pad=n=>String(n).padStart(2,'0');
+  function ruler(){ // 눈금자 그리기(폭에 맞춰)
+    sec.querySelectorAll('.ruler').forEach(r=>{ r.innerHTML=''; const w=sec.clientWidth;
+      for(let x=0;x<w;x+=20){ const i=document.createElement('i'); i.style.left=x+'px'; if(x%100===0) i.className='m'; r.appendChild(i);
+        if(x%200===0){ const b=document.createElement('b'); b.style.left=x+'px'; const sc=x/200*5; b.textContent='00:00:'+pad(sc%60); r.appendChild(b);} } }); }
+  ruler(); addEventListener('resize',ruler);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ li.forEach(e=>e.classList.add('on')); document.getElementById('playhead').style.display='none'; return; }
+  function head(f){ const w=sec.clientWidth; ph.style.left=(f*w)+'px'; ph.dataset.tc='00:00:'+pad(Math.floor(f*12)); }
+  set(0);
+  let t0=performance.now();
+  setInterval(()=>{ const v=scr.querySelector('video'); let f;
+    if(v&&v.duration>0&&!v.paused) f=v.currentTime/v.duration; else f=((performance.now()-t0)/12000)%1;
+    set(Math.min(3,Math.floor(f*4))); head(f); },300);
 })();
 </script>
 </body>

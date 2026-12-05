@@ -133,6 +133,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await c.close();
       }
     }
+    // [2026-12-06] 홈 첫 화면: 전체 화면 영상 + 큰 문구 + 주제 입력줄 / "이렇게 완성돼요"(폰 + 네 단계 + 타임라인 눈금). 휴대폰 폭 가로 넘침 없음
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      ({ c, p, 오류 } = await 열기('index.html', w, h)); await p.waitForTimeout(1200);
+      ok(오류.length === 0 && await p.isVisible('.cine h1') && await p.isVisible('.cine-bar') && (await p.locator('.cine-bg').count()) === 1, '홈(' + w + 'px): 스크립트 오류 없음 + 큰 문구·주제 입력줄·배경 영상 ' + 오류.join(' | '));
+      ok((await p.locator('#made-steps li').count()) === 4 && (await p.locator('#made-steps li.on').count()) === 1 && (await p.locator('.ruler.top i').count()) > 10 && await p.isVisible('#hero-screen'), '홈(' + w + 'px): "이렇게 완성돼요" 폰 + 네 단계(하나만 켜짐) + 눈금자');
+      ok(await 넘침(p), '홈(' + w + 'px): 가로 넘침 없음'); await c.close();
+    }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
   await b.close(); srv.close();
   console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 화면 시험 모두 통과'); process.exit(bad ? 1 : 0);
