@@ -97,6 +97,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
         if (진행) {
           ok(await p.locator('.lv-slot').count() === 6 && await p.locator('button.lv-slot').count() === 2 && await p.locator('.lv-wait.now').count() === 1 && /2 \/ 6 완성/.test(await p.locator('.lv-count').innerText()) && 오류.length === 0, '프로젝트 진행 카드: 6칸(완성 2·만드는 중 1·대기 3)과 "2 / 6 완성" ' + 오류.join(' | '));
+          ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.lv-grid .lv-cell')].map(c => Math.round(c.getBoundingClientRect().top)); return t.length >= 2 && t.every(v => v === t[0]); }), '프로젝트 진행 카드: 장면 칸이 가로 한 줄');
           await p.locator('button.lv-slot').first().click(); ok(await p.locator('.sg-zoom').count() === 1, '프로젝트 진행 카드: 완성 그림을 누르면 크게 보임'); await p.keyboard.press('Escape');
           // [2026-12-01] 제작 현황 띠: 6단계, 장면 그림 단계가 '지금'(2 / 6), 진행 바
           ok(await p.locator('#stepper .sb-st').count() === 6 && await p.locator('#stepper .sb-st.current .sb-name').first().innerText() === '장면 그림' && /2 \/ 6/.test(await p.locator('#stepper .sb-st.current .status-step-hint').first().innerText()) && await p.locator('#stepper .sb-st.done').count() === 1, '제작 현황 띠: 6단계 · 대본 완료 · 장면 그림 2 / 6 이 지금');
