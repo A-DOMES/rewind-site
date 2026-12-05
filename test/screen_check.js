@@ -89,13 +89,17 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
       const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
       const 그림 = i => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="hsl(${i * 40},50%,40%)"/></svg>`);
-      for (const 진행 of [{ total: 6, done: [1, 2].map(n => ({ n, url: 그림(n), text: '장면 ' + n })) }, null]) {
+      for (const 진행 of [{ total: 6, done: [1, 2].map(n => ({ n, url: 그림(n), text: '장면 ' + n })) }, null, { total: 6, live: true, done: [1, 2, 3].map(n => ({ n, url: 그림(n), text: '장면 ' + n })) }]) {
         const c = await b.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
         const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
-        await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [{ id: '261201000002', title: '시험', status: '장면구성중', form: '쇼츠', paid: true, planPaid: true, sceneProgress: 진행 }] }) }); return r.abort(); });
+        await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [{ id: '261201000002', title: '시험', status: 진행 && 진행.live ? '검수 대기' : '장면구성중', form: '쇼츠', paid: true, planPaid: true, sceneProgress: 진행 }] }) }); return r.abort(); });
         await p.goto(base + 'project.html?id=261201000002', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
         await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
-        if (진행) {
+        if (진행 && 진행.live) {   // [2026-12-06] 최종 확인(검수 대기) 중에도 서버 경로가 그림을 먼저 만든다 → 진행 카드가 보임
+          ok(await p.locator('#scene-live').isVisible() && await p.locator('.lv-slot').count() === 6 && /3 \/ 6 완성/.test(await p.locator('.lv-count').innerText()) && /하나씩/.test(await p.locator('.lv-foot').innerText()) && 오류.length === 0, '최종 확인 중 진행 카드: 6칸 · 3 / 6 완성 · 안내 문구 ' + 오류.join(' | '));
+          ok(/3 \/ 6/.test(await p.locator('#stepper .sb-st').nth(1).locator('.status-step-hint').innerText()), '제작 현황 띠: 최종 확인 중에도 장면 그림 3 / 6');
+          ok(await 넘침(p), '최종 확인 중 진행 카드(휴대폰 폭): 가로 넘침 없음');
+        } else if (진행) {
           ok(await p.locator('.lv-slot').count() === 6 && await p.locator('button.lv-slot').count() === 2 && await p.locator('.lv-wait.now').count() === 1 && /2 \/ 6 완성/.test(await p.locator('.lv-count').innerText()) && 오류.length === 0, '프로젝트 진행 카드: 6칸(완성 2·만드는 중 1·대기 3)과 "2 / 6 완성" ' + 오류.join(' | '));
           ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.lv-grid .lv-cell')].map(c => Math.round(c.getBoundingClientRect().top)); return t.length >= 2 && t.every(v => v === t[0]); }), '프로젝트 진행 카드: 장면 칸이 가로 한 줄');
           await p.locator('button.lv-slot').first().click(); ok(await p.locator('.sg-zoom').count() === 1, '프로젝트 진행 카드: 완성 그림을 누르면 크게 보임'); await p.keyboard.press('Escape');

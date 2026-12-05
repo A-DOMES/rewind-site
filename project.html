@@ -874,7 +874,7 @@
       if (errorLog && cls === 'current' && i !== 2) cls = 'error';
       if (cls === 'done') 끝낸++;
       let 부 = '';
-      if (cls === 'done') 부 = i === 3 ? '승인함' : i === 5 ? '메일도 보냈어요' : i === 1 && 총 ? `${총} / ${총}` : '완료';
+      if (cls === 'done') 부 = i === 3 ? '승인함' : i === 5 ? '메일도 보냈어요' : i === 1 && 총 ? (sp.live && sp.done.length < 총 ? `${sp.done.length} / ${총}` : `${총} / ${총}`) : '완료';
       else if (cls === 'current' || cls === 'error') 부 = i === 0 ? (status === '대본검수대기' ? '내 승인' : '쓰는 중') : i === 1 ? (총 ? `${sp.done.length} / ${총}` : '만드는 중') : i === 2 ? '함께 만드는 중' : i === 3 ? '내 승인 필요' : '합치는 중';
       if (i === 1 && cls === 'current' && 총) 분수 = sp.done.length / 총;
       return `<div class="sb-st status-step-row ${cls}"><div class="sb-dot">${cls === 'done' ? '✓' : (i + 1)}</div><div class="sb-name">${escapeHtml(d.이름)}</div><div class="status-step-hint">${escapeHtml(부)}</div></div>`;
@@ -1000,10 +1000,11 @@
       기준.parentNode.insertBefore(el, 기준.nextSibling);
     }
     const 오류 = p.errorLog && !String(p.errorLog).startsWith('[안내]');
-    const 만드는중 = ['장면구성대기', '장면구성중'].includes(p.status), 합성중 = ['검수완료', '제작 중'].includes(p.status);
+    const 검수중 = p.status === '검수 대기' && !!(p.sceneProgress && p.sceneProgress.live);   // [2026-12-06] 최종 확인에서도 그림이 아직 만들어지는 중이면 진행 카드(서버 경로는 이때 그림을 먼저 만든다)
+    const 만드는중 = ['장면구성대기', '장면구성중'].includes(p.status) || 검수중, 합성중 = ['검수완료', '제작 중'].includes(p.status);
     // 장면 단계: 완성되는 대로 채워지는 sceneProgress · 합성 단계: 이미 끝난 장면(sceneImages)을 그대로 보여 준다(모두 완성)
     const sp =만드는중 ? p.sceneProgress : (합성중 && Array.isArray(p.sceneImages) && p.sceneImages.length ? { done: p.sceneImages, total: p.sceneImages.length } : null);
-    if (오류 || !sp || !Array.isArray(sp.done) || !sp.done.length) { el.style.display = 'none'; return; }
+    if (오류 || !sp || !Array.isArray(sp.done) || (!sp.done.length && !(검수중 && Number(sp.total) > 0))) { el.style.display = 'none'; return; }
     const 서명 = JSON.stringify([p.status, sp.total, sp.done.map(x => x.n + x.url)]);
     el.style.display = 'block';
     if (서명 === 진행본서명) return;
@@ -1019,7 +1020,7 @@
       if (s) 칸.push(`<div class="lv-cell"><button type="button" class="lv-slot${이전 && !이전.has(n) ? ' lv-new' : ''}" data-n="${n}" aria-label="${reviewEscapeHtml(`장면 ${n} 크게 보기`)}"><img src="${reviewEscapeHtml(s.url)}" alt="" loading="lazy" onerror="this.remove()"><span class="lv-no">${n}</span><span class="lv-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><div class="lv-sc">${reviewEscapeHtml(짧게(s.text))}</div></div>`);
       else 칸.push(`<div class="lv-cell"><div class="lv-slot lv-wait${n === 다음 ? ' now' : ' idle'}" aria-label="${reviewEscapeHtml(`장면 ${n} ${n === 다음 ? '그리는 중' : '대기 중'}`)}"><span class="lv-no">${n}</span><span class="lv-st">${n === 다음 ? '그리는 중' : '대기'}</span></div><div class="lv-sc"></div></div>`);
     }
-    const 힌트 = 만드는중 ? '완성된 그림은 누르면 크게 볼 수 있어요. 다 만들어지면 이 화면에서 확인하고 승인해요.' : '이 장면들이 영상으로 이어 붙여지고 있어요. 그림은 누르면 크게 볼 수 있어요.';
+    const 힌트 = 검수중 ? '그림이 하나씩 만들어지고 있어요. 다 만들어지면 아래에서 확인하고 승인해요.' : 만드는중 ? '완성된 그림은 누르면 크게 볼 수 있어요. 다 만들어지면 이 화면에서 확인하고 승인해요.' : '이 장면들이 영상으로 이어 붙여지고 있어요. 그림은 누르면 크게 볼 수 있어요.';
     el.innerHTML = `
       <div class="lv-head"><strong>장면 그림</strong><span class="lv-count">${총 ? `${sp.done.length} / ${총} 완성` : `${sp.done.length}장 완성`}</span></div>
       <div class="lv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${총}" aria-valuenow="${sp.done.length}"><i style="width:${총 ? Math.min(100, Math.round(sp.done.length / 총 * 100)) : 0}%"></i></div>
