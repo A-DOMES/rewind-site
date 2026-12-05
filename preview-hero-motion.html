@@ -65,7 +65,7 @@
   header nav a.plain.login-btn:hover { border-color: var(--amber, var(--ink)); }
 
   /* ----- hero ----- */
-  .hero { padding: clamp(56px, 9vw, 110px) var(--pad) clamp(64px, 9vw, 120px); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: center; max-width: 1440px; margin: 0 auto; }
+  .hero { padding: clamp(40px, 6vw, 72px) var(--pad) clamp(64px, 9vw, 120px); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: center; max-width: 1440px; margin: 0 auto; }
   .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.8rem); word-break: keep-all; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
   .hero h1 .soft { color: var(--amber); }
   .hero .lede { margin-top: 28px; max-width: 34em; font-size: clamp(1.02rem, 1.4vw, 1.18rem); color: var(--ink-dim); line-height: 1.8; }
@@ -84,21 +84,18 @@
 
 
   /* ----- hero band: 전체 폭 모션 영상 배경 ----- */
-  .hero-band { position: relative; overflow: hidden; background: #000; border-bottom: 1px solid #26262c; --ink: #f5f5f7; --ink-dim: #c8c8d0; --ink-faint: #9a9aa3; color: #f5f5f7; }
+  .hero-band { position: relative; overflow: hidden; background: #000; height: clamp(240px, 27vw, 400px); border-bottom: 1px solid #26262c; }
   .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; animation: hero-drift 24s ease-in-out infinite alternate; }
-  .hero-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.66); }
-  .hero-band .hero { position: relative; z-index: 1; }
-  .hero-band .hero h1 .soft { color: #ff5a3c !important; }
-  .hero-band .hero h1 span.l { display: block; animation: hero-line .9s cubic-bezier(.2,0,0,1) both; }
-  .hero-band .hero h1 span.l + span.l { animation-delay: .15s; }
-  .hero-band .hero .lede, .hero-band .hero .aud, .hero-band .hero .ctas, .hero-band .hero .cta-note { animation: hero-line .9s cubic-bezier(.2,0,0,1) .35s both; }
-  .hero-band .hero .stage { animation: hero-line 1s cubic-bezier(.2,0,0,1) .25s both; }
-  .hero-band .strip { opacity: .95; }
-  .hero-samples-wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad) clamp(40px, 6vw, 72px); }
+  .hero-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.28); }
+  .hero h1 span.l { display: block; animation: hero-line .9s cubic-bezier(.2,0,0,1) both; }
+  .hero h1 span.l + span.l { animation-delay: .15s; }
+  .hero .lede, .hero .aud, .hero .ctas, .hero .cta-note { animation: hero-line .9s cubic-bezier(.2,0,0,1) .35s both; }
+  .hero .stage { animation: hero-line 1s cubic-bezier(.2,0,0,1) .25s both; }
+    .hero-samples-wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad) clamp(40px, 6vw, 72px); }
   .hero-samples-wrap .hero-samples { margin-top: clamp(24px, 3vw, 40px); border-top: 0; padding-top: 0; }
   @keyframes hero-drift { from { transform: scale(1.02); } to { transform: scale(1.1); } }
   @keyframes hero-line { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .hero-bg, .hero-band .hero * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .hero-bg, .hero * { animation: none !important; } }
 
   /* film + phone */
   .stage { position: relative; height: 620px; display: flex; justify-content: center; }
@@ -444,6 +441,7 @@ header .btn-amber{font-size:.98rem}
 <div class="hero-band">
   <video class="hero-bg" id="hero-bg" src="./assets/hero-wall.mp4" poster="./assets/hero-wall.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true" tabindex="-1"></video>
   <div class="hero-scrim"></div>
+</div>
 <section class="hero">
   <div>
     <h1><span class="l">세상의 모든 순간을</span><span class="l soft">영상으로 담다</span></h1>
@@ -475,7 +473,6 @@ header .btn-amber{font-size:.98rem}
   </div>
 
 </section>
-</div>
 <div class="hero-samples-wrap">
   <div class="hero-samples">
     <h2>이렇게 완성돼요</h2>
