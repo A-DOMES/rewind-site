@@ -1515,45 +1515,48 @@
           var 입력 = el('input'); 입력.type = 'text'; 입력.maxLength = 40; 입력.value = b.글 || ''; 입력.placeholder = '예: 봄맞이 우리 가게'; 입력.setAttribute('aria-label', '문구 ' + (i + 1) + ' 내용'); 입력.style.cssText = 'min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:0 12px;font:inherit;width:100%;box-sizing:border-box';
           var 문제칸 = el('p', 'cz-hint'); 문제칸.style.color = 'var(--err)'; 문제칸.setAttribute('role', 'alert');
           입력.addEventListener('input', function () { b.글 = 입력.value; 문제칸.textContent = 블록검사()[i] || ''; 그리기미리보기(); 적용상태(); });
-          칸.appendChild(입력); 칸.appendChild(문제칸); 문제칸.textContent = 블록검사()[i] || '';
+          var 글카드 = 부카드('문구', 'M5 6V4h14v2M12 4v16M9 20h6', '#ff9f5a'); 칸.appendChild(글카드); 글카드.appendChild(입력); 글카드.appendChild(문제칸); 문제칸.textContent = 블록검사()[i] || '';
           위치페이더들(칸, b, '문구 ' + (i + 1)); 장면칩들(칸, b);
           var r2 = el('div', 'cz-row'); r2.appendChild(el('label', '', '글자 크기')); var nm = el('input'); nm.type = 'number'; nm.min = 20; nm.max = 200; nm.value = b.크기; nm.setAttribute('aria-label', '문구 ' + (i + 1) + ' 크기'); nm.addEventListener('input', function () { b.크기 = Math.round(수(nm.value, 20, 200, 60)); 그리기미리보기(); }); r2.appendChild(nm);
-          var 모 = el('div', 'cz-chips'); 모양들.forEach(function (m) { var k = el('button', 'cz-chip', m[1]); k.type = 'button'; k.setAttribute('aria-pressed', String(b.모양 === m[0])); k.addEventListener('click', function () { b.모양 = m[0]; 블록그리기(); 그리기미리보기(); }); 모.appendChild(k); }); r2.appendChild(모); 칸.appendChild(r2);
+          var 모 = el('div', 'cz-chips'); 모양들.forEach(function (m) { var k = el('button', 'cz-chip', m[1]); k.type = 'button'; k.setAttribute('aria-pressed', String(b.모양 === m[0])); k.addEventListener('click', function () { b.모양 = m[0]; 블록그리기(); 그리기미리보기(); }); 모.appendChild(k); }); r2.appendChild(모); var 모양카드 = 부카드('글자 모양', 'M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z', '#6ee7a0'); 모양카드.appendChild(r2); 칸.appendChild(모양카드);
           var 삭 = el('button', 'cz-btn', '이 글자 지우기'); 삭.type = 'button'; 삭.addEventListener('click', function () { 블록목록().splice(i, 1); 열린문구 = null; if (고름 && 고름.종류 === '블록') { if (고름.번호 === i) { 고름 = null; if (선택알림) 선택알림.textContent = '선택을 풀었어요'; } else if (고름.번호 > i) 고름.번호--; } 블록그리기(); 갱신(); 적용상태(); }); 칸.appendChild(삭);
         });
         그림들().forEach(function (g, i) { var 열칸 = 줄머리('그림', i, (g.이름 || '그림') + 장면글자(g), g.주소, ''); if (열칸) 그림칸그리기(g, i, 열칸); });
         블록색다시(); 값표시();
       }
       function 위치페이더들(칸, 대상, 이름표) {   // 문구 자리: 위·가운데·아래 + 위·아래·왼쪽·오른쪽 페이더(글자 문구와 같은 규칙)
-        var r1 = el('div', 'cz-row'); r1.appendChild(el('label', '', '자리')); var c = el('div', 'cz-chips'); r1.appendChild(c); 칸.appendChild(r1);
+        var 위치카드 = 부카드('위치·크기', 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', '#f0c060'); 칸.appendChild(위치카드);
+        var r1 = el('div', 'cz-row'); r1.appendChild(el('label', '', '자리')); var c = el('div', 'cz-chips'); r1.appendChild(c); 위치카드.appendChild(r1);
         [['위', '위'], ['가운데', '가운데'], ['아래', '아래']].forEach(function (it) { var k = el('button', 'cz-chip', it[1]); k.type = 'button'; k.setAttribute('aria-pressed', String(대상.위치.기준 === it[0])); k.addEventListener('click', function () { 대상.위치.기준 = it[0]; 블록그리기(); 그리기미리보기(); }); c.appendChild(k); });
-        var 믹서 = el('div', 'cz-mix'); 칸.appendChild(믹서);
-        function 페이더(이름, 읽기, 쓰기, 모양, 보임) {
-          var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', 이름표 + ' ' + 이름 + ' (가운데가 기본)'); if (!모양) sl.setAttribute('aria-orientation', 'vertical');
+        var 믹서 = el('div', 'cz-mix'); 위치카드.appendChild(믹서);
+        function 페이더(이름, 읽기, 쓰기, 모양, 보임, 힌트) {
+          var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); if (힌트) { r.appendChild(el('span', 'cz-fdh cz-fdh-up', 힌트[0])); r.appendChild(el('span', 'cz-fdh cz-fdh-dn', 힌트[1])); } var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', 이름표 + ' ' + 이름 + ' (가운데가 기본)'); if (!모양) sl.setAttribute('aria-orientation', 'vertical');
           sl.value = String(Math.round(읽기())); sl.addEventListener('input', function () { 쓰기(Number(sl.value)); 그리기미리보기(); }); r.appendChild(sl); 믹서.appendChild(r);
           if (보임 && !보임()) r.style.display = 'none';
           return r;
         }
         var 부호 = function () { return 대상.위치.기준 === '위' ? -1 : 1; }, 기본 = 15;
         페이더('위·아래', function () { var 올림 = (대상.위치.거리 * 100 - 기본) * 부호(), 위쪽 = 부호() > 0 ? 45 - 기본 : 기본, 아래쪽 = 부호() > 0 ? 기본 : 45 - 기본; return 올림 >= 0 ? 올림 / 위쪽 * 50 : 올림 / 아래쪽 * 50; },
-          function (v) { var 위쪽 = 부호() > 0 ? 45 - 기본 : 기본, 아래쪽 = 부호() > 0 ? 기본 : 45 - 기본, 올림 = v > 0 ? v / 50 * 위쪽 : v / 50 * 아래쪽; 대상.위치.거리 = Math.round(Math.min(45, Math.max(0, 기본 + 올림 * 부호())) * 10) / 1000; }, null, function () { return 대상.위치.기준 !== '가운데'; });
-        페이더('왼쪽·오른쪽', function () { return 대상.위치.가로 * 100 - 50; }, function (v) { 대상.위치.가로 = (50 + v) / 100; }, 'cz-fd-h');
+          function (v) { var 위쪽 = 부호() > 0 ? 45 - 기본 : 기본, 아래쪽 = 부호() > 0 ? 기본 : 45 - 기본, 올림 = v > 0 ? v / 50 * 위쪽 : v / 50 * 아래쪽; 대상.위치.거리 = Math.round(Math.min(45, Math.max(0, 기본 + 올림 * 부호())) * 10) / 1000; }, null, function () { return 대상.위치.기준 !== '가운데'; }, ['↑ 위', '↓ 아래']);
+        페이더('왼쪽·오른쪽', function () { return 대상.위치.가로 * 100 - 50; }, function (v) { 대상.위치.가로 = (50 + v) / 100; }, null, null, ['→ 오른쪽', '← 왼쪽']);
         return 페이더;
       }
       function 장면칩들(칸, 대상) {   // 보이는 장면: 전체 또는 고른 장면들(여러 개). 번호는 타임라인 장면 순서
         var N = 장면총수(); if (N < 2) return;
-        var r = el('div', 'cz-row'); r.appendChild(el('label', '', '보이는 장면')); var c = el('div', 'cz-chips cz-scn'); r.appendChild(c); 칸.appendChild(r);
+        var 장면카드 = 부카드('보이는 장면', 'M4 6h16v12H4zM8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4', '#74b6ff'); 칸.appendChild(장면카드);
+        var r = el('div', 'cz-row'); r.appendChild(el('label', '', '장면')); var c = el('div', 'cz-chips cz-scn'); r.appendChild(c); 장면카드.appendChild(r);
         var 전 = el('button', 'cz-chip', '전체'); 전.type = 'button'; 전.setAttribute('aria-pressed', String(!Array.isArray(대상.장면))); 전.addEventListener('click', function () { delete 대상.장면; 블록그리기(); 갱신(); }); c.appendChild(전);
         for (var n = 1; n <= Math.min(N, 40); n++) (function (n) { var k = el('button', 'cz-chip', String(n)); k.type = 'button'; k.title = '장면 ' + n; k.setAttribute('aria-pressed', String(Array.isArray(대상.장면) && 대상.장면.indexOf(n) >= 0));
           k.addEventListener('click', function () { var a = Array.isArray(대상.장면) ? 대상.장면.slice() : [], j = a.indexOf(n); if (j >= 0) a.splice(j, 1); else a.push(n); if (a.length) 대상.장면 = a.sort(function (x, y) { return x - y; }); else delete 대상.장면; 편집고르기(n); 블록그리기(); 갱신(); }); c.appendChild(k); })(n);
-        if (Array.isArray(대상.장면) && !대상.장면.length) 칸.appendChild(el('p', 'cz-hint', '보이는 장면이 없어요(장면을 지웠어요). 장면을 다시 고르거나 전체를 눌러 주세요.'));
+        if (Array.isArray(대상.장면) && !대상.장면.length) 장면카드.appendChild(el('p', 'cz-hint', '보이는 장면이 없어요(장면을 지웠어요). 장면을 다시 고르거나 전체를 눌러 주세요.'));
       }
       function 장면글자(x) { return Array.isArray(x.장면) ? ' · 장면 ' + (x.장면.length ? x.장면.join(',') : '없음') : ''; }
       function 그림칸그리기(g, i, 열칸) {
         var 칸 = el('div', 'cz-blk-body'); 열칸.appendChild(칸);
         var 페이더 = 위치페이더들(칸, g, '그림 ' + (i + 1)); 장면칩들(칸, g);
-        페이더('크기', function () { return g.폭 <= 0.3 ? (g.폭 - 0.3) / 0.25 * 50 : (g.폭 - 0.3) / 0.6 * 50; }, function (v) { g.폭 = Math.round((0.3 + (v < 0 ? v / 50 * 0.25 : v / 50 * 0.6)) * 100) / 100; }, 'cz-fd-h');   // 가운데 = 화면 폭의 30%
-        var rt = el('div', 'cz-row'); rt.appendChild(el('label', '', '투명도')); var ct = el('div', 'cz-chips'); rt.appendChild(ct); 칸.appendChild(rt);
+        페이더('크기', function () { return g.폭 <= 0.3 ? (g.폭 - 0.3) / 0.25 * 50 : (g.폭 - 0.3) / 0.6 * 50; }, function (v) { g.폭 = Math.round((0.3 + (v < 0 ? v / 50 * 0.25 : v / 50 * 0.6)) * 100) / 100; }, null, null, ['+ 크게', '− 작게']);   // 가운데 = 화면 폭의 30%
+        var 투명카드 = 부카드('투명도', 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M12 8h4M12 12h4M12 16h4', '#a98bff'); 칸.appendChild(투명카드);
+        var rt = el('div', 'cz-row'); rt.appendChild(el('label', '', '투명도')); var ct = el('div', 'cz-chips'); rt.appendChild(ct); 투명카드.appendChild(rt);
         [[0, '0%'], [0.25, '25%'], [0.5, '50%'], [0.75, '75%']].forEach(function (it) { var k = el('button', 'cz-chip', it[1]); k.type = 'button'; k.setAttribute('aria-pressed', String((g.투명 || 0) === it[0])); k.addEventListener('click', function () { g.투명 = it[0]; 블록그리기(); 그리기미리보기(); }); ct.appendChild(k); });
         var 삭 = el('button', 'cz-btn', '이 그림 지우기'); 삭.type = 'button'; 삭.addEventListener('click', function () { 그림목록().splice(i, 1); if (!그림목록().length) delete 선택.그림; 열린문구 = null; 블록그리기(); 갱신(); }); 칸.appendChild(삭);
       }
