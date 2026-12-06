@@ -846,3 +846,24 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
   .cz-page { flex: none; white-space: nowrap; padding: 0 12px; }
   .cz-phone { width: clamp(120px, calc((100dvh - 560px) * 0.5625), 400px); }
 }
+
+/* [12-06 밤] 제목 설정 = 작은 명함 카드들(문구 · 위치·크기 · 정렬·밑줄 · 글자 꾸미기) + 색 아이콘 */
+.cz-body .cz-card > .cz-nc { margin: 8px 14px; }
+.cz-nc { padding: 0 0 8px; background: #0b0b0d; border: 1px solid #26262b; border-radius: 10px; overflow: hidden; }
+.cz-nch { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 7px 10px; background: #121215; border-bottom: 1px solid #26262b; font-size: .82rem; font-weight: 700; color: var(--ink, #eee); }
+.cz-nci { flex: 0 0 22px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: color-mix(in srgb, var(--sc, #f0c060) 14%, #000); border: 1px solid color-mix(in srgb, var(--sc, #f0c060) 45%, #000); }
+.cz-nci svg { width: 14px; height: 14px; fill: none; stroke: var(--sc, #f0c060); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cz-nc > :not(.cz-nch) { margin-left: 10px; margin-right: 10px; }
+.cz-ttl-deco.cz-nc { margin: 8px 14px; padding: 0 0 8px; background: #0b0b0d; border-color: #26262b; border-radius: 10px; }
+.cz-nc .cz-mix { width: auto; max-width: none; flex-wrap: wrap; margin: 0 10px; }
+.cz-nc .cz-mix .cz-row { flex: 1 1 52px; max-width: 76px; }
+.cz-nc .cz-mix .cz-row.cz-fd-h { flex: 1 1 100%; max-width: none; border-right: 0; }
+.cz-insp-ph2 .cz-hico { flex: 0 0 22px; }
+.cz-insp-ph2 .cz-hico + b { margin-right: auto; }
+.cz-nc .cz-mix { background: transparent; border: 0; box-shadow: none; padding-right: 0; }
+.cz-nc .cz-ttl-edit { align-items: center; }
+.cz-nc .cz-ttl-edit > label, .cz-ttl-deco.cz-nc .cz-row > label { flex: 0 0 4.8em; font-size: .8rem; color: var(--ink-dim, #9c9ca6); }
+.cz-ttl-deco.cz-nc .cz-row { display: flex; align-items: center; gap: 6px; }
+.cz-ttl-deco.cz-nc .cz-row input[type=range] { min-width: 70px; }
+.cz-ttl-deco.cz-nc .cz-row > label { text-align: left; }
+.cz-ttl-deco.cz-nc .cz-ttl-clr .cz-btn { font-size: .8rem; min-height: 34px; padding: 0 12px; }

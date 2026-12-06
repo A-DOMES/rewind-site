@@ -274,7 +274,7 @@
     var 띠손잡이 = el('div', 'cz-bandh'); 띠손잡이.style.display = 'none'; phone.appendChild(띠손잡이);
     var ctrb = el('div', 'cz-ctrb'); phone.insertBefore(ctrb, gbox); var ctr = el('div', 'cz-ctr'); ctr.style.display = 'none'; phone.insertBefore(ctr, gbox); if (그림주소) ctr.style.background = '#222 center / cover no-repeat url("' + 그림주소 + '")';   // ctrb: 가운데 칸 뒤의 흐린 같은 그림
     var 칸손잡이 = el('div', 'cz-bandh'); 칸손잡이.style.display = 'none'; phone.appendChild(칸손잡이); var 칸상태 = { 위: 0.235, 아래: 0.595 };
-    var sub = el('div', 'cz-sub'); phone.appendChild(sub); var blk = el('div'); blk.style.cssText = 'position:absolute;inset:0;pointer-events:none'; phone.appendChild(blk);
+    var sub = el('div', 'cz-nc'); phone.appendChild(sub); var blk = el('div'); blk.style.cssText = 'position:absolute;inset:0;pointer-events:none'; phone.appendChild(blk);
     var tools = el('div', 'cz-pvtools'); var gl = el('label'); var gc = el('input'); gc.type = 'checkbox'; gc.checked = true; gl.appendChild(gc); gl.appendChild(document.createTextNode(' 유튜브 영역')); gl.title = '유튜브가 쓰는 오른쪽·아래 자리를 점선으로 보여 줘요'; tools.appendChild(gl);
     var 다시 = el('button', 'cz-btn'); 다시.type = 'button'; 다시.textContent = '▶ 읽는 효과 다시 보기'; 다시.style.cssText = 'min-height:44px;display:none'; tools.appendChild(다시);
     var 재생줄 = el('div', 'cz-tp'); 재생줄.setAttribute('role', 'group'); 재생줄.setAttribute('aria-label', '재생');
@@ -1293,11 +1293,16 @@
       }
       // 제목 설정: 위쪽 제목 띠(제목고정형)·제목 글자(제목고정형·가운데영상형). 슬라이더는 모두 가운데가 기본이다
       var c1b = 카드('제목 설정', '위쪽 문구의 띠와 글자', '제목'); var 제목행들 = []; var 제목믹서 = el('div', 'cz-mix');
+      var 부머리 = function (이름, 그림, 색) { var h = el('div', 'cz-nch'), i = el('i', 'cz-nci'); i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--sc', 색); i.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 그림 + '"/></svg>'; h.appendChild(i); h.appendChild(el('span', '', 이름)); return h; };
+      var 부카드 = function (이름, 그림, 색) { var b = el('div', 'cz-nc'); b.appendChild(부머리(이름, 그림, 색)); return b; };   // 설정 묶음 = 작은 명함 카드(색 아이콘 + 이름)
       // 제목 문구 직접 고치기(2026-12-01): 글자 바꾸기 · 띄어쓰기 · 줄바꿈('|', 최대 2줄, 18자 안). 값은 신청 화면의 위쪽 문구와 같은 것이라 opt.문구바꿈 으로 거기에도 바로 쓴다. 취소하거나 처음 모양으로 하면 열 때의 문구로 돌아간다
       var 원래문구 = String(opt.문구 || '');   // 제목문제 는 바깥(닫기 앞)에 둔다 — 적용상태가 읽는다
       var 문구행 = el('div', 'cz-ttl-edit'); 문구행.appendChild(el('label', '', '제목 문구')); var 문구칸 = el('input', 'cz-ttl-in'); 문구칸.type = 'text'; 문구칸.maxLength = 18; 문구칸.value = 원래문구; 문구칸.placeholder = '화면 위쪽에 보일 제목'; 문구칸.setAttribute('aria-label', '제목 문구 (18자까지, | 로 줄바꿈)');
       var 줄바꿈단추 = el('button', 'cz-btn', '줄바꿈 넣기'); 줄바꿈단추.type = 'button'; var 문구알림 = el('p', 'cz-hint cz-ttl-msg', '미리보기 제목을 두 번 눌러도 고칠 수 있어요 · Enter 는 줄바꿈(최대 2줄) · 비우면 제목이 없어요'); 문구알림.setAttribute('role', 'status');
-      문구행.appendChild(문구칸); 문구행.appendChild(줄바꿈단추); c1b.appendChild(문구행); c1b.appendChild(문구알림); c1b.appendChild(제목믹서);
+      문구행.appendChild(문구칸); 문구행.appendChild(줄바꿈단추);
+      var 문구부 = 부카드('문구', 'M5 6V4h14v2M12 4v16M9 20h6', '#ff9f5a'); 문구부.appendChild(문구행); 문구부.appendChild(문구알림); c1b.appendChild(문구부);
+      var 위치부 = 부카드('위치·크기', 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', '#f0c060'); 위치부.appendChild(제목믹서); c1b.appendChild(위치부);
+      var 정렬부 = 부카드('정렬·밑줄', 'M7 4v7a5 5 0 0010 0V4M5 21h14', '#74b6ff'); c1b.appendChild(정렬부);
       function 문구바꾸기(v, 칸도) {
         opt.문구 = v; 문구샘플 = String(v).trim() || '화면 위 제목 문구'; if (칸도) 문구칸.value = v;
         if (선택.제목구간) { var 글들 = Array.from(제목정리문(v)), 남음 = 선택.제목구간.filter(function (g) { return 구간찾기(글들, g.글, g.번 || 0) >= 0; }); if (남음.length !== 선택.제목구간.length) { if (남음.length) 선택.제목구간 = 남음; else delete 선택.제목구간; } }   // 글을 고쳐서 없어진 글자의 꾸밈은 함께 지운다(서버도 못 찾으면 건너뜀)
@@ -1339,9 +1344,9 @@
       var 세로범위 = function () { return 제목상태 ? 제목상태.세로범위 : [0.02, 0.17]; };
       var 기본세로 = function () { return 제목상태 ? 제목상태.기본세로 : 0.09; };
       제목슬라이더('위·아래', '제목세로', 0.09, function (v) { var g = 기본세로(), r = 세로범위(); return Math.round((v > 0 ? g - (g - r[0]) * (v / 50) : g + (r[1] - g) * (-v / 50)) * 1000) / 1000; }, function (x) { var g = 기본세로(), r = 세로범위(); return -(x - g) / (((x < g ? g - r[0] : r[1] - g) / 50) || 1); }, false, 'cz-fd');   // 위쪽이 + (글자가 위로)
-      제목슬라이더('왼쪽·오른쪽', '제목가로', 0.5, function (v) { return Math.round((0.5 + v / 100) * 100) / 100; }, function (x) { return (x - 0.5) * 100; }, false, 'cz-fd-h');
       제목슬라이더('글자 사이', '제목자간', 0, function (v) { return Math.round(v * 0.003 * 1000) / 1000; }, function (x) { return x / 0.003; });   // [12-06] 가운데(0) = 원래 간격, 왼쪽 − 좁게 · 오른쪽 + 넓게(서버 제목자간 -0.15~0.15)
-      var 밑줄행 = el('div', 'cz-ttl-edit'); 밑줄행.appendChild(el('label', '', '밑줄')); 칩묶음(밑줄행, [['끔', '없음'], ['켬', '밑줄']], function () { return 합치기(선택, 종류).값.제목밑줄 ? '켬' : '끔'; }, function (x) { if (x === '켬') 선택.제목밑줄 = true; else delete 선택.제목밑줄; }, '제목 밑줄'); c1b.appendChild(밑줄행);
+      제목슬라이더('왼쪽·오른쪽', '제목가로', 0.5, function (v) { return Math.round((0.5 + v / 100) * 100) / 100; }, function (x) { return (x - 0.5) * 100; }, false, 'cz-fd-h');
+      var 밑줄행 = el('div', 'cz-ttl-edit'); 밑줄행.appendChild(el('label', '', '밑줄')); 칩묶음(밑줄행, [['끔', '없음'], ['켬', '밑줄']], function () { return 합치기(선택, 종류).값.제목밑줄 ? '켬' : '끔'; }, function (x) { if (x === '켬') 선택.제목밑줄 = true; else delete 선택.제목밑줄; }, '제목 밑줄'); 정렬부.appendChild(밑줄행);
       // ── 줄별 정렬 + 드래그로 고른 글자 꾸미기(2026-12-06): 값은 제목정렬(줄 순서)·제목구간([{글, 번, 밑줄, 밑줄색, 두께, 크기, 글꼴}]) — 서버 title_range.js 가 같은 규칙으로 그린다
       var 정렬줄 = el('div', 'cz-ttl-align'), 정렬행들 = [], 정렬그림 = { '왼쪽': 'M3 4h14M3 9h9M3 14h12', '가운데': 'M3 4h14M6 9h8M4 14h12', '오른쪽': 'M3 4h14M8 9h9M5 14h12' };
       [0, 1].forEach(function (i) {
@@ -1353,8 +1358,8 @@
         });
         행.appendChild(묶); 정렬줄.appendChild(행); 정렬행들.push(행);
       });
-      c1b.appendChild(정렬줄); 눌림목록.push(function () { 정렬행들[1].style.display = 제목줄(문구샘플).length > 1 ? '' : 'none'; });
-      var 꾸밈판 = el('div', 'cz-ttl-deco'), 고른구간 = null, 고른이유 = '', 꾸밈안내 = el('p', 'cz-hint cz-ttl-sel', ''); 꾸밈안내.setAttribute('role', 'status'); 꾸밈판.appendChild(el('label', 'cz-ttl-decot', '글자 꾸미기')); 꾸밈판.appendChild(꾸밈안내);
+      정렬부.appendChild(정렬줄); 눌림목록.push(function () { 정렬행들[1].style.display = 제목줄(문구샘플).length > 1 ? '' : 'none'; });
+      var 꾸밈판 = el('div', 'cz-ttl-deco'), 고른구간 = null, 고른이유 = '', 꾸밈안내 = el('p', 'cz-hint cz-ttl-sel', ''); 꾸밈안내.setAttribute('role', 'status'); 꾸밈판.classList.add('cz-nc'); 꾸밈판.appendChild(부머리('글자 꾸미기', 'M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z', '#6ee7a0')); 꾸밈판.appendChild(꾸밈안내);
       var 구간목록 = function () { return (선택.제목구간 || []).map(function (g) { return Object.assign({}, g); }); };
       var 지금구간 = function () { return 고른구간 ? (선택.제목구간 || []).filter(function (g) { return g.글 === 고른구간.글 && g.번 === 고른구간.번; })[0] || null : null; };
       function 고른글읽기(원천) {   // 제목 문구 칸 또는 미리보기 편집 칸에서 드래그로 고른 글자 → { 글, 번 } (번 = 같은 글 중 몇 번째인지, 서버와 같은 방식) 또는 { 이유 }. 편집 칸의 줄바꿈(\n)은 '|' 와 같은 한 글자로 본다
@@ -1714,7 +1719,7 @@
       function 페이지보기(k) {
         var 글자쪽 = 있는탭.indexOf(k) >= 0; dlg.dataset.pg = 글자쪽 ? 'text' : ({ '타임라인': 'tl', '색': 'color', '모양': 'shape' })[k] || 'tl'; dlg.dataset.tab = 글자쪽 ? k : ''; if (글자쪽) 탭보이기(k); 선택바갱신();   // tab: 선택 줄에서 이 쪽과 관계없는 칩을 숨긴다(제목 쪽에는 자막 칩 없음)
         Array.prototype.forEach.call(페이지줄.children, function (b) { var 선 = b.dataset.k === k; b.setAttribute('aria-selected', String(선)); b.tabIndex = 선 ? 0 : -1; }); if (k === '색') 눌림갱신();
-        설정머리.textContent = ''; 설정머리.appendChild(el('b', '', k === '문구' ? '문구·로고' : k)); var 장면으로 = el('button', 'cz-insp-btn', '장면 속성'); 장면으로.type = 'button'; 장면으로.addEventListener('click', function () { 페이지보기('타임라인'); }); 설정머리.appendChild(장면으로);
+        설정머리.textContent = ''; var 머리그림 = ({ '제목': ['M5 6V4h14v2M12 4v16M9 20h6', '#f0c060'], '자막': ['M4 6h16v12H4zM7 14h5M14 14h3', '#6ee7a0'], '색': ['M12 3a9 9 0 100 18c1.4 0 2-1 2-2s-.6-1.6-.6-2.6S14.6 14 16 14h2a3 3 0 003-3c0-4.4-4-8-9-8zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '#ff7ab8'], '모양': ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', '#74b6ff'], '문구': ['M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z', '#b69cff'] })[k]; if (머리그림) { var 머리아이콘 = el('i', 'cz-nci cz-hico'); 머리아이콘.setAttribute('aria-hidden', 'true'); 머리아이콘.style.setProperty('--sc', 머리그림[1]); 머리아이콘.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 머리그림[0] + '"/></svg>'; 설정머리.appendChild(머리아이콘); } 설정머리.appendChild(el('b', '', k === '문구' ? '문구·로고' : k)); var 장면으로 = el('button', 'cz-insp-btn', '장면 속성'); 장면으로.type = 'button'; 장면으로.addEventListener('click', function () { 페이지보기('타임라인'); }); 설정머리.appendChild(장면으로);
         insp.scrollTop = 0; if (k !== '타임라인' && window.matchMedia && window.matchMedia('(max-width: 900px)').matches) 속성창(true);   // 휴대폰: 설정은 아래에서 올라오는 판으로
       }
       쪽목록.forEach(function (n, i) { var b = el('button', 'cz-page'); b.type = 'button'; b.dataset.k = n; b.setAttribute('role', 'tab'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + 쪽그림[n] + '"/></svg><span>' + (n === '문구' ? '문구·로고' : n) + '</span>';
