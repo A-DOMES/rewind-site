@@ -1258,10 +1258,10 @@
       var 지금모양 = el('b', 'cz-now'); c1.querySelector('.cz-ch h3').appendChild(지금모양);
       눌림목록.push(function () { var t = (템플릿목록 || []).filter(function (x) { return x.id === 선택.템플릿; })[0]; 지금모양.textContent = t ? '지금: ' + t.이름 : '지금: 직접 꾸미기'; });
       var g = el('div', 'cz-grid'); c1.appendChild(g);
-      var 직접 = el('button', 'cz-opt'); 직접.type = 'button'; 직접.appendChild(el('b', '', '직접 꾸미기')); 직접.appendChild(el('small', '', '템플릿 없이 아래에서 하나씩 정해요'));
+      var 직접 = el('button', 'cz-opt'); 직접.type = 'button'; 직접.appendChild(el('b', '', '직접 꾸미기')); 직접.title = '템플릿 없이 아래에서 하나씩 정해요';
       직접.addEventListener('click', function () { delete 선택.템플릿; 갱신(); }); g.appendChild(직접); 눌림목록.push(function () { 직접.setAttribute('aria-pressed', String(!선택.템플릿)); });
       (템플릿목록 || []).filter(function (t) { return t.종류.indexOf(종류) >= 0; }).forEach(function (t) {
-        var b = el('button', 'cz-opt'); b.type = 'button'; b.appendChild(el('b', '', t.이름)); var 겉 = 모양겉(t.기본.자막모양), 미니 = el('span', 'cz-mini'); 미니.setAttribute('aria-hidden', 'true'); 미니.innerHTML = '<svg viewBox="0 0 54 96" focusable="false">' + (화면그림[t.화면구성] || '<rect class="ph" width="54" height="96"/>') + '</svg>'; var 자막샘플 = el('i', 'cz-mini-s', '가나다'); 자막샘플.style.color = 겉.c || '#fff'; if (겉.bg) 자막샘플.style.background = 겉.bg; 자막샘플.style.fontFamily = (글꼴들.find(function (g) { return g[0] === t.기본.글꼴; }) || 글꼴들[0])[2]; if (겉.s && 겉.s !== '0') 자막샘플.style.webkitTextStroke = '0.4px #000'; 자막샘플.style.fontWeight = String(겉.w || 800); 미니.appendChild(자막샘플); b.insertBefore(미니, b.firstChild); b.appendChild(el('small', '', t.설명));
+        var b = el('button', 'cz-opt'); b.type = 'button'; b.appendChild(el('b', '', t.이름)); var 겉 = 모양겉(t.기본.자막모양), 미니 = el('span', 'cz-mini'); 미니.setAttribute('aria-hidden', 'true'); 미니.innerHTML = '<svg viewBox="0 0 54 96" focusable="false">' + (화면그림[t.화면구성] || '<rect class="ph" width="54" height="96"/>') + '</svg>'; var 자막샘플 = el('i', 'cz-mini-s', '가나다'); 자막샘플.style.color = 겉.c || '#fff'; if (겉.bg) 자막샘플.style.background = 겉.bg; 자막샘플.style.fontFamily = (글꼴들.find(function (g) { return g[0] === t.기본.글꼴; }) || 글꼴들[0])[2]; if (겉.s && 겉.s !== '0') 자막샘플.style.webkitTextStroke = '0.4px #000'; 자막샘플.style.fontWeight = String(겉.w || 800); 미니.appendChild(자막샘플); b.insertBefore(미니, b.firstChild); b.title = t.설명 || '';   // 설명 글은 화면에서 빼고 마우스를 올리면 보인다
         b.addEventListener('click', function () { 선택.템플릿 = t.id; if (화면가능(t.화면구성)) { 화면 = t.화면구성; 화면바꿈 = true; } ['자막모양', '글꼴', '자막크기', '줄수', '줄길이', '핵심색', '자막색'].forEach(function (k) { delete 선택[k]; }); if (!위치바꿈) 자막위치 = t.자막위치 || 자막위치; 갱신(); });
         g.appendChild(b); 눌림목록.push(function () { b.setAttribute('aria-pressed', String(선택.템플릿 === t.id)); b.style.display = (!가로 && 화면목록.length > 1 && (화면 === '자동' ? '전체화면형' : 화면) !== t.화면구성) ? 'none' : ''; });   // 고른 화면 구성의 모양만 보인다
       });
@@ -1456,20 +1456,23 @@
       var c3 = 카드('자막 크기와 줄', '가운데가 기본이에요', '자막');
       var rl = el('div', 'cz-row'); rl.appendChild(el('label', '', '줄 수')); var cl = el('div', 'cz-chips'); rl.appendChild(cl); c3.appendChild(rl);
       칩묶음(cl, [[1, '1줄'], [2, '2줄'], [3, '3줄']], function () { return 합치기(선택, 종류).값.줄수; }, function (v) { 선택.줄수 = v; }, '줄 수');
-      var 자막믹서 = el('div', 'cz-mix'); c3.appendChild(자막믹서);   // 크기 · 줄 길이 · 위치를 믹서 페이더로(가운데 = 기본, 위·오른쪽 = 크게·올림·오른쪽)
-      function 자막페이더(이름, 읽기, 쓰기, 보임, 모양) {
-        var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', '자막 ' + 이름 + ' (가운데가 기본)'); if (!모양) sl.setAttribute('aria-orientation', 'vertical');
-        sl.addEventListener('input', function () { 쓰기(Number(sl.value)); 갱신(); }); r.appendChild(sl); 자막믹서.appendChild(r);   // 0은 건드리지 않은 것과 같다(키를 지운다)
+      var 자막믹서 = el('div', 'cz-mix'); c3.appendChild(자막믹서);   // [12-07] 제목 설정처럼 두 묶음(글자 형태 · 화면 위치), 페이더 4개 모두 세로 한 줄
+      var 자형군 = el('div', 'cz-mixg'), 자위군 = el('div', 'cz-mixg'), 자형행 = el('div', 'cz-mixr'), 자위행 = el('div', 'cz-mixr'), 자막행 = 자형행;
+      자형군.appendChild(el('div', 'cz-mixc', '글자 형태 (크기·길이)')); 자형군.appendChild(자형행); 자위군.appendChild(el('div', 'cz-mixc', '화면 위치 (상하·좌우)')); 자위군.appendChild(자위행); 자막믹서.appendChild(자형군); 자막믹서.appendChild(자위군);   // 크기 · 줄 길이 · 위치를 믹서 페이더로(가운데 = 기본, 위·오른쪽 = 크게·올림·오른쪽)
+      function 자막페이더(이름, 읽기, 쓰기, 보임, 모양, 힌트) {
+        var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); if (힌트) { r.appendChild(el('span', 'cz-fdh cz-fdh-up', 힌트[0])); r.appendChild(el('span', 'cz-fdh cz-fdh-dn', 힌트[1])); } var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', '자막 ' + 이름 + ' (가운데가 기본)'); if (!모양) sl.setAttribute('aria-orientation', 'vertical');
+        sl.addEventListener('input', function () { 쓰기(Number(sl.value)); 갱신(); }); r.appendChild(sl); 자막행.appendChild(r);   // 0은 건드리지 않은 것과 같다(키를 지운다)
         눌림목록.push(function () { sl.value = String(Math.round(수(읽기(), -50, 50, 0))); r.style.display = 보임 && !보임() ? 'none' : ''; var 끔 = !!합치기(선택, 종류).값.자막끄기; sl.disabled = 끔; r.classList.toggle('cz-off', 끔); });
       }
-      자막페이더('글자 크기', function () { return (합치기(선택, 종류).값.자막크기 - 기준값().자막크기) / 0.84; }, function (v) { if (v === 0) delete 선택.자막크기; else 선택.자막크기 = Math.round(수(기준값().자막크기 + v * 0.84, 20, 200, 77) * 10) / 10; });
-      자막페이더('줄 길이', function () { return (합치기(선택, 종류).값.줄길이 - 기준값().줄길이) / 0.0048; }, function (v) { if (v === 0) delete 선택.줄길이; else 선택.줄길이 = Math.round(수(기준값().줄길이 + v * 0.0048, 0.5, 1, 0.76) * 1000) / 1000; });
+      자막페이더('글자 크기', function () { return (합치기(선택, 종류).값.자막크기 - 기준값().자막크기) / 0.84; }, function (v) { if (v === 0) delete 선택.자막크기; else 선택.자막크기 = Math.round(수(기준값().자막크기 + v * 0.84, 20, 200, 77) * 10) / 10; }, undefined, undefined, ['+ 크게', '− 작게']);
+      자막페이더('줄 길이', function () { return (합치기(선택, 종류).값.줄길이 - 기준값().줄길이) / 0.0048; }, function (v) { if (v === 0) delete 선택.줄길이; else 선택.줄길이 = Math.round(수(기준값().줄길이 + v * 0.0048, 0.5, 1, 0.76) * 1000) / 1000; }, undefined, undefined, ['+ 길게', '− 짧게']);
+      자막행 = 자위행;
       var 기본거리 = function () { return Math.round((자막위치 === '위' ? (가로 ? 0.07 : 0.13) : (가로 ? 0.07 : 0.22)) * 100); };
       var 거리부호 = function () { return 자막위치 === '위' ? -1 : 1; };   // 거리가 클수록 '위'는 아래로, '아래'는 위로 간다 → 페이더는 언제나 위쪽(+) = 올림
       자막페이더('위·아래', function () { var d0 = 기본거리(), 지금 = 선택.자막거리 !== undefined ? 선택.자막거리 * 100 : d0, 올림 = (지금 - d0) * 거리부호(); return 올림 >= 0 ? 올림 / Math.max(1, (거리부호() > 0 ? 45 - d0 : d0)) * 50 : 올림 / Math.max(1, (거리부호() > 0 ? d0 : 45 - d0)) * 50; },
         function (v) { if (v === 0) { delete 선택.자막거리; return; } var d0 = 기본거리(), 위쪽 = 거리부호() > 0 ? 45 - d0 : d0, 아래쪽 = 거리부호() > 0 ? d0 : 45 - d0, 올림 = v > 0 ? v / 50 * 위쪽 : v / 50 * 아래쪽; 선택.자막거리 = Math.round(Math.min(45, Math.max(0, d0 + 올림 * 거리부호())) * 10) / 1000; },
-        function () { return 자막위치 !== '가운데' && 화면 !== '가운데영상형'; });
-      자막페이더('왼쪽·오른쪽', function () { return (선택.자막가로 !== undefined ? Math.round(선택.자막가로 * 100) : 50) - 50; }, function (v) { if (v === 0) delete 선택.자막가로; else 선택.자막가로 = (50 + v) / 100; }, null, 'cz-fd-h');
+        function () { return 자막위치 !== '가운데' && 화면 !== '가운데영상형'; }, undefined, ['↑ 위', '↓ 아래']);
+      자막페이더('왼쪽·오른쪽', function () { return (선택.자막가로 !== undefined ? Math.round(선택.자막가로 * 100) : 50) - 50; }, function (v) { if (v === 0) delete 선택.자막가로; else 선택.자막가로 = (50 + v) / 100; }, null, undefined, ['→ 오른쪽', '← 왼쪽']);
       var c4 = 카드('자막 위치', '자막이 나올 자리', '자막');
       var rp = el('div', 'cz-chips'); c4.appendChild(rp);
       칩묶음(rp, 위치들, function () { return 자막위치; }, function (v) { 자막위치 = v; 위치바꿈 = true; delete 선택.자막거리; }, '자막 위치');   // 거리는 가장자리 기준이라 위·아래가 바뀌면 처음 자리로
