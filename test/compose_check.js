@@ -32,6 +32,7 @@ const srv = http.createServer((q, r) => {
     const c = await b.newContext({ viewport: { width: 1400, height: 900 } }), p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 160)));
     await p.goto(base + '/__h'); await p.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await p.waitForTimeout(400);
     ok(오류.length === 0, '꾸미기 창: 열기 오류 없음 ' + 오류.join(' | '));
+    ok(await p.evaluate(() => { const e = [...document.querySelectorAll('.cz-phone .cz-sub')]; return e.length >= 2 && e.every(x => x.textContent.trim() && x.getBoundingClientRect().width > 20); }), '미리보기: 편집·결과 화면에 대본(자막)이 그려짐');   // [12-07] cz-sub 클래스를 cz-nc 로 잘못 바꿔 대본이 사라졌던 일의 재발 방지
     const 칼 = p.locator('.cz-tl-edit [data-m="칼"]'), 선택 = p.locator('.cz-tl-edit [data-m="선택"]');
     ok(await 선택.getAttribute('aria-pressed') === 'true' && await 칼.getAttribute('aria-pressed') === 'false', '도구: 처음엔 선택 모드');
     await p.keyboard.press('b'); ok(await 칼.getAttribute('aria-pressed') === 'true' && await p.evaluate(() => !!document.querySelector('.cz-tl.cz-knife-on')), '도구: B 키 = 칼 모드');

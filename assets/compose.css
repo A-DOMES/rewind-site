@@ -923,3 +923,5 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-dlg[data-pg="color"] .cz-colpg { gap: 8px; padding: 8px; background: transparent; }
 .cz-colpg-c { background: #0b0b0d; border: 1px solid #26262b; border-radius: 10px; padding: 0 12px 12px; overflow: hidden; }
 .cz-colpg-c h4 { align-self: stretch; margin: 0 -12px 4px; padding: 7px 12px; background: #121215; border-bottom: 1px solid #26262b; font-size: .82rem; }
+/* [12-07] 색 페이지: 되돌리기(↺)를 머리띠 안 오른쪽으로 */
+.cz-colpg-c .cz-cw-pg > .cz-cw-undo { top: -33px; right: 0; }
