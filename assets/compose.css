@@ -886,3 +886,13 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-ttl-deco .cz-chip.cz-ic { min-height: 48px; padding: 4px 10px; }
 .cz-chip.cz-fnt { border-radius: 8px; font-size: .95rem; }
 .cz-nc .cz-ttl-align .cz-ttl-edit > label { flex: 0 0 6.4em; white-space: nowrap; }
+
+/* [12-06 밤] 자막·문구·제목(시간) 카드 = 제목 설정과 같은 명함 카드(어두운 상자 + 머리띠 + 색 아이콘). 제목 설정 카드는 안에 명함이 있어 제외 */
+.cz-body .cz-card[data-tab="자막"], .cz-body .cz-card[data-tab="문구"], .cz-body .cz-card[data-tab="제목"]:not(.cz-nested) { --sc: #74b6ff; margin: 8px 14px; padding: 0 0 10px; gap: 8px; background: #0b0b0d; border: 1px solid #26262b; border-radius: 10px; overflow: hidden; }
+.cz-body .cz-card[data-tab="문구"] { --sc: #ff9f5a; }
+.cz-body .cz-card[data-tab="제목"] { --sc: #f0c060; }
+.cz-body .cz-card[data-tab="자막"] > .cz-ch, .cz-body .cz-card[data-tab="문구"] > .cz-ch, .cz-body .cz-card[data-tab="제목"]:not(.cz-nested) > .cz-ch { background: #121215; border-bottom: 1px solid #26262b; padding: 7px 10px; }
+.cz-body .cz-card[data-tab="자막"] > .cz-ch .cz-ico, .cz-body .cz-card[data-tab="문구"] > .cz-ch .cz-ico, .cz-body .cz-card[data-tab="제목"]:not(.cz-nested) > .cz-ch .cz-ico { width: 22px; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--sc) 14%, #000); border-color: color-mix(in srgb, var(--sc) 45%, #000); }
+.cz-body .cz-card[data-tab="자막"] > .cz-ch .cz-ico svg, .cz-body .cz-card[data-tab="문구"] > .cz-ch .cz-ico svg, .cz-body .cz-card[data-tab="제목"]:not(.cz-nested) > .cz-ch .cz-ico svg { width: 14px; height: 14px; stroke: var(--sc); }
+.cz-body .cz-card[data-tab="자막"] > :not(.cz-ch), .cz-body .cz-card[data-tab="문구"] > :not(.cz-ch), .cz-body .cz-card[data-tab="제목"]:not(.cz-nested) > :not(.cz-ch) { margin-left: 10px; margin-right: 10px; }
+.cz-body .cz-card.cz-fold { padding-bottom: 0; }

@@ -1292,7 +1292,7 @@
         눌림목록.push(function () { var it = 제작방식.목록.filter(function (x) { return x.값 === 제작값; })[0]; 안내2.textContent = it ? (it.설명 || '') : ''; });
       }
       // 제목 설정: 위쪽 제목 띠(제목고정형)·제목 글자(제목고정형·가운데영상형). 슬라이더는 모두 가운데가 기본이다
-      var c1b = 카드('제목 설정', '위쪽 문구의 띠와 글자', '제목'); var 제목행들 = []; var 제목믹서 = el('div', 'cz-mix');
+      var c1b = 카드('제목 설정', '위쪽 문구의 띠와 글자', '제목'); c1b.classList.add('cz-nested'); var 제목행들 = []; var 제목믹서 = el('div', 'cz-mix');
       var 형태군 = el('div', 'cz-mixg'), 위치군 = el('div', 'cz-mixg'), 형태행 = el('div', 'cz-mixr'), 위치행 = el('div', 'cz-mixr'), 믹서행 = 형태행;   // 페이더 4개를 두 묶음(글자 형태 · 화면 위치)으로, 모두 세로로 한 줄
       형태군.appendChild(el('div', 'cz-mixc', '글자 형태 (크기·간격)')); 형태군.appendChild(형태행); 위치군.appendChild(el('div', 'cz-mixc', '화면 위치 (상하·좌우)')); 위치군.appendChild(위치행); 제목믹서.appendChild(형태군); 제목믹서.appendChild(위치군);
       var 부머리 = function (이름, 그림, 색) { var h = el('div', 'cz-nch'), i = el('i', 'cz-nci'); i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--sc', 색); i.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 그림 + '"/></svg>'; h.appendChild(i); h.appendChild(el('span', '', 이름)); return h; };
