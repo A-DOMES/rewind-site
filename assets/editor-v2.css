@@ -70,3 +70,9 @@ html:root body .tab:not(.grp-on):hover { color: var(--ink); background: var(--bg
 
 /* 휴대폰: 위 머리줄(61px) 아래에 붙인다 */
 @media (max-width: 900px) { .subtabs { top: 61px; scroll-margin-top: 61px; } html:root body .tab.grp-on::before { display: none; } }
+
+/* 배경 묶음: 하위 메뉴 한 줄로 합침 — 원래 '내 장면들·영상에서 뽑기·내 사진' 막대는 숨긴다(눌러지는 버튼으로는 계속 쓰임) */
+.srcbar { display: none; }
+.subtabs { gap: 4px; padding: 12px 12px; }
+.sub-tab { padding: 0 4px; font-size: .8rem; min-width: 0; }
+.sub-tab .src-lock { width: 11px; height: 11px; margin-left: 3px; vertical-align: -1px; color: var(--ink-faint); stroke: currentColor; fill: none; stroke-width: 1.8; }
