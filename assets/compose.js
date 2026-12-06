@@ -1293,6 +1293,8 @@
       }
       // 제목 설정: 위쪽 제목 띠(제목고정형)·제목 글자(제목고정형·가운데영상형). 슬라이더는 모두 가운데가 기본이다
       var c1b = 카드('제목 설정', '위쪽 문구의 띠와 글자', '제목'); var 제목행들 = []; var 제목믹서 = el('div', 'cz-mix');
+      var 형태군 = el('div', 'cz-mixg'), 위치군 = el('div', 'cz-mixg'), 형태행 = el('div', 'cz-mixr'), 위치행 = el('div', 'cz-mixr'), 믹서행 = 형태행;   // 페이더 4개를 두 묶음(글자 형태 · 화면 위치)으로, 모두 세로로 한 줄
+      형태군.appendChild(el('div', 'cz-mixc', '글자 형태 (크기·간격)')); 형태군.appendChild(형태행); 위치군.appendChild(el('div', 'cz-mixc', '화면 위치 (상하·좌우)')); 위치군.appendChild(위치행); 제목믹서.appendChild(형태군); 제목믹서.appendChild(위치군);
       var 부머리 = function (이름, 그림, 색) { var h = el('div', 'cz-nch'), i = el('i', 'cz-nci'); i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--sc', 색); i.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 그림 + '"/></svg>'; h.appendChild(i); h.appendChild(el('span', '', 이름)); return h; };
       var 부카드 = function (이름, 그림, 색) { var b = el('div', 'cz-nc'); b.appendChild(부머리(이름, 그림, 색)); return b; };   // 설정 묶음 = 작은 명함 카드(색 아이콘 + 이름)
       // 제목 문구 직접 고치기(2026-12-01): 글자 바꾸기 · 띄어쓰기 · 줄바꿈('|', 최대 2줄, 18자 안). 값은 신청 화면의 위쪽 문구와 같은 것이라 opt.문구바꿈 으로 거기에도 바로 쓴다. 취소하거나 처음 모양으로 하면 열 때의 문구로 돌아간다
@@ -1331,21 +1333,22 @@
       줄바꿈단추.addEventListener('click', function () { var v = 문구칸.value; if (v.indexOf('|') >= 0 || v.length >= 18) { 문구칸.focus(); return; } var a = 문구칸.selectionStart == null ? v.length : 문구칸.selectionStart; 문구칸.value = v.slice(0, a) + '|' + v.slice(a); 문구바꾸기(문구칸.value, false); 문구칸.focus(); try { 문구칸.setSelectionRange(a + 1, a + 1); } catch (x) {} });
       눌림목록.push(function () { 문구행.querySelectorAll('input,button').forEach(function (b) { b.disabled = 잠김('제목'); }); });
       문구원래로 = function () { if (String(opt.문구 || '') !== 원래문구 || 문구칸.value !== 원래문구) 문구바꾸기(원래문구, true); };   // 믹서처럼 세로 페이더를 나란히(스크롤 없이 한눈에)
-      function 제목슬라이더(이름, 키, 기본, 변환, 역변환, 띠만, 모양) {
-        var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', '제목 ' + 이름 + ' (가운데가 기본)'); if (!모양 || 모양 === 'cz-fd') sl.setAttribute('aria-orientation', 'vertical');
-        sl.addEventListener('input', function () { if (Number(sl.value) === 0) delete 선택[키]; else 선택[키] = 변환(Number(sl.value)); 갱신(); }); r.appendChild(sl); 제목믹서.appendChild(r);   // 가운데(0)는 건드리지 않은 것과 같다
+      function 제목슬라이더(이름, 키, 기본, 변환, 역변환, 띠만, 모양, 힌트) {
+        var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); if (힌트) { r.appendChild(el('span', 'cz-fdh cz-fdh-up', 힌트[0])); r.appendChild(el('span', 'cz-fdh cz-fdh-dn', 힌트[1])); } var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', '제목 ' + 이름 + ' (가운데가 기본)'); if (!모양 || 모양 === 'cz-fd') sl.setAttribute('aria-orientation', 'vertical');
+        sl.addEventListener('input', function () { if (Number(sl.value) === 0) delete 선택[키]; else 선택[키] = 변환(Number(sl.value)); 갱신(); }); r.appendChild(sl); 믹서행.appendChild(r);   // 가운데(0)는 건드리지 않은 것과 같다
         눌림목록.push(function () { var v = 합치기(선택, 종류).값[키]; sl.value = String(v === undefined ? 0 : Math.round(수(역변환(v), -50, 50, 0))); });
         제목행들.push({ r: r, 띠만: !!띠만 });
       }
       var 선형 = function (기준, 아래폭, 위폭) { return [function (v) { return Math.round((기준 + v * (v < 0 ? 아래폭 : 위폭) / 50) * 1000) / 1000; }, function (x) { return (x - 기준) / ((x < 기준 ? 아래폭 : 위폭) / 50); }]; };
       var 높이식 = 선형(0.184, 0.084, 0.116), 크기식 = 선형(1, 0.5, 0.3);
       제목슬라이더('띠 높이', '제목높이', 0.184, 높이식[0], 높이식[1], true);
-      제목슬라이더('글자 크기', '제목크기', 1, 크기식[0], 크기식[1]);
+      제목슬라이더('글자 크기', '제목크기', 1, 크기식[0], 크기식[1], false, undefined, ['+ 크게', '− 작게']);
+      제목슬라이더('글자 사이', '제목자간', 0, function (v) { return Math.round(v * 0.003 * 1000) / 1000; }, function (x) { return x / 0.003; }, false, undefined, ['+ 넓게', '− 좁게']);   // [12-06] 가운데(0) = 원래 간격, 왼쪽 − 좁게 · 오른쪽 + 넓게(서버 제목자간 -0.15~0.15)
+      믹서행 = 위치행;
+      제목슬라이더('위·아래', '제목세로', 0.09, function (v) { var g = 기본세로(), r = 세로범위(); return Math.round((v > 0 ? g - (g - r[0]) * (v / 50) : g + (r[1] - g) * (-v / 50)) * 1000) / 1000; }, function (x) { var g = 기본세로(), r = 세로범위(); return -(x - g) / (((x < g ? g - r[0] : r[1] - g) / 50) || 1); }, false, 'cz-fd', false, undefined, ['↑ 위', '↓ 아래']);   // 위쪽이 + (글자가 위로)
+      제목슬라이더('왼쪽·오른쪽', '제목가로', 0.5, function (v) { return Math.round((0.5 + v / 100) * 100) / 100; }, function (x) { return (x - 0.5) * 100; }, false, undefined, ['→ 오른쪽', '← 왼쪽']);
       var 세로범위 = function () { return 제목상태 ? 제목상태.세로범위 : [0.02, 0.17]; };
       var 기본세로 = function () { return 제목상태 ? 제목상태.기본세로 : 0.09; };
-      제목슬라이더('위·아래', '제목세로', 0.09, function (v) { var g = 기본세로(), r = 세로범위(); return Math.round((v > 0 ? g - (g - r[0]) * (v / 50) : g + (r[1] - g) * (-v / 50)) * 1000) / 1000; }, function (x) { var g = 기본세로(), r = 세로범위(); return -(x - g) / (((x < g ? g - r[0] : r[1] - g) / 50) || 1); }, false, 'cz-fd');   // 위쪽이 + (글자가 위로)
-      제목슬라이더('글자 사이', '제목자간', 0, function (v) { return Math.round(v * 0.003 * 1000) / 1000; }, function (x) { return x / 0.003; });   // [12-06] 가운데(0) = 원래 간격, 왼쪽 − 좁게 · 오른쪽 + 넓게(서버 제목자간 -0.15~0.15)
-      제목슬라이더('왼쪽·오른쪽', '제목가로', 0.5, function (v) { return Math.round((0.5 + v / 100) * 100) / 100; }, function (x) { return (x - 0.5) * 100; }, false, 'cz-fd-h');
       var 밑줄행 = el('div', 'cz-ttl-edit'); 밑줄행.appendChild(el('label', '', '밑줄')); 칩묶음(밑줄행, [['끔', '없음'], ['켬', '밑줄']], function () { return 합치기(선택, 종류).값.제목밑줄 ? '켬' : '끔'; }, function (x) { if (x === '켬') 선택.제목밑줄 = true; else delete 선택.제목밑줄; }, '제목 밑줄'); 정렬부.appendChild(밑줄행);
       // ── 줄별 정렬 + 드래그로 고른 글자 꾸미기(2026-12-06): 값은 제목정렬(줄 순서)·제목구간([{글, 번, 밑줄, 밑줄색, 두께, 크기, 글꼴}]) — 서버 title_range.js 가 같은 규칙으로 그린다
       var 정렬줄 = el('div', 'cz-ttl-align'), 정렬행들 = [], 정렬그림 = { '왼쪽': 'M3 4h14M3 9h9M3 14h12', '가운데': 'M3 4h14M6 9h8M4 14h12', '오른쪽': 'M3 4h14M8 9h9M5 14h12' };

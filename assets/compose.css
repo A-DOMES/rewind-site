@@ -867,3 +867,16 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-ttl-deco.cz-nc .cz-row input[type=range] { min-width: 70px; }
 .cz-ttl-deco.cz-nc .cz-row > label { text-align: left; }
 .cz-ttl-deco.cz-nc .cz-ttl-clr .cz-btn { font-size: .8rem; min-height: 34px; padding: 0 12px; }
+
+/* [12-06 밤] 제목 페이더 4개 = 세로 한 줄(글자 형태 2 · 화면 위치 2), 위·아래 방향 글씨와 묶음 이름 */
+.cz-nc .cz-mix { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 10px; }
+.cz-mixg { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cz-mixc { text-align: center; padding: 5px 6px; font-size: .68rem; color: #b9bcc4; background: #17181b; border: 1px solid #2a2c31; border-radius: 8px; white-space: nowrap; }
+.cz-mixr { display: flex; gap: 6px; }
+.cz-nc .cz-mix .cz-row { flex: 1 1 52px; min-width: 52px; max-width: 80px; }
+.cz-mix .cz-row.cz-fd { grid-template-rows: 20px 14px 124px 14px auto; }
+.cz-mix .cz-row.cz-fd input[type=range] { grid-row: 3; }
+.cz-mix .cz-row.cz-fd .cz-numin, .cz-mix .cz-row.cz-fd .cz-val, .cz-mix .cz-row.cz-fd .cz-rst { grid-row: 5; }
+.cz-mix .cz-fd::after { top: 25px; }
+.cz-fdh { grid-column: 1 / -1; justify-self: center; font-size: .6rem; line-height: 14px; color: #a9acb4; white-space: nowrap; }
+.cz-fdh-up { grid-row: 2; } .cz-fdh-dn { grid-row: 4; }
