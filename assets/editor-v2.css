@@ -1,0 +1,72 @@
+/* 썸네일 편집 화면 개편 (2026-12-06) — editor.html 은 그대로 두고 이 파일이 모양만 바꾼다.
+   되돌리기 = editor.html 의 이 파일 연결 한 줄과 assets/editor-v2.js 연결 한 줄을 지우면 이전 모습.
+   1) 선택 표시는 사이트 공통 금색(--pick) · 코랄은 받기(주 버튼)만  2) 마우스를 올리면 모든 선택 항목이 반응
+   3) 큰 미리보기 + 왼쪽 후보 목록  4) 도구 묶음(글자·배경·스티커) + 윗줄 하위 메뉴  5) 휴대폰은 맨 아래 */
+
+/* ───── 1·2. 선택 = 금색 · 올리면 반응 ───── */
+html:root body .chip, html:root body .seg button, html:root body .cg-chips button, html:root body .cg-presets button,
+html:root body .scenes .pick, html:root body .fp-btn, html:root body .tpl-btn, html:root body .tool, html:root body #pick button, html:root body .tab, html:root body .sub-tab {
+  transition: border-color .15s, background-color .15s, color .15s, transform .15s;
+}
+html:root body .chip:hover:not(:disabled):not([aria-pressed="true"]), html:root body .seg button:hover:not([aria-pressed="true"]),
+html:root body .cg-chips button:hover:not([aria-pressed="true"]), html:root body .cg-presets button:hover:not([aria-pressed="true"]),
+html:root body .scenes .pick:hover:not([aria-pressed="true"]), html:root body .tpl-btn:hover:not(:disabled), html:root body #pick button:hover {
+  border-color: var(--ink-dim); transform: translateY(-1px);
+}
+html:root body .chip[aria-pressed="true"], html:root body .seg button[aria-pressed="true"], html:root body .cg-chips button[aria-pressed="true"],
+html:root body .cg-presets button[aria-pressed="true"], html:root body .scenes .pick[aria-pressed="true"], html:root body #pick button[aria-pressed="true"],
+html:root body .tool[aria-pressed="true"], html:root body .fp-btn[aria-expanded="true"] {
+  border-color: var(--pick); color: var(--ink);
+}
+html:root body .chip[aria-pressed="true"], html:root body .seg button[aria-pressed="true"], html:root body .cg-chips button[aria-pressed="true"] {
+  background: rgba(201, 162, 74, .10);
+}
+html:root body .cg-presets button[aria-pressed="true"] span, html:root body .cg-chips button[aria-pressed="true"] { color: var(--pick); }
+html:root body .cg-chips button.on::after, html:root body .cg-head .dot, html:root body .sw button[aria-pressed="true"] { background-color: var(--pick); }
+html:root body .sw button[aria-pressed="true"] { background-color: transparent; box-shadow: 0 0 0 2px var(--bg-raised), 0 0 0 4px var(--pick); }
+html:root body .fp-list button[aria-pressed="true"] { color: var(--pick); }
+html:root body .tool[aria-pressed="true"] { color: var(--pick); }
+html:root body input[type=range], html:root body .toggle input { accent-color: var(--pick); }
+html:root body .scenes .pick[aria-pressed="true"], html:root body #pick button[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--pick); }
+/* 고른 항목에 체크 */
+html:root body #pick button[aria-pressed="true"]::after {
+  content: '✓'; position: absolute; right: 5px; bottom: 5px; width: 18px; height: 18px; border-radius: 50%; background: var(--pick); color: #000;
+  font-size: 11px; font-weight: 800; line-height: 18px; text-align: center;
+}
+html:root body #pick .dot { top: 5px; right: 5px; bottom: auto; background: var(--ink); }
+
+/* ───── 4. 도구: 왼쪽 3개 묶음 + 윗줄 하위 메뉴 ───── */
+html:root body .tab[data-tab="style"], html:root body .tab[data-tab="color"], html:root body .tab[data-tab="tpl"] { display: none; }
+html:root body .tab[aria-selected="true"]:not(.grp-on) { background: transparent; color: var(--ink-dim); }
+html:root body .tab[aria-selected="true"]:not(.grp-on) svg.i { stroke: currentColor; }
+html:root body .tab[aria-selected="true"]:not(.grp-on)::before { display: none; }
+html:root body .tab.grp-on { background: rgba(201, 162, 74, .10); color: var(--ink); font-weight: 600; }
+html:root body .tab.grp-on svg.i { stroke: var(--pick); }
+html:root body .tab.grp-on::before { background: var(--pick) !important; }
+html:root body .tab:not(.grp-on):hover { color: var(--ink); background: var(--bg-input); }
+.subtabs { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; padding: 12px 16px; background: var(--bg-raised); border-bottom: 1px solid var(--line); }
+.subtabs[hidden] { display: none; }
+.sub-tab { flex: 1; min-height: 38px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 10px; background: transparent; color: var(--ink-dim); font-size: .86rem; white-space: nowrap; }
+.sub-tab:hover:not([aria-selected="true"]) { color: var(--ink); border-color: var(--ink-dim); transform: translateY(-1px); }
+.sub-tab[aria-selected="true"] { color: var(--ink); border-color: var(--pick); background: rgba(201, 162, 74, .10); font-weight: 600; }
+
+/* ───── 3. 큰 미리보기 + 왼쪽 후보 목록 (컴퓨터) ───── */
+@media (min-width: 901px) {
+  html:root body .work { display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 18px; row-gap: 12px; }
+  html:root body .shapebar { grid-column: 1 / -1; grid-row: 1; }
+  html:root body .dock { display: contents; }
+  html:root body .dock-lbl, html:root body .dock .spacer { display: none; }
+  html:root body #pick { grid-column: 1; grid-row: 2 / 5; flex-direction: column; align-items: stretch; gap: 12px; overflow-y: auto; padding: 2px; align-content: flex-start; }
+  html:root body #pick button { width: 100%; border-width: 2px; border-radius: 10px; opacity: .8; }
+  html:root body #pick button[aria-pressed="true"], html:root body #pick button:hover { opacity: 1; }
+  html:root body #pick canvas { width: 100% !important; height: auto !important; }
+  html:root body .stage { grid-column: 2; grid-row: 2; }
+  html:root body .notes { grid-column: 2; grid-row: 3; }
+  html:root body .dock .tools { grid-column: 2; grid-row: 4; justify-self: start; }
+  html:root body .dock .mini { grid-column: 2; grid-row: 4; justify-self: end; }
+  html:root body .mdead { grid-column: 1 / -1; }
+  html:root body .toast { top: auto; bottom: 96px; }
+}
+
+/* 휴대폰: 위 머리줄(61px) 아래에 붙인다 */
+@media (max-width: 900px) { .subtabs { top: 61px; scroll-margin-top: 61px; } html:root body .tab.grp-on::before { display: none; } }

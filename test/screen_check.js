@@ -171,6 +171,21 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ok(await 넘침(p), '홈(' + w + 'px): 가로 넘침 없음'); await c.close();
     }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
+  // 썸네일 편집 화면(2026-12-06 개편): 도구 3묶음 + 윗줄 하위 메뉴 + 왼쪽 후보 목록, 가짜 서버 응답으로 연다
+  { const 편집 = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const jwt = 'x.' + Buffer.from(JSON.stringify({ exp: 9999999999 })).toString('base64') + '.y';
+      await c.addInitScript(t => { localStorage.setItem('rw_consent', JSON.stringify({ t: 'v2026-10', p: 'v2026-10' })); sessionStorage.setItem('rw_id_token', t); localStorage.setItem('theme', 'dark'); }, jwt);
+      const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
+      await p.route('**/*', r => /localhost/.test(r.request().url()) ? r.continue() : /thumb-edit/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, title: '시험', form: '쇼츠', material: {}, design: null, maxEdits: 10 }) }) : r.abort());
+      await p.goto(base + 'editor.html?id=t1', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2200); return { c, p, 오류 }; };
+    let { c, p, 오류 } = await 편집(1280, 800);
+    ok(오류.length === 0, '썸네일 편집: 스크립트 오류 없음 ' + 오류.join(' | '));
+    ok((await p.locator('nav.rail .tab:visible').count()) === 4 && await p.isVisible('#subtabs'), '썸네일 편집: 왼쪽 도구 3묶음 + 도움말, 윗줄 하위 메뉴 보임');
+    const 후보 = await p.locator('#pick').boundingBox(), 무대 = await p.locator('#stage').boundingBox();
+    ok(후보 && 무대 && 후보.x + 후보.width <= 무대.x + 1 && 무대.height > 400, '썸네일 편집: 후보 목록이 미리보기 왼쪽에 있음');
+    await p.click('#subtabs .sub-tab:nth-child(2)'); await p.waitForTimeout(300);
+    ok(await p.isVisible('.pane[data-pane="style"]') && /꾸미기/.test(await p.innerText('#subtabs .sub-tab[aria-selected="true"]')), '썸네일 편집: 하위 메뉴 "꾸미기"가 글씨 꾸미기 창을 연다');
+    await c.close(); ({ c, p, 오류 } = await 편집(390, 844));
+    ok(오류.length === 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '썸네일 편집(휴대폰): 오류 없음·가로 넘침 없음'); await c.close(); }
   await b.close(); srv.close();
   console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 화면 시험 모두 통과'); process.exit(bad ? 1 : 0);
 })();
