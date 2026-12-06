@@ -13,9 +13,9 @@
   var 두꺼운글꼴 = ['Black Han Sans', 'Do Hyeon', 'Jua'];   // 이미 굵은 글꼴: 굵게를 켜지 않는다(서버 굵게끔과 같음)
   function 글꼴불러오기() {   // 미리보기용 웹폰트(영상은 서버 글꼴을 쓴다). 한 번만
     if (document.getElementById('cz-fonts')) return;
-    var l = document.createElement('link'); l.id = 'cz-fonts'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@500;800&family=Noto+Serif+KR:wght@400;700&display=swap'; document.head.appendChild(l);
+    var l = document.createElement('link'); l.id = 'cz-fonts'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@500;800&family=Noto+Serif+KR:wght@400;700&display=swap'; document.head.appendChild(l);
   }
-  var 글꼴들 = [['Noto Sans CJK KR', '고딕', "'Noto Sans KR','Noto Sans CJK KR',sans-serif"], ['Noto Serif KR', '명조', "'Noto Serif KR','Noto Serif CJK KR',serif"], ['Black Han Sans', '굵은 제목', "'Black Han Sans','Noto Sans KR',sans-serif"], ['Do Hyeon', '도현체', "'Do Hyeon','Noto Sans KR',sans-serif"], ['Jua', '주아체', "'Jua','Noto Sans KR',sans-serif"], ['Gowun Batang', '고운바탕', "'Gowun Batang','Noto Serif KR',serif"]];
+  var 글꼴들 = [['Noto Sans CJK KR', '고딕', "'Noto Sans KR','Noto Sans CJK KR',sans-serif"], ['Noto Serif KR', '명조', "'Noto Serif KR','Noto Serif CJK KR',serif"], ['Black Han Sans', '굵은 제목', "'Black Han Sans','Noto Sans KR',sans-serif"], ['Do Hyeon', '도현체', "'Do Hyeon','Noto Sans KR',sans-serif"], ['Jua', '주아체', "'Jua','Noto Sans KR',sans-serif"], ['Gowun Batang', '고운바탕', "'Gowun Batang','Noto Serif KR',serif"], ['Nanum Brush Script', '붓글씨', "'Nanum Brush Script','Noto Serif KR',cursive"], ['Nanum Pen', '손글씨', "'Nanum Pen Script','Nanum Pen','Noto Sans KR',cursive"]];
   var 핵심들 = [['없음', '없음', ''], ['분홍', '분홍', '#ff4d8d'], ['노랑', '노랑', '#ffe14d'], ['초록', '초록', '#2ee6a6'], ['하늘', '하늘', '#4dc3ff'], ['주황', '주황', '#ff9a3d'], ['보라', '보라', '#b58cff'], ['빨강', '빨강', '#ff4d4d'], ['연두', '연두', '#9be83d'], ['민트', '민트', '#4dffe0'], ['흰색', '흰색', '#ffffff']];   // 앞의 세 가지가 기본. 서버 핵심색표와 같은 이름·색(site_sync_test)
   var 읽는효과들 = [['끔', '끔'], ['색', '색칠'], ['색+커짐', '색칠 + 커짐'], ['색+튀어오름', '색칠 + 튀어오름']];   // 서버 render.js 효과목록과 같은 이름
   var 헥스 = /^#[0-9a-f]{6}$/i;
@@ -115,7 +115,7 @@
   function 제목글자폭(c) { return /[가-힣ㄱ-ㅎㅏ-ㅣ\u3000-\u9fff]/.test(c) ? 0.66 : /[A-Z]/.test(c) ? 0.46 : /[a-z]/.test(c) ? 0.38 : c === ' ' ? 0.3 : 0.5; }
   function 제목폭(줄) { return Array.from(줄).reduce(function (a, c) { return a + 제목글자폭(c); }, 0) * 1.06; }
   // ── 제목 구간 꾸미기·줄 정렬(2026-12-06): 서버 title_range.js 와 같은 규칙. 구간 = 제목 글 안에서 `글` 이 `번`번째(겹치지 않게 왼쪽부터)로 나오는 자리 ──
-  var 제목글꼴폭 = { 'Noto Sans CJK KR': 1, 'Noto Serif KR': 1.05, 'Black Han Sans': 0.91, 'Do Hyeon': 0.84, 'Jua': 0.91, 'Gowun Batang': 1 };   // 서버 styles.js 글꼴 폭배율과 같은 값
+  var 제목글꼴폭 = { 'Noto Sans CJK KR': 1, 'Noto Serif KR': 1.05, 'Black Han Sans': 0.91, 'Do Hyeon': 0.84, 'Jua': 0.91, 'Gowun Batang': 1, 'Nanum Brush Script': 0.7, 'Nanum Pen': 0.7 };   // 서버 styles.js 글꼴 폭배율과 같은 값
   var 밑줄굵기 = { 1: 0.05, 2: 0.075, 3: 0.1 };   // 밑줄 굵기 단계(글자 크기 대비) — 서버 밑줄 아래층에서 눈에 보이는 굵기와 비슷하게
   var 구간효과키 = ['밑줄', '밑줄색', '두께', '크기', '글꼴', '글자색'];
   var 이모지식 = /[\p{Extended_Pictographic}\ufe0f\u200d]/gu;   // 서버 문구배치도 이모지는 지운다
