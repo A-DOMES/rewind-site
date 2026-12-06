@@ -117,7 +117,7 @@
   // ── 제목 구간 꾸미기·줄 정렬(2026-12-06): 서버 title_range.js 와 같은 규칙. 구간 = 제목 글 안에서 `글` 이 `번`번째(겹치지 않게 왼쪽부터)로 나오는 자리 ──
   var 제목글꼴폭 = { 'Noto Sans CJK KR': 1, 'Noto Serif KR': 1.05, 'Black Han Sans': 0.91, 'Do Hyeon': 0.84, 'Jua': 0.91, 'Gowun Batang': 1 };   // 서버 styles.js 글꼴 폭배율과 같은 값
   var 밑줄굵기 = { 1: 0.05, 2: 0.075, 3: 0.1 };   // 밑줄 굵기 단계(글자 크기 대비) — 서버 밑줄 아래층에서 눈에 보이는 굵기와 비슷하게
-  var 구간효과키 = ['밑줄', '밑줄색', '두께', '크기', '글꼴'];
+  var 구간효과키 = ['밑줄', '밑줄색', '두께', '크기', '글꼴', '글자색'];
   var 이모지식 = /[\p{Extended_Pictographic}\ufe0f\u200d]/gu;   // 서버 문구배치도 이모지는 지운다
   function 제목정리문(문구) { return String(문구 || '').replace(/\*/g, '').replace(이모지식, '').replace(/\s+/g, ' ').trim(); }
   function 글자찾기(ch, g, from) { for (var i = from; i + g.length <= ch.length; i++) { var ok = true; for (var j = 0; j < g.length; j++) if (ch[i + j] !== g[j]) { ok = false; break; } if (ok) return i; } return -1; }
@@ -142,6 +142,7 @@
         var sp = el('span', '', r.글), a = r.a;
         if (a) {
           if (a.크기) sp.style.fontSize = (a.크기 * 100) + '%';
+          if (a.글자색) sp.style.color = a.글자색;   // [12-07] 고른 글자의 색
           if (a.글꼴) sp.style.fontFamily = (글꼴들.find(function (g) { return g[0] === a.글꼴; }) || 글꼴들[0])[2];
           if (a.밑줄) { sp.style.textDecoration = 'underline'; if (a.밑줄색) sp.style.textDecorationColor = a.밑줄색; sp.style.textDecorationThickness = (밑줄굵기[a.두께 || 1] * 상자.크기 * (a.크기 || 1) / W * 100) + 'cqw'; sp.style.textUnderlineOffset = '0.08em'; }
         }
@@ -1356,7 +1357,7 @@
       var 기본세로 = function () { return 제목상태 ? 제목상태.기본세로 : 0.09; };
       var 밑줄행 = el('div', 'cz-ttl-edit'); 밑줄행.appendChild(el('label', '', '밑줄')); 칩묶음(밑줄행, [['끔', '없음'], ['켬', '밑줄']], function () { return 합치기(선택, 종류).값.제목밑줄 ? '켬' : '끔'; }, function (x) { if (x === '켬') 선택.제목밑줄 = true; else delete 선택.제목밑줄; }, '제목 밑줄'); 정렬부.appendChild(밑줄행);
       Array.prototype.forEach.call(밑줄행.querySelectorAll('.cz-chip'), function (b, n) { 칩그림(b, 밑줄그림[n ? '켬' : '끔'], n ? '밑줄' : '없음'); });
-      // ── 줄별 정렬 + 드래그로 고른 글자 꾸미기(2026-12-06): 값은 제목정렬(줄 순서)·제목구간([{글, 번, 밑줄, 밑줄색, 두께, 크기, 글꼴}]) — 서버 title_range.js 가 같은 규칙으로 그린다
+      // ── 줄별 정렬 + 드래그로 고른 글자 꾸미기(2026-12-06): 값은 제목정렬(줄 순서)·제목구간([{글, 번, 밑줄, 밑줄색, 두께, 크기, 글꼴, 글자색}]) — 서버 title_range.js 가 같은 규칙으로 그린다
       var 정렬줄 = el('div', 'cz-ttl-align'), 정렬행들 = [], 정렬그림 = { '왼쪽': 'M3 4h14M3 9h9M3 14h12', '가운데': 'M3 4h14M6 9h8M4 14h12', '오른쪽': 'M3 4h14M8 9h9M5 14h12' };
       [0, 1].forEach(function (i) {
         var 행 = el('div', 'cz-ttl-edit'); var 줄라벨 = el('label', '', (i + 1) + '번째 줄'); 줄라벨.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 20 12" width="16" height="10" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="' + (i ? 'M2 9h16' : 'M2 3h16') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'); 행.appendChild(줄라벨); var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', (i + 1) + '번째 줄 정렬');
@@ -1392,6 +1393,12 @@
         if (목.length) 선택.제목구간 = 목; else delete 선택.제목구간; 갱신();
       }
       var 꾸밈칸들 = [];   // 글자를 고른 때만 쓰는 칸(밑줄 색·굵기는 밑줄을 켠 때만)
+      var 글자색줄 = el('div', 'cz-ttl-edit cz-ttl-fc'); 글자색줄.appendChild(el('label', '', '글자 색')); 꾸밈칸들.push(글자색줄);   // [12-07] 고른 글자의 색(밑줄 색을 따로 안 고르면 밑줄도 이 색)
+      (function () { var 묶 = el('div', 'cz-chips cz-swatches'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '고른 글자 색');
+        var 색표 = [['기본 색', null], ['흰색', '#FFFFFF'], ['노랑', '#FFE14D'], ['분홍', '#FF4D8D'], ['빨강', '#FF4D4D'], ['주황', '#FF9A3D'], ['초록', '#2EE6A6'], ['하늘', '#4DC3FF'], ['보라', '#B58CFF']];
+        색표.forEach(function (it) { var b = el('button', 'cz-chip cz-sw'); b.type = 'button'; b.title = it[0]; b.setAttribute('aria-label', '글자 색 ' + it[0]); if (it[1]) b.style.setProperty('--sw', it[1]); else { b.classList.add('cz-sw-auto'); b.textContent = 'A'; } b.addEventListener('click', function () { 구간바꾸기({ 글자색: it[1] }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(((g && g.글자색) || null) === it[1])); }); });
+        var 직접 = el('input', 'cz-sw-in'); 직접.type = 'color'; 직접.value = '#ffe14d'; 직접.title = '직접 고르기'; 직접.setAttribute('aria-label', '글자 색 직접 고르기'); 직접.addEventListener('input', function () { 구간바꾸기({ 글자색: 직접.value.toUpperCase() }); }); 묶.appendChild(직접);
+        글자색줄.appendChild(묶); })();
       var 밑줄칩 = el('div', 'cz-ttl-edit'); 밑줄칩.appendChild(el('label', '', '밑줄')); 꾸밈칸들.push(밑줄칩);
       (function () { var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '고른 글자 밑줄');
         [['끔', '없음', null], ['켬', '밑줄', true]].forEach(function (it) { var b = el('button', 'cz-chip'); b.type = 'button'; 칩그림(b, 밑줄그림[it[0]], it[1]); b.addEventListener('click', function () { 구간바꾸기({ 밑줄: it[2] }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(!!(g && g.밑줄) === (it[0] === '켬'))); }); });

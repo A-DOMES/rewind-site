@@ -105,6 +105,10 @@ const srv = http.createServer((q, r) => {
         ok(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].some(d => /^1[0-9]{2}(\.\d+)?%$/.test(d.style.fontSize) && d.textContent === '구들장')), '글자 크기 슬라이더: 고른 글자만 커짐(%)');
         await 판.locator('.cz-chip', { hasText: '주아체' }).click(); await p.waitForTimeout(100);
         ok(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].some(d => /Jua/.test(d.style.fontFamily) && d.textContent === '구들장')), '글꼴: 고른 글자만 주아체');
+        await 판.locator('[aria-label="글자 색 분홍"]').click(); await p.waitForTimeout(100);   // [12-07] 고른 글자의 색
+        ok(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].filter(d => /255, 77, 141|#ff4d8d/i.test(d.style.color)).map(d => d.textContent).join() === '구들장'), '글자 색: 고른 글자(두 번째 “구들장”)만 분홍');
+        await 판.locator('[aria-label="글자 색 기본 색"]').click(); await p.waitForTimeout(100);
+        ok(!(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].some(d => /255, 77, 141/.test(d.style.color)))), '글자 색: 기본 색을 누르면 원래대로');
         const 정렬 = i => p.locator('.cz-ttl-align .cz-ttl-edit').nth(i);
         ok(await 정렬(0).locator('button').count() === 3 && await 정렬(1).isVisible(), '줄 정렬: 두 줄이면 줄마다 왼쪽·가운데·오른쪽');
         await 정렬(0).locator('[aria-label$="왼쪽 정렬"]').click(); await 정렬(1).locator('[aria-label$="오른쪽 정렬"]').click(); await p.waitForTimeout(120);
