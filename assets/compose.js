@@ -1447,16 +1447,20 @@
       모양들.forEach(function (m) { var b = el('button', 'cz-opt'); b.type = 'button'; var s = el('span', 'cz-sample', '가나다'); s.style.fontWeight = String(m[2].w); s.style.color = m[2].c === '#fff' ? 'var(--ink)' : m[2].c; s.style.textShadow = m[2].c === '#fff' ? 'none' : '0 0 1px #0006'; if (m[2].bg) { s.style.background = m[2].bg === 'rgba(0,0,0,.75)' ? '#000a' : m[2].bg; s.style.color = m[2].bg === 'rgba(0,0,0,.75)' ? '#fff' : m[2].c; s.style.padding = '0 6px'; s.style.borderRadius = '4px'; } b.appendChild(s); b.appendChild(el('small', '', m[1]));
         b.addEventListener('click', function () { 선택.자막모양 = m[0]; 갱신(); }); gm.appendChild(b); 눌림목록.push(function () { b.setAttribute('aria-pressed', String(합치기(선택, 종류).값.자막모양 === m[0])); }); });
       var c2b = 카드('글꼴 · 읽는 글자 효과', '글꼴을 고르고, 목소리가 읽는 단어를 색으로 칠해요', '자막');   // [11-07] 글꼴을 읽는 글자 효과와 같은 카드 위쪽으로(글자 모양 견본 아래에 있어 찾기 어려웠다)
-      var r1 = el('div', 'cz-row'); r1.appendChild(el('label', '', '글꼴')); r1.appendChild(Object.assign(el('div', 'cz-chips'), {})); c2b.appendChild(r1);
+      var 글꼴카드 = 부카드('글꼴', 'M5 18l5-12 5 12M7 14h6M17 8h4M19 8v10', '#74b6ff'); c2b.appendChild(글꼴카드);
+      var r1 = el('div', 'cz-row'); r1.appendChild(Object.assign(el('div', 'cz-chips'), {})); 글꼴카드.appendChild(r1);
       칩묶음(r1.lastChild, 글꼴들, function () { return 합치기(선택, 종류).값.글꼴; }, function (v) { 선택.글꼴 = v; }, '글꼴');
-      var r1b = el('div', 'cz-row'); r1b.appendChild(el('label', '', '읽는 글자')); var 효과줄 = el('div', 'cz-chips'); r1b.appendChild(효과줄); c2b.appendChild(r1b);
+      var 읽는카드 = 부카드('읽는 글자', 'M4 6h16M4 12h10M4 18h13', '#ffe14d'); c2b.appendChild(읽는카드);
+      var r1b = el('div', 'cz-row'); var 효과줄 = el('div', 'cz-chips'); r1b.appendChild(효과줄); 읽는카드.appendChild(r1b);
       칩묶음(효과줄, 읽는효과들, function () { return 합치기(선택, 종류).값.읽는효과 || '끔'; }, function (v) { 선택.읽는효과 = v; }, '읽는 글자 효과');   // '끔'도 값으로 보낸다(바깥 자막 효과 설정보다 꾸미기에서 고른 것이 우선)
       눌림목록.push(function () { 다시.style.display = (합치기(선택, 종류).값.읽는효과 || '끔') === '끔' ? 'none' : ''; });
-      c2b.appendChild(el('p', 'cz-hint', '위쪽 미리보기에서 바로 확인해요. 실제 영상은 목소리 속도에 맞춰 조금 달라질 수 있어요'));
+      읽는카드.appendChild(el('p', 'cz-hint', '위쪽 미리보기에서 바로 확인해요. 실제 영상은 목소리 속도에 맞춰 조금 달라질 수 있어요'));
       var c3 = 카드('자막 크기와 줄', '가운데가 기본이에요', '자막');
-      var rl = el('div', 'cz-row'); rl.appendChild(el('label', '', '줄 수')); var cl = el('div', 'cz-chips'); rl.appendChild(cl); c3.appendChild(rl);
+      var 줄카드 = 부카드('줄 수', 'M5 7h14M5 12h14M5 17h9', '#6ee7a0'); c3.appendChild(줄카드);
+      var rl = el('div', 'cz-row'); var cl = el('div', 'cz-chips'); rl.appendChild(cl); 줄카드.appendChild(rl);
       칩묶음(cl, [[1, '1줄'], [2, '2줄'], [3, '3줄']], function () { return 합치기(선택, 종류).값.줄수; }, function (v) { 선택.줄수 = v; }, '줄 수');
-      var 자막믹서 = el('div', 'cz-mix'); c3.appendChild(자막믹서);   // [12-07] 제목 설정처럼 두 묶음(글자 형태 · 화면 위치), 페이더 4개 모두 세로 한 줄
+      var 크기카드 = 부카드('크기·위치', 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', '#f0c060'); c3.appendChild(크기카드);
+      var 자막믹서 = el('div', 'cz-mix'); 크기카드.appendChild(자막믹서);   // [12-07] 제목 설정처럼 두 묶음(글자 형태 · 화면 위치), 페이더 4개 모두 세로 한 줄
       var 자형군 = el('div', 'cz-mixg'), 자위군 = el('div', 'cz-mixg'), 자형행 = el('div', 'cz-mixr'), 자위행 = el('div', 'cz-mixr'), 자막행 = 자형행;
       자형군.appendChild(el('div', 'cz-mixc', '글자 형태 (크기·길이)')); 자형군.appendChild(자형행); 자위군.appendChild(el('div', 'cz-mixc', '화면 위치 (상하·좌우)')); 자위군.appendChild(자위행); 자막믹서.appendChild(자형군); 자막믹서.appendChild(자위군);   // 크기 · 줄 길이 · 위치를 믹서 페이더로(가운데 = 기본, 위·오른쪽 = 크게·올림·오른쪽)
       function 자막페이더(이름, 읽기, 쓰기, 보임, 모양, 힌트) {
@@ -1474,11 +1478,13 @@
         function () { return 자막위치 !== '가운데' && 화면 !== '가운데영상형'; }, undefined, ['↑ 위', '↓ 아래']);
       자막페이더('왼쪽·오른쪽', function () { return (선택.자막가로 !== undefined ? Math.round(선택.자막가로 * 100) : 50) - 50; }, function (v) { if (v === 0) delete 선택.자막가로; else 선택.자막가로 = (50 + v) / 100; }, null, undefined, ['→ 오른쪽', '← 왼쪽']);
       var c4 = 카드('자막 위치', '자막이 나올 자리', '자막');
-      var rp = el('div', 'cz-chips'); c4.appendChild(rp);
+      var 자리카드 = 부카드('자막 자리', 'M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10zM12 9.5h.01', '#ff9f5a'); c4.appendChild(자리카드);
+      var rp = el('div', 'cz-chips'); 자리카드.appendChild(rp);
       칩묶음(rp, 위치들, function () { return 자막위치; }, function (v) { 자막위치 = v; 위치바꿈 = true; delete 선택.자막거리; }, '자막 위치');   // 거리는 가장자리 기준이라 위·아래가 바뀌면 처음 자리로
-      var rk = el('div', 'cz-row'); rk.appendChild(el('label', '', '자막')); var ck = el('div', 'cz-chips'); rk.appendChild(ck); c4.appendChild(rk);
+      var 표시카드 = 부카드('자막 표시', 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z', '#a98bff'); c4.appendChild(표시카드);
+      var rk = el('div', 'cz-row'); var ck = el('div', 'cz-chips'); rk.appendChild(ck); 표시카드.appendChild(rk);
       [[false, '보이기'], [true, '끄기']].forEach(function (it) { var b = el('button', 'cz-chip', it[1]); b.type = 'button'; b.addEventListener('click', function () { if (it[0]) 선택.자막끄기 = true; else delete 선택.자막끄기; 갱신(); }); ck.appendChild(b); 눌림목록.push(function () { b.setAttribute('aria-pressed', String(!!선택.자막끄기 === it[0])); }); });
-      c4.appendChild(el('p', 'cz-hint', '자막을 끄면 목소리만 나오고 문구는 그대로 보여요'));
+      표시카드.appendChild(el('p', 'cz-hint', '자막을 끄면 목소리만 나오고 문구는 그대로 보여요'));
       var c5 = 카드('문구·로고', '영상 내내 보이는 글자·그림 · 합쳐서 최대 4개 (선택)', '문구'); c5.classList.add('cz-blk-card');
       // [11-07] 추가 단추는 맨 위(목록이 길어져도 보인다). 문구는 한 줄씩 보이고 누르면 그 문구 설정만 열린다
       var 추가줄 = el('div', 'cz-blk-add'), 추가 = el('button', 'cz-btn', '+ 글자'), 그림추가 = el('button', 'cz-btn', '+ 그림'), 그림파일 = el('input'), 추가말 = el('span', 'cz-hint cz-blk-msg');
