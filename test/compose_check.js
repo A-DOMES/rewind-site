@@ -90,6 +90,7 @@ const srv = http.createServer((q, r) => {
         const 칸 = p.locator('.cz-ttl-in'), 판 = p.locator('.cz-ttl-deco');
         ok(await 판.count() === 1 && await 판.locator('button:not([disabled])').count() === 0, '글자 꾸미기: 글자를 고르기 전에는 단추가 모두 꺼져 있음');
         await 칸.fill('구들장 비밀|한옥 구들장'); await p.waitForTimeout(100);
+        ok(await p.evaluate(() => { const 줄 = c => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].filter(d => d.style.color === c).map(d => d.textContent).join('/'); return 줄('rgb(255, 255, 255)').includes('구들장 비밀') && 줄('rgb(255, 225, 77)') === '한옥 구들장'; }), '두 줄 제목: 색을 안 골랐으면 윗줄 흰색 · 아랫줄 노랑(서버와 같은 규칙)');
         const 고르기 = (a, b) => p.evaluate(([a, b]) => { const i = document.querySelector('.cz-ttl-in'); i.focus(); i.setSelectionRange(a, b); i.dispatchEvent(new Event('select', { bubbles: true })); i.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); }, [a, b]);
         await 고르기(0, 3); await p.waitForTimeout(150);
         ok(/구들장/.test(await 판.locator('.cz-ttl-sel').innerText()) && await 판.locator('.cz-chip:not([disabled])').count() > 0, '글자 꾸미기: 드래그로 고르면 “구들장”이 보이고 단추가 켜짐');

@@ -404,6 +404,12 @@
     컨트롤놓기();
 
     function 제목숨기기() { if (잠김('제목')) { 잠긴알림('제목'); return; } if (문구시간 !== 'hide') 제목끄기전 = 문구시간; 문구시간 = 'hide'; 갱신(); 타임라인그리기(); }   // 타임라인 제목 조각 ✕·Delete = 제목 설정의 '숨기기'
+    function 제목투톤(ttx, 줄들, 확, v) {   // [12-07] 서버와 같은 규칙: 두 줄이고 제목 글자색을 안 골랐으면 윗줄 흰색 + 아랫줄 강조색(안 골랐으면 노랑). 강조색을 '칠하지 않음'으로 정했으면 한 가지 색
+      if (줄들.length !== 2 || 헥스.test(v.제목글자색 || '') || 선택.핵심색 === '없음') return;
+      var 핵 = 핵심들.find(function (h) { return h[0] === v.핵심색; }), 강조 = 헥스.test(v.핵심색 || '') ? v.핵심색 : ((핵 && 핵[2]) || '#ffe14d');
+      if (확) { if (ttx.children[0]) ttx.children[0].style.color = '#fff'; if (ttx.children[1]) ttx.children[1].style.color = 강조; return; }
+      var a = el('span', '', 줄들[0]), b = el('span', '', 줄들[1]); a.style.color = '#fff'; b.style.color = 강조; ttx.textContent = ''; ttx.appendChild(a); ttx.appendChild(document.createTextNode('\n')); ttx.appendChild(b);
+    }
     function 그리기미리보기() {
       var 화면 = 보일화면();
       var m = 합치기(선택, 종류), v = m.값;
@@ -417,6 +423,7 @@
       띠손잡이.style.display = 제목형 ? 'block' : 'none'; 띠손잡이.style.top = (상자.띠 / H * 100) + '%';
       ttx.style.fontSize = (상자.크기 * 0.66 / W * 100) + 'cqw'; ttx.style.lineHeight = (상자.크기 / W * 100) + 'cqw';
       ttx.style.letterSpacing = v.제목자간 ? (v.제목자간 * 상자.크기 / W * 100).toFixed(3) + 'cqw' : ''; ttx.style.textDecoration = v.제목밑줄 ? 'underline' : ''; 제목글자그리기(ttx, 확, 상자, W);   // [12-06] 서버 \fsp(자간×글자 크기 px)·\u1 과 같은 값   // ASS 의 크기는 줄 높이, 한글 폭은 그 0.66배(서버 render.js 글자폭과 같음)
+      제목투톤(ttx, 줄들, 확, v);
        ttx.style.left = ((상자.x + (v.제목자간 ? Math.round(v.제목자간 * 상자.크기 / 2) : 0)) / W * 100) + '%'; ttx.style.top = ((상자.위 !== null ? 상자.위 : Math.round(H * 0.065)) / H * 100) + '%';
       if (가운데형) {   // 영상 칸: 위는 문구 아래(서버와 같은 식), 아래 끝은 꾸미기에서 정한 값(없으면 화면 아래 안전선 78% — 유튜브 설명·채널 칸이 시작되는 자리)
         var 위비 = 상자.띠 / H,   /* [2026-11-19] 제목 띠 바로 아래(서버 render.js 가운데칸과 같음) */ 아래비 = typeof v.가운데아래 === 'number' ? Math.max(위비 + 0.12, Math.min(0.9, v.가운데아래)) : Math.max(위비 + 0.12, 0.78);
