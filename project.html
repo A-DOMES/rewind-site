@@ -743,6 +743,10 @@
         const j = await (await fetch(받을주소 + '&json=1', { mode: 'cors' })).json();
         if (!j || !j.ok || !j.url) throw new Error('video link');
         받을주소 = j.url;
+      } else if (/^https:\/\/a-domes--rewind-render-upload-api\.modal\.run\/thumb\/v\d+-[0-9a-f]{40}\.jpg$/.test(받을주소)) {   // [썸네일 자체 렌더 2026-12-06] 우리 서버의 썸네일 주소도 새 주소를 글로 받아서 받는다(302 를 따라가면 B2 가 막음)
+        const j = await (await fetch(받을주소 + '?json=1', { mode: 'cors' })).json();
+        if (!j || !j.ok || !j.url) throw new Error('thumb link');
+        받을주소 = j.url;
       }
       const res = await fetch(받을주소, { mode: 'cors' });
       if (!res.ok) throw new Error('status ' + res.status);
