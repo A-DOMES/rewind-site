@@ -1296,6 +1296,8 @@
       var 형태군 = el('div', 'cz-mixg'), 위치군 = el('div', 'cz-mixg'), 형태행 = el('div', 'cz-mixr'), 위치행 = el('div', 'cz-mixr'), 믹서행 = 형태행;   // 페이더 4개를 두 묶음(글자 형태 · 화면 위치)으로, 모두 세로로 한 줄
       형태군.appendChild(el('div', 'cz-mixc', '글자 형태 (크기·간격)')); 형태군.appendChild(형태행); 위치군.appendChild(el('div', 'cz-mixc', '화면 위치 (상하·좌우)')); 위치군.appendChild(위치행); 제목믹서.appendChild(형태군); 제목믹서.appendChild(위치군);
       var 부머리 = function (이름, 그림, 색) { var h = el('div', 'cz-nch'), i = el('i', 'cz-nci'); i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--sc', 색); i.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 그림 + '"/></svg>'; h.appendChild(i); h.appendChild(el('span', '', 이름)); return h; };
+      var 칩그림 = function (b, d, 글) { b.classList.add('cz-ic'); b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'; b.appendChild(el('span', '', 글 != null ? 글 : b.textContent)); };   // 아이콘 위 + 글씨 아래 카드형 칩(글씨는 그대로 둠)
+      var 밑줄그림 = { '끔': 'M6 17L12 4l6 13M8.5 12h7', '켬': 'M6 15L12 3l6 12M8.5 10h7M5 20h14' };
       var 부카드 = function (이름, 그림, 색) { var b = el('div', 'cz-nc'); b.appendChild(부머리(이름, 그림, 색)); return b; };   // 설정 묶음 = 작은 명함 카드(색 아이콘 + 이름)
       // 제목 문구 직접 고치기(2026-12-01): 글자 바꾸기 · 띄어쓰기 · 줄바꿈('|', 최대 2줄, 18자 안). 값은 신청 화면의 위쪽 문구와 같은 것이라 opt.문구바꿈 으로 거기에도 바로 쓴다. 취소하거나 처음 모양으로 하면 열 때의 문구로 돌아간다
       var 원래문구 = String(opt.문구 || '');   // 제목문제 는 바깥(닫기 앞)에 둔다 — 적용상태가 읽는다
@@ -1350,10 +1352,11 @@
       var 세로범위 = function () { return 제목상태 ? 제목상태.세로범위 : [0.02, 0.17]; };
       var 기본세로 = function () { return 제목상태 ? 제목상태.기본세로 : 0.09; };
       var 밑줄행 = el('div', 'cz-ttl-edit'); 밑줄행.appendChild(el('label', '', '밑줄')); 칩묶음(밑줄행, [['끔', '없음'], ['켬', '밑줄']], function () { return 합치기(선택, 종류).값.제목밑줄 ? '켬' : '끔'; }, function (x) { if (x === '켬') 선택.제목밑줄 = true; else delete 선택.제목밑줄; }, '제목 밑줄'); 정렬부.appendChild(밑줄행);
+      Array.prototype.forEach.call(밑줄행.querySelectorAll('.cz-chip'), function (b, n) { 칩그림(b, 밑줄그림[n ? '켬' : '끔'], n ? '밑줄' : '없음'); });
       // ── 줄별 정렬 + 드래그로 고른 글자 꾸미기(2026-12-06): 값은 제목정렬(줄 순서)·제목구간([{글, 번, 밑줄, 밑줄색, 두께, 크기, 글꼴}]) — 서버 title_range.js 가 같은 규칙으로 그린다
       var 정렬줄 = el('div', 'cz-ttl-align'), 정렬행들 = [], 정렬그림 = { '왼쪽': 'M3 4h14M3 9h9M3 14h12', '가운데': 'M3 4h14M6 9h8M4 14h12', '오른쪽': 'M3 4h14M8 9h9M5 14h12' };
       [0, 1].forEach(function (i) {
-        var 행 = el('div', 'cz-ttl-edit'); 행.appendChild(el('label', '', (i + 1) + '번째 줄')); var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', (i + 1) + '번째 줄 정렬');
+        var 행 = el('div', 'cz-ttl-edit'); var 줄라벨 = el('label', '', (i + 1) + '번째 줄'); 줄라벨.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 20 12" width="16" height="10" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="' + (i ? 'M2 9h16' : 'M2 3h16') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'); 행.appendChild(줄라벨); var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', (i + 1) + '번째 줄 정렬');
         ['왼쪽', '가운데', '오른쪽'].forEach(function (m) {
           var b = el('button', 'cz-chip cz-ico'); b.type = 'button'; b.title = m + ' 정렬'; b.setAttribute('aria-label', (i + 1) + '번째 줄 ' + m + ' 정렬'); b.innerHTML = '<svg viewBox="0 0 20 18" width="20" height="16" aria-hidden="true"><path d="' + 정렬그림[m] + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
           b.addEventListener('click', function () { var 목 = (합치기(선택, 종류).값.제목정렬 || []).slice(0, 2); while (목.length < 2) 목.push('가운데'); 목[i] = m; if (목.every(function (x) { return x === '가운데'; })) delete 선택.제목정렬; else 선택.제목정렬 = 목; 갱신(); });
@@ -1388,7 +1391,7 @@
       var 꾸밈칸들 = [];   // 글자를 고른 때만 쓰는 칸(밑줄 색·굵기는 밑줄을 켠 때만)
       var 밑줄칩 = el('div', 'cz-ttl-edit'); 밑줄칩.appendChild(el('label', '', '밑줄')); 꾸밈칸들.push(밑줄칩);
       (function () { var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '고른 글자 밑줄');
-        [['끔', '없음', null], ['켬', '밑줄', true]].forEach(function (it) { var b = el('button', 'cz-chip', it[1]); b.type = 'button'; b.addEventListener('click', function () { 구간바꾸기({ 밑줄: it[2] }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(!!(g && g.밑줄) === (it[0] === '켬'))); }); });
+        [['끔', '없음', null], ['켬', '밑줄', true]].forEach(function (it) { var b = el('button', 'cz-chip'); b.type = 'button'; 칩그림(b, 밑줄그림[it[0]], it[1]); b.addEventListener('click', function () { 구간바꾸기({ 밑줄: it[2] }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(!!(g && g.밑줄) === (it[0] === '켬'))); }); });
         밑줄칩.appendChild(묶); })();
       var 밑줄색줄 = el('div', 'cz-ttl-edit cz-ttl-ul'); 밑줄색줄.appendChild(el('label', '', '밑줄 색')); 꾸밈칸들.push(밑줄색줄);
       (function () { var 묶 = el('div', 'cz-chips cz-swatches'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '밑줄 색');
@@ -1406,7 +1409,7 @@
         눌림목록.push(function () { var g = 지금구간(), c = g && g.크기 ? g.크기 : 1; sl.value = String(Math.round(c < 1 ? (c - 1) * 50 / 0.5 : (c - 1) * 50 / 0.6)); }); })();
       var 글꼴줄 = el('div', 'cz-ttl-edit'); 글꼴줄.appendChild(el('label', '', '글꼴')); 꾸밈칸들.push(글꼴줄);
       (function () { var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '고른 글자 글꼴');
-        [['', '기본']].concat(글꼴들.map(function (g) { return [g[0], g[1]]; })).forEach(function (it) { var b = el('button', 'cz-chip', it[1]); b.type = 'button'; b.addEventListener('click', function () { 구간바꾸기({ 글꼴: it[0] || null }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(((g && g.글꼴) || '') === it[0])); }); });
+        [['', '기본', '']].concat(글꼴들.map(function (g) { return [g[0], g[1], g[2]]; })).forEach(function (it) { var b = el('button', 'cz-chip cz-fnt', it[1]); b.type = 'button'; if (it[2]) b.style.fontFamily = it[2]; b.addEventListener('click', function () { 구간바꾸기({ 글꼴: it[0] || null }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(((g && g.글꼴) || '') === it[0])); }); });
         글꼴줄.appendChild(묶); })();
       var 지움줄 = el('div', 'cz-ttl-clr'); 꾸밈칸들.push(지움줄);
       var 이구간지움 = el('button', 'cz-btn', '이 글자 꾸밈 지우기'), 모두지움 = el('button', 'cz-btn', '모든 글자 꾸밈 지우기'); 이구간지움.type = 모두지움.type = 'button';

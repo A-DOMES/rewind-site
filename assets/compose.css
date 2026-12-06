@@ -880,3 +880,9 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-mix .cz-fd::after { top: 25px; }
 .cz-fdh { grid-column: 1 / -1; justify-self: center; font-size: .6rem; line-height: 14px; color: #a9acb4; white-space: nowrap; }
 .cz-fdh-up { grid-row: 2; } .cz-fdh-dn { grid-row: 4; }
+
+/* [12-06 밤] 제목 설정 칩 = 아이콘 카드(아이콘 위 · 글씨 아래), 글꼴 칩은 실제 글꼴로 */
+.cz-chip.cz-ic { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; min-width: 52px; padding: 4px 10px; border-radius: 8px; font-size: .74rem; line-height: 1.1; }
+.cz-ttl-deco .cz-chip.cz-ic { min-height: 48px; padding: 4px 10px; }
+.cz-chip.cz-fnt { border-radius: 8px; font-size: .95rem; }
+.cz-nc .cz-ttl-align .cz-ttl-edit > label { flex: 0 0 6.4em; white-space: nowrap; }
