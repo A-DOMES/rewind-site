@@ -19,7 +19,7 @@
 
   // ---- 상태 판단 (대시보드 목록 줄과 같은 기준) ----
   function scriptFailNote(p) { return p.status === '대본실패' || String(p.errorLog || '').indexOf('대본 작성 실패') === 0; }
-  function hasError(p) { return !!(p.errorLog && String(p.errorLog).indexOf('[안내]') !== 0 && !scriptFailNote(p)); }
+  function hasError(p) { return !!(p.errorLog && String(p.errorLog).indexOf('[안내]') !== 0 && String(p.errorLog).indexOf('[경고]') !== 0 && !scriptFailNote(p)); }   // [경고] = 서버가 이미 처리한 내부 기록(음성 다시 읽기 등): 고객에게는 오류가 아님
   function status(p) { return String(p.status || '').trim(); }
   function madeAt(id) {   // 프로젝트 번호가 곧 만든 시각 (예: 2609191902 → 2026.09.19 19:02)
     var s = String(id == null ? '' : id).replace(/\.0$/, '').replace(/\D/g, '');
