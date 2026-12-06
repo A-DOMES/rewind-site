@@ -124,6 +124,25 @@ const srv = http.createServer((q, r) => {
         ok(await p.locator('.cz-ttl-inl').count() === 0 && await 제.evaluate(e => e.style.visibility !== 'hidden'), 'Esc: 고치기가 끝나고 제목이 다시 보임');
         await p.locator('.cz-ttl-in').fill('제목'); await p.waitForTimeout(100);
       }
+      {   // [12-06 밤] 미리보기에서 바로 꾸미기: 색 쪽에 있어도 제목을 누르면 제목 설정, 편집 칸에서 고른 글자 = 글자 꾸미기 대상, 칸을 벗어나도 남음, 다시 열림
+        await p.locator('.cz-page[data-k="색"]').click(); await p.waitForTimeout(100);
+        const 제 = p.locator('.cz-phone').first().locator('.cz-ttx'); await 제.click(); await p.waitForTimeout(200);
+        ok(await p.locator('.cz-page[data-k="제목"]').getAttribute('aria-selected') === 'true', '색 쪽에서 미리보기 제목을 누르면 제목 설정 쪽으로 옮겨감');
+        await p.locator('.cz-page[data-k="색"]').click(); await p.waitForTimeout(100);
+        await 제.dblclick(); await p.waitForTimeout(200);
+        const 입 = p.locator('.cz-phone').first().locator('.cz-ttl-inl');
+        ok(await 입.count() === 1 && await p.locator('.cz-page[data-k="제목"]').getAttribute('aria-selected') === 'true', '색 쪽에서 제목을 두 번 누르면 편집 칸이 열리고 제목 설정이 옆에 보임');
+        await 입.fill('구들장 비밀'); await 입.press('Enter'); await 입.pressSequentially('한옥 구들장'); await p.waitForTimeout(150);
+        await p.evaluate(() => { const t = document.querySelector('.cz-ttl-inl'); t.focus(); t.setSelectionRange(0, 3); t.dispatchEvent(new Event('select', { bubbles: true })); t.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); }); await p.waitForTimeout(150);
+        const 판 = p.locator('.cz-ttl-deco');
+        ok(/구들장/.test(await 판.locator('.cz-ttl-sel').innerText()) && await 판.locator('.cz-chip:not([disabled])').count() > 0, '미리보기 편집 칸에서 드래그로 고른 “구들장”이 글자 꾸미기 대상이 됨');
+        await 판.locator('.cz-chip', { hasText: '밑줄' }).first().click(); await p.waitForTimeout(150);
+        ok(await p.locator('.cz-ttl-inl').count() === 0 && /구들장/.test(await 판.locator('.cz-ttl-sel').innerText()), '속성 칸을 눌러 편집 칸이 닫혀도 고른 글자는 남아 있음');
+        await 제.dblclick(); await p.waitForTimeout(150);
+        ok(await p.locator('.cz-ttl-inl').count() === 1, '꾸민 뒤에도 제목을 두 번 누르면 다시 편집 칸이 열림');
+        await p.locator('.cz-ttl-inl').press('Escape'); await p.waitForTimeout(100);
+        await p.locator('.cz-ttl-in').fill('제목'); await p.waitForTimeout(100);
+      }
       await 끔('자막').click(); await p.waitForTimeout(150); ok(await 눌림('자막') === 'true' && /자막 끔/.test(await p.locator('.cz-trk', { hasText: '자막' }).first().innerText()), '끔: 자막 끔 = 자막 끄기');
       await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200); ok(await 눌림('자막') === 'false', '끔: 되돌리기로 자막이 켜짐');
       await 끔('효과음').click(); await p.waitForTimeout(150); ok(await 눌림('효과음') === 'true' && await p.locator('.cz-sfx-off').count() >= 1, '끔: 효과음 끔 = 자동 전환음 전부 끔');

@@ -320,7 +320,7 @@
     function 결과갱신() {
       if (결과예약) return; 결과예약 = requestAnimationFrame(function () {
         결과예약 = 0; if (가로 && 보기 === '편집') return; if (!결과칸.offsetParent) return;   // 안 보이는 동안(휴대폰·가로의 편집 탭)은 복제하지 않는다
-        var c = phone.cloneNode(false); [].forEach.call(phone.childNodes, function (n) { if (n !== 편집영상) c.appendChild(n.cloneNode(true)); }); c.classList.add('cz-result'); c.classList.remove('cz-sel-out'); c.setAttribute('aria-hidden', 'true'); c.inert = true; [].forEach.call(c.querySelectorAll('[tabindex],[role]'), function (n) { n.removeAttribute('tabindex'); n.removeAttribute('role'); }); [].forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); }); 결과장면맞춤(c);   // 편집 영상은 복제하지 않는다(복제본이 영상을 다시 받지 않게)
+        var c = phone.cloneNode(false); [].forEach.call(phone.childNodes, function (n) { if (n !== 편집영상 && !(n.classList && n.classList.contains('cz-ttl-inl'))) { var 복 = n.cloneNode(true); if (복.classList && 복.classList.contains('cz-ttx')) 복.style.visibility = ''; [].forEach.call(복.querySelectorAll ? 복.querySelectorAll('.cz-ttx') : [], function (x) { x.style.visibility = ''; }); c.appendChild(복); } /* 고치는 중인 제목 편집 칸은 결과 화면에 복사하지 않고, 편집 중 숨긴 제목도 결과 화면에는 보인다 */ }); c.classList.add('cz-result'); c.classList.remove('cz-sel-out'); c.setAttribute('aria-hidden', 'true'); c.inert = true; [].forEach.call(c.querySelectorAll('[tabindex],[role]'), function (n) { n.removeAttribute('tabindex'); n.removeAttribute('role'); }); [].forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); }); 결과장면맞춤(c);   // 편집 영상은 복제하지 않는다(복제본이 영상을 다시 받지 않게)
         if (결과폰) 결과칸.replaceChild(c, 결과폰); else 결과칸.insertBefore(c, ctlR.parentNode === 결과칸 ? ctlR : null); 결과폰 = c;
       });
     }
@@ -510,10 +510,10 @@
       '바깥': { 이름: '위·아래 빈 곳', 탭: '제목', 가능: function () { return 화면 === '가운데영상형' && !가로; } }
     };
     function 선택이름() { return 고름 ? 대상표[고름.종류].이름 + (고름.종류 === '블록' ? ' ' + (고름.번호 + 1) : '') : ''; }
-    function 선택하기(종류, 번호) {
+    function 선택하기(종류, 번호, 강제) {
       var t = 대상표[종류]; if (!t || !t.가능(번호)) return;
       var 라벨 = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('aria-label');
-      고름 = { 종류: 종류, 번호: 번호 || 0 }; 탭이동(t.탭); 선택바갱신(); 그리기미리보기();
+      고름 = { 종류: 종류, 번호: 번호 || 0 }; 탭이동(t.탭, 강제); 선택바갱신(); 그리기미리보기();
       if (라벨 && (!document.activeElement || document.activeElement === document.body)) { var 다시 = dlg.querySelector('[aria-label="' + 라벨 + '"]'); if (다시) 다시.focus(); }   // 미리보기를 다시 그리면 포커스를 잃으므로 같은 요소로 되돌린다
       if (선택알림) 선택알림.textContent = '선택: ' + 선택이름();
     }
@@ -1306,16 +1306,20 @@
       }
       문구칸.addEventListener('input', function () { 문구바꾸기(문구칸.value, false); });
       // 미리보기 제목을 두 번 눌러(또는 F2) 그 자리에서 고치기(2026-12-06): Enter = 줄바꿈('|', 최대 2줄), 18자 안. 값은 위 '제목 문구' 칸과 같아 어느 쪽에서 고쳐도 서로 맞는다
-      var 인라인 = null; ttx.classList.add('cz-ttx'); ttx.title = '두 번 누르면 제목 글을 고칠 수 있어요';
-      function 제목인라인끝() { if (!인라인) return; var t = 인라인; 인라인 = null; if (t.parentNode) t.parentNode.removeChild(t); ttx.style.visibility = ''; }
+      var 인라인 = null, 마지막제목눌림 = 0, 열림시각 = 0; ttx.classList.add('cz-ttx'); ttx.title = '두 번 누르면 제목 글을 고칠 수 있어요';
+      function 제목인라인끝() { if (!인라인) return; var t = 인라인; 인라인 = null; 열림시각 = 0; if (t.parentNode) t.parentNode.removeChild(t); ttx.style.visibility = ''; }
       function 제목인라인시작() {
+        if (인라인 && Date.now() - 열림시각 < 700) return;   // 직접 센 두 번 누르기와 브라우저의 dblclick 이 겹쳐 두 번 열리지 않게
+        if (인라인 && (!인라인.isConnected || document.activeElement !== 인라인)) 제목인라인끝();   // 안 닫힌 채 남은 편집 칸은 정리하고 다시 연다
         if (인라인 || 가로 || 잠김('제목') || ttx.style.display === 'none') return;
+        선택하기('제목글자', 0, true);   // 고치는 동안 제목 설정(글자 꾸미기)이 옆에 보이게
         var ta = el('textarea', 'cz-ttl-inl'); ta.rows = 2; ta.maxLength = 18; ta.spellcheck = false; ta.value = String(opt.문구 || '').replace(/\|/g, '\n'); ta.setAttribute('aria-label', '제목 글 고치기 (Enter = 줄바꿈, 바깥을 누르면 끝)');
         function 맞추기() { var cs = getComputedStyle(ttx); ta.style.left = ttx.style.left; ta.style.top = ttx.style.top; ta.style.fontSize = cs.fontSize; ta.style.lineHeight = cs.lineHeight; ta.style.letterSpacing = cs.letterSpacing; ta.style.color = cs.color; ta.style.fontFamily = cs.fontFamily; ta.style.width = (Math.max(ttx.offsetWidth, phone.clientWidth * 0.5) + 24) + 'px'; ta.style.height = (parseFloat(cs.lineHeight) * 2 || 40) + 'px'; }
         ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && ta.value.indexOf('\n') >= 0) e.preventDefault(); if (e.key === 'Escape' || (e.key === 'Enter' && e.ctrlKey)) { e.preventDefault(); ta.blur(); } e.stopPropagation(); });
         ta.addEventListener('input', function () { var 줄 = ta.value.replace(/\r/g, '').split('\n'); if (줄.length > 2) 줄 = [줄[0], 줄.slice(1).join('')]; ta.value = 줄.join('\n'); 문구바꾸기(줄.join('|'), true); 맞추기(); });
+        ['select', 'mouseup', 'keyup', 'touchend', 'input'].forEach(function (ev) { ta.addEventListener(ev, function () { if (ev === 'select' && Date.now() - 열림시각 < 250) return; /* 열 때 글 전체가 자동으로 잡히는 것은 고른 글자가 아니다 */ setTimeout(function () { if (ta.isConnected) 고른글갱신(ta); }, 0); }); });   // 미리보기 편집 칸에서 드래그로 고른 글자 = 글자 꾸미기 대상(칸을 벗어나도 고른 글자는 남는다)
         ta.addEventListener('blur', 제목인라인끝); ['pointerdown', 'mousedown', 'click', 'dblclick'].forEach(function (ev) { ta.addEventListener(ev, function (e) { e.stopPropagation(); }); });
-        phone.appendChild(ta); ttx.style.visibility = 'hidden'; 인라인 = ta; 맞추기(); ta.focus(); ta.select();
+        phone.appendChild(ta); ttx.style.visibility = 'hidden'; 인라인 = ta; 열림시각 = Date.now(); 맞추기(); ta.focus(); ta.select();
       }
       ttx.addEventListener('dblclick', function (e) { e.preventDefault(); 제목인라인시작(); });
       ttx.addEventListener('keydown', function (e) { if (e.key === 'F2') { e.preventDefault(); 제목인라인시작(); } });
@@ -1353,14 +1357,14 @@
       var 꾸밈판 = el('div', 'cz-ttl-deco'), 고른구간 = null, 고른이유 = '', 꾸밈안내 = el('p', 'cz-hint cz-ttl-sel', ''); 꾸밈안내.setAttribute('role', 'status'); 꾸밈판.appendChild(el('label', 'cz-ttl-decot', '글자 꾸미기')); 꾸밈판.appendChild(꾸밈안내);
       var 구간목록 = function () { return (선택.제목구간 || []).map(function (g) { return Object.assign({}, g); }); };
       var 지금구간 = function () { return 고른구간 ? (선택.제목구간 || []).filter(function (g) { return g.글 === 고른구간.글 && g.번 === 고른구간.번; })[0] || null : null; };
-      function 고른글읽기() {   // 제목 문구 칸에서 드래그로 고른 글자 → { 글, 번 } (번 = 같은 글 중 몇 번째인지, 서버와 같은 방식) 또는 { 이유 }
-        var v = 문구칸.value, s0 = 문구칸.selectionStart, e0 = 문구칸.selectionEnd; if (s0 == null || e0 == null || e0 <= s0) return { 이유: '' };
+      function 고른글읽기(원천) {   // 제목 문구 칸 또는 미리보기 편집 칸에서 드래그로 고른 글자 → { 글, 번 } (번 = 같은 글 중 몇 번째인지, 서버와 같은 방식) 또는 { 이유 }. 편집 칸의 줄바꿈(\n)은 '|' 와 같은 한 글자로 본다
+        var 칸 = 원천 || 문구칸, v = String(칸.value).replace(/\n/g, '|'), s0 = 칸.selectionStart, e0 = 칸.selectionEnd; if (s0 == null || e0 == null || e0 <= s0) return { 이유: '' };
         var 원 = v.slice(s0, e0); if (원.indexOf('|') >= 0) return { 이유: '줄바꿈(|)을 뺀 한 줄 안에서 골라 주세요' };
         var 앞공백 = 원.length - 원.replace(/^\s+/, '').length, 글 = 원.replace(/\*/g, '').replace(이모지식, '').replace(/\s+/g, ' ').trim(); if (!글) return { 이유: '' };
         var 앞 = v.slice(0, s0 + 앞공백).replace(/\*/g, '').replace(이모지식, '').replace(/\s+/g, ' ').replace(/^ /, ''), 시작 = Array.from(앞).length, ch = Array.from(제목정리문(v)), g = Array.from(글), from = 0, k = 0;
         for (;;) { var p = 글자찾기(ch, g, from); if (p < 0 || p > 시작 || k > 17) return { 이유: '같은 글이 겹쳐 있어 이 글자는 고를 수 없어요' }; if (p === 시작) return { 글: 글, 번: k }; from = p + g.length; k++; }
       }
-      function 고른글갱신() { var r = 고른글읽기(); 고른구간 = r.글 ? { 글: r.글, 번: r.번 } : null; 고른이유 = r.이유 || ''; 눌림갱신(); }
+      function 고른글갱신(원천) { var r = 고른글읽기(원천 && 원천.nodeType ? 원천 : null); 고른구간 = r.글 ? { 글: r.글, 번: r.번 } : null; 고른이유 = r.이유 || ''; 눌림갱신(); }
       ['select', 'mouseup', 'keyup', 'touchend'].forEach(function (ev) { 문구칸.addEventListener(ev, function () { setTimeout(고른글갱신, 0); }); });
       문구칸.addEventListener('input', 고른글갱신);
       function 구간바꾸기(변경) {
@@ -1555,7 +1559,7 @@
       추가.addEventListener('click', function () { if (문구수() >= 4) return; 블록목록().push({ 글: '', 위치: 빈자리(), 크기: 60, 모양: '굵은흰', 글꼴: 'Noto Sans CJK KR' }); 열린문구 = { 종류: '블록', 번호: 블록목록().length - 1 }; 블록그리기(); 갱신(); 적용상태(); });
       블록그리기();
       블록다시 = 블록그리기;
-      끌기(ttx, 제목이동, '제목 글자', function (n, t) { if (t === 'click') 선택하기('제목글자'); }); 끌기(sub, 자막이동, '자막', function (n, t) { if (t === 'click') 선택하기('자막'); }); 끌기(띠손잡이, 띠이동, '제목 띠 높이', function (n, t) { if (t === 'click') 선택하기('제목띠'); }); 끌기(칸손잡이, 칸이동, '영상 칸 아래 끝', function (n, t) { if (t === 'click') 선택하기('바깥'); });
+      끌기(ttx, 제목이동, '제목 글자', function (n, t) { if (t !== 'click') return; 선택하기('제목글자', 0, true); var 지금 = Date.now(); if (지금 - 마지막제목눌림 < 450) { 마지막제목눌림 = 0; 제목인라인시작(); } else 마지막제목눌림 = 지금; }); /* 두 번 누르기는 직접 센다: 첫 번 눌림에 제목 글이 다시 그려지면 브라우저의 dblclick 이 안 올 수 있다(꾸민 글자가 있을 때) */ 끌기(sub, 자막이동, '자막', function (n, t) { if (t === 'click') 선택하기('자막'); }); 끌기(띠손잡이, 띠이동, '제목 띠 높이', function (n, t) { if (t === 'click') 선택하기('제목띠'); }); 끌기(칸손잡이, 칸이동, '영상 칸 아래 끝', function (n, t) { if (t === 'click') 선택하기('바깥'); });
       ttl.addEventListener('click', function () { 선택하기('제목띠'); });   // 띠 빈 곳을 누르면 제목 띠 선택
       phone.addEventListener('click', function (e) { if (e.target.closest('.cz-tfbox') && 변형끌었음) { 변형끌었음 = false; return; } if (e.target.closest('.cz-tfbox') && 편집영상 && !e.target.closest('.cz-tfk')) { if (편집영상.paused) 편집영상.play().catch(function () {}); else 편집영상.pause(); } if (e.target.closest('.cz-drag, .cz-sub, .cz-edvid') || e.target === ttl) return; var 칸 = 화면 === '가운데영상형' && !가로, r = phone.getBoundingClientRect(), y = (e.clientY - r.top) / r.height; if (칸 && e.target !== ctr && (y > 칸상태.아래 || (y > Math.max(0.235, ttl.getBoundingClientRect().height / r.height) && y < 칸상태.위))) 선택하기('바깥'); else 선택풀기(); });   // 영상 칸 위·아래 빈 곳 = 바깥, 그 밖의 빈 곳 = 선택 풀기
       // 왼쪽 라이브러리: 화면 구성 · 모양 · 영상 제작 방식. 오른쪽 인스펙터 탭: 제목 · 자막 · 문구
@@ -1720,7 +1724,7 @@
       dock.insertBefore(페이지줄, 독몸); if (모양판) 독몸.appendChild(모양판);
       [body, 색판, 모양판].forEach(function (n) { if (n) 설정칸.appendChild(n); });   // 설정은 속성 칸으로(아래 칸은 타임라인만)
       장면쪽으로 = function () { if (dlg.dataset.pg && dlg.dataset.pg !== 'tl') 페이지보기('타임라인'); };
-      탭이동 = function (t) { var 지금 = dlg.dataset.pg; if (지금 === 'color' || 지금 === 'shape') return; if (있는탭.indexOf(t) >= 0) 페이지보기(t); };   // 미리보기에서 요소를 누르면 그 설정으로(색·모양을 보는 중이면 그대로)
+      탭이동 = function (t, 강제) { var 지금 = dlg.dataset.pg; if (!강제 && (지금 === 'color' || 지금 === 'shape')) return; if (있는탭.indexOf(t) >= 0) 페이지보기(t); };   // 미리보기에서 요소를 누르면 그 설정으로(색·모양을 보는 중이면 그대로)
       페이지보기('타임라인');
       // 아래 칸 높이 조절: 손잡이를 위로 끌면 페이지 막대와 타임라인(설정)이 함께 커지고, 미리보기는 그만큼만 줄어든다
       (function () {
