@@ -64,6 +64,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
+    // [12-06] 신청 카드 요약 줄: 일반 영상의 영상 길이(분 숫자)를 '34초'처럼 읽는 글자로 보인다(전엔 0.567 로 나옴)
+    ok(/k === 'videoLength' && parseFloat\(answers\[k\]\) > 0 \? lenLabel\(parseFloat\(answers\[k\]\)\)/.test(fs.readFileSync(path.join(R, 'new.html'), 'utf8')), '신청 요약: 영상 길이를 초·분 글자로 보임(0.567 같은 숫자 안 나옴)');
     ({ c, p, 오류 } = await 열기('dashboard.html', 390, 844)); ok(await p.evaluate(() => !!window.RewindNotice && !RewindNotice.hasError({ status: '배포', errorLog: '[경고] 음성 다시 읽어 해결(2번째): 문장' }) && !RewindNotice.hasError({ status: '배포', errorLog: '[안내] 메모' }) && RewindNotice.hasError({ status: '배포', errorLog: '제작 중 오류: 시간 초과' })), '내 프로젝트: [경고]·[안내] 메모는 오류 아님, 진짜 오류는 문제 발생 ' + 오류.join(' | ')); await c.close();   // [2026-12-06] 이미 처리된 경고가 완성 영상을 "문제 발생"으로 보이게 하던 문제
     // 프로젝트 화면: 최종 확인(검수 대기) 카드의 장면 그림 갤러리 (가짜 로그인·가짜 응답으로 확인)
     {
