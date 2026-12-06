@@ -5504,7 +5504,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     // 대본 방식(내 대본·보관함)을 골랐는데 아직 대본을 못 골랐으면, 주제가 아니라 대본을 고르게 안내한다
     const gm = window.__rwGenMode || 'skip';
     if (!script && !gsel && window.__rwOneLine && window.__rwOneLine()) add('content', '대본', ONE_LINE_MAX + '초 이하는 AI가 대본을 쓰지 않아요. 위에서 "내 대본"을 골라 직접 써 주세요.', g('df-gen-script-card'));
-    else if (!topic && !script && !gsel && gm !== 'skip') add('content', '대본', '쓸 대본을 골라 주세요. 대본이 없으면 위에서 "AI 대본 자동 쓰기"를 골라 주세요.', g('df-gen-script-card'));
+    else if (!script && !gsel && gm !== 'skip') add('content', '대본', topic ? '"내 대본"을 골랐지만 확정한 대본이 없어요. 대본 작업실에서 대본을 "확정"하거나, 위에서 "AI 대본 자동 쓰기"를 골라 주세요.' : '쓸 대본을 골라 주세요. 대본이 없으면 위에서 "AI 대본 자동 쓰기"를 골라 주세요.', g('df-gen-script-card'));   // [2026-12-06] 주제를 적어도 '내 대본'을 고른 채 확정을 안 하면 못 넘어간다(AI 대본으로 몰래 바뀌던 것)
     else if (!topic && !script && !gsel) add('content', '주제', '어떤 영상인지 주제를 적어 주세요.', g('df-topic'));
     // 참고 영상: 분석이 끝나기 전에 넘어가면 참고가 빠지므로 잠깐 기다리게 한다(참고 없이 계속하기도 가능)
     const rfs = (window.RWReference && RWReference.state) ? RWReference.state() : null;

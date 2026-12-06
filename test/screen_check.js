@@ -104,7 +104,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
           ok(await p.evaluate(() => { const w = e => Math.round(e.getBoundingClientRect().width), s = document.getElementById('stepper'), d = s.querySelector('.sb-dot'), n = s.querySelector('.sb-name'); return w(s) >= 1050 && w(d) >= 44 && parseFloat(getComputedStyle(n).fontSize) >= 16 && document.querySelectorAll('#stepper .sb-st').length === 6 && parseFloat(getComputedStyle(s.querySelectorAll('.sb-st')[1], '::before').width) > 20 && getComputedStyle(s.querySelectorAll('.sb-st')[3], '::before').backgroundColor !== getComputedStyle(s.querySelectorAll('.sb-st')[4], '::before').backgroundColor; }) && await 넘침(p), '제작 현황 띠(컴퓨터 폭): 카드 약 1100 · 원 45 · 라벨 16px 이상 · 완료 구간만 연결선 채움');
         } else if (진행) {
           ok(await p.locator('.lv-slot').count() === 6 && await p.locator('button.lv-slot').count() === 2 && await p.locator('.lv-wait.now').count() === 1 && /2 \/ 6 완성/.test(await p.locator('.lv-count').innerText()) && 오류.length === 0, '프로젝트 진행 카드: 6칸(완성 2·만드는 중 1·대기 3)과 "2 / 6 완성" ' + 오류.join(' | '));
-          ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.lv-grid .lv-cell')].map(c => Math.round(c.getBoundingClientRect().top)); return t.length >= 2 && t.every(v => v === t[0]); }), '프로젝트 진행 카드: 장면 칸이 가로 한 줄');
+          ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.lv-grid .lv-cell')].map(c => Math.round(c.getBoundingClientRect().top)); return t.length >= 2 && t.slice(0, 5).every(v => v === t[0]); }), '프로젝트 진행 카드: 장면 칸이 한 줄에 여러 개(휴대폰 5칸씩)');
           await p.locator('button.lv-slot').first().click(); ok(await p.locator('.sg-zoom').count() === 1, '프로젝트 진행 카드: 완성 그림을 누르면 크게 보임'); await p.keyboard.press('Escape');
           // [2026-12-01] 제작 현황 띠: 6단계, 장면 그림 단계가 '지금'(2 / 6), 진행 바
           ok(await p.locator('#stepper .sb-st').count() === 6 && await p.locator('#stepper .sb-st.current .sb-name').first().innerText() === '장면 그림' && /2 \/ 6/.test(await p.locator('#stepper .sb-st.current .status-step-hint').first().innerText()) && await p.locator('#stepper .sb-st.done').count() === 1, '제작 현황 띠: 6단계 · 대본 완료 · 장면 그림 2 / 6 이 지금');
@@ -128,7 +128,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         if (compose) {
           ok(await p.locator('#scene-live').isVisible() && /제작 타임라인/.test(await p.locator('.lv-head strong').innerText()) && /2 \/ 3 장면 합성/.test(await p.locator('.lv-count').innerText()) && /장면 합성 중/.test(await p.locator('.lv-stage').innerText()) && 오류.length === 0, '제작 타임라인: 머리글·"2 / 3 장면 합성"·단계 문구 ' + 오류.join(' | '));
           ok(await p.locator('.lv-cell').count() === 3 && await p.locator('.lv-chip.on').count() === 3 + 3 + 2, '제작 타임라인: 칸 3개 · 켜진 칩 = 그림 3 + 음성 3 + 장면 2');
-          ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.lv-grid .lv-cell')].map(c => Math.round(c.getBoundingClientRect().top)); return t.length >= 2 && t.every(v => v === t[0]); }), '제작 타임라인: 장면 칸이 가로 한 줄');
+          ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.lv-grid .lv-cell')].map(c => Math.round(c.getBoundingClientRect().top)); return t.length >= 2 && t.slice(0, 5).every(v => v === t[0]); }), '제작 타임라인: 장면 칸이 한 줄에 여러 개(휴대폰 5칸씩)');
           await p.locator('button.lv-slot').first().click(); ok(await p.locator('.sg-zoom video').count() === 1 && await p.locator('.sg-zoom audio').count() === 1, '제작 타임라인: 완성된 장면을 누르면 영상 + 음성 미리보기'); await p.keyboard.press('Escape'); ok(await p.locator('.sg-zoom').count() === 0, '제작 타임라인: Esc 로 닫힘');
           await p.locator('button.lv-slot').nth(2).click(); ok(await p.locator('.sg-zoom img').count() === 1 && await p.locator('.sg-zoom video').count() === 0, '제작 타임라인: 아직 합성 전 장면은 그림만 크게'); await p.keyboard.press('Escape');
           ok(await 넘침(p), '제작 타임라인(휴대폰 폭): 가로 넘침 없음');
@@ -152,6 +152,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         const 미리 = '1. [정지] 가 / 2. [정지] 나 / 3. [정지] 다';
         ({ c, p, 오류 } = await 열기2({ id: '261201000004', title: '시험', status: '제작 중', form: '쇼츠', paid: true, planPaid: true, scenesPreview: 미리, sceneImages: [], compose: { stage: '장면', done: 2, total: 6, voices: [1, 2, 3].map(n => ({ n, url: 'https://b2.example/v' + n + '.mp3' })), clips: [1, 2].map(n => ({ n, url: 'https://b2.example/c' + n + '.mp4' })) } }, 390, 844));
         ok(await p.locator('.lv-cell').count() === 3 && /2 \/ 3 장면 합성/.test(await p.locator('.lv-count').innerText()) && await p.locator('button.lv-slot').count() === 2 && 오류.length === 0, '제작 타임라인: 서버 전체 6(조각)이어도 칸은 계획 장면 3개 · 그림이 없어도 클립이 있는 2칸은 눌러 볼 수 있음 ' + 오류.join(' | ')); await c.close();
+      }
+      {   // 장면이 많은 영상(30장면): 칸은 8개만 · 카드 높이 제한 · 숫자는 전체 기준
+        const 미리 = Array.from({ length: 30 }, (_, i) => (i + 1) + '. [정지] 글').join(' / ');
+        ({ c, p, 오류 } = await 열기2({ id: '261201000006', title: '시험', status: '제작 중', form: '쇼츠', paid: true, planPaid: true, scenesPreview: 미리, sceneImages: [], compose: { stage: '장면', done: 10, total: 30, voices: Array.from({ length: 30 }, (_, i) => ({ n: i + 1, url: 'https://b2.example/v' + (i + 1) + '.mp3' })), clips: Array.from({ length: 10 }, (_, i) => ({ n: i + 1, url: 'https://b2.example/c' + (i + 1) + '.mp4' })) } }, 390, 844));
+        ok(await p.locator('.lv-cell').count() === 8 && /10 \/ 30 장면 합성/.test(await p.locator('.lv-count').innerText()) && /근처만/.test(await p.locator('.lv-foot').innerText()) && await p.evaluate(() => document.querySelector('.lv-grid').getBoundingClientRect().height <= 372) && await 넘침(p) && 오류.length === 0, '제작 타임라인: 장면 30개면 칸 8개만 · "10 / 30" · 카드 높이 제한 ' + 오류.join(' | ')); await c.close();
       }
       {
         ({ c, p, 오류 } = await 열기2({ id: '261201000005', title: '시험', status: '배포', form: '쇼츠', paid: true, videoUrl: 'https://b2.example/final.mp4' }, 1280, 900));
