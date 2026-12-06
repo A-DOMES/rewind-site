@@ -77,6 +77,14 @@ const srv = http.createServer((q, r) => {
       await 끔('제목').click(); await p.waitForTimeout(150);
       ok(await 눌림('제목') === 'true' && await p.locator('.cz-t-title').count() === 0, '끔: 제목 끔 = 제목 숨기기(조각이 사라짐)');
       await 끔('제목').click(); await p.waitForTimeout(150); ok(await 눌림('제목') === 'false' && await p.locator('.cz-t-title').count() === 1, '끔: 다시 누르면 제목이 돌아옴');
+      {   // [12-06] 제목 자간 슬라이더 · 밑줄: 눌러 보면 미리보기 제목에 바로 반영
+        await p.locator('.cz-t-title').click(); await p.waitForTimeout(250);
+        ok(await p.locator('.cz-mix .cz-row', { hasText: '글자 사이' }).count() === 1 && await p.locator('.cz-chip', { hasText: '밑줄' }).count() >= 1, '제목 탭: 글자 사이 슬라이더 + 밑줄 단추');
+        await p.locator('.cz-page', { hasText: /^\s*제목\s*$/ }).first().click(); await p.waitForTimeout(200);
+        await p.locator('.cz-chip', { hasText: '밑줄' }).first().click({ timeout: 3000 }); await p.waitForTimeout(150);
+        ok(await p.evaluate(() => [...document.querySelectorAll('div')].some(d => /underline/.test(d.style.textDecoration))), '밑줄 켬: 미리보기 제목에 밑줄');
+        await p.locator('.cz-chip', { hasText: '없음' }).first().click(); await p.waitForTimeout(100);
+      }
       await 끔('자막').click(); await p.waitForTimeout(150); ok(await 눌림('자막') === 'true' && /자막 끔/.test(await p.locator('.cz-trk', { hasText: '자막' }).first().innerText()), '끔: 자막 끔 = 자막 끄기');
       await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200); ok(await 눌림('자막') === 'false', '끔: 되돌리기로 자막이 켜짐');
       await 끔('효과음').click(); await p.waitForTimeout(150); ok(await 눌림('효과음') === 'true' && await p.locator('.cz-sfx-off').count() >= 1, '끔: 효과음 끔 = 자동 전환음 전부 끔');

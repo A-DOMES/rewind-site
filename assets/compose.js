@@ -129,7 +129,7 @@
     var t = (템플릿목록 || []).find(function (x) { return x.id === 선택.템플릿 && (!종류 || x.종류.indexOf(종류) >= 0); });
     var 값 = Object.assign({}, 기본, 현재가로 ? { 줄길이: 0.88 } : (종류 === '야담' || 종류 === '수면' ? {} : { 자막크기: 103 }), t ? t.기본 : {});   // 세로(쇼츠) 기본 글자 103 = 서버 render.js 자막크기값 기본(0.0778)과 같음
     if (현재한마디배율 > 1) 값.자막크기 = Math.min(200, Math.round(값.자막크기 * 현재한마디배율));   // [한마디] 기본 글자 크기 × 배율(서버 render.js 와 같은 규칙: 고객이 직접 고르지 않았을 때만)
-    ['자막모양', '글꼴', '자막크기', '줄수', '줄길이', '핵심색', '자막색', '자막거리', '자막가로', '자막끄기', '제목높이', '제목크기', '제목위', '제목세로', '제목가로', '제목띠색', '제목글자색', '가운데색', '가운데아래', '읽는효과', '읽는색'].forEach(function (k) { if (선택[k] !== undefined) 값[k] = 선택[k]; });
+    ['자막모양', '글꼴', '자막크기', '줄수', '줄길이', '핵심색', '자막색', '자막거리', '자막가로', '자막끄기', '제목높이', '제목크기', '제목위', '제목세로', '제목가로', '제목띠색', '제목글자색', '제목자간', '제목밑줄', '가운데색', '가운데아래', '읽는효과', '읽는색'].forEach(function (k) { if (선택[k] !== undefined) 값[k] = 선택[k]; });
     if (t && t.허용스타일 && t.허용스타일.indexOf(값.자막모양) < 0) 값.자막모양 = t.기본.자막모양;
     return { 값: 값, 템플릿: t || null };
   }
@@ -145,7 +145,7 @@
     if (선택.자막모양) 조각.push((모양들.find(function (x) { return x[0] === 선택.자막모양; }) || [0, 선택.자막모양])[1]);
     if (선택.자막크기) 조각.push('크기 ' + 선택.자막크기);
     if (선택.읽는효과 && 선택.읽는효과 !== '끔') 조각.push('읽는 글자 ' + 선택.읽는효과);
-    if (선택.제목높이 !== undefined || 선택.제목크기 !== undefined || 선택.제목위 !== undefined || 선택.제목세로 !== undefined || 선택.제목가로 !== undefined || 선택.제목띠색 !== undefined || 선택.가운데색 !== undefined || 선택.가운데아래 !== undefined || 선택.제목글자색 !== undefined) 조각.push('제목 모양 바꿈');
+    if (선택.제목높이 !== undefined || 선택.제목크기 !== undefined || 선택.제목위 !== undefined || 선택.제목세로 !== undefined || 선택.제목가로 !== undefined || 선택.제목띠색 !== undefined || 선택.가운데색 !== undefined || 선택.가운데아래 !== undefined || 선택.제목글자색 !== undefined || 선택.제목자간 !== undefined || 선택.제목밑줄 !== undefined) 조각.push('제목 모양 바꿈');
     if (선택.줄수) 조각.push(선택.줄수 + '줄');
     if (선택.자막위치 && 선택.자막위치 !== '아래') 조각.push('자막 ' + 선택.자막위치);
     if (선택.자막끄기) 조각.push('자막 끄기');
@@ -371,13 +371,14 @@
       var m = 합치기(선택, 종류), v = m.값;
       var 제목형 = !가로 && (화면 === '제목고정형' || 화면 === '가운데영상형'), 띠형 = !가로 && 화면 === '자막바형', 가운데형 = !가로 && 화면 === '가운데영상형';
       ttl.style.display = 제목형 || 가운데형 ? 'block' : 'none';
-      var 줄들 = 제목줄(문구샘플), 상자 = RWLayout.제목상자(W, H, { 줄수: 줄들.length, 최대폭: Math.max.apply(null, 줄들.map(제목폭).concat([1])), 띠: 제목형, 높이: v.제목높이, 크기: v.제목크기, 위: v.제목위, 세로: v.제목세로, 가로: v.제목가로 });
+      var 줄들 = 제목줄(문구샘플), 상자 = RWLayout.제목상자(W, H, { 줄수: 줄들.length, 최대폭: Math.max.apply(null, 줄들.map(function (l) { return 제목폭(l) + (v.제목자간 || 0) * Array.from(l).length * 1.06; }).concat([1])), 띠: 제목형, 높이: v.제목높이, 크기: v.제목크기, 위: v.제목위, 세로: v.제목세로, 가로: v.제목가로 });
       ttl.style.background = 헥스.test(v.제목띠색 || '') ? v.제목띠색 : (가운데형 && !헥스.test(v.가운데색 || '') ? 'transparent' : '#15110e');   /* [2026-11-19] 가운데영상형 기본: 띠 대신 흐린 그림 + 검정 50% 바탕이 위까지(서버와 같음) */ ttl.style.height = (상자.띠 / H * 100) + '%';
       ttx.textContent = 줄들.join('\n'); ttx.style.display = !가로 ? 'block' : 'none'; ttx.style.color = 헥스.test(v.제목글자색 || '') ? v.제목글자색 : '#fff200';   /* [2026-12-01] 제목은 모든 세로 구성에서 그린다(서버 문구배치와 같음). 띠가 없으면 서버처럼 검은 테두리 */ var 테 = (Math.max(2, Math.round(상자.크기 * 0.07)) / W * 100).toFixed(3) + 'cqw'; ttx.style.textShadow = (제목형 || 가운데형) ? 'none' : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]].map(function (d) { return (d[0] * 테.replace('cqw', '')) + 'cqw ' + (d[1] * 테.replace('cqw', '')) + 'cqw 0 #000'; }).join(',');
       제목상태 = { 세로범위: 제목형 ? [(상자.높이 / 2 - Math.round(상자.크기 * 0.18)) / H, (상자.띠 - 상자.높이 / 2 + Math.round(상자.크기 * 0.18)) / H] : [(상자.높이 / 2) / H, (H * 0.25 + 상자.높이 / 2) / H], 상자: 상자, 제목형: 제목형, 기본세로: 제목형 ? 상자.띠 / 2 / H : (Math.round(H * 0.065) + 상자.높이 / 2) / H, 폭: Math.max.apply(null, 줄들.map(제목폭).concat([1])) * 상자.크기 };
       띠손잡이.style.display = 제목형 ? 'block' : 'none'; 띠손잡이.style.top = (상자.띠 / H * 100) + '%';
-      ttx.style.fontSize = (상자.크기 * 0.66 / W * 100) + 'cqw'; ttx.style.lineHeight = (상자.크기 / W * 100) + 'cqw';   // ASS 의 크기는 줄 높이, 한글 폭은 그 0.66배(서버 render.js 글자폭과 같음)
-       ttx.style.left = (상자.x / W * 100) + '%'; ttx.style.top = ((상자.위 !== null ? 상자.위 : Math.round(H * 0.065)) / H * 100) + '%';
+      ttx.style.fontSize = (상자.크기 * 0.66 / W * 100) + 'cqw'; ttx.style.lineHeight = (상자.크기 / W * 100) + 'cqw';
+      ttx.style.letterSpacing = v.제목자간 ? (v.제목자간 * 상자.크기 / W * 100).toFixed(3) + 'cqw' : ''; ttx.style.textDecoration = v.제목밑줄 ? 'underline' : '';   // [12-06] 서버 \fsp(자간×글자 크기 px)·\u1 과 같은 값   // ASS 의 크기는 줄 높이, 한글 폭은 그 0.66배(서버 render.js 글자폭과 같음)
+       ttx.style.left = ((상자.x + (v.제목자간 ? Math.round(v.제목자간 * 상자.크기 / 2) : 0)) / W * 100) + '%'; ttx.style.top = ((상자.위 !== null ? 상자.위 : Math.round(H * 0.065)) / H * 100) + '%';
       if (가운데형) {   // 영상 칸: 위는 문구 아래(서버와 같은 식), 아래 끝은 꾸미기에서 정한 값(없으면 화면 아래 안전선 78% — 유튜브 설명·채널 칸이 시작되는 자리)
         var 위비 = 상자.띠 / H,   /* [2026-11-19] 제목 띠 바로 아래(서버 render.js 가운데칸과 같음) */ 아래비 = typeof v.가운데아래 === 'number' ? Math.max(위비 + 0.12, Math.min(0.9, v.가운데아래)) : Math.max(위비 + 0.12, 0.78);
         칸상태 = { 위: 위비, 아래: 아래비 }; ctr.style.top = (위비 * 100) + '%'; ctr.style.height = ((아래비 - 위비) * 100) + '%'; 칸손잡이.style.top = (아래비 * 100) + '%';
@@ -1282,6 +1283,8 @@
       var 기본세로 = function () { return 제목상태 ? 제목상태.기본세로 : 0.09; };
       제목슬라이더('위·아래', '제목세로', 0.09, function (v) { var g = 기본세로(), r = 세로범위(); return Math.round((v > 0 ? g - (g - r[0]) * (v / 50) : g + (r[1] - g) * (-v / 50)) * 1000) / 1000; }, function (x) { var g = 기본세로(), r = 세로범위(); return -(x - g) / (((x < g ? g - r[0] : r[1] - g) / 50) || 1); }, false, 'cz-fd');   // 위쪽이 + (글자가 위로)
       제목슬라이더('왼쪽·오른쪽', '제목가로', 0.5, function (v) { return Math.round((0.5 + v / 100) * 100) / 100; }, function (x) { return (x - 0.5) * 100; }, false, 'cz-fd-h');
+      제목슬라이더('글자 사이', '제목자간', 0, function (v) { return Math.round(v * 0.003 * 1000) / 1000; }, function (x) { return x / 0.003; });   // [12-06] 가운데(0) = 원래 간격, 왼쪽 − 좁게 · 오른쪽 + 넓게(서버 제목자간 -0.15~0.15)
+      var 밑줄행 = el('div', 'cz-ttl-edit'); 밑줄행.appendChild(el('label', '', '밑줄')); 칩묶음(밑줄행, [['끔', '없음'], ['켬', '밑줄']], function () { return 합치기(선택, 종류).값.제목밑줄 ? '켬' : '끔'; }, function (x) { if (x === '켬') 선택.제목밑줄 = true; else delete 선택.제목밑줄; }, '제목 밑줄'); c1b.appendChild(밑줄행);
       var 띠힌트 = el('p', 'cz-hint', '띠 높이를 바꾸면 글자가 띠에 맞춰져요. 글자는 띠 아래 화면 위로도 옮길 수 있어요'); c1b.appendChild(띠힌트);
       눌림목록.push(function () { var 보임 = !가로, 띠 = 화면 === '제목고정형' || 화면 === '가운데영상형'; c1b.style.display = 보임 ? '' : 'none'; 제목행들.forEach(function (h) { h.r.style.display = ((h.띠만 === '가운데' && 화면 !== '가운데영상형') || (h.띠만 === true && !띠)) ? 'none' : ''; }); 띠힌트.style.display = 띠 ? '' : 'none'; });   // 띠 높이는 띠가 있는 구성에서만, 나머지(글자 크기·위아래·좌우)는 모든 세로 구성에서
       if (문구시간쓰기) {
