@@ -2,7 +2,7 @@
    편집 기능·서버로 보내는 값은 건드리지 않는다: 원래 메뉴 버튼(.tab[data-tab])을 눌러 주는 것뿐이고, 어떤 창이 열려 있는지만 읽는다. */
 (function () {
   var 묶음 = { text: ['text', 'style'], bg: ['bg', 'video', 'photo', 'tpl', 'color'], shape: ['shape'] };
-  var 이름 = { text: '문구', style: '꾸미기', bg: '내 장면', video: '영상 장면', photo: '내 사진', tpl: '템플릿', color: '보정' };
+  var 이름 = { text: '문구', style: '꾸미기', bg: '장면', video: '영상 장면', photo: '내 사진', tpl: '템플릿', color: '보정' };
   var 소속 = { text: 'text', style: 'text', bg: 'bg', video: 'bg', photo: 'bg', tpl: 'bg', color: 'bg', shape: 'shape' };   // 영상·사진 창은 "배경" 안
   var 패널 = document.querySelector('aside.panel'); if (!패널) return;
   var 줄 = document.createElement('div'); 줄.className = 'subtabs'; 줄.id = 'subtabs'; 줄.setAttribute('role', 'tablist'); 줄.hidden = true;
