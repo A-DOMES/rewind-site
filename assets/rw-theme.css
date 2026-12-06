@@ -419,16 +419,16 @@ html:root[data-theme="light"] .mc-img{--mc:#2f6fb3!important}html:root[data-them
 #df-fields.pw-on .df-types label:has(> input[value="상품쇼츠"]){--tc:#ffb020!important}
 #df-fields.pw-on .df-types label:has(> input[value="수면음악"]){--tc:#f472b6!important}
 #df-fields.pw-on .df-types label:has(> input[value="야담"]){--tc:#a78bfa!important}
-/* ③ 영상 꾸미기 창: UI 강조만 코랄(타임라인 줄 색은 구분용이라 유지) */
-.cz-ov{--rz-ac:#ff5a3c!important;--rz-ac-soft:rgba(255,90,60,.14)!important}
-.cz-btn.cz-main{background:#ff5a3c!important;border-color:#ff5a3c!important;color:#fff!important}
-.cz-insp-tab[aria-selected="true"]{color:#f5f5f7!important;box-shadow:inset 0 -2px 0 #ff5a3c!important}
+/* ③ 영상 꾸미기 창: UI 강조는 금색(12-07 민구 님 결정, 11-17 선택=금색과 같음. 타임라인 줄 색은 구분용이라 유지) */
+.cz-ov{--rz-ac:#e2a23c!important;--rz-ac-soft:rgba(226,162,60,.14)!important}
+.cz-btn.cz-main{background:#e2a23c!important;border-color:#e2a23c!important;color:#111!important}
+.cz-insp-tab[aria-selected="true"]{color:#f5f5f7!important;box-shadow:inset 0 -2px 0 #e2a23c!important}
 .cz-t-clip.cz-t-sel,.cz-t-sfx.cz-t-sel{outline-color:var(--pick)!important}
 .cz-insp-tg.on,.cz-insp-play.on,.cz-insp-mbtn[aria-expanded="true"]{border-color:var(--pick)!important;color:#f5f5f7!important}
 .cz-insp-tg:hover,.cz-insp-play:hover:not(:disabled),.cz-insp-btn:hover,.cz-mix .cz-rst:hover:not(:disabled){border-color:#80808a!important}
-.cz-tfk{border-color:#ff5a3c!important}.cz-tfk:hover{background:#ff5a3c!important}
+.cz-tfk{border-color:#e2a23c!important}.cz-tfk:hover{background:#e2a23c!important}
 .cz-insp-txt:focus,.cz-mix .cz-row input[type=range].cz-bi:focus-visible{outline-color:#f5f5f7!important}
-.cz-lay-pic svg .bar,.cz-mini svg .bar{fill:#ff5a3c!important}.cz-lay-pic svg .dk,.cz-mini svg .dk{fill:#1a1a1f!important}
+.cz-lay-pic svg .bar,.cz-mini svg .bar{fill:#e2a23c!important}.cz-lay-pic svg .dk,.cz-mini svg .dk{fill:#1a1a1f!important}
 /* 대본 만들기 화면: 종류 아이콘은 종류 색(야담 보라·분위기 분홍·쇼츠/롱폼 파랑), 구역 제목은 흰 글자 + 회색 아이콘 */
 .kd[data-kd="yadam"]{--kc:#d89a1e}.kd[data-kd="mood"]{--kc:#c455a8}.kd[data-kd="short"]{--kc:#ec6a47}.kd[data-kd="long"]{--kc:#4a9be8}
 html:root[data-theme="light"] .kd[data-kd="yadam"]{--kc:#9a6a08}html:root[data-theme="light"] .kd[data-kd="mood"]{--kc:#be185d}html:root[data-theme="light"] .kd[data-kd="short"]{--kc:#c2410c}html:root[data-theme="light"] .kd[data-kd="long"]{--kc:#2f6fb3}

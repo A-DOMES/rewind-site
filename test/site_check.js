@@ -92,7 +92,7 @@ ok(/mode==='mine'&&window\.__rwOpenStudio\)window\.__rwOpenStudio\('long','mine'
 ok(/const TF_DESC = \{/.test(신청화면) && !/kd\.ex\.forEach/.test(신청화면), '주제 찾기 첫 화면: 주제 예시 대신 짧은 설명(아이콘 그대로)');
 ok(['short','long','yadam','mood'].every(k => new RegExp('#topic-hub \\.tf-card\\[data-k="'+k+'"\\][^}]*kind-'+k+'\\.webp').test(신청화면) && fs.existsSync(path.join(R,'assets','kind-'+k+'.webp'))), '주제 찾기 영상 종류 카드: 대본 만들기와 같은 종류 그림·색');
 const 테마2 = fs.readFileSync(path.join(R, 'assets', 'rw-theme.css'), 'utf8');
-ok(!/\.kd::after\{display:none!important\}/.test(테마2) && /rw-theme\.css\?v=20261130d/.test(신청화면), '대본 만들기 종류 카드: 오른쪽 그림을 숨기지 않는다(주제 찾기와 같은 디자인)');
+ok(!/\.kd::after\{display:none!important\}/.test(테마2) && /rw-theme\.css\?v=20261207e/.test(신청화면), '대본 만들기 종류 카드: 오른쪽 그림을 숨기지 않는다(주제 찾기와 같은 디자인)');
 ok(!/sh-priv[^}]*max-height/.test(fs.readFileSync(path.join(R, 'assets', 'screens.css'), 'utf8')) && /대본은 <b>이 브라우저의 보관함<\/b>에만 저장되고, 영상 제작을 시작할 때만/.test(신청화면), '대본 보관함 안내: 마우스로 접고 펴는 동작 없이 전부 보이고 문구는 짧게');
 ok(/localeCompare\(b\[0\], 'ko'\)/.test(신청화면) && /localeCompare\(b\.p, 'ko'\)/.test(신청화면) && /cal-layout/.test(신청화면) && /cal-card/.test(신청화면) && /calCnt\(/.test(신청화면) && /\.cal-list \{ overflow-y: auto/.test(신청화면) && /is-drag/.test(신청화면) && /\.cal-chips \{ display: grid;/.test(신청화면) && !/cal-bar/.test(신청화면), '상품 캘린더: 왼쪽 보는 방법 버튼 · 오른쪽 세부 항목(가나다 순) · 상품은 줄 목록');
 ok(['dashboard.html', 'project.html', 'editor.html'].every(f => /rw-theme\.css\?v=20261130c/.test(fs.readFileSync(path.join(R, f), 'utf8'))), '공통 스타일 새 버전 주소(캐시 갱신)');
