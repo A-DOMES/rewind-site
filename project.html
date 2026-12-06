@@ -127,7 +127,13 @@
   /* [2026-12-06] 넓은 화면: 원 1.5배 · 라벨 16~18px 굵게 · 설명 13px. 진행 카드·장면 그림 카드·아래 상담 카드는 같은 폭(약 1.4배) */
   @media (max-width: 374px) { .sb-st + .sb-st::before { display: none; } }   /* 아주 좁은 폭: 선이 점처럼 보여 숨김 */
   @media (min-width: 640px) { .sb-row { --sb-dot: 45px; --sb-gap: 10px; } .sb-dot { font-size: 1.15rem; } .sb-name { font-size: 1.05rem; font-weight: 600; } .sb-st.current .sb-name, .sb-st.done .sb-name { font-weight: 700; } .status-step-hint { font-size: 0.82rem; } .sb-head strong { font-size: 1.2rem; } .sb-eta { font-size: 0.95rem; } }
-  @media (min-width: 1180px) { .stepper, .lv-card, .agent-card { margin-left: -160px; margin-right: -160px; } }
+  @media (min-width: 1180px) {
+    .stepper, .lv-card, .agent-card, .review-card, .video-card, .upgrade-card { margin-left: -160px; margin-right: -160px; }   /* [2026-12-06] 아래 카드도 단계 줄과 같은 폭 */
+    .video-card:has(.video-frame.is-vertical) { display: flow-root; }   /* 세로 영상은 왼쪽, 다운로드·썸네일·안내는 오른쪽 2단 */
+    .video-card:has(.video-frame.is-vertical) [data-slot="player"] { float: left; width: 360px; margin: 0 36px 0 0; }
+    .video-card:has(.video-frame.is-vertical) [data-slot="rest"] { overflow: hidden; }
+    .video-card:has(.video-frame.is-vertical)::after { content: ""; display: block; clear: both; }
+  }
   @media (prefers-reduced-motion: reduce) { .sb-bar.run i { animation: none; width: 100% !important; } .sb-bar i { transition: none; } }
 
   .status-step-row.done .status-dot { border-color: var(--olive); background: var(--olive); }
@@ -224,7 +230,7 @@
   .lv-grid.wide .lv-cell { flex-basis: 180px; }
   .lv-slot { position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--bg-input); border: 1px solid var(--line); font: inherit; color: inherit; }
   .lv-grid.wide .lv-slot { aspect-ratio: 16 / 9; }
-  .lv-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lv-slot img, .lv-slot video { width: 100%; height: 100%; object-fit: cover; display: block; }
   button.lv-slot { cursor: zoom-in; transition: border-color .15s, transform .15s; }
   button.lv-slot:hover, button.lv-slot:focus-visible { border-color: var(--gold); transform: translateY(-2px); outline: none; }
   .lv-no { position: absolute; left: 6px; top: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 2; }
@@ -1034,7 +1040,10 @@
     if (서명 === 진행본서명) return;
     const 이전 = 진행본번호; 진행본서명 = 서명; 진행본번호 = new Set(sp.done.map(x => x.n));
     const 완성 = new Map(sp.done.map(x => [Number(x.n), x]));
-    const 총 = Math.max(Number(sp.total) || 0, Math.max(0, ...sp.done.map(x => Number(x.n) || 0)));
+    // [2026-12-06] 합성 중 서버의 '전체'는 쪼갠 조각 수라 계획 장면 수(8)보다 클 수 있다(16칸으로 보임) → 계획 장면 수를 넘는 번호가 없으면 계획 장면 수를 쓴다
+    const 계획수 = (String(p.scenesPreview || '').match(/(?:^|\s)\d+\.\s*\[/g) || []).length;
+    const 가장큰번호 = Math.max(0, ...sp.done.map(x => Number(x.n) || 0), ...(합 ? 합.clips.concat(합.voices).map(x => Number(x.n) || 0) : []));
+    const 총 = (합 && 계획수 && 계획수 < Number(sp.total) && 가장큰번호 <= 계획수) ? 계획수 : Math.max(Number(sp.total) || 0, Math.max(0, ...sp.done.map(x => Number(x.n) || 0)));
     const 음성맵 = new Map(합 ? 합.voices.map(x => [Number(x.n), x.url]) : []), 클립맵 = new Map(합 ? 합.clips.map(x => [Number(x.n), x.url]) : []);
     const 단계말 = { '소재': '그림·음성 준비 중', '장면': '장면 합성 중', '장': '장면 이어 붙이는 중', '소리': '소리 입히는 중', 'BGM': '소리 입히는 중', '목소리 섞기': '소리 입히는 중', '올리는 중': '영상 올리는 중' };
     const 가로 = (p.form || '쇼츠') === '롱폼';
@@ -1044,6 +1053,7 @@
     for (let n = 1; n <= 총; n++) {
       const s = 완성.get(n);
       const 칩 = 합 ? `<div class="lv-chips"><span class="lv-chip on">그림</span><span class="lv-chip${음성맵.has(n) ? ' on' : ''}">음성</span><span class="lv-chip${클립맵.has(n) ? ' on' : ''}">장면</span></div>` : '';
+      if (!s && 클립맵.has(n)) { 칸.push(`<div class="lv-cell"><button type="button" class="lv-slot" data-n="${n}" aria-label="${reviewEscapeHtml(`장면 ${n} 미리 보기`)}"><video src="${reviewEscapeHtml(클립맵.get(n))}#t=0.1" muted playsinline preload="metadata" onerror="this.remove()"></video><span class="lv-no">${n}</span><span class="lv-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>${칩}<div class="lv-sc"></div></div>`); continue; }
       if (s) 칸.push(`<div class="lv-cell"><button type="button" class="lv-slot${이전 && !이전.has(n) ? ' lv-new' : ''}" data-n="${n}" aria-label="${reviewEscapeHtml(`장면 ${n} 크게 보기`)}"><img src="${reviewEscapeHtml(s.url)}" alt="" loading="lazy" onerror="this.remove()"><span class="lv-no">${n}</span><span class="lv-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>${칩}<div class="lv-sc">${reviewEscapeHtml(짧게(s.text))}</div></div>`);
       else 칸.push(`<div class="lv-cell"><div class="lv-slot lv-wait${n === 다음 ? ' now' : ' idle'}" aria-label="${reviewEscapeHtml(`장면 ${n} ${n === 다음 ? '그리는 중' : '대기 중'}`)}"><span class="lv-no">${n}</span><span class="lv-st">${n === 다음 ? '그리는 중' : '대기'}</span></div>${칩}<div class="lv-sc"></div></div>`);
     }

@@ -136,6 +136,28 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await c.close();
       }
     }
+    // [2026-12-06] 제작 타임라인: 서버 '전체'가 조각 수(6)여도 계획 장면 수(3)로 칸을 만들고, 그림이 없어도 클립 첫 화면을 칸에 보여 준다 / 완성 화면(컴퓨터 폭): 영상 카드가 단계 줄과 같은 폭 · 세로 영상은 왼쪽
+    {
+      const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+      const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
+      const 열기2 = async (프로젝트, w, h) => {
+        const c = await b.newContext({ viewport: { width: w, height: h } }); await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
+        const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
+        await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [프로젝트] }) }); if (/b2\.example/.test(u)) return r.fulfill({ status: 200, contentType: 'application/octet-stream', body: '' }); return r.abort(); });
+        await p.goto(base + 'project.html?id=' + 프로젝트.id, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
+        await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
+        return { c, p, 오류 };
+      };
+      {
+        const 미리 = '1. [정지] 가 / 2. [정지] 나 / 3. [정지] 다';
+        ({ c, p, 오류 } = await 열기2({ id: '261201000004', title: '시험', status: '제작 중', form: '쇼츠', paid: true, planPaid: true, scenesPreview: 미리, sceneImages: [], compose: { stage: '장면', done: 2, total: 6, voices: [1, 2, 3].map(n => ({ n, url: 'https://b2.example/v' + n + '.mp3' })), clips: [1, 2].map(n => ({ n, url: 'https://b2.example/c' + n + '.mp4' })) } }, 390, 844));
+        ok(await p.locator('.lv-cell').count() === 3 && /2 \/ 3 장면 합성/.test(await p.locator('.lv-count').innerText()) && await p.locator('button.lv-slot').count() === 2 && 오류.length === 0, '제작 타임라인: 서버 전체 6(조각)이어도 칸은 계획 장면 3개 · 그림이 없어도 클립이 있는 2칸은 눌러 볼 수 있음 ' + 오류.join(' | ')); await c.close();
+      }
+      {
+        ({ c, p, 오류 } = await 열기2({ id: '261201000005', title: '시험', status: '배포', form: '쇼츠', paid: true, videoUrl: 'https://b2.example/final.mp4' }, 1280, 900));
+        ok(await p.evaluate(() => { const w = e => Math.round(e.getBoundingClientRect().width), s = document.getElementById('stepper'), v = document.getElementById('video-card'), f = v.querySelector('.video-frame'), r = v.querySelector('[data-slot="rest"]'); return w(v) >= w(s) - 2 && !!f && !!r && f.getBoundingClientRect().right <= r.getBoundingClientRect().left + 1; }) && await 넘침(p) && 오류.length === 0, '완성 화면(컴퓨터 폭): 영상 카드가 단계 줄과 같은 폭 · 세로 영상은 왼쪽, 안내는 오른쪽 ' + 오류.join(' | ')); await c.close();
+      }
+    }
     // [2026-12-06] 홈 첫 화면: 전체 화면 영상 + 큰 문구 + 주제 입력줄 / "이렇게 완성돼요"(폰 + 네 단계 + 타임라인 눈금). 휴대폰 폭 가로 넘침 없음
     for (const [w, h] of [[1440, 900], [390, 844]]) {
       ({ c, p, 오류 } = await 열기('index.html', w, h)); await p.waitForTimeout(1200);
