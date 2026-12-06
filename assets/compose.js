@@ -284,7 +284,7 @@
     var 위치옮김 = function () {}, 재생중 = false, 재생틀 = 0, 재생전 = 0;
     var warn = el('ul', 'cz-warn'); warn.setAttribute('aria-live', 'polite');
     var 머리비 = 0, 뷰시각 = el('small', 'cz-vt', ''), 클립목록 = [], 효과조각 = [];   // 재생 위치(0~1)와 미리보기 위쪽 줄의 시각 글자
-    var 뷰머리 = el('div', 'cz-vhead'); 뷰머리.appendChild(el('b', '', '미리보기')); var 뷰비 = el('span', '', 가로 ? '16:9 가로' : '9:16 세로'); 뷰비.appendChild(뷰시각); 뷰머리.appendChild(el('span', 'cz-vnote', '제목·자막·문구는 끌어서 옮길 수 있어요 · 실제 영상은 조금 다를 수 있어요')); 뷰머리.appendChild(뷰비); pv.appendChild(뷰머리);   // 리졸브의 뷰어 머리줄
+    var 뷰머리 = el('div', 'cz-vhead'); 뷰머리.appendChild(el('b', '', '미리보기')); var 뷰비 = el('span', '', 가로 ? '16:9 가로' : '9:16 세로'); 뷰비.appendChild(뷰시각); 뷰머리.appendChild(el('span', 'cz-vnote', '제목·자막·문구는 끌어서 옮길 수 있어요 · 제목은 두 번 누르면 글을 고쳐요 · 실제 영상은 조금 다를 수 있어요')); 뷰머리.appendChild(뷰비); pv.appendChild(뷰머리);   // 리졸브의 뷰어 머리줄
     // 미리보기 둘: 왼쪽 「편집」(점선·끌기·선택 테두리) · 오른쪽 「결과」(같은 화면을 복제해 깨끗하게 보여 줌). 그리는 코드는 하나뿐이고, 편집 쪽이 바뀌면 결과가 따라 바뀐다(읽는 효과 움직임도 같이)
     var 넓은화면 = window.matchMedia ? window.matchMedia('(min-width: 901px)') : { matches: true };
     var stage = el('div', 'cz-stage'), 편집칸 = el('div', 'cz-pane cz-pane-e'), 결과칸 = el('div', 'cz-pane cz-pane-r'), 보기 = (가로 && 넓은화면.matches) ? '나란히' : '편집';
@@ -1305,6 +1305,20 @@
         if (typeof opt.문구바꿈 === 'function') { try { opt.문구바꿈(v); } catch (x) {} } 적용상태(); 갱신(); 타임라인그리기();
       }
       문구칸.addEventListener('input', function () { 문구바꾸기(문구칸.value, false); });
+      // 미리보기 제목을 두 번 눌러(또는 F2) 그 자리에서 고치기(2026-12-06): Enter = 줄바꿈('|', 최대 2줄), 18자 안. 값은 위 '제목 문구' 칸과 같아 어느 쪽에서 고쳐도 서로 맞는다
+      var 인라인 = null; ttx.classList.add('cz-ttx'); ttx.title = '두 번 누르면 제목 글을 고칠 수 있어요';
+      function 제목인라인끝() { if (!인라인) return; var t = 인라인; 인라인 = null; if (t.parentNode) t.parentNode.removeChild(t); ttx.style.visibility = ''; }
+      function 제목인라인시작() {
+        if (인라인 || 가로 || 잠김('제목') || ttx.style.display === 'none') return;
+        var ta = el('textarea', 'cz-ttl-inl'); ta.rows = 2; ta.maxLength = 18; ta.spellcheck = false; ta.value = String(opt.문구 || '').replace(/\|/g, '\n'); ta.setAttribute('aria-label', '제목 글 고치기 (Enter = 줄바꿈, 바깥을 누르면 끝)');
+        function 맞추기() { var cs = getComputedStyle(ttx); ta.style.left = ttx.style.left; ta.style.top = ttx.style.top; ta.style.fontSize = cs.fontSize; ta.style.lineHeight = cs.lineHeight; ta.style.letterSpacing = cs.letterSpacing; ta.style.color = cs.color; ta.style.fontFamily = cs.fontFamily; ta.style.width = (Math.max(ttx.offsetWidth, phone.clientWidth * 0.5) + 24) + 'px'; ta.style.height = (parseFloat(cs.lineHeight) * 2 || 40) + 'px'; }
+        ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && ta.value.indexOf('\n') >= 0) e.preventDefault(); if (e.key === 'Escape' || (e.key === 'Enter' && e.ctrlKey)) { e.preventDefault(); ta.blur(); } e.stopPropagation(); });
+        ta.addEventListener('input', function () { var 줄 = ta.value.replace(/\r/g, '').split('\n'); if (줄.length > 2) 줄 = [줄[0], 줄.slice(1).join('')]; ta.value = 줄.join('\n'); 문구바꾸기(줄.join('|'), true); 맞추기(); });
+        ta.addEventListener('blur', 제목인라인끝); ['pointerdown', 'mousedown', 'click', 'dblclick'].forEach(function (ev) { ta.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+        phone.appendChild(ta); ttx.style.visibility = 'hidden'; 인라인 = ta; 맞추기(); ta.focus(); ta.select();
+      }
+      ttx.addEventListener('dblclick', function (e) { e.preventDefault(); 제목인라인시작(); });
+      ttx.addEventListener('keydown', function (e) { if (e.key === 'F2') { e.preventDefault(); 제목인라인시작(); } });
       줄바꿈단추.addEventListener('click', function () { var v = 문구칸.value; if (v.indexOf('|') >= 0 || v.length >= 18) { 문구칸.focus(); return; } var a = 문구칸.selectionStart == null ? v.length : 문구칸.selectionStart; 문구칸.value = v.slice(0, a) + '|' + v.slice(a); 문구바꾸기(문구칸.value, false); 문구칸.focus(); try { 문구칸.setSelectionRange(a + 1, a + 1); } catch (x) {} });
       눌림목록.push(function () { 문구행.querySelectorAll('input,button').forEach(function (b) { b.disabled = 잠김('제목'); }); });
       문구원래로 = function () { if (String(opt.문구 || '') !== 원래문구 || 문구칸.value !== 원래문구) 문구바꾸기(원래문구, true); };   // 믹서처럼 세로 페이더를 나란히(스크롤 없이 한눈에)

@@ -114,6 +114,16 @@ const srv = http.createServer((q, r) => {
         ok(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].filter(d => /underline/.test(d.style.textDecoration)).length === 0), '글을 고쳐 없어진 글자의 꾸밈은 함께 지워짐');
         await 칸.fill('제목'); await p.waitForTimeout(100);
       }
+      {   // [12-06] 미리보기 제목을 두 번 눌러 그 자리에서 고치기 + Enter 줄바꿈
+        const 제 = p.locator('.cz-phone').first().locator('.cz-ttx'); await 제.dblclick(); await p.waitForTimeout(150);
+        const 입 = p.locator('.cz-phone').first().locator('.cz-ttl-inl'); ok(await 입.count() === 1, '미리보기 제목 두 번 누름: 그 자리에서 고치는 칸이 열림');
+        await 입.fill('가나다'); await 입.press('Enter'); await 입.pressSequentially('라마'); await p.waitForTimeout(150);
+        ok(await p.locator('.cz-ttl-in').inputValue() === '가나다|라마', '미리보기에서 Enter 로 줄바꿈 → 위 제목 문구 칸에 가나다|라마');
+        await 입.press('Enter'); ok((await 입.inputValue()).split('\n').length === 2, '줄바꿈은 한 번만(최대 2줄)');
+        await 입.press('Escape'); await p.waitForTimeout(120);
+        ok(await p.locator('.cz-ttl-inl').count() === 0 && await 제.evaluate(e => e.style.visibility !== 'hidden'), 'Esc: 고치기가 끝나고 제목이 다시 보임');
+        await p.locator('.cz-ttl-in').fill('제목'); await p.waitForTimeout(100);
+      }
       await 끔('자막').click(); await p.waitForTimeout(150); ok(await 눌림('자막') === 'true' && /자막 끔/.test(await p.locator('.cz-trk', { hasText: '자막' }).first().innerText()), '끔: 자막 끔 = 자막 끄기');
       await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200); ok(await 눌림('자막') === 'false', '끔: 되돌리기로 자막이 켜짐');
       await 끔('효과음').click(); await p.waitForTimeout(150); ok(await 눌림('효과음') === 'true' && await p.locator('.cz-sfx-off').count() >= 1, '끔: 효과음 끔 = 자동 전환음 전부 끔');
