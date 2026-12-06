@@ -925,3 +925,14 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-colpg-c h4 { align-self: stretch; margin: 0 -12px 4px; padding: 7px 12px; background: #121215; border-bottom: 1px solid #26262b; font-size: .82rem; }
 /* [12-07] 색 페이지: 되돌리기(↺)를 머리띠 안 오른쪽으로 */
 .cz-colpg-c .cz-cw-pg > .cz-cw-undo { top: -33px; right: 0; }
+
+/* [12-07] 모양 페이지: 직접 꾸미기 · 1줄 자막 · 2줄 자막 구분, 설명 글이 없으니 카드를 작게(세로 카드 3개씩) */
+.cz-shapepg .cz-grid-shp, .cz-insp-page .cz-shapepg .cz-grid-shp { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.cz-shapepg .cz-grid:not(.cz-grid-shp) { grid-template-columns: 1fr; }
+.cz-opt.cz-opt-self { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 0; padding: 8px 12px; }
+.cz-shp-h { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: .8rem; font-weight: 700; color: var(--ink, #eee); }
+.cz-shp-h svg { color: #a98bff; }
+.cz-grid-shp .cz-opt { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 0; padding: 6px 4px 7px; gap: 4px; }
+.cz-grid-shp .cz-opt .cz-mini { justify-self: center; width: 40px; }
+.cz-grid-shp .cz-opt b { font-size: .72rem; line-height: 1.2; word-break: keep-all; }
+.cz-grid-shp .cz-opt[aria-pressed="true"]::after { right: 4px; top: 2px; font-size: .7rem; }
