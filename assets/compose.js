@@ -284,7 +284,7 @@
     var 위치옮김 = function () {}, 재생중 = false, 재생틀 = 0, 재생전 = 0;
     var warn = el('ul', 'cz-warn'); warn.setAttribute('aria-live', 'polite');
     var 머리비 = 0, 뷰시각 = el('small', 'cz-vt', ''), 클립목록 = [], 효과조각 = [];   // 재생 위치(0~1)와 미리보기 위쪽 줄의 시각 글자
-    var 뷰머리 = el('div', 'cz-vhead'); 뷰머리.appendChild(el('b', '', '미리보기')); var 뷰비 = el('span', '', 가로 ? '16:9 가로' : '9:16 세로'); 뷰비.appendChild(뷰시각); 뷰머리.appendChild(el('span', 'cz-vnote', '제목·자막·문구는 끌어서 옮길 수 있어요 · 제목은 두 번 누르면 글을 고쳐요 · 실제 영상은 조금 다를 수 있어요')); 뷰머리.appendChild(뷰비); pv.appendChild(뷰머리);   // 리졸브의 뷰어 머리줄
+    var 뷰머리 = el('div', 'cz-vhead'); 뷰머리.appendChild(el('b', '', '미리보기')); var 뷰비 = el('span', '', 가로 ? '16:9 가로' : '9:16 세로'); 뷰비.appendChild(뷰시각); 뷰머리.appendChild(el('span', 'cz-vnote', '제목·자막·문구는 끌어서 옮겨요 · 제목은 두 번 눌러 고쳐요')); 뷰머리.appendChild(뷰비); pv.appendChild(뷰머리);   // 리졸브의 뷰어 머리줄
     // 미리보기 둘: 왼쪽 「편집」(점선·끌기·선택 테두리) · 오른쪽 「결과」(같은 화면을 복제해 깨끗하게 보여 줌). 그리는 코드는 하나뿐이고, 편집 쪽이 바뀌면 결과가 따라 바뀐다(읽는 효과 움직임도 같이)
     var 넓은화면 = window.matchMedia ? window.matchMedia('(min-width: 901px)') : { matches: true };
     var stage = el('div', 'cz-stage'), 편집칸 = el('div', 'cz-pane cz-pane-e'), 결과칸 = el('div', 'cz-pane cz-pane-r'), 보기 = (가로 && 넓은화면.matches) ? '나란히' : '편집';
@@ -1296,12 +1296,12 @@
       // 제목 문구 직접 고치기(2026-12-01): 글자 바꾸기 · 띄어쓰기 · 줄바꿈('|', 최대 2줄, 18자 안). 값은 신청 화면의 위쪽 문구와 같은 것이라 opt.문구바꿈 으로 거기에도 바로 쓴다. 취소하거나 처음 모양으로 하면 열 때의 문구로 돌아간다
       var 원래문구 = String(opt.문구 || '');   // 제목문제 는 바깥(닫기 앞)에 둔다 — 적용상태가 읽는다
       var 문구행 = el('div', 'cz-ttl-edit'); 문구행.appendChild(el('label', '', '제목 문구')); var 문구칸 = el('input', 'cz-ttl-in'); 문구칸.type = 'text'; 문구칸.maxLength = 18; 문구칸.value = 원래문구; 문구칸.placeholder = '화면 위쪽에 보일 제목'; 문구칸.setAttribute('aria-label', '제목 문구 (18자까지, | 로 줄바꿈)');
-      var 줄바꿈단추 = el('button', 'cz-btn', '줄바꿈 넣기'); 줄바꿈단추.type = 'button'; var 문구알림 = el('p', 'cz-hint cz-ttl-msg', '| 가 줄바꿈이에요 (한 번만, 최대 2줄) · 비우면 제목이 없어요'); 문구알림.setAttribute('role', 'status');
+      var 줄바꿈단추 = el('button', 'cz-btn', '줄바꿈 넣기'); 줄바꿈단추.type = 'button'; var 문구알림 = el('p', 'cz-hint cz-ttl-msg', '미리보기 제목을 두 번 눌러도 고칠 수 있어요 · Enter 는 줄바꿈(최대 2줄) · 비우면 제목이 없어요'); 문구알림.setAttribute('role', 'status');
       문구행.appendChild(문구칸); 문구행.appendChild(줄바꿈단추); c1b.appendChild(문구행); c1b.appendChild(문구알림); c1b.appendChild(제목믹서);
       function 문구바꾸기(v, 칸도) {
         opt.문구 = v; 문구샘플 = String(v).trim() || '화면 위 제목 문구'; if (칸도) 문구칸.value = v;
         if (선택.제목구간) { var 글들 = Array.from(제목정리문(v)), 남음 = 선택.제목구간.filter(function (g) { return 구간찾기(글들, g.글, g.번 || 0) >= 0; }); if (남음.length !== 선택.제목구간.length) { if (남음.length) 선택.제목구간 = 남음; else delete 선택.제목구간; } }   // 글을 고쳐서 없어진 글자의 꾸밈은 함께 지운다(서버도 못 찾으면 건너뜀)
-        제목문제 = typeof opt.문구검사 === 'function' ? (opt.문구검사(v) || '') : ''; 문구알림.textContent = 제목문제 || '| 가 줄바꿈이에요 (한 번만, 최대 2줄) · 비우면 제목이 없어요'; 문구알림.classList.toggle('cz-bad', !!제목문제);
+        제목문제 = typeof opt.문구검사 === 'function' ? (opt.문구검사(v) || '') : ''; 문구알림.textContent = 제목문제 || '미리보기 제목을 두 번 눌러도 고칠 수 있어요 · Enter 는 줄바꿈(최대 2줄) · 비우면 제목이 없어요'; 문구알림.classList.toggle('cz-bad', !!제목문제);
         if (typeof opt.문구바꿈 === 'function') { try { opt.문구바꿈(v); } catch (x) {} } 적용상태(); 갱신(); 타임라인그리기();
       }
       문구칸.addEventListener('input', function () { 문구바꾸기(문구칸.value, false); });

@@ -838,3 +838,11 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-chip.cz-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--gold, #e2a23c); background: var(--sw, rgba(255,255,255,.12)); }
 .cz-sw-in { width: 30px; height: 28px; padding: 0; border: 1px solid #2a2a30; border-radius: 6px; background: transparent; cursor: pointer; }
 .cz-sw-in:hover { border-color: #7d9dff; }
+
+/* [12-06 밤] 꾸미기 화면 점검 수정: 결과 접기 간격 · 모바일 탭 한 줄 + 가로 밀기 · 모바일 미리보기 줄여 타임라인 보이기 */
+.cz-fold { margin-left: 12px; }
+@media (max-width: 900px) {
+  .cz-pages { flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cz-page { flex: none; white-space: nowrap; padding: 0 12px; }
+  .cz-phone { width: clamp(120px, calc((100dvh - 560px) * 0.5625), 400px); }
+}
