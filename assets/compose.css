@@ -190,10 +190,10 @@ label.cz-chip { display: inline-flex; align-items: center; }
 .cz-lane { position: relative; margin: 0 12px 0 0; }
 .cz-ruler { min-height: 22px; }
 .cz-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #3a3a40; }
-.cz-tick span { position: absolute; left: 4px; top: 2px; font-size: 10px; color: var(--ink-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cz-tick span { position: absolute; left: 4px; top: 2px; font-size: 11px; color: var(--ink-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cz-play { position: absolute; left: 0; top: 0; bottom: -400px; width: 0; border-left: 1px solid #e5483d; z-index: 2; pointer-events: none; }
 .cz-seg { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; overflow: hidden; background-size: cover; background-position: center; display: flex; align-items: center; box-sizing: border-box; }
-.cz-seg span { padding: 0 6px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.cz-seg span { padding: 0 6px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 .cz-t-title { background: #5a4a1a; border: 1px solid #c9a23c; }
 .cz-t-clip { background-color: #2b3a52; border: 1px solid #44587a; }
 .cz-t-sub { background: #1f4a3a; border: 1px solid #2f7a5e; }
@@ -211,7 +211,7 @@ label.cz-chip { display: inline-flex; align-items: center; }
 .cz-insp-play:hover:not(:disabled) { border-color: #f0c850; color: #fff; }
 .cz-insp-play.on { border-color: #f0c850; color: #f0c850; }
 .cz-insp-play:disabled { opacity: .4; cursor: default; }
-.cz-empty { align-self: center; padding-left: 8px; font-size: 10px; color: var(--ink-faint); font-style: normal; }
+.cz-empty { align-self: center; padding-left: 8px; font-size: 12px; color: var(--ink-faint); font-style: normal; }
 /* 배치 */
 @media (min-width: 901px) {
   .cz-dlg { width: min(1760px, 100%); height: min(100%, 940px); grid-template-columns: minmax(250px, 22%) minmax(380px, 1fr) minmax(320px, 30%); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "head head head" "lib pv body" "tl tl tl" "foot foot foot"; }
@@ -442,7 +442,7 @@ label.cz-chip { display: inline-flex; align-items: center; }
 .cz-tl .cz-trk { width: calc(100% * var(--tz, 1)); }
 .cz-tl .cz-trk-n { position: sticky; left: 0; z-index: 2; }
 .cz-tl-tools { display: flex; gap: 4px; order: 2; margin: 0 auto 0 14px; } .cz-tl-h > b { order: 1; } .cz-tl-h > span { order: 3; }
-.cz-tbtn { min-width: 28px; height: 22px; padding: 0 6px; border: 1px solid var(--rz-ln); border-radius: 4px; background: var(--rz-p1); color: var(--ink); font: inherit; font-size: var(--fs-sm); line-height: 1; cursor: pointer; }
+.cz-tbtn { min-width: 28px; height: 28px; padding: 0 6px; border: 1px solid var(--rz-ln); border-radius: 4px; background: var(--rz-p1); color: var(--ink); font: inherit; font-size: var(--fs-sm); line-height: 1; cursor: pointer; }
 .cz-tbtn:hover:not(:disabled) { border-color: var(--rz-ac); color: #fff; }
 .cz-tbtn:disabled { opacity: .35; cursor: default; }
 .cz-tbtn:focus-visible { outline: 2px solid var(--rz-ac); outline-offset: 1px; }
@@ -788,7 +788,7 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 
 /* 트랙 머리: 잠금 */
 .cz-trk-n.cz-trk-n-l { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 3px 0 6px; }
-.cz-trk-lock { flex: 0 0 auto; display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--ink-dim); cursor: pointer; opacity: .55; }
+.cz-trk-lock { flex: 0 0 auto; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--ink-dim); cursor: pointer; opacity: .55; }
 .cz-trk-lock:hover, .cz-trk-lock:focus-visible { opacity: 1; border-color: var(--rz-ac); color: #fff; outline: none; }
 .cz-trk-lock[aria-pressed="true"] { opacity: 1; color: var(--gold); border-color: var(--gold); }
 .cz-trk.cz-locked .cz-lane { opacity: .55; }
