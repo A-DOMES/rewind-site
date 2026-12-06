@@ -1304,7 +1304,7 @@
       var 부카드 = function (이름, 그림, 색) { var b = el('div', 'cz-nc'); b.appendChild(부머리(이름, 그림, 색)); return b; };   // 설정 묶음 = 작은 명함 카드(색 아이콘 + 이름)
       // 제목 문구 직접 고치기(2026-12-01): 글자 바꾸기 · 띄어쓰기 · 줄바꿈('|', 최대 2줄, 18자 안). 값은 신청 화면의 위쪽 문구와 같은 것이라 opt.문구바꿈 으로 거기에도 바로 쓴다. 취소하거나 처음 모양으로 하면 열 때의 문구로 돌아간다
       var 원래문구 = String(opt.문구 || '');   // 제목문제 는 바깥(닫기 앞)에 둔다 — 적용상태가 읽는다
-      var 문구행 = el('div', 'cz-ttl-edit'); 문구행.appendChild(el('label', '', '제목 문구')); var 문구칸 = el('input', 'cz-ttl-in'); 문구칸.type = 'text'; 문구칸.maxLength = 18; 문구칸.value = 원래문구; 문구칸.placeholder = '화면 위쪽에 보일 제목'; 문구칸.setAttribute('aria-label', '제목 문구 (18자까지, | 로 줄바꿈)');
+      var 문구행 = el('div', 'cz-ttl-edit cz-ttl-main'); 문구행.appendChild(el('label', '', '제목 문구')); var 문구칸 = el('input', 'cz-ttl-in'); 문구칸.type = 'text'; 문구칸.maxLength = 18; 문구칸.value = 원래문구; 문구칸.placeholder = '화면 위쪽에 보일 제목'; 문구칸.setAttribute('aria-label', '제목 문구 (18자까지, | 로 줄바꿈)');
       var 줄바꿈단추 = el('button', 'cz-btn', '줄바꿈 넣기'); 줄바꿈단추.type = 'button'; var 문구알림 = el('p', 'cz-hint cz-ttl-msg', '미리보기 제목을 두 번 눌러도 고칠 수 있어요 · Enter 는 줄바꿈(최대 2줄) · 비우면 제목이 없어요'); 문구알림.setAttribute('role', 'status');
       문구행.appendChild(문구칸); 문구행.appendChild(줄바꿈단추);
       var 문구부 = 부카드('문구', 'M5 6V4h14v2M12 4v16M9 20h6', '#ff9f5a'); 문구부.appendChild(문구행); 문구부.appendChild(문구알림); c1b.appendChild(문구부);

@@ -936,3 +936,10 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-grid-shp .cz-opt .cz-mini { justify-self: center; width: 40px; }
 .cz-grid-shp .cz-opt b { font-size: .72rem; line-height: 1.2; word-break: keep-all; }
 .cz-grid-shp .cz-opt[aria-pressed="true"]::after { right: 4px; top: 2px; font-size: .7rem; }
+
+/* [12-07] 제목 문구 칸: 위 줄 = 이름(왼쪽)+줄바꿈 넣기(오른쪽), 아래 줄 = 입력칸 전체 폭(제목이 한 줄로 다 보이게). 이 칸(.cz-ttl-main)에만 적용 */
+.cz-ttl-edit.cz-ttl-main { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; }
+.cz-ttl-edit.cz-ttl-main > label { grid-column: 1; grid-row: 1; }
+.cz-ttl-edit.cz-ttl-main > .cz-btn { grid-column: 2; grid-row: 1; min-height: 32px; padding: 0 12px; font-size: .8rem; font-weight: 400; color: var(--ink, #eee); background: transparent; border: 1px solid #c9922f; border-radius: 6px; }
+.cz-ttl-edit.cz-ttl-main > .cz-btn:hover { background: rgba(201,146,47,.14); border-color: #f0c060; }
+.cz-ttl-edit.cz-ttl-main > .cz-ttl-in { grid-column: 1 / -1; grid-row: 2; min-height: 40px; font-size: 1rem; font-weight: 700; color: #fff; }
