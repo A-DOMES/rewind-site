@@ -1296,8 +1296,8 @@
       }
       // 제목 설정: 위쪽 제목 띠(제목고정형)·제목 글자(제목고정형·가운데영상형). 슬라이더는 모두 가운데가 기본이다
       var c1b = 카드('제목 설정', '위쪽 문구의 띠와 글자', '제목'); c1b.classList.add('cz-nested'); var 제목행들 = []; var 제목믹서 = el('div', 'cz-mix');
-      var 형태군 = el('div', 'cz-mixg'), 위치군 = el('div', 'cz-mixg'), 형태행 = el('div', 'cz-mixr'), 위치행 = el('div', 'cz-mixr'), 믹서행 = 형태행;   // 페이더 4개를 두 묶음(글자 형태 · 화면 위치)으로, 모두 세로로 한 줄
-      형태군.appendChild(el('div', 'cz-mixc', '글자 형태 (크기·간격)')); 형태군.appendChild(형태행); 위치군.appendChild(el('div', 'cz-mixc', '화면 위치 (상하·좌우)')); 위치군.appendChild(위치행); 제목믹서.appendChild(형태군); 제목믹서.appendChild(위치군);
+      var 형태행 = el('div', 'cz-mixr'), 위치행 = 형태행, 믹서행 = 형태행;   // 페이더 4개를 두 묶음(글자 형태 · 화면 위치)으로, 모두 세로로 한 줄
+      제목믹서.appendChild(형태행);   // [12-07] 페이더 4개를 두 묶음이 아니라 한 줄 4열로
       var 부머리 = function (이름, 그림, 색) { var h = el('div', 'cz-nch'), i = el('i', 'cz-nci'); i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--sc', 색); i.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 그림 + '"/></svg>'; h.appendChild(i); h.appendChild(el('span', '', 이름)); return h; };
       var 칩그림 = function (b, d, 글) { b.classList.add('cz-ic'); b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'; b.appendChild(el('span', '', 글 != null ? 글 : b.textContent)); };   // 아이콘 위 + 글씨 아래 카드형 칩(글씨는 그대로 둠)
       var 밑줄그림 = { '끔': 'M6 17L12 4l6 13M8.5 12h7', '켬': 'M6 15L12 3l6 12M8.5 10h7M5 20h14' };
@@ -1345,7 +1345,7 @@
         제목행들.push({ r: r, 띠만: !!띠만 });
       }
       var 선형 = function (기준, 아래폭, 위폭) { return [function (v) { return Math.round((기준 + v * (v < 0 ? 아래폭 : 위폭) / 50) * 1000) / 1000; }, function (x) { return (x - 기준) / ((x < 기준 ? 아래폭 : 위폭) / 50); }]; };
-      var 높이식 = 선형(0.184, 0.084, 0.116), 크기식 = 선형(1, 0.5, 0.3);
+      var 높이식 = 선형(0.184, 0.084, 0.116), 크기식 = 선형(1, 0.5, 0.6);
       제목슬라이더('띠 높이', '제목높이', 0.184, 높이식[0], 높이식[1], true);
       제목슬라이더('글자 크기', '제목크기', 1, 크기식[0], 크기식[1], false, undefined, ['+ 크게', '− 작게']);
       제목슬라이더('글자 사이', '제목자간', 0, function (v) { return Math.round(v * 0.003 * 1000) / 1000; }, function (x) { return x / 0.003; }, false, undefined, ['+ 넓게', '− 좁게']);   // [12-06] 가운데(0) = 원래 간격, 왼쪽 − 좁게 · 오른쪽 + 넓게(서버 제목자간 -0.15~0.15)
@@ -1464,8 +1464,8 @@
       칩묶음(cl, [[1, '1줄'], [2, '2줄'], [3, '3줄']], function () { return 합치기(선택, 종류).값.줄수; }, function (v) { 선택.줄수 = v; }, '줄 수');
       var 크기카드 = 부카드('크기·위치', 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', '#f0c060'); c3.appendChild(크기카드);
       var 자막믹서 = el('div', 'cz-mix'); 크기카드.appendChild(자막믹서);   // [12-07] 제목 설정처럼 두 묶음(글자 형태 · 화면 위치), 페이더 4개 모두 세로 한 줄
-      var 자형군 = el('div', 'cz-mixg'), 자위군 = el('div', 'cz-mixg'), 자형행 = el('div', 'cz-mixr'), 자위행 = el('div', 'cz-mixr'), 자막행 = 자형행;
-      자형군.appendChild(el('div', 'cz-mixc', '글자 형태 (크기·길이)')); 자형군.appendChild(자형행); 자위군.appendChild(el('div', 'cz-mixc', '화면 위치 (상하·좌우)')); 자위군.appendChild(자위행); 자막믹서.appendChild(자형군); 자막믹서.appendChild(자위군);   // 크기 · 줄 길이 · 위치를 믹서 페이더로(가운데 = 기본, 위·오른쪽 = 크게·올림·오른쪽)
+      var 자형행 = el('div', 'cz-mixr'), 자위행 = 자형행, 자막행 = 자형행;
+      자막믹서.appendChild(자형행);   // 크기 · 줄 길이 · 위치를 믹서 페이더로(가운데 = 기본, 위·오른쪽 = 크게·올림·오른쪽)
       function 자막페이더(이름, 읽기, 쓰기, 보임, 모양, 힌트) {
         var r = el('div', 'cz-row ' + (모양 || 'cz-fd')); r.appendChild(el('label', '', 이름)); if (힌트) { r.appendChild(el('span', 'cz-fdh cz-fdh-up', 힌트[0])); r.appendChild(el('span', 'cz-fdh cz-fdh-dn', 힌트[1])); } var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', '자막 ' + 이름 + ' (가운데가 기본)'); if (!모양) sl.setAttribute('aria-orientation', 'vertical');
         sl.addEventListener('input', function () { 쓰기(Number(sl.value)); 갱신(); }); r.appendChild(sl); 자막행.appendChild(r);   // 0은 건드리지 않은 것과 같다(키를 지운다)
