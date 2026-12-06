@@ -112,7 +112,44 @@
     if (최적 > 0) return [ch.slice(0, 최적).join(''), ch.slice(최적 + 1).join('')];
     var m = Math.ceil(ch.length / 2); return [ch.slice(0, m).join('').trim(), ch.slice(m).join('').trim()];
   }
-  function 제목폭(줄) { return Array.from(줄).reduce(function (a, c) { return a + (/[가-힣ㄱ-ㅎㅏ-ㅣ\u3000-\u9fff]/.test(c) ? 0.66 : /[A-Z]/.test(c) ? 0.46 : /[a-z]/.test(c) ? 0.38 : c === ' ' ? 0.3 : 0.5); }, 0) * 1.06; }
+  function 제목글자폭(c) { return /[가-힣ㄱ-ㅎㅏ-ㅣ\u3000-\u9fff]/.test(c) ? 0.66 : /[A-Z]/.test(c) ? 0.46 : /[a-z]/.test(c) ? 0.38 : c === ' ' ? 0.3 : 0.5; }
+  function 제목폭(줄) { return Array.from(줄).reduce(function (a, c) { return a + 제목글자폭(c); }, 0) * 1.06; }
+  // ── 제목 구간 꾸미기·줄 정렬(2026-12-06): 서버 title_range.js 와 같은 규칙. 구간 = 제목 글 안에서 `글` 이 `번`번째(겹치지 않게 왼쪽부터)로 나오는 자리 ──
+  var 제목글꼴폭 = { 'Noto Sans CJK KR': 1, 'Noto Serif KR': 1.05, 'Black Han Sans': 0.91, 'Do Hyeon': 0.84, 'Jua': 0.91, 'Gowun Batang': 1 };   // 서버 styles.js 글꼴 폭배율과 같은 값
+  var 밑줄굵기 = { 1: 0.05, 2: 0.075, 3: 0.1 };   // 밑줄 굵기 단계(글자 크기 대비) — 서버 밑줄 아래층에서 눈에 보이는 굵기와 비슷하게
+  var 구간효과키 = ['밑줄', '밑줄색', '두께', '크기', '글꼴'];
+  var 이모지식 = /[\p{Extended_Pictographic}\ufe0f\u200d]/gu;   // 서버 문구배치도 이모지는 지운다
+  function 제목정리문(문구) { return String(문구 || '').replace(/\*/g, '').replace(이모지식, '').replace(/\s+/g, ' ').trim(); }
+  function 글자찾기(ch, g, from) { for (var i = from; i + g.length <= ch.length; i++) { var ok = true; for (var j = 0; j < g.length; j++) if (ch[i + j] !== g[j]) { ok = false; break; } if (ok) return i; } return -1; }
+  function 구간찾기(ch, 글, 번) { var g = Array.from(글), from = 0, p = -1; for (var k = 0; k <= 번; k++) { p = 글자찾기(ch, g, from); if (p < 0) return -1; from = p + g.length; } return p; }
+  function 제목확장(문구, 줄들, v) {   // 구간·정렬이 없으면 null(예전 그대로). 있으면 줄마다 글자별 꾸밈·줄 높이·폭
+    var 구간 = v.제목구간 || [], 정렬 = v.제목정렬 || null; if (!구간.length && !정렬) return null;
+    var ch = Array.from(제목정리문(문구)), 속성 = ch.map(function () { return null; }), 기준비 = 제목글꼴폭[v.글꼴] || 1, pos = 0;
+    구간.forEach(function (g) { var p = 구간찾기(ch, g.글, g.번 || 0); if (p < 0) return; var n = Array.from(g.글).length; for (var i = p; i < p + n; i++) { var a = 속성[i] || (속성[i] = {}); 구간효과키.forEach(function (k) { if (g[k] !== undefined) a[k] = g[k]; }); } });
+    var 줄글자 = 줄들.map(function (l) { var lc = Array.from(l), 자리 = 글자찾기(ch, lc, pos); if (자리 < 0) return lc.map(function (c) { return { c: c, a: null }; }); pos = 자리 + lc.length; return lc.map(function (c, j) { return { c: c, a: 속성[자리 + j] }; }); });
+    var 곱 = function (a) { return (a && a.크기 ? a.크기 : 1) * (a && a.글꼴 ? (제목글꼴폭[a.글꼴] || 1) / 기준비 : 1); };
+    var 폭 = function (l) { return l.reduce(function (s, x) { return s + 제목글자폭(x.c) * 곱(x.a); }, 0) * 1.06 + (v.제목자간 || 0) * l.length * 1.06; };
+    var 줄높 = 줄글자.map(function (l) { return Math.max.apply(null, l.map(function (x) { return (x.a && x.a.크기) || 1; }).concat([0.5])); });
+    return { 줄글자: 줄글자, 줄높: 줄높, 정렬: 정렬, 최대: Math.max.apply(null, 줄글자.map(폭).concat([1])), 줄높합: 줄높.reduce(function (s, x) { return s + x; }, 0) };
+  }
+  function 제목글자그리기(ttx, 확, 상자, W) {   // 구간·정렬이 있으면 줄마다 따로 그린다(없으면 호출 앞에서 넣은 글 그대로)
+    if (!확) { ttx.style.width = ''; return; }
+    ttx.textContent = ''; ttx.style.width = (확.최대 * 상자.크기 * 0.9 / W * 100) + 'cqw';   // 0.9 = 서버 줄폭실제비(줄 폭 추정이 실제보다 조금 커서)
+    확.줄글자.forEach(function (l, i) {
+      var 줄 = el('div'); 줄.style.cssText = 'white-space:pre;text-align:' + ({ '왼쪽': 'left', '오른쪽': 'right' }[(확.정렬 || [])[i]] || 'center') + ';line-height:' + (확.줄높[i] * 상자.크기 / W * 100) + 'cqw';
+      var 런 = []; l.forEach(function (x) { var 키 = JSON.stringify(x.a || null), 끝 = 런[런.length - 1]; if (끝 && 끝.키 === 키) 끝.글 += x.c; else 런.push({ 키: 키, a: x.a, 글: x.c }); });
+      런.forEach(function (r) {
+        var sp = el('span', '', r.글), a = r.a;
+        if (a) {
+          if (a.크기) sp.style.fontSize = (a.크기 * 100) + '%';
+          if (a.글꼴) sp.style.fontFamily = (글꼴들.find(function (g) { return g[0] === a.글꼴; }) || 글꼴들[0])[2];
+          if (a.밑줄) { sp.style.textDecoration = 'underline'; if (a.밑줄색) sp.style.textDecorationColor = a.밑줄색; sp.style.textDecorationThickness = (밑줄굵기[a.두께 || 1] * 상자.크기 * (a.크기 || 1) / W * 100) + 'cqw'; sp.style.textUnderlineOffset = '0.08em'; }
+        }
+        줄.appendChild(sp);
+      });
+      ttx.appendChild(줄);
+    });
+  }
 
   function 템플릿불러오기() {
     if (불러옴) return 불러옴;
@@ -129,7 +166,7 @@
     var t = (템플릿목록 || []).find(function (x) { return x.id === 선택.템플릿 && (!종류 || x.종류.indexOf(종류) >= 0); });
     var 값 = Object.assign({}, 기본, 현재가로 ? { 줄길이: 0.88 } : (종류 === '야담' || 종류 === '수면' ? {} : { 자막크기: 103 }), t ? t.기본 : {});   // 세로(쇼츠) 기본 글자 103 = 서버 render.js 자막크기값 기본(0.0778)과 같음
     if (현재한마디배율 > 1) 값.자막크기 = Math.min(200, Math.round(값.자막크기 * 현재한마디배율));   // [한마디] 기본 글자 크기 × 배율(서버 render.js 와 같은 규칙: 고객이 직접 고르지 않았을 때만)
-    ['자막모양', '글꼴', '자막크기', '줄수', '줄길이', '핵심색', '자막색', '자막거리', '자막가로', '자막끄기', '제목높이', '제목크기', '제목위', '제목세로', '제목가로', '제목띠색', '제목글자색', '제목자간', '제목밑줄', '가운데색', '가운데아래', '읽는효과', '읽는색'].forEach(function (k) { if (선택[k] !== undefined) 값[k] = 선택[k]; });
+    ['자막모양', '글꼴', '자막크기', '줄수', '줄길이', '핵심색', '자막색', '자막거리', '자막가로', '자막끄기', '제목높이', '제목크기', '제목위', '제목세로', '제목가로', '제목띠색', '제목글자색', '제목자간', '제목밑줄', '제목구간', '제목정렬', '가운데색', '가운데아래', '읽는효과', '읽는색'].forEach(function (k) { if (선택[k] !== undefined) 값[k] = 선택[k]; });
     if (t && t.허용스타일 && t.허용스타일.indexOf(값.자막모양) < 0) 값.자막모양 = t.기본.자막모양;
     return { 값: 값, 템플릿: t || null };
   }
@@ -145,7 +182,7 @@
     if (선택.자막모양) 조각.push((모양들.find(function (x) { return x[0] === 선택.자막모양; }) || [0, 선택.자막모양])[1]);
     if (선택.자막크기) 조각.push('크기 ' + 선택.자막크기);
     if (선택.읽는효과 && 선택.읽는효과 !== '끔') 조각.push('읽는 글자 ' + 선택.읽는효과);
-    if (선택.제목높이 !== undefined || 선택.제목크기 !== undefined || 선택.제목위 !== undefined || 선택.제목세로 !== undefined || 선택.제목가로 !== undefined || 선택.제목띠색 !== undefined || 선택.가운데색 !== undefined || 선택.가운데아래 !== undefined || 선택.제목글자색 !== undefined || 선택.제목자간 !== undefined || 선택.제목밑줄 !== undefined) 조각.push('제목 모양 바꿈');
+    if (선택.제목높이 !== undefined || 선택.제목크기 !== undefined || 선택.제목위 !== undefined || 선택.제목세로 !== undefined || 선택.제목가로 !== undefined || 선택.제목띠색 !== undefined || 선택.가운데색 !== undefined || 선택.가운데아래 !== undefined || 선택.제목글자색 !== undefined || 선택.제목자간 !== undefined || 선택.제목밑줄 !== undefined || 선택.제목구간 !== undefined || 선택.제목정렬 !== undefined) 조각.push('제목 모양 바꿈');
     if (선택.줄수) 조각.push(선택.줄수 + '줄');
     if (선택.자막위치 && 선택.자막위치 !== '아래') 조각.push('자막 ' + 선택.자막위치);
     if (선택.자막끄기) 조각.push('자막 끄기');
@@ -371,13 +408,14 @@
       var m = 합치기(선택, 종류), v = m.값;
       var 제목형 = !가로 && (화면 === '제목고정형' || 화면 === '가운데영상형'), 띠형 = !가로 && 화면 === '자막바형', 가운데형 = !가로 && 화면 === '가운데영상형';
       ttl.style.display = 제목형 || 가운데형 ? 'block' : 'none';
-      var 줄들 = 제목줄(문구샘플), 상자 = RWLayout.제목상자(W, H, { 줄수: 줄들.length, 최대폭: Math.max.apply(null, 줄들.map(function (l) { return 제목폭(l) + (v.제목자간 || 0) * Array.from(l).length * 1.06; }).concat([1])), 띠: 제목형, 높이: v.제목높이, 크기: v.제목크기, 위: v.제목위, 세로: v.제목세로, 가로: v.제목가로 });
+      var 줄들 = 제목줄(문구샘플), 확 = 제목확장(문구샘플, 줄들, v), 상자 = RWLayout.제목상자(W, H, { 줄수: 줄들.length, 최대폭: 확 ? 확.최대 : Math.max.apply(null, 줄들.map(function (l) { return 제목폭(l) + (v.제목자간 || 0) * Array.from(l).length * 1.06; }).concat([1])), 띠: 제목형, 높이: v.제목높이, 크기: v.제목크기, 위: v.제목위, 세로: v.제목세로, 가로: v.제목가로 });
+      if (확 && 확.줄높합 > 줄들.length) 상자.크기 = Math.max(12, Math.floor(상자.크기 * 줄들.length / 확.줄높합));   // 큰 글자 구간이 있으면 서버처럼 글자를 조금 줄여 같은 칸에 넣는다
       ttl.style.background = 헥스.test(v.제목띠색 || '') ? v.제목띠색 : (가운데형 && !헥스.test(v.가운데색 || '') ? 'transparent' : '#15110e');   /* [2026-11-19] 가운데영상형 기본: 띠 대신 흐린 그림 + 검정 50% 바탕이 위까지(서버와 같음) */ ttl.style.height = (상자.띠 / H * 100) + '%';
       ttx.textContent = 줄들.join('\n'); ttx.style.display = !가로 ? 'block' : 'none'; ttx.style.color = 헥스.test(v.제목글자색 || '') ? v.제목글자색 : '#fff200';   /* [2026-12-01] 제목은 모든 세로 구성에서 그린다(서버 문구배치와 같음). 띠가 없으면 서버처럼 검은 테두리 */ var 테 = (Math.max(2, Math.round(상자.크기 * 0.07)) / W * 100).toFixed(3) + 'cqw'; ttx.style.textShadow = (제목형 || 가운데형) ? 'none' : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]].map(function (d) { return (d[0] * 테.replace('cqw', '')) + 'cqw ' + (d[1] * 테.replace('cqw', '')) + 'cqw 0 #000'; }).join(',');
-      제목상태 = { 세로범위: 제목형 ? [(상자.높이 / 2 - Math.round(상자.크기 * 0.18)) / H, (상자.띠 - 상자.높이 / 2 + Math.round(상자.크기 * 0.18)) / H] : [(상자.높이 / 2) / H, (H * 0.25 + 상자.높이 / 2) / H], 상자: 상자, 제목형: 제목형, 기본세로: 제목형 ? 상자.띠 / 2 / H : (Math.round(H * 0.065) + 상자.높이 / 2) / H, 폭: Math.max.apply(null, 줄들.map(제목폭).concat([1])) * 상자.크기 };
+      제목상태 = { 세로범위: 제목형 ? [(상자.높이 / 2 - Math.round(상자.크기 * 0.18)) / H, (상자.띠 - 상자.높이 / 2 + Math.round(상자.크기 * 0.18)) / H] : [(상자.높이 / 2) / H, (H * 0.25 + 상자.높이 / 2) / H], 상자: 상자, 제목형: 제목형, 기본세로: 제목형 ? 상자.띠 / 2 / H : (Math.round(H * 0.065) + 상자.높이 / 2) / H, 폭: (확 ? 확.최대 : Math.max.apply(null, 줄들.map(제목폭).concat([1]))) * 상자.크기 };
       띠손잡이.style.display = 제목형 ? 'block' : 'none'; 띠손잡이.style.top = (상자.띠 / H * 100) + '%';
       ttx.style.fontSize = (상자.크기 * 0.66 / W * 100) + 'cqw'; ttx.style.lineHeight = (상자.크기 / W * 100) + 'cqw';
-      ttx.style.letterSpacing = v.제목자간 ? (v.제목자간 * 상자.크기 / W * 100).toFixed(3) + 'cqw' : ''; ttx.style.textDecoration = v.제목밑줄 ? 'underline' : '';   // [12-06] 서버 \fsp(자간×글자 크기 px)·\u1 과 같은 값   // ASS 의 크기는 줄 높이, 한글 폭은 그 0.66배(서버 render.js 글자폭과 같음)
+      ttx.style.letterSpacing = v.제목자간 ? (v.제목자간 * 상자.크기 / W * 100).toFixed(3) + 'cqw' : ''; ttx.style.textDecoration = v.제목밑줄 ? 'underline' : ''; 제목글자그리기(ttx, 확, 상자, W);   // [12-06] 서버 \fsp(자간×글자 크기 px)·\u1 과 같은 값   // ASS 의 크기는 줄 높이, 한글 폭은 그 0.66배(서버 render.js 글자폭과 같음)
        ttx.style.left = ((상자.x + (v.제목자간 ? Math.round(v.제목자간 * 상자.크기 / 2) : 0)) / W * 100) + '%'; ttx.style.top = ((상자.위 !== null ? 상자.위 : Math.round(H * 0.065)) / H * 100) + '%';
       if (가운데형) {   // 영상 칸: 위는 문구 아래(서버와 같은 식), 아래 끝은 꾸미기에서 정한 값(없으면 화면 아래 안전선 78% — 유튜브 설명·채널 칸이 시작되는 자리)
         var 위비 = 상자.띠 / H,   /* [2026-11-19] 제목 띠 바로 아래(서버 render.js 가운데칸과 같음) */ 아래비 = typeof v.가운데아래 === 'number' ? Math.max(위비 + 0.12, Math.min(0.9, v.가운데아래)) : Math.max(위비 + 0.12, 0.78);
@@ -1262,6 +1300,7 @@
       문구행.appendChild(문구칸); 문구행.appendChild(줄바꿈단추); c1b.appendChild(문구행); c1b.appendChild(문구알림); c1b.appendChild(제목믹서);
       function 문구바꾸기(v, 칸도) {
         opt.문구 = v; 문구샘플 = String(v).trim() || '화면 위 제목 문구'; if (칸도) 문구칸.value = v;
+        if (선택.제목구간) { var 글들 = Array.from(제목정리문(v)), 남음 = 선택.제목구간.filter(function (g) { return 구간찾기(글들, g.글, g.번 || 0) >= 0; }); if (남음.length !== 선택.제목구간.length) { if (남음.length) 선택.제목구간 = 남음; else delete 선택.제목구간; } }   // 글을 고쳐서 없어진 글자의 꾸밈은 함께 지운다(서버도 못 찾으면 건너뜀)
         제목문제 = typeof opt.문구검사 === 'function' ? (opt.문구검사(v) || '') : ''; 문구알림.textContent = 제목문제 || '| 가 줄바꿈이에요 (한 번만, 최대 2줄) · 비우면 제목이 없어요'; 문구알림.classList.toggle('cz-bad', !!제목문제);
         if (typeof opt.문구바꿈 === 'function') { try { opt.문구바꿈(v); } catch (x) {} } 적용상태(); 갱신(); 타임라인그리기();
       }
@@ -1285,6 +1324,76 @@
       제목슬라이더('왼쪽·오른쪽', '제목가로', 0.5, function (v) { return Math.round((0.5 + v / 100) * 100) / 100; }, function (x) { return (x - 0.5) * 100; }, false, 'cz-fd-h');
       제목슬라이더('글자 사이', '제목자간', 0, function (v) { return Math.round(v * 0.003 * 1000) / 1000; }, function (x) { return x / 0.003; });   // [12-06] 가운데(0) = 원래 간격, 왼쪽 − 좁게 · 오른쪽 + 넓게(서버 제목자간 -0.15~0.15)
       var 밑줄행 = el('div', 'cz-ttl-edit'); 밑줄행.appendChild(el('label', '', '밑줄')); 칩묶음(밑줄행, [['끔', '없음'], ['켬', '밑줄']], function () { return 합치기(선택, 종류).값.제목밑줄 ? '켬' : '끔'; }, function (x) { if (x === '켬') 선택.제목밑줄 = true; else delete 선택.제목밑줄; }, '제목 밑줄'); c1b.appendChild(밑줄행);
+      // ── 줄별 정렬 + 드래그로 고른 글자 꾸미기(2026-12-06): 값은 제목정렬(줄 순서)·제목구간([{글, 번, 밑줄, 밑줄색, 두께, 크기, 글꼴}]) — 서버 title_range.js 가 같은 규칙으로 그린다
+      var 정렬줄 = el('div', 'cz-ttl-align'), 정렬행들 = [], 정렬그림 = { '왼쪽': 'M3 4h14M3 9h9M3 14h12', '가운데': 'M3 4h14M6 9h8M4 14h12', '오른쪽': 'M3 4h14M8 9h9M5 14h12' };
+      [0, 1].forEach(function (i) {
+        var 행 = el('div', 'cz-ttl-edit'); 행.appendChild(el('label', '', (i + 1) + '번째 줄')); var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', (i + 1) + '번째 줄 정렬');
+        ['왼쪽', '가운데', '오른쪽'].forEach(function (m) {
+          var b = el('button', 'cz-chip cz-ico'); b.type = 'button'; b.title = m + ' 정렬'; b.setAttribute('aria-label', (i + 1) + '번째 줄 ' + m + ' 정렬'); b.innerHTML = '<svg viewBox="0 0 20 18" width="20" height="16" aria-hidden="true"><path d="' + 정렬그림[m] + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+          b.addEventListener('click', function () { var 목 = (합치기(선택, 종류).값.제목정렬 || []).slice(0, 2); while (목.length < 2) 목.push('가운데'); 목[i] = m; if (목.every(function (x) { return x === '가운데'; })) delete 선택.제목정렬; else 선택.제목정렬 = 목; 갱신(); });
+          묶.appendChild(b); 눌림목록.push(function () { b.setAttribute('aria-pressed', String(((합치기(선택, 종류).값.제목정렬 || [])[i] || '가운데') === m)); b.disabled = 잠김('제목'); });
+        });
+        행.appendChild(묶); 정렬줄.appendChild(행); 정렬행들.push(행);
+      });
+      c1b.appendChild(정렬줄); 눌림목록.push(function () { 정렬행들[1].style.display = 제목줄(문구샘플).length > 1 ? '' : 'none'; });
+      var 꾸밈판 = el('div', 'cz-ttl-deco'), 고른구간 = null, 고른이유 = '', 꾸밈안내 = el('p', 'cz-hint cz-ttl-sel', ''); 꾸밈안내.setAttribute('role', 'status'); 꾸밈판.appendChild(el('label', 'cz-ttl-decot', '글자 꾸미기')); 꾸밈판.appendChild(꾸밈안내);
+      var 구간목록 = function () { return (선택.제목구간 || []).map(function (g) { return Object.assign({}, g); }); };
+      var 지금구간 = function () { return 고른구간 ? (선택.제목구간 || []).filter(function (g) { return g.글 === 고른구간.글 && g.번 === 고른구간.번; })[0] || null : null; };
+      function 고른글읽기() {   // 제목 문구 칸에서 드래그로 고른 글자 → { 글, 번 } (번 = 같은 글 중 몇 번째인지, 서버와 같은 방식) 또는 { 이유 }
+        var v = 문구칸.value, s0 = 문구칸.selectionStart, e0 = 문구칸.selectionEnd; if (s0 == null || e0 == null || e0 <= s0) return { 이유: '' };
+        var 원 = v.slice(s0, e0); if (원.indexOf('|') >= 0) return { 이유: '줄바꿈(|)을 뺀 한 줄 안에서 골라 주세요' };
+        var 앞공백 = 원.length - 원.replace(/^\s+/, '').length, 글 = 원.replace(/\*/g, '').replace(이모지식, '').replace(/\s+/g, ' ').trim(); if (!글) return { 이유: '' };
+        var 앞 = v.slice(0, s0 + 앞공백).replace(/\*/g, '').replace(이모지식, '').replace(/\s+/g, ' ').replace(/^ /, ''), 시작 = Array.from(앞).length, ch = Array.from(제목정리문(v)), g = Array.from(글), from = 0, k = 0;
+        for (;;) { var p = 글자찾기(ch, g, from); if (p < 0 || p > 시작 || k > 17) return { 이유: '같은 글이 겹쳐 있어 이 글자는 고를 수 없어요' }; if (p === 시작) return { 글: 글, 번: k }; from = p + g.length; k++; }
+      }
+      function 고른글갱신() { var r = 고른글읽기(); 고른구간 = r.글 ? { 글: r.글, 번: r.번 } : null; 고른이유 = r.이유 || ''; 눌림갱신(); }
+      ['select', 'mouseup', 'keyup', 'touchend'].forEach(function (ev) { 문구칸.addEventListener(ev, function () { setTimeout(고른글갱신, 0); }); });
+      문구칸.addEventListener('input', 고른글갱신);
+      function 구간바꾸기(변경) {
+        if (!고른구간 || 잠김('제목')) return;
+        var 목 = 구간목록(), i = -1; 목.forEach(function (g, n) { if (g.글 === 고른구간.글 && g.번 === 고른구간.번) i = n; });
+        var g = i >= 0 ? 목[i] : { 글: 고른구간.글, 번: 고른구간.번 };
+        Object.keys(변경).forEach(function (k) { if (변경[k] === null) delete g[k]; else g[k] = 변경[k]; });
+        if (!g.밑줄) { delete g.밑줄색; delete g.두께; }
+        var 효과 = Object.keys(g).length > 2;
+        if (i >= 0) { if (효과) 목[i] = g; else 목.splice(i, 1); } else if (효과) { if (목.length >= 8) { 꾸밈안내.textContent = '꾸밀 수 있는 글자는 8곳까지예요'; return; } 목.push(g); }
+        if (목.length) 선택.제목구간 = 목; else delete 선택.제목구간; 갱신();
+      }
+      var 꾸밈칸들 = [];   // 글자를 고른 때만 쓰는 칸(밑줄 색·굵기는 밑줄을 켠 때만)
+      var 밑줄칩 = el('div', 'cz-ttl-edit'); 밑줄칩.appendChild(el('label', '', '밑줄')); 꾸밈칸들.push(밑줄칩);
+      (function () { var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '고른 글자 밑줄');
+        [['끔', '없음', null], ['켬', '밑줄', true]].forEach(function (it) { var b = el('button', 'cz-chip', it[1]); b.type = 'button'; b.addEventListener('click', function () { 구간바꾸기({ 밑줄: it[2] }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(!!(g && g.밑줄) === (it[0] === '켬'))); }); });
+        밑줄칩.appendChild(묶); })();
+      var 밑줄색줄 = el('div', 'cz-ttl-edit cz-ttl-ul'); 밑줄색줄.appendChild(el('label', '', '밑줄 색')); 꾸밈칸들.push(밑줄색줄);
+      (function () { var 묶 = el('div', 'cz-chips cz-swatches'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '밑줄 색');
+        var 색표 = [['글자색과 같게', null], ['분홍', '#FF4D8D'], ['노랑', '#FFE14D'], ['초록', '#2EE6A6'], ['하늘', '#4DC3FF'], ['주황', '#FF9A3D'], ['보라', '#B58CFF'], ['빨강', '#FF4D4D'], ['흰색', '#FFFFFF']];
+        색표.forEach(function (it) { var b = el('button', 'cz-chip cz-sw'); b.type = 'button'; b.title = it[0]; b.setAttribute('aria-label', '밑줄 색 ' + it[0]); if (it[1]) b.style.setProperty('--sw', it[1]); else { b.classList.add('cz-sw-auto'); b.textContent = 'A'; } b.addEventListener('click', function () { 구간바꾸기({ 밑줄색: it[1] }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(((g && g.밑줄색) || null) === it[1])); }); });
+        var 직접 = el('input', 'cz-sw-in'); 직접.type = 'color'; 직접.value = '#ff4d4d'; 직접.title = '직접 고르기'; 직접.setAttribute('aria-label', '밑줄 색 직접 고르기'); 직접.addEventListener('input', function () { 구간바꾸기({ 밑줄색: 직접.value.toUpperCase() }); }); 묶.appendChild(직접);
+        밑줄색줄.appendChild(묶); })();
+      var 굵기줄 = el('div', 'cz-ttl-edit cz-ttl-ul'); 굵기줄.appendChild(el('label', '', '밑줄 굵기')); 꾸밈칸들.push(굵기줄);
+      (function () { var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '밑줄 굵기');
+        [[1, 2.2, '가늘게'], [2, 3.6, '보통'], [3, 5.2, '굵게']].forEach(function (it) { var b = el('button', 'cz-chip cz-ico'); b.type = 'button'; b.title = it[2]; b.setAttribute('aria-label', '밑줄 굵기 ' + it[2]); b.innerHTML = '<svg viewBox="0 0 24 14" width="24" height="14" aria-hidden="true"><text x="12" y="8" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">가</text><rect x="2" y="' + (11 - it[1] / 2) + '" width="20" height="' + it[1] + '" rx="1" fill="currentColor"/></svg>'; b.addEventListener('click', function () { 구간바꾸기({ 두께: it[0] === 1 ? null : it[0] }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(((g && g.두께) || 1) === it[0])); }); });
+        굵기줄.appendChild(묶); })();
+      var 크기줄 = el('div', 'cz-row cz-fd-h'); 크기줄.appendChild(el('label', '', '글자 크기')); 꾸밈칸들.push(크기줄);
+      (function () { var sl = el('input'); sl.type = 'range'; sl.min = -50; sl.max = 50; sl.step = 1; sl.setAttribute('aria-label', '고른 글자 크기 (가운데가 기본)');
+        sl.addEventListener('input', function () { var x = Number(sl.value); 구간바꾸기({ 크기: x === 0 ? null : Math.round((1 + x * (x < 0 ? 0.5 : 0.6) / 50) * 100) / 100 }); }); 크기줄.appendChild(sl);
+        눌림목록.push(function () { var g = 지금구간(), c = g && g.크기 ? g.크기 : 1; sl.value = String(Math.round(c < 1 ? (c - 1) * 50 / 0.5 : (c - 1) * 50 / 0.6)); }); })();
+      var 글꼴줄 = el('div', 'cz-ttl-edit'); 글꼴줄.appendChild(el('label', '', '글꼴')); 꾸밈칸들.push(글꼴줄);
+      (function () { var 묶 = el('div', 'cz-chips'); 묶.setAttribute('role', 'group'); 묶.setAttribute('aria-label', '고른 글자 글꼴');
+        [['', '기본']].concat(글꼴들.map(function (g) { return [g[0], g[1]]; })).forEach(function (it) { var b = el('button', 'cz-chip', it[1]); b.type = 'button'; b.addEventListener('click', function () { 구간바꾸기({ 글꼴: it[0] || null }); }); 묶.appendChild(b); 눌림목록.push(function () { var g = 지금구간(); b.setAttribute('aria-pressed', String(((g && g.글꼴) || '') === it[0])); }); });
+        글꼴줄.appendChild(묶); })();
+      var 지움줄 = el('div', 'cz-ttl-clr'); 꾸밈칸들.push(지움줄);
+      var 이구간지움 = el('button', 'cz-btn', '이 글자 꾸밈 지우기'), 모두지움 = el('button', 'cz-btn', '모든 글자 꾸밈 지우기'); 이구간지움.type = 모두지움.type = 'button';
+      이구간지움.addEventListener('click', function () { if (!고른구간 || 잠김('제목')) return; 선택.제목구간 = 구간목록().filter(function (g) { return !(g.글 === 고른구간.글 && g.번 === 고른구간.번); }); if (!선택.제목구간.length) delete 선택.제목구간; 갱신(); });
+      모두지움.addEventListener('click', function () { if (잠김('제목')) return; delete 선택.제목구간; 갱신(); });
+      지움줄.appendChild(이구간지움); 지움줄.appendChild(모두지움);
+      꾸밈칸들.forEach(function (c) { 꾸밈판.appendChild(c); }); c1b.appendChild(꾸밈판);
+      눌림목록.push(function () {
+        var g = 지금구간(), 켜짐 = !!고른구간 && !잠김('제목'), 밑줄켜짐 = !!(g && g.밑줄);
+        꾸밈안내.textContent = 고른구간 ? '고른 글자: “' + 고른구간.글 + '”' : (고른이유 || '위 제목 문구에서 꾸밀 글자를 드래그해서 고르세요');
+        꾸밈판.classList.toggle('cz-off', !켜짐); 밑줄색줄.style.display = 굵기줄.style.display = 밑줄켜짐 ? '' : 'none';
+        꾸밈판.querySelectorAll('button,input').forEach(function (b) { b.disabled = !켜짐; }); 모두지움.disabled = 잠김('제목') || !(선택.제목구간 || []).length; 이구간지움.disabled = !켜짐 || !g;
+      });
       var 띠힌트 = el('p', 'cz-hint', '띠 높이를 바꾸면 글자가 띠에 맞춰져요. 글자는 띠 아래 화면 위로도 옮길 수 있어요'); c1b.appendChild(띠힌트);
       눌림목록.push(function () { var 보임 = !가로, 띠 = 화면 === '제목고정형' || 화면 === '가운데영상형'; c1b.style.display = 보임 ? '' : 'none'; 제목행들.forEach(function (h) { h.r.style.display = ((h.띠만 === '가운데' && 화면 !== '가운데영상형') || (h.띠만 === true && !띠)) ? 'none' : ''; }); 띠힌트.style.display = 띠 ? '' : 'none'; });   // 띠 높이는 띠가 있는 구성에서만, 나머지(글자 크기·위아래·좌우)는 모든 세로 구성에서
       if (문구시간쓰기) {

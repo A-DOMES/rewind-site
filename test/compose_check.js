@@ -85,6 +85,35 @@ const srv = http.createServer((q, r) => {
         ok(await p.evaluate(() => [...document.querySelectorAll('div')].some(d => /underline/.test(d.style.textDecoration))), '밑줄 켬: 미리보기 제목에 밑줄');
         await p.locator('.cz-chip', { hasText: '없음' }).first().click(); await p.waitForTimeout(100);
       }
+      {   // [12-06] 제목 구간 꾸미기(드래그로 고른 글자 → 밑줄 색·굵기·크기·글꼴) · 줄별 정렬
+        const 칸 = p.locator('.cz-ttl-in'), 판 = p.locator('.cz-ttl-deco');
+        ok(await 판.count() === 1 && await 판.locator('button:not([disabled])').count() === 0, '글자 꾸미기: 글자를 고르기 전에는 단추가 모두 꺼져 있음');
+        await 칸.fill('구들장 비밀|한옥 구들장'); await p.waitForTimeout(100);
+        const 고르기 = (a, b) => p.evaluate(([a, b]) => { const i = document.querySelector('.cz-ttl-in'); i.focus(); i.setSelectionRange(a, b); i.dispatchEvent(new Event('select', { bubbles: true })); i.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); }, [a, b]);
+        await 고르기(0, 3); await p.waitForTimeout(150);
+        ok(/구들장/.test(await 판.locator('.cz-ttl-sel').innerText()) && await 판.locator('.cz-chip:not([disabled])').count() > 0, '글자 꾸미기: 드래그로 고르면 “구들장”이 보이고 단추가 켜짐');
+        await 판.locator('.cz-chip', { hasText: '밑줄' }).click(); await p.waitForTimeout(120);
+        ok(await 판.locator('[aria-label="밑줄 색 빨강"]').count() === 1 && await 판.locator('[aria-label="밑줄 굵기 굵게"]').isVisible(), '밑줄을 켜면 색·굵기 칸이 나타남');
+        await 판.locator('[aria-label="밑줄 색 빨강"]').click(); await 판.locator('[aria-label="밑줄 굵기 굵게"]').click(); await p.waitForTimeout(120);
+        const 밑 = await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].filter(d => /underline/.test(d.style.textDecoration)).map(d => ({ 글: d.textContent, 색: d.style.textDecorationColor, 굵기: d.style.textDecorationThickness })));
+        ok(밑.length === 1 && 밑[0].글 === '구들장' && /255, 77, 77|#ff4d4d/i.test(밑[0].색) && parseFloat(밑[0].굵기) > 0, '미리보기: 고른 글자(첫 번째 “구들장”)에만 빨간 밑줄 ' + JSON.stringify(밑));
+        await 고르기(10, 13); await p.waitForTimeout(150);
+        await 판.locator('.cz-chip', { hasText: '밑줄' }).click(); await p.waitForTimeout(100);
+        ok((await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].filter(d => /underline/.test(d.style.textDecoration)).map(d => d.textContent))).join() === '구들장,구들장', '같은 글이 둘이어도 고른 쪽(두 번째)에만 따로 밑줄');
+        await 판.locator('input[type=range]').evaluate(el => { el.value = '30'; el.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(100);
+        ok(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].some(d => /^1[0-9]{2}(\.\d+)?%$/.test(d.style.fontSize) && d.textContent === '구들장')), '글자 크기 슬라이더: 고른 글자만 커짐(%)');
+        await 판.locator('.cz-chip', { hasText: '주아체' }).click(); await p.waitForTimeout(100);
+        ok(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].some(d => /Jua/.test(d.style.fontFamily) && d.textContent === '구들장')), '글꼴: 고른 글자만 주아체');
+        const 정렬 = i => p.locator('.cz-ttl-align .cz-ttl-edit').nth(i);
+        ok(await 정렬(0).locator('button').count() === 3 && await 정렬(1).isVisible(), '줄 정렬: 두 줄이면 줄마다 왼쪽·가운데·오른쪽');
+        await 정렬(0).locator('[aria-label$="왼쪽 정렬"]').click(); await 정렬(1).locator('[aria-label$="오른쪽 정렬"]').click(); await p.waitForTimeout(120);
+        const 줄정렬 = await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('div')].filter(d => /^(left|right|center)$/.test(d.style.textAlign) && d.style.lineHeight && d.style.whiteSpace === 'pre').map(d => d.style.textAlign));
+        ok(줄정렬.slice(-2).join() === 'left,right', '미리보기: 첫 줄 왼쪽 · 둘째 줄 오른쪽 ' + 줄정렬.join());
+        await 정렬(0).locator('[aria-label$="가운데 정렬"]').click(); await 정렬(1).locator('[aria-label$="가운데 정렬"]').click(); await p.waitForTimeout(100);
+        await 칸.fill('가나다 라마'); await p.waitForTimeout(120);
+        ok(await p.evaluate(() => [...(document.querySelector('.cz-phone') || document).querySelectorAll('span')].filter(d => /underline/.test(d.style.textDecoration)).length === 0), '글을 고쳐 없어진 글자의 꾸밈은 함께 지워짐');
+        await 칸.fill('제목'); await p.waitForTimeout(100);
+      }
       await 끔('자막').click(); await p.waitForTimeout(150); ok(await 눌림('자막') === 'true' && /자막 끔/.test(await p.locator('.cz-trk', { hasText: '자막' }).first().innerText()), '끔: 자막 끔 = 자막 끄기');
       await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200); ok(await 눌림('자막') === 'false', '끔: 되돌리기로 자막이 켜짐');
       await 끔('효과음').click(); await p.waitForTimeout(150); ok(await 눌림('효과음') === 'true' && await p.locator('.cz-sfx-off').count() >= 1, '끔: 효과음 끔 = 자동 전환음 전부 끔');
