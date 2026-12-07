@@ -2696,7 +2696,14 @@
       const v = computePrice(len, m);
       return `<div class="mb-row ${MOTION_CLS[m]}${m === 고른 ? ' on' : ''}"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`;
     }).join('') + '</div>';
-    priceBox.innerHTML = `<div class="amt" id="df-price-amt">약 ${pt(computePrice(len, 고른))}</div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · ${상품 ? '상품쇼츠 · ' + 고른 : 고른} 기준 필요 포인트 · 장면 수는 요금과 무관</p>${pointLine(computePrice(len, 고른))}${막대}`;
+    // [2026-12-07] 목소리를 '자동'으로 두고 대본을 고른 경우: 남성·여성 목소리는 말 속도가 달라 길이·요금이 조금 다르다(예: 41초·105P ↔ 46초·114P) → 어느 쪽이 뽑혀도 안내와 어긋나지 않게 범위로 보여 준다
+    const 범위 = (() => { try {
+      const 대본 = window.__rwGenScript, 글 = (window.__rwGenLib ? window.__rwGenLib() : []).find(y => 대본 && y.id === 대본.id), 목소리고름 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값 && __rwVP.쇼츠.값()) || '', 성별고름 = (document.getElementById('df-voiceGender') || {}).value || '';
+      if (!글 || !window.__rwGenLen || 상품 || dfMode === 'media' || 목소리고름 || 성별고름) return null;
+      const 값 = g => computePrice(window.__rwGenLen(글, { paid: true, speed: window.__rwNarSpeed ? window.__rwNarSpeed() : 1, voice: { id: '', gender: g } }), 고른);
+      const a = 값('남성'), b = 값('여성'); return a === b ? null : { 낮 : Math.min(a, b), 높 : Math.max(a, b) };
+    } catch (e) { return null; } })();
+    priceBox.innerHTML = `<div class="amt" id="df-price-amt">약 ${범위 ? pt(범위.낮) + '~' + pt(범위.높) : pt(computePrice(len, 고른))}</div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · ${상품 ? '상품쇼츠 · ' + 고른 : 고른} 기준 필요 포인트 · 장면 수는 요금과 무관${범위 ? ' · 목소리를 자동으로 두면 뽑힌 목소리에 따라 달라져요' : ''}</p>${pointLine(범위 ? 범위.높 : computePrice(len, 고른))}${막대}`;
   }
   function refreshDirectFormIfOpen() {
     updatePrice(); // 폼이 안 열려있으면 updatePrice 안에서 조용히 무시됨
