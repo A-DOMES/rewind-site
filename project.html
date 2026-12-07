@@ -1073,7 +1073,9 @@
     // 장면 단계: 완성되는 대로 채워지는 sceneProgress · 합성 단계: 이미 끝난 장면(sceneImages)을 그대로 보여 준다(모두 완성)
     // [2026-12-06 제작 타임라인] 합성 단계에서 서버가 장면마다 올린 음성·작은 미리보기 클립(p.compose)이 있으면 장면마다 그림 · 음성 · 장면 칩이 하나씩 켜진다
     const 합 = 합성중 && p.compose && typeof p.compose === 'object' ? { stage: String(p.compose.stage || ''), done: Number(p.compose.done) || 0, total: Number(p.compose.total) || 0, voices: Array.isArray(p.compose.voices) ? p.compose.voices : [], clips: Array.isArray(p.compose.clips) ? p.compose.clips : [] } : null;
-    const sp = 만드는중 ? p.sceneProgress : (합성중 && Array.isArray(p.sceneImages) && p.sceneImages.length ? { done: p.sceneImages, total: p.sceneImages.length } : (합 && 합.total ? { done: [], total: 합.total } : null));
+    // [2026-12-07] 승인 뒤 그림이 만들어지는 동안(최종 그림 목록 sceneImages 가 아직 없을 때)은 장면마다 기록되는 sceneProgress 로 칸을 채운다
+    const 진행그림 = 합성중 && !(Array.isArray(p.sceneImages) && p.sceneImages.length) && p.sceneProgress && Array.isArray(p.sceneProgress.done) && p.sceneProgress.done.length ? p.sceneProgress : null;
+    const sp = 만드는중 ? p.sceneProgress : (합성중 && Array.isArray(p.sceneImages) && p.sceneImages.length ? { done: p.sceneImages, total: p.sceneImages.length } : (진행그림 || (합 && 합.total ? { done: [], total: 합.total } : null)));
     if (오류 || !sp || !Array.isArray(sp.done) || (!sp.done.length && !(검수중 && Number(sp.total) > 0) && !합)) { el.style.display = 'none'; return; }
     const 서명 = JSON.stringify([p.status, sp.total, sp.done.map(x => x.n + x.url), 합 && [합.stage, 합.done, 합.total, 합.voices.map(x => x.n + x.url), 합.clips.map(x => x.n + x.url)]]);
     el.style.display = 'block';
@@ -1100,7 +1102,7 @@
       else 칸.push(`<div class="lv-cell"><div class="lv-slot lv-wait${n === 다음 ? ' now' : ' idle'}" aria-label="${reviewEscapeHtml(`장면 ${n} ${n === 다음 ? '그리는 중' : '대기 중'}`)}"><span class="lv-no">${n}</span><span class="lv-st">${n === 다음 ? '그리는 중' : '대기'}</span></div>${칩}<div class="lv-sc"></div></div>`);
     }
     const 합힌트 = '장면 칸을 누르면 만들어진 장면을 소리와 함께 미리 볼 수 있어요.';
-    const 힌트 = (많음 ? '장면이 많아 지금 만드는 장면 근처만 보여 드려요. ' : '') + (합 ? 합힌트 : 검수중 ? '그림이 하나씩 만들어지고 있어요. 다 만들어지면 아래에서 확인하고 승인해요.' : 만드는중 ? '완성된 그림은 누르면 크게 볼 수 있어요. 다 만들어지면 이 화면에서 확인하고 승인해요.' : '이 장면들이 영상으로 이어 붙여지고 있어요. 그림은 누르면 크게 볼 수 있어요.');
+    const 힌트 = (많음 ? '장면이 많아 지금 만드는 장면 근처만 보여 드려요. ' : '') + (합 ? 합힌트 : 진행그림 && 진행그림.done.length < Number(진행그림.total) ? '그림이 하나씩 만들어지고 있어요. 완성된 그림은 누르면 크게 볼 수 있어요.' : 검수중 ? '그림이 하나씩 만들어지고 있어요. 다 만들어지면 아래에서 확인하고 승인해요.' : 만드는중 ? '완성된 그림은 누르면 크게 볼 수 있어요. 다 만들어지면 이 화면에서 확인하고 승인해요.' : '이 장면들이 영상으로 이어 붙여지고 있어요. 그림은 누르면 크게 볼 수 있어요.');
     el.innerHTML = `
       <div class="lv-head"><strong>${합 ? '제작 타임라인' : '장면 그림'}</strong><span class="lv-count">${합 ? `${클립맵.size} / ${총} 장면 합성` : 총 ? `${sp.done.length} / ${총} 완성` : `${sp.done.length}장 완성`}</span></div>
       <div class="lv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${총}" aria-valuenow="${합 ? 클립맵.size : sp.done.length}"><i style="width:${총 ? Math.min(100, Math.round((합 ? 클립맵.size : sp.done.length) / 총 * 100)) : 0}%"></i></div>

@@ -139,6 +139,20 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await c.close();
       }
     }
+    // [2026-12-07] 승인 뒤(제작 중) 그림이 만들어지는 동안: 최종 그림 목록이 아직 없어도 장면마다 기록된 sceneProgress 로 칸이 채워짐(5칸 중 2장 완성, 승인 단추 없음)
+    {
+      const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+      const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
+      const 그림 = i => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="hsl(${i * 40},50%,40%)"/></svg>`);
+      const c = await b.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
+      const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
+      await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [{ id: '261201000004', title: '시험', status: '제작 중', form: '쇼츠', paid: true, planPaid: true, sceneImages: [], compose: null, sceneProgress: { total: 5, live: false, done: [1, 2].map(n => ({ n, url: 그림(n), text: '장면 ' + n })) } }] }) }); return r.abort(); });
+      await p.goto(base + 'project.html?id=261201000004', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
+      await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
+      ok(await p.locator('#scene-live').isVisible() && await p.locator('.lv-slot').count() === 5 && await p.locator('.lv-slot img').count() === 2 && /2 \/ 5 완성/.test(await p.locator('.lv-count').innerText()) && 오류.length === 0, '제작 중 그림이 만들어지는 동안: 장면 칸 5개 · 완성 2장 · 2 / 5 완성 ' + 오류.join(' | '));
+      ok(await p.locator('#rv-approve').count() === 0, '제작 중: 승인 단추 없음');
+      await c.close();
+    }
     // [2026-12-06] 제작 타임라인: 서버 '전체'가 조각 수(6)여도 계획 장면 수(3)로 칸을 만들고, 그림이 없어도 클립 첫 화면을 칸에 보여 준다 / 완성 화면(컴퓨터 폭): 영상 카드가 단계 줄과 같은 폭 · 세로 영상은 왼쪽
     {
       const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
