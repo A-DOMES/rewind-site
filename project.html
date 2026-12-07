@@ -700,10 +700,11 @@
       const 남 = Math.max(0, Number(p.보관남은일) || 0);
       return `<p class="video-note${남 <= 2 ? ' is-soon' : ''}"><strong>영상 파일 보관: ${남}일 남음</strong> (${p.planPaid ? '정식' : '체험'} 영상은 완성 후 ${Number(p.보관일)}일 보관)<br>그 뒤에는 자동으로 지워지니, 필요하면 기간 안에 받아 두세요.</p>`;
     }
-    const d = 보관기한(p);
-    if (!d) return `<p class="video-note"><strong>렌더링 서버에는 최대 7일까지만 보관</strong>되니, 필요하시면 기간 안에 다운로드해 두세요.</p>`;
+    // 서버가 보관일을 알려 주지 않을 때: 정식 30일·체험 7일(썸네일 편집 기한 7일과는 별개)
+    const 기간 = p.planPaid ? 30 : 7, t = Date.parse(String(p.completedAt || '')), d = isNaN(t) ? null : new Date(t + 기간 * 86400000);
+    if (!d) return `<p class="video-note"><strong>${p.planPaid ? '정식 영상은 완성 후 30일' : '체험 영상은 완성 후 7일'}까지 보관</strong>되니, 필요하시면 기간 안에 다운로드해 두세요.</p>`;
     const 남은 = 남은기간글(d);
-    if (!남은) return `<p class="video-note is-over"><strong>보관 기간(완성 후 7일)이 지나 영상 파일이 삭제됐을 수 있어요.</strong> 다운로드가 안 되면 문의해 주세요.</p>`;
+    if (!남은) return `<p class="video-note is-over"><strong>보관 기간(완성 후 ${기간}일)이 지나 영상 파일이 삭제됐을 수 있어요.</strong> 다운로드가 안 되면 문의해 주세요.</p>`;
     const 임박 = d.getTime() - Date.now() < 2 * 86400000;
     return `<p class="video-note${임박 ? ' is-soon' : ''}"><strong>영상 파일 보관: ${짧은날짜(d)}까지 · ${남은}</strong><br>이후 렌더링 서버에서 자동으로 삭제되니, 기간 안에 다운로드해 두세요.</p>`;
   }
