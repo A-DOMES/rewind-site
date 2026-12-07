@@ -190,6 +190,7 @@
   }
   .agent-input-row textarea:focus { outline: 1px solid var(--amber); }
   .agent-send { width: 36px; height: 36px; border-radius: 50%; background: var(--amber); color: var(--on-amber); border: none; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
+  /* [2026-12-08] 그림잠금()으로 잠긴 승인 버튼이 눌리는 버튼과 똑같이 보여 '활성화'로 오해됐다 → 잠기면 흐리게 */
   .rv-approve:disabled { opacity: 0.4; cursor: not-allowed; }
   .agent-send:disabled { opacity: 0.4; cursor: not-allowed; }
   .agent-thinking { color: var(--ink-faint); font-size: 0.82rem; }
@@ -1119,7 +1120,7 @@
   function renderReviewCard(p) {
     const card = document.getElementById('review-card');
     // [신규] 10초마다 도는 자동 새로고침이 읽는 중·고치는 중·새 버전 쓰는 중인 화면을 지우지 않도록, 내용이 바뀌었을 때만 다시 그린다
-    const 서명 = JSON.stringify([p.status, p.title, p.script, p.hookText, p.scenesPreview, p.sceneImages, p.재작성횟수, p.altScript, p.altCount, p.planPaid, p.paid, !!(p.sceneProgress && p.sceneProgress.live)]);   // [2026-12-08] 그림 만드는 중 여부가 바뀌면 승인 버튼 잠금을 다시 그린다
+    const 서명 = JSON.stringify([p.status, p.title, p.script, p.hookText, p.scenesPreview, p.sceneImages, p.재작성횟수, p.altScript, p.altCount, p.planPaid, p.paid]);
     if (card.innerHTML && 서명 === 대본화면서명 && card.style.display !== 'none') return;
     if (대본작성중 || (대본고치는중 && p.status === '대본검수대기')) return;
     대본화면서명 = 서명;
@@ -1141,8 +1142,6 @@
       return;
     } else if (hasScript) {
       // 최종 관문(Queue처리) - 대본+장면 다 보여주되, 읽기 전용(수정 저장 없음)
-      // [2026-12-08] 장면 그림이 아직 만들어지는 중이면 승인 버튼을 잠근다(그림이 없는 채 승인되는 것을 막음)
-      const 그림만드는중 = !!(p.sceneProgress && p.sceneProgress.live);
       card.innerHTML = `
         <h3>최종 확인이에요</h3>
         <p class="sub">대본과 장면 구성이 이렇게 확정돼요. 승인하시면 정식 영상 제작(가장 비용이 큰 단계)이 시작돼요. 마음에 안 드시면 ${p.ownScript ? '같은 대본으로 장면을 다시 만들 수 있어요. (대본은 그대로예요)' : '처음부터 다시 만들 수 있어요.'}</p>
@@ -1166,9 +1165,8 @@
         <div class="review-actions">
           ${재작성가능 ? `<button class="rv-retry" id="rv-retry">${p.ownScript ? '↻ 같은 대본으로 장면 다시 만들기' : '↻ 처음부터 다시 만들어줘'}</button>` : ''}
           <button class="rv-cancel" type="button">그만두기</button>
-          <button class="rv-approve" id="rv-approve"${그림만드는중 ? ' disabled' : ''}>✓ 이대로 정식 제작 시작</button>
+          <button class="rv-approve" id="rv-approve">✓ 이대로 정식 제작 시작</button>
         </div>
-        ${그림만드는중 ? '<p class="review-status" style="color:var(--ink-faint);">장면 그림이 모두 나오면 누를 수 있어요.</p>' : ''}
         ${재작성가능 ? '' : '<p class="review-status" style="color:var(--ink-faint);">이미 한 번 다시 만들어보셨어요 - 이번엔 이대로 승인해주세요.</p>'}
         <p class="review-status" id="rv-status"></p>`;
     } else {
