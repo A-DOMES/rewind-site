@@ -4837,7 +4837,7 @@ ${비율칸Html(kind, 상태)}</div>`;
   // [한마디] 주제(없으면 18자 이하 내 대본 제목)를 꾸미기의 위쪽 문구에 자동으로 채운다. 고객이 직접 고친 문구는 건드리지 않고, 20초를 넘으면 자동으로 채운 것만 지운다
   function 한마디제목채우기(on) {
     const h = document.getElementById('df-hookText'); if (!h) return;
-    const 줄이기 = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const ch = Array.from(t); if (ch.length <= 18) return t; let k = -1; for (let i = 18; i >= 4; i--) if (ch[i] === ' ') { k = i; break; } return ch.slice(0, k > 0 ? k : 18).join('').trim(); };
+    const 줄이기 = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const ch = Array.from(t); return ch.length <= 18 ? t : ''; };   // [12-07] 18자를 넘으면 잘라서 채우지 않고 비운다(끝나지 않은 문구가 영상에 나가던 문제) — 비워 두면 대본 AI 가 14~18자 완결 문구를 새로 쓴다
     const 주제 = String((document.getElementById('df-topic') || {}).value || '').trim(), 대본제목 = String((window.__rwGenScript || {}).title || '').trim();
     const 후크 = 제목카드쓰기() ? 줄이기(String((window.__rwGenScript || {}).hook || '')) : '';   // 작업실에서 'AI 후크 추천'으로 고른 제목(18자 이하)이 있으면 가장 먼저
     const 후보 = 후크 || (!on ? '' : 주제 ? 줄이기(주제) : (Array.from(대본제목).length <= 18 ? 대본제목 : ''));
@@ -6275,10 +6275,9 @@ ${비율칸Html(kind, 상태)}</div>`;
       let note = document.getElementById('df-hook-note');
       if (!note) { note = document.createElement('p'); note.id = 'df-hook-note'; note.className = 'df-hint'; h.insertAdjacentElement('afterend', note); }
       if (t && (!h.value.trim() || h.value === auto)) {
-        let v = t.slice(0, 18);
-        if (t.length > 18) { if (window.RWPhrase && RWPhrase.문구자르기) v = RWPhrase.문구자르기(t, 18); else { const sp = v.lastIndexOf(' '); if (sp >= 8) v = v.slice(0, sp); } }   /* [2026-11-23] 쉼표 앞에서 먼저 자름(렌더 서버 phrase.js 와 같은 규칙) */
-        h.value = v; h.dataset.autoTitle = v; h.dispatchEvent(new Event('input', { bubbles: true }));
-        note.textContent = '대본 제목에서 가져왔어요' + (t.length > v.length ? ' (18자까지만 들어가요)' : '') + ' · 마음대로 고칠 수 있어요. 영상 꾸미기의 제목 띠에도 같은 글이 쓰여요.';
+        let v = t.length > 18 ? '' : t;   // [12-07] 18자를 넘는 제목은 잘라 넣지 않는다(끝나지 않은 문구가 됨) — 비워 두면 대본 AI 가 18자 이내 완결 문구를 새로 쓴다   /* [2026-11-23] 쉼표 앞에서 먼저 자름(렌더 서버 phrase.js 와 같은 규칙) */
+        h.value = v; if (v) h.dataset.autoTitle = v; else delete h.dataset.autoTitle; h.dispatchEvent(new Event('input', { bubbles: true }));
+        note.textContent = v ? '대본 제목에서 가져왔어요 · 마음대로 고칠 수 있어요. 영상 꾸미기의 제목 띠에도 같은 글이 쓰여요.' : '대본 제목이 18자보다 길어서 비워 뒀어요 · 비워 두면 AI가 18자 이내로 새로 만들어요. 직접 써도 돼요(18자까지).';
       } else if (!t && auto && h.value === auto) { h.value = ''; delete h.dataset.autoTitle; note.textContent = ''; h.dispatchEvent(new Event('input', { bubbles: true })); }
       else if (!t || h.value !== auto) note.textContent = '';
     }
