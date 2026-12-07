@@ -497,6 +497,21 @@
   .thumb-edit span { display: flex; flex-direction: column; line-height: 1.4; }
   .thumb-edit b { font-weight: 600; font-size: .95rem; }
   .thumb-edit small { color: var(--ink-faint); font-size: .8rem; }
+  /* [2026-12-08] 완료 화면 글씨 키움(작아서 안 보인다는 의견): 제목·이름·받기·편집 카드·안내문 */
+  .thumb-head strong { font-size: 1.1rem; }
+  .thumb-head span { font-size: 0.92rem; color: var(--ink-dim); }
+  .thumb-item figcaption { font-size: 0.98rem; }
+  .thumb-dl { min-height: 40px; padding: 0 18px; font-size: 0.95rem; border-color: var(--amber); }
+  .thumb-edit { padding: 16px 18px; border-color: var(--amber); }
+  .thumb-edit:hover { background: rgba(198, 138, 18, 0.12); }
+  .thumb-edit.is-over { border-color: var(--line); }
+  .thumb-edit b { font-size: 1.1rem; }
+  .thumb-edit small { font-size: .92rem; color: var(--ink-dim); }
+  .thumb-edit svg { width: 26px; height: 26px; }
+  .pre-check { font-size: 0.98rem; }
+  .pre-check summary { font-size: 1.05rem; font-weight: 600; }
+  .video-note { font-size: 0.95rem; text-align: left; }
+  .plat-note { font-size: 0.95rem; }
 
   /* 로그인 만료 알림 */
   #login-expired-bar { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 400; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 32px); padding: 12px 14px 12px 20px; border-radius: 999px; background: var(--bg-raised); border: 1px solid var(--amber); color: var(--ink); font-size: 0.92rem; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
