@@ -192,6 +192,25 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.isVisible('.pane[data-pane="video"]'), '썸네일 편집: "영상 장면"이 영상에서 뽑기 창을 연다');
     await c.close(); ({ c, p, 오류 } = await 편집(390, 844));
     ok(오류.length === 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '썸네일 편집(휴대폰): 오류 없음·가로 넘침 없음'); await c.close(); }
+  // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다
+  {
+    const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
+    const 프로젝트 = { id: '261207000001', title: '시험', status: '검수 대기', form: '쇼츠', paid: true, planPaid: true, ownScript: true, script: '첫 문장이에요. 둘째 문장이에요.', scenesPreview: '1. [영상] 새 계획', 재작성횟수: 1 };
+    for (const 기록내용 of [JSON.stringify([프로젝트.scenesPreview, 프로젝트.sceneImages, 프로젝트.script]), '이전 장면 구성']) {
+      const 같음 = 기록내용 !== '이전 장면 구성';
+      const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+      await c.addInitScript(r => { try { localStorage.setItem('rw_consent', JSON.stringify({ t: 'v2026-10', p: 'v2026-10' })); localStorage.setItem('rw-review-sent', JSON.stringify({ id: '261207000001', status: '검수 대기', action: 'retry_script', 내용: r, t: Date.now() })); } catch (e) {} }, 기록내용);
+      const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
+      await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [프로젝트] }) }); return r.abort(); });
+      await p.goto(base + 'project.html?id=261207000001', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
+      await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
+      const 잠김 = await p.evaluate(() => { const a = document.getElementById('rv-approve'); return a ? a.disabled : null; });
+      const 문구 = await p.evaluate(() => (document.getElementById('rv-status') || {}).textContent || '');
+      ok(오류.length === 0 && (같음 ? 잠김 === true && /다시 만들고 있어요/.test(문구) : 잠김 === false && /새 장면 구성이 도착/.test(문구)), '다시 만들기 뒤 승인 버튼: ' + (같음 ? '새 내용이 오기 전에는 잠김 + 안내' : '장면 내용이 바뀌면 풀림 + 도착 안내') + (오류.length ? ' · 오류 ' + 오류[0] : ''));
+      await c.close();
+    }
+  }
   await b.close(); srv.close();
   console.log(bad ? `\n✗ ${bad}건 실패` : '\n== 화면 시험 모두 통과'); process.exit(bad ? 1 : 0);
 })();
