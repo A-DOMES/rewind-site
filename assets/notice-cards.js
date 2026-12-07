@@ -8,7 +8,7 @@
 (function () {
   var OFF_KEY = 'rw_notice_off';   // 닫은 카드 (종류:프로젝트번호) — 이 브라우저에만 저장
   var RECENT_DAYS = 7;             // 완성 카드는 신청한 지 이 기간 안의 영상만 보여 준다 (프로젝트 번호가 신청 시각이다)
-  var SHOW_MAX = 3;                // 처음에 보여 줄 개수
+  var DONE_MAX = 3;                // '영상이 완성됐어요' 카드는 가장 최근 이만큼만 보여 준다 (대본·장면 확인과 실패 알림은 모두 보여 준다)
 
   var ICON = {
     script: '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
@@ -70,7 +70,8 @@
       out.push({ kind: k, key: key, p: p, i: i });
     });
     out.sort(function (a, b) { return (ORDER[a.kind] - ORDER[b.kind]) || (a.i - b.i); });
-    return out;
+    var doneSeen = 0;
+    return out.filter(function (n) { return n.kind !== 'done' || ++doneSeen <= DONE_MAX; });
   }
   function actionCount(projects) { return build(projects).filter(function (n) { return KINDS[n.kind].tone === 'todo'; }).length; }
 
@@ -93,7 +94,6 @@
     if (!box) return;
     opt = opt || {}; if (opt.onAct || !box._opt) box._opt = opt;   // 단추 동작은 가장 나중에 넘겨 준 것을 쓴다
     var list = build(projects);
-    if (list.length <= SHOW_MAX) box._open = false;
     var sig = list.map(function (n) { return n.key + '|' + (n.p.title || '') + '|' + (n.p.errorLog || ''); }).join('\n') + '#' + (box._open ? 1 : 0);
     if (box.dataset.sig === sig) return;   // 바뀐 게 없으면 다시 그리지 않는다 (15초마다 새로 불러와도 깜빡이지 않음)
     box.dataset.sig = sig;
@@ -116,9 +116,7 @@
     }
     box._projects = projects;
     if (!list.length) { box.innerHTML = ''; box.hidden = true; return; }
-    var shown = box._open ? list : list.slice(0, SHOW_MAX), rest = list.length - SHOW_MAX;
-    box.innerHTML = shown.map(function (n) { var fresh = !seen[n.key]; seen[n.key] = 1; return cardHtml(n, fresh); }).join('') +
-      (rest > 0 ? '<button type="button" class="nc-more" aria-expanded="' + (box._open ? 'true' : 'false') + '">' + (box._open ? '접기' : '알림 ' + rest + '개 더 보기') + '</button>' : '');
+    box.innerHTML = list.map(function (n) { var fresh = !seen[n.key]; seen[n.key] = 1; return cardHtml(n, fresh); }).join('');
     box.hidden = false;
   }
 
