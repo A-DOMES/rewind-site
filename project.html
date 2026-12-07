@@ -886,6 +886,22 @@
     { 이름: '영상 합성', 상태: ['검수완료', '제작 중'] },
     { 이름: '완성', 상태: ['배포'] },
   ];
+  // [2026-12-07] 최종 확인(검수 대기)에서 서버가 장면 그림을 아직 만드는 중인지(목록 조회가 진행 중 20분 안일 때만 sceneProgress.live 를 내려 준다 → 멈춰도 20분 뒤엔 자동으로 풀린다)
+  function 그림만드는중(p) {
+    const sp = p && p.status === '검수 대기' && p.sceneProgress;
+    return !!(sp && sp.live && Array.isArray(sp.done) && sp.done.length < Math.max(Number(sp.total) || 0, 1));
+  }
+  function 그림잠금(p) {
+    const 단추 = document.getElementById('rv-approve'), st = document.getElementById('rv-status');
+    if (!단추) return;
+    if (그림만드는중(p)) {
+      단추.disabled = true; 단추.dataset.그림잠금 = '1';
+      if (st && !(st.className || '').includes('busy')) { st.textContent = `그림이 ${Math.max(Number(p.sceneProgress.total) || 0, 1)}장 중 ${p.sceneProgress.done.length}장 만들어졌어요. 다 만들어지면 그림을 보고 승인할 수 있어요.`; st.className = 'review-status ok'; st.dataset.그림잠금 = '1'; }
+    } else if (단추.dataset.그림잠금 === '1') {
+      단추.disabled = false; delete 단추.dataset.그림잠금;
+      if (st && st.dataset.그림잠금 === '1') { st.textContent = ''; st.className = 'review-status'; delete st.dataset.그림잠금; }
+    }
+  }
   function renderStepper(status, errorLog, paid, p) {
     const idx = Math.max(0, STEP_ORDER.indexOf(status)), 끝 = status === '배포';
     const container = document.getElementById('stepper');
@@ -893,15 +909,17 @@
     if (!paid) { 문구['검수완료'] = '체험 제작을 준비하고 있어요'; 문구['제작 중'] = '체험 영상을 만들고 있어요'; }
     const sp = p && p.sceneProgress && Array.isArray(p.sceneProgress.done) ? p.sceneProgress : null, 총 = sp ? Math.max(Number(sp.total) || 0, ...sp.done.map(x => Number(x.n) || 0)) : 0;
     let 끝낸 = 0, 분수 = 0;
+    const 그림중 = 그림만드는중(p);
     const 칸 = 띠단계.map((d, i) => {
       const 번호들 = d.상태.map(x => STEP_ORDER.indexOf(x)), 작 = Math.min(...번호들), 큼 = Math.max(...번호들);
       let cls = 끝 || idx > 큼 ? 'done' : (idx >= 작 && idx <= 큼 ? 'current' : 'wait');
       if (i === 5 && 끝) cls = 'done';
+      if (i === 1 && 그림중 && cls === 'done') cls = 'current';   // [2026-12-07] 최종 확인에서도 그림이 아직 만들어지는 중이면 '완료'로 보이지 않게
       if (errorLog && cls === 'current' && i !== 2) cls = 'error';
       if (cls === 'done') 끝낸++;
       let 부 = '';
       if (cls === 'done') 부 = i === 3 ? '승인함' : i === 5 ? '메일도 보냈어요' : i === 1 && 총 ? (sp.live && sp.done.length < 총 ? `${sp.done.length} / ${총}` : `${총} / ${총}`) : '완료';
-      else if (cls === 'current' || cls === 'error') 부 = i === 0 ? (status === '대본검수대기' ? '내 승인' : '쓰는 중') : i === 1 ? (총 ? `${sp.done.length} / ${총}` : '만드는 중') : i === 2 ? '함께 만드는 중' : i === 3 ? '내 승인 필요' : '합치는 중';
+      else if (cls === 'current' || cls === 'error') 부 = i === 0 ? (status === '대본검수대기' ? '내 승인' : '쓰는 중') : i === 1 ? (총 ? `${sp.done.length} / ${총}` : '만드는 중') : i === 2 ? '함께 만드는 중' : i === 3 ? (그림중 ? '그림 뒤 승인' : '내 승인 필요') : '합치는 중';
       if (i === 1 && cls === 'current' && 총) 분수 = sp.done.length / 총;
       return `<div class="sb-st status-step-row ${cls}"><div class="sb-dot">${cls === 'done' ? '✓' : (i + 1)}</div><div class="sb-name">${escapeHtml(d.이름)}</div><div class="status-step-hint">${escapeHtml(부)}</div></div>`;
     });
@@ -997,6 +1015,7 @@
     renderWaitNote(p);
     renderSceneLive(p);
     renderReviewCard(p);
+    그림잠금(p);
     보냄적용(p);
     renderUpgradeCard(p);
     setupAgentChat(p);
