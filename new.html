@@ -5288,7 +5288,7 @@ ${비율칸Html(kind, 상태)}</div>`;
   function pdTickLen(v) { const s = pdSnapLen(v), t = Math.round(s / PD_LEN_STEP) * PD_LEN_STEP; return Math.abs(s - t) <= 2 ? t : s; }   // 눈금 가까이에서는 눈금 값으로 붙는다
   const pdEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // [출시 전 점검 ⑥] 약관 제7조가 '주문 화면에서 알린다'고 약속한 취소·환불 안내와 AI 결과 확인 안내(모든 확인 화면 공통)
-  const 신청안내HTML = '<p class="pw-note">포인트는 신청할 때 쓰여요. 제작이 시작되기 전(내 프로젝트의 확인 단계)에 취소하면 돌려드리고, 제작이 시작되면 취소할 수 없어요. 저희 쪽 문제로 만들지 못하면 전액 자동으로 돌려드려요. AI가 만든 결과라 손·얼굴·글자가 어색할 수 있으니 확인 단계에서 꼭 살펴봐 주세요.</p>';
+  const 신청안내HTML = '<p class="pw-note">포인트는 신청할 때 쓰여요. 제작이 시작되기 전(내 프로젝트의 확인 단계)에 취소하면 이미 만든 그림·목소리 준비 비용을 뺀 포인트를 돌려드리고, 제작이 시작되면 취소할 수 없어요. 저희 쪽 문제로 만들지 못하면 전액 자동으로 돌려드려요. AI가 만든 결과라 손·얼굴·글자가 어색할 수 있으니 확인 단계에서 꼭 살펴봐 주세요.</p>';
   const PD_SELLER_LABEL = { own: '내 제품', affiliate: '대가 있음', none: '소개만' };
   // 주소 한 개를 접수 서버와 같은 규칙으로 미리 검사한다. 문제가 있으면 고객에게 보일 문장을, 괜찮으면 ''를 돌려준다.
   function pdUrlProblem(raw, kind) {   // kind: 'media' | 'link'
