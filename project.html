@@ -1380,7 +1380,7 @@
     } catch (e) {
       status.textContent = e.message || '처리 중 문제가 생겼어요.';
       status.className = 'review-status err';
-      buttons.forEach(b => b.disabled = false);
+      buttons.forEach(b => { if (!(b.id === 'rv-approve' && b.dataset.그림잠금 === '1')) b.disabled = false; });   // [2026-12-08] 그림 만드는 중이라 잠긴 승인 버튼은 실패 뒤에도 풀지 않는다
       const 승인단추 = document.getElementById('rv-approve'); if (승인단추 && action === 'approve') 승인단추.textContent = 승인단추.dataset.글 || 승인단추.textContent;
     }
   }
@@ -1405,7 +1405,7 @@
       if (r.status === p.status) {
         const st1 = document.getElementById('rv-status');
         if (st1) { st1.textContent = '✓ 새 장면 구성이 도착했어요. 확인하고 승인해 주세요.'; st1.className = 'review-status ok'; }
-        card.querySelectorAll('.review-actions button, #sv-actions button').forEach(b => { b.disabled = false; });
+        card.querySelectorAll('.review-actions button, #sv-actions button').forEach(b => { if (!(b.id === 'rv-approve' && b.dataset.그림잠금 === '1')) b.disabled = false; });   // [2026-12-08] 그림잠금 중인 승인 버튼은 그대로 둔다
       }
       return;
     }
