@@ -787,10 +787,11 @@ header .btn-amber{font-size:.98rem}
 (() => {
   // 기본값. 관리자가 시트 '설정' 탭에서 바꾸면 사이트 설정에서 받아 와 덮어쓴다(window.__rwApplyPrice). 받지 못하면 이 값 그대로 보인다.
   let BASE = 30, LONG_PCT = 20;
+  let SHORT_SEC = 0, SHORT_BASE = 15;   // [12-13] 길이가 이 초 이하면 기본 대신 짧은 영상 기본. 설정을 받아야 켜진다(0 = 사용 안 함, new.html 과 같은 값)
   const RATE = { '이미지 중심': 70, '혼합': 110, '모두 영상': 170 };
   const DESC = { '이미지 중심': '이미지+카메라 움직임', '혼합': '핵심 장면만 영상 · 추천', '모두 영상': '모든 장면 움직임' };
-  const price = (len, m) => Math.round((BASE + len * RATE[m]) * (len > 60 ? (100 + LONG_PCT) / 100 : 1));   // 모든 요금은 포인트(P) 단위
-  const rows = [['쇼츠 30초', 0.5], ['쇼츠 45초', 0.75], ['쇼츠 1분', 1], ['쇼츠 2분', 2], ['롱폼 3분', 3], ['롱폼 5분', 5], ['롱폼 10분', 10]];
+  const price = (len, m) => Math.round(((SHORT_SEC > 0 && len * 60 <= SHORT_SEC + 0.6 ? SHORT_BASE : BASE) + len * RATE[m]) * (len > 60 ? (100 + LONG_PCT) / 100 : 1));   // 모든 요금은 포인트(P) 단위
+  const rows = [['쇼츠 15초', 0.25], ['쇼츠 30초', 0.5], ['쇼츠 45초', 0.75], ['쇼츠 1분', 1], ['쇼츠 2분', 2], ['롱폼 3분', 3], ['롱폼 5분', 5], ['롱폼 10분', 10]];
   const ms = Object.keys(RATE);
   const CLS = { '이미지 중심': 'mc mc-img', '혼합': 'mc mc-mix', '모두 영상': 'mc mc-all' };
   const t = document.getElementById('rate-table');
@@ -799,16 +800,17 @@ header .btn-amber{font-size:.98rem}
   t.innerHTML = '<tr><th class="rh"><b>형태 · 길이</b><span class="d">(예시 비용)</span></th>' + ms.map(m => `<th class="${CLS[m]}"><b>${m}</b><span class="d">${DESC[m]}</span></th>`).join('') + '</tr>' +
     rows.map(([l, len]) => `<tr><td>${l}</td>` + ms.map(m => `<td class="${CLS[m]}">${price(len, m).toLocaleString('ko-KR')}P</td>`).join('') + '</tr>').join('');
     const note = document.getElementById('rate-note');
-    if (note) note.textContent = `기본 ${BASE}P + 영상 길이(분) × 분당 포인트 (${ms.map(m => m + ' ' + RATE[m] + 'P').join(' · ')}), 1P 단위 반올림. 60분 초과 시 ${LONG_PCT}% 추가. 포인트는 충전해서 쓰고, 영상을 만들 때 필요한 만큼 차감돼요.`;
+    if (note) note.textContent = `기본 ${BASE}P${SHORT_SEC > 0 ? `(${SHORT_SEC}초 이하 짧은 영상은 ${SHORT_BASE}P)` : ''} + 영상 길이(분) × 분당 포인트 (${ms.map(m => m + ' ' + RATE[m] + 'P').join(' · ')}), 1P 단위 반올림. 60분 초과 시 ${LONG_PCT}% 추가. 포인트는 충전해서 쓰고, 영상을 만들 때 필요한 만큼 차감돼요.`;
   }
   renderShort();
   window.__rwApplyPrice = function (p) {
     if (!p || typeof p !== 'object') return null;
     const ok = (v, lo, hi) => isFinite(v) && v >= lo && v <= hi;
     const base = Number(p.base), lp2 = Number(p.longPct), tp = Number(p.trialPct), tm = Number(p.trialMin), r = p.rate || {};
-    if (!(ok(base, 0, 500) && ok(lp2, 0, 100) && ok(tp, 5, 100) && ok(tm, 1, 100))) return null;
+    const ss = p.shortSec === undefined ? SHORT_SEC : Number(p.shortSec), sb = p.shortBase === undefined ? SHORT_BASE : Number(p.shortBase);
+    if (!(ok(base, 0, 500) && ok(lp2, 0, 100) && ok(tp, 5, 100) && ok(tm, 1, 100) && ok(ss, 0, 120) && ok(sb, 0, 500))) return null;
     for (let i = 0; i < ms.length; i++) if (!ok(Number(r[ms[i]]), 10, 1000)) return null;
-    BASE = base; LONG_PCT = lp2; ms.forEach(m => { RATE[m] = Number(r[m]); });
+    BASE = base; SHORT_SEC = ss; SHORT_BASE = sb; LONG_PCT = lp2; ms.forEach(m => { RATE[m] = Number(r[m]); });
     renderShort();
     return Math.max(tm, Math.round(price(1, '이미지 중심') * tp / 100));   // 체험 쇼츠 1분(이미지 중심)의 체험 포인트
   };

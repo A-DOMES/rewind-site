@@ -42,6 +42,8 @@ const nr = 표(nw, /const MOTION_RATE = (\{[^}]*\})/), ir = 표(ix, /const RATE 
 ok(nr && nr === ir, `분당 요금 같음 (new ${nr} / index ${ir})`);
 const nb = nw.match(/let PRICE_BASE = (\d+), PRICE_LONG_PCT = (\d+)/), ib = ix.match(/let BASE = (\d+), LONG_PCT = (\d+)/);
 ok(nb && ib && nb[1] === ib[1] && nb[2] === ib[2], `기본료·60분 초과 할증 같음 (new ${nb && nb.slice(1)} / index ${ib && ib.slice(1)})`);
+const ns = nw.match(/let PRICE_SHORT_SEC = (\d+), PRICE_SHORT_BASE = (\d+)/), is = ix.match(/let SHORT_SEC = (\d+), SHORT_BASE = (\d+)/);
+ok(ns && is && ns[1] === is[1] && ns[2] === is[2], `짧은 영상 기준초·기본료 같음 (new ${ns && ns.slice(1)} / index ${is && is.slice(1)})`);
 
 // 4) 비밀값
 const 금지 = [/AIza[0-9A-Za-z_-]{30,}/, /\bsk-[A-Za-z0-9_-]{20,}/, /ghp_[A-Za-z0-9]{20,}/, /github_pat_[A-Za-z0-9_]{20,}/, /RENDER_TOKEN\s*[=:]\s*['"][^'"]+/, /1LV5rPihWM6t8J3L2Co585r2cC11Z7sVO/];

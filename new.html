@@ -4094,6 +4094,8 @@ ${비율칸Html(kind, 상태)}</div>`;
   // 기본료 + 영상 길이(분) × 영상 제작 방식별 분당 포인트, 60분 넘으면 가산율만큼 추가, 1P 단위 반올림 (값은 시트 '설정' 탭)
   // 아래 값은 기본값이다. 관리자가 시트 '설정' 탭에서 바꾸면 사이트 설정(site-config)으로 받아 와서 덮어쓴다(applySitePrice).
   let PRICE_BASE = 30, PRICE_LONG_PCT = 20, TRIAL_PCT = 25, TRIAL_MIN = 5;
+  let PRICE_SHORT_SEC = 0, PRICE_SHORT_BASE = 15;   // [12-13] 길이가 이 초 이하면 기본 30P 대신 짧은 영상 기본. 시트 설정 '요금_짧은영상_*' 를 받아야 켜진다(0초 = 사용 안 함 · 서버 접수가 아직 옛 요금일 때 화면만 싸게 보이는 일 방지)
+  const priceBase = len => (PRICE_SHORT_SEC > 0 && len * 60 <= PRICE_SHORT_SEC + 0.6) ? PRICE_SHORT_BASE : PRICE_BASE;
   let gnHookTouched = false;   // [제목 숨기기] 고객이 제목 보이기/숨기기를 직접 고른 적 있는지(없으면 한마디 영상은 숨기기가 기본)
   let GN_SHORT_MIN = 5, ONE_LINE_MAX = 20, ONE_LINE_SCALE = 1.25, ONE_LINE_CPS = 6.05;   // ONE_LINE_CPS: 한마디 글자 상한용 읽기 속도(사이트설정 voice.cps = 설정 초당글자_gemini, 접수 v3.100 과 같은 식). 설정을 못 받으면 더 엄격한 6.05
     // ONE_LINE_SCALE: 한마디 영상 기본 글자 배율(설정 '한마디_자막배율' — 사이트설정 limits.oneLineScale 로 덮어씀)   // [한마디 영상] 일반 쇼츠 최소 초·한마디 기준 초(사이트 설정 limits 로 덮어씀 — applySiteShort, gnSnapLen)
@@ -4110,7 +4112,7 @@ ${비율칸Html(kind, 상태)}</div>`;
   function defaultLen(form) { return form === '롱폼' ? 3 : 1; } // 길이를 비워두면 쇼츠 1분 / 롱폼 3분 (대본도 이 길이로 써서 요금과 영상 길이가 같다)
   function computePrice(lengthMin, motion) {
     const len = Math.max(0.25, Number(lengthMin) || 0.75);
-    let price = PRICE_BASE + len * MOTION_RATE[motionOf(motion)];
+    let price = priceBase(len) + len * MOTION_RATE[motionOf(motion)];
     if (len > 60) price *= (100 + PRICE_LONG_PCT) / 100;
     return Math.round(price);
   }
@@ -4200,7 +4202,7 @@ ${비율칸Html(kind, 상태)}</div>`;
   function motionLegendHtml() {
     return MOTION_LIST.map(m => `<div class="ml-item ${MOTION_CLS[m]}${m === '혼합' ? ' rec' : ''}">${motionSvg(m)}<div><b>${m}${m === '혼합' ? ' · 추천' : ''}</b><span>${MOTION_DESC[m]}</span><em>분당 ${MOTION_RATE[m].toLocaleString()}P</em></div></div>`).join('');
   }
-  const priceNote = () => `기본 ${PRICE_BASE}P + 영상 길이(분) × 영상 제작 방식별 분당 포인트예요. 장면 수는 요금에 영향이 없고, 1P 단위로 반올림해요. 60분이 넘으면 ${PRICE_LONG_PCT}% 추가돼요. 체험판은 체험 포인트로 이용하고(정식 이미지 중심 가격의 ${TRIAL_PCT}%) 이미지 중심으로 만들어져요.`;
+  const priceNote = () => `기본 ${PRICE_BASE}P + 영상 길이(분) × 영상 제작 방식별 분당 포인트예요. ${PRICE_SHORT_SEC > 0 ? `${PRICE_SHORT_SEC}초 이하 짧은 영상은 기본이 ${PRICE_SHORT_BASE}P예요. ` : ''}장면 수는 요금에 영향이 없고, 1P 단위로 반올림해요. 60분이 넘으면 ${PRICE_LONG_PCT}% 추가돼요. 체험판은 체험 포인트로 이용하고(정식 이미지 중심 가격의 ${TRIAL_PCT}%) 이미지 중심으로 만들어져요.`;
 
   /* ===================== 요금 안내 모달 ===================== */
   (function setupPriceModal() {
@@ -4281,11 +4283,12 @@ ${비율칸Html(kind, 상태)}</div>`;
     if (!p || typeof p !== 'object') return false;
     const ok = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
     const base = Number(p.base), lp = Number(p.longPct), tp = Number(p.trialPct), tm = Number(p.trialMin);
-    const rate = p.rate || {}; const r = {}; let valid = ok(base, 0, 500) && ok(lp, 0, 100) && ok(tp, 5, 100) && ok(tm, 1, 100);
+    const ss = p.shortSec === undefined ? PRICE_SHORT_SEC : Number(p.shortSec), sb = p.shortBase === undefined ? PRICE_SHORT_BASE : Number(p.shortBase);   // 옛 설정(짧은 영상 값 없음)이면 지금 값 유지
+    const rate = p.rate || {}; const r = {}; let valid = ok(base, 0, 500) && ok(lp, 0, 100) && ok(tp, 5, 100) && ok(tm, 1, 100) && ok(ss, 0, 120) && ok(sb, 0, 500);
     MOTION_LIST.forEach(m => { r[m] = Number(rate[m]); if (!ok(r[m], 10, 1000)) valid = false; });
     if (!valid) return false;
-    const changed = base !== PRICE_BASE || lp !== PRICE_LONG_PCT || tp !== TRIAL_PCT || tm !== TRIAL_MIN || MOTION_LIST.some(m => r[m] !== MOTION_RATE[m]);
-    PRICE_BASE = base; PRICE_LONG_PCT = lp; TRIAL_PCT = tp; TRIAL_MIN = tm; MOTION_LIST.forEach(m => { MOTION_RATE[m] = r[m]; });
+    const changed = base !== PRICE_BASE || ss !== PRICE_SHORT_SEC || sb !== PRICE_SHORT_BASE || lp !== PRICE_LONG_PCT || tp !== TRIAL_PCT || tm !== TRIAL_MIN || MOTION_LIST.some(m => r[m] !== MOTION_RATE[m]);
+    PRICE_BASE = base; PRICE_SHORT_SEC = ss; PRICE_SHORT_BASE = sb; PRICE_LONG_PCT = lp; TRIAL_PCT = tp; TRIAL_MIN = tm; MOTION_LIST.forEach(m => { MOTION_RATE[m] = r[m]; });
     if (changed) afterPriceChange();
     return changed;
   }
