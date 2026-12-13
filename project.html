@@ -480,6 +480,7 @@
   .thumb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .thumb-head strong { font-size: 1rem; font-weight: 600; color: var(--ink); }
   .thumb-head span { font-size: 0.82rem; color: var(--ink-faint); }
+  .thumb-head span.is-making { color: var(--gold); font-weight: 600; }   /* 썸네일 제작 중입니다 (노란색) */
   .thumb-grid { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 14px; max-width: calc(var(--n, 1) * 220px); }
   @media (max-width: 560px) { .thumb-grid { grid-template-columns: repeat(min(var(--n, 1), 2), minmax(0, 1fr)); } }
   .thumb-item { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -806,10 +807,16 @@
         </a>`;
   }
 
+  // [2026-12-13] 썸네일을 원한 영상이 완성된 뒤 30분 안(위 폴링이 기다리는 시간과 같다)인데 주소가 아직 없으면 '제작 중'
+  function 썸네일제작중(p) {
+    if (!p.thumbnailWanted || String(p.thumbnailUrl || '').trim()) return false;
+    const t = Date.parse(String(p.completedAt || ''));
+    return !isNaN(t) && Date.now() - t < 30 * 60 * 1000;
+  }
   function thumbnailPicker(p) {
     const list = String(p.thumbnailUrl || '').split(/[\s,]+/).map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).slice(0, 3);
     // 자동 썸네일이 없어도 정식 영상이면 편집 창에서 직접 만들 수 있다
-    if (list.length === 0) return p.paid ? `<div class="thumb-picker"><div class="thumb-head"><strong>썸네일</strong><span>영상 장면으로 직접 만들 수 있어요</span></div>${썸네일편집버튼(p)}</div>` : '';
+    if (list.length === 0) return p.paid ? `<div class="thumb-picker"><div class="thumb-head"><strong>썸네일</strong>${썸네일제작중(p) ? '<span class="is-making">썸네일 제작 중입니다</span>' : '<span>영상 장면으로 직접 만들 수 있어요</span>'}</div>${썸네일편집버튼(p)}</div>` : '';
     const 세로 = (p.form || '쇼츠') !== '롱폼';
     const items = list.map((u, i) => `
       <figure class="thumb-item">
@@ -825,7 +832,7 @@
       <div class="thumb-picker">
         <div class="thumb-head">
           <strong>${list.length > 1 ? '마음에 드는 썸네일을 골라 받으세요' : '썸네일'}</strong>
-          <span>누르면 크게 볼 수 있어요</span>
+          <span>영상 장면으로 직접 만들 수 있어요</span>
         </div>
         <div class="thumb-grid" style="--n:${list.length}">${items}</div>
         ${썸네일편집버튼(p)}
