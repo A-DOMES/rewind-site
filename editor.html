@@ -413,8 +413,8 @@
   }
   /* 머리: 정보는 글씨로만, 버튼은 받기 하나만 강조 */
   .crumb-back { border: 0; padding: 0 6px; }
-  .crumb-new { border: 0; color: var(--ink-dim); padding: 0 8px; }
-  .crumb-new:hover { color: var(--ink); background: var(--sel); }
+  .crumb-new { border: 1px solid var(--amber); background: var(--amber); color: var(--on-amber); padding: 0 12px; }   /* [12-13] 다른 화면과 같은 코랄 채움 */
+  .crumb-new:hover { color: var(--on-amber); background: var(--amber-hover, var(--amber)); border-color: var(--amber-hover, var(--amber)); }
   .pill { border: 0; padding: 0 6px; }
   .pill b { color: var(--ink); }
   .pill.soon { border: 0; color: var(--amber); font-weight: 600; }

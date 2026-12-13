@@ -37,7 +37,8 @@
 .cz-chip[aria-pressed="true"] { border-color: var(--gold); background: var(--accent-soft); }
 .cz-btn { min-height: 48px; padding: 0 var(--sp-5); border-radius: var(--r-md); border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; font: inherit; }
 .cz-btn:hover { border-color: var(--gold); }
-.cz-btn.cz-main { background: var(--gold); color: var(--on-gold); border-color: var(--gold); font-weight: 700; }
+.cz-btn.cz-main { background: var(--rw-accent, #ff5a3c); color: #fff; border-color: var(--rw-accent, #ff5a3c); font-weight: 700; }   /* [12-13] 주 버튼은 사이트 공통 코랄(금색은 선택 표시 전용) */
+.cz-btn.cz-main:hover { background: var(--rw-accent-hi, #ff7558); border-color: var(--rw-accent-hi, #ff7558); }
 .cz-hint { color: var(--ink-dim); font-size: var(--fs-xs); margin: 0; }
 .cz-open { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
 .cz-open .cz-sum { color: var(--ink-dim); font-size: var(--fs-sm); }
@@ -219,7 +220,7 @@ label.cz-chip { display: inline-flex; align-items: center; }
   .cz-pv { overflow: hidden; }
   .cz-phone { width: clamp(180px, calc((100dvh - 470px) * 0.5625), 520px); }
   .cz-phone.cz-wide { width: min(94%, calc((100dvh - 470px) * 1.7778)); max-width: none; }
-  .cz-x { min-width: 32px; min-height: 32px; font-size: .95rem; }
+  .cz-x { min-width: 32px; min-height: 32px; font-size: 1.5rem; line-height: 1; }   /* [12-13] × 가 작아 보여 키움(버튼 크기는 그대로) */
   .cz-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
   .cz-opt { padding: 8px; }
   .cz-lay-row { gap: 6px; }
