@@ -462,6 +462,11 @@
 
   /* ===== 완성 영상 플레이어 ===== */
   .video-card h2 { margin-bottom: 16px; }
+  /* [12-13] 완성 제목 줄: 제목(왼쪽) + 영상 다운로드(오른쪽), 안내 문구는 그 아래 */
+  .done-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .done-head + .plat-note { margin: 0 0 16px; text-align: left; }
+  .video-card .done-head h2 { font-size: 1.5rem; margin: 0; }
+  .done-head .video-actions { justify-content: flex-end; }
   .video-frame { position: relative; margin: 0 auto 16px; border-radius: 16px; overflow: hidden; background: #000; }
   .video-frame.is-vertical { width: min(100%, 360px); aspect-ratio: 9 / 16; }
   .video-frame.is-wide { width: 100%; aspect-ratio: 16 / 9; }
@@ -870,12 +875,11 @@
     }
     const 머리 = card.querySelector('[data-slot="head"]'), 나머지 = card.querySelector('[data-slot="rest"]');
     if (p.paid) {
-      머리.innerHTML = `<h2>영상이 완성됐어요</h2>`;
-      나머지.innerHTML = `
-        <div class="video-actions">
+      머리.innerHTML = `<div class="done-head"><h2>영상이 완성됐어요</h2><div class="video-actions">
           <a class="btn-primary" href="${escapeHtml(재생주소(url))}" target="_blank" rel="noopener" ${ytMatch ? '' : `data-dl="${escapeHtml(파일이름(p.title, '영상', url, 'mp4'))}"`}>${ytMatch ? '유튜브에서 보기' : '영상 다운로드'}</a>
-        </div>
-        ${세로 ? '<p class="plat-note">세로(9:16) 영상이라 유튜브 쇼츠 · 인스타그램 릴스 · 틱톡에 같은 파일로 올릴 수 있어요.</p>' : '<p class="plat-note">가로(16:9) 영상은 인스타그램 릴스 · 틱톡에 올리면 위아래에 검은 띠가 생겨요.</p>'}
+        </div></div>
+        ${세로 ? '<p class="plat-note">세로(9:16) 영상이라 유튜브 쇼츠 · 인스타그램 릴스 · 틱톡에 같은 파일로 올릴 수 있어요.</p>' : '<p class="plat-note">가로(16:9) 영상은 인스타그램 릴스 · 틱톡에 올리면 위아래에 검은 띠가 생겨요.</p>'}`;
+      나머지.innerHTML = `
         ${thumbnailPicker(p)}
         <details class="pre-check"><summary>올리기 전에 확인할 것</summary><ul>
           <li>유튜브가 "변경되거나 합성된 콘텐츠"인지 물으면 안내에 맞게 답해 주세요. 이 영상에는 AI 목소리·화면이 쓰였을 수 있어요.</li>
