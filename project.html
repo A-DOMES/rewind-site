@@ -174,7 +174,7 @@
   /* ---- 진행 상담 채팅 ---- */
   .agent-card { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-raised); padding: 18px; margin-bottom: 20px; }
   .agent-card-head { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; }
-  .rw-go { color: var(--rw-accent, #ff5a3c); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .rw-go { cursor: pointer; color: var(--rw-accent, #ff5a3c); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   :root[data-theme="light"] .rw-go { color: #b0301a }
   .agent-card-head .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
   .agent-log { display: flex; flex-direction: column; gap: 12px; max-height: 40vh; overflow-y: auto; margin-bottom: 12px; }
@@ -1433,6 +1433,7 @@
   }
 
   function agentEscapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rw-go')) location.href = 'new.html'; });   // [12-13] 챗봇 글의 '직접 설정하기'는 새 영상 신청 화면으로
   function agentRenderReply(text) { return agentEscapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/직접 설정하기/g, '<span class="rw-go">직접 설정하기</span>').replace(/\n/g, '<br>'); }
 
   function addAgentMsg(role, text) {

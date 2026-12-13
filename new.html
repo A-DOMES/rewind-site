@@ -690,7 +690,7 @@
   .chat-inner { padding-top: 32px; }
   .msg { margin-bottom: 22px; gap: 12px; }
   .msg .avatar { width: 32px; height: 32px; background: #2e2e2e; box-shadow: 0 0 0 1px #3a322b; color: var(--amber); font-size: 0.78rem; }
-  .rw-go { color: var(--rw-accent, #ff5a3c); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .rw-go { cursor: pointer; color: var(--rw-accent, #ff5a3c); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   :root[data-theme="light"] .rw-go { color: #b0301a }
   .msg.bot .bubble { background: transparent; border: 0; padding: 4px 0 0; font-size: 1rem; line-height: 1.75; color: var(--ink); max-width: 600px; }
   .msg.user .bubble { background: #2e2519; color: var(--ink); border: 1px solid #4a3a25; border-radius: 20px 20px 6px 20px; padding: 12px 18px; font-size: 0.98rem; }
@@ -2549,6 +2549,10 @@
     return 남음() > 30;
   }
   function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  document.addEventListener('click', function (e) {   // 챗봇 글 속 '직접 설정하기'(코랄+밑줄)를 누르면 직접 설정 화면으로
+    const g = e.target.closest && e.target.closest('.rw-go'); if (!g) return;
+    const b = document.getElementById('to-direct-form') || document.querySelector('[data-go="direct"]'); if (b) b.click();
+  });
   function renderReply(text) {
     // 이스케이프 먼저, 그 다음 **강조** 표시만 안전하게 <strong>으로 변환 (그 외 마크다운은 무시)
     // 줄바꿈(\n)은 실제 <br>로 바꿔서, 1. 2. 3. 같은 번호 목록이 한 줄로 뭉치지 않고 줄마다 보이게 한다.
@@ -2837,6 +2841,7 @@ ${비율칸Html(kind, 상태)}</div>`;
   }
 
   let 취소확인대기 = false;
+  let directHintShown = false;   // 이 대화에서 '직접 설정하기' 안내를 이미 보였는지
   async function sendMessage(text, opts) {
     const 검사 = (opts && opts.raw) ? '' : text;   // raw: 사이트가 먼저 가로채는 말(가격·수면·초기화 등) 검사를 건너뛰고 곧바로 상담으로 보낸다
     // [화면 초기화 감지] "화면 지워줘", "처음부터 다시" 같은 요청은 AI에 보내지 않고
@@ -2955,6 +2960,14 @@ ${비율칸Html(kind, 상태)}</div>`;
       const 추천목록 = Array.isArray(data.suggestions) ? data.suggestions.filter(s => typeof s === 'string' && s.trim()).slice(0, 10) : [];
       if (data.reply) {
         addMsg('bot', renderReply(data.reply));
+        // [12-13] 직접 설정하기 한 번 더 안내: 고객이 직접 쓴 말에 답한 뒤 최대 2번만(브라우저마다), 신청 확인 카드가 뜨는 때와 폼에서 온 요청에는 안 보인다
+        try {
+          const 횟수 = Number(localStorage.getItem('rw_go_hint') || 0);
+          if (횟수 < 2 && !data.complete && !/^직접 설정하기로/.test(text) && !(opts && opts.fromForm) && !directHintShown) {
+            directHintShown = true; localStorage.setItem('rw_go_hint', String(횟수 + 1));
+            addMsg('bot', '내 생각을 더 정확하게 담고 싶다면 <span class="rw-go">직접 설정하기</span>에서 하나씩 골라 보세요. 말씀하신 내용은 그대로 채워 드려요.');
+          }
+        } catch (e) {}
         // 추천한 주제는 대화 기록에 남겨서, "다른 주제" 요청 때 같은 주제가 다시 나오지 않게 한다
         history.push({ role: 'bot', text: data.reply + (추천목록.length ? `\n[추천: ${추천목록.join(' / ')}]` : '') });
       }
