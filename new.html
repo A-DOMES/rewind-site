@@ -690,6 +690,8 @@
   .chat-inner { padding-top: 32px; }
   .msg { margin-bottom: 22px; gap: 12px; }
   .msg .avatar { width: 32px; height: 32px; background: #2e2e2e; box-shadow: 0 0 0 1px #3a322b; color: var(--amber); font-size: 0.78rem; }
+  .rw-go { color: var(--rw-accent, #ff5a3c); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  :root[data-theme="light"] .rw-go { color: #b0301a }
   .msg.bot .bubble { background: transparent; border: 0; padding: 4px 0 0; font-size: 1rem; line-height: 1.75; color: var(--ink); max-width: 600px; }
   .msg.user .bubble { background: #2e2519; color: var(--ink); border: 1px solid #4a3a25; border-radius: 20px 20px 6px 20px; padding: 12px 18px; font-size: 0.98rem; }
   .example-chip { border-radius: 999px; padding: 10px 18px; font-size: 0.9rem; border-color: #3a322b; color: var(--ink-dim); }
@@ -2550,7 +2552,7 @@
   function renderReply(text) {
     // 이스케이프 먼저, 그 다음 **강조** 표시만 안전하게 <strong>으로 변환 (그 외 마크다운은 무시)
     // 줄바꿈(\n)은 실제 <br>로 바꿔서, 1. 2. 3. 같은 번호 목록이 한 줄로 뭉치지 않고 줄마다 보이게 한다.
-    return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/직접 설정하기/g, '<span class="rw-go">직접 설정하기</span>').replace(/\n/g, '<br>');   // [12-13] 직접 설정하기는 코랄+밑줄로 눈에 띄게
   }
 
   const badge = document.getElementById('mode-badge');
