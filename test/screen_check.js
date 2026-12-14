@@ -64,6 +64,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); { const 주소 = await p.evaluate(() => { window.RWVoiceEngine = 'gemini'; const v = window.RWVoiceCatalog && RWVoiceCatalog.찾기('Korean_SweetGirl'); return v ? v.샘플 : ''; }); ok(/gemini\/Korean_SweetGirl\.mp3\?v=\d+/.test(주소), '목소리 샘플 주소: Gemini 샘플 + 캐시 버전 ' + 주소); } await c.close();
+    ok(/function 기본값샘플\(\)[\s\S]*?Math\.abs\(speedValue\(\) - 1\) > 0\.005[\s\S]*?pitchValue\(\) !== 0/.test(fs.readFileSync(path.join(R, 'assets/voice-panel.js'), 'utf8')), '최종 미리 듣기: 속도 1.0·분위기 보통·음높이 0 이면 고른 목소리 샘플 재생(아니면 새로 만듦)');
     // [12-06] 신청 카드 요약 줄: 일반 영상의 영상 길이(분 숫자)를 '34초'처럼 읽는 글자로 보인다(전엔 0.567 로 나옴)
     ok(/k === 'videoLength' && parseFloat\(answers\[k\]\) > 0 \? lenLabel\(parseFloat\(answers\[k\]\)\)/.test(fs.readFileSync(path.join(R, 'new.html'), 'utf8')), '신청 요약: 영상 길이를 초·분 글자로 보임(0.567 같은 숫자 안 나옴)');
     ok(/function defaultLen\(form\) \{ return form === '롱폼' \? 3 : \(planMode === 'paid' \? 0\.5 : 1\); \}/.test(fs.readFileSync(path.join(R, 'new.html'), 'utf8')) && /val rng/.test(fs.readFileSync(path.join(R, 'new.html'), 'utf8')), '신청 화면: 정식 모드 쇼츠 기본 길이 30초(체험은 1분), 방식 고르기 전 범위 숫자는 작게');

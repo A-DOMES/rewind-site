@@ -238,13 +238,29 @@
   // 목소리 미리 듣기: 고른 목소리·속도·음높이·분위기로 짧은 문장을 읽어 들려준다 (서버가 계정당 하루 횟수를 제한한다)
   var PREVIEW_API = 'https://a-domes--rewind-render-upload-api.modal.run/preview', host = null, pvAudio = null;
   function setHost(h) { host = h || null; var b = $('vp-preview'); if (b) bindPreview(); }
+  // 속도 1.0·분위기 보통·음높이 0 이고 Gemini 샘플이 있는 고른 목소리면 { url, 이름 }, 아니면 null(새로 만들어 들려 준다)
+  function 기본값샘플() {
+    if (window.RWVoiceEngine !== 'gemini' || !window.RWVoiceCatalog || !host || !host.voiceId) return null;
+    var 톤 = checked('vp-tone') || '보통', v = RWVoiceCatalog.찾기(host.voiceId());
+    if (!v || !v.들림 || Math.abs(speedValue() - 1) > 0.005 || pitchValue() !== 0 || ['보통', '중립', ''].indexOf(톤) < 0) return null;
+    return { url: v.샘플, 이름: v.이름 };
+  }
   function bindPreview() {
     var b = $('vp-preview'), note = $('vp-preview-note'); if (!b || b.dataset.bound) return;
     if (!host) return;   // 바깥에서 로그인·성별 정보를 알려 주기 전에는 막아 둔다
     b.dataset.bound = '1';
-    b.disabled = false; if (note) note.textContent = '고른 목소리로 짧은 문장을 읽어 줘요 · 하루 30번까지';
+    b.disabled = false; if (note) note.textContent = '값을 바꾸지 않으면 고른 목소리 샘플을, 바꾸면 그 값으로 새로 만들어 읽어 줘요 · 하루 30번까지';
     var label = b.lastChild;
     b.addEventListener('click', function () {
+      // [2026-12-14 민구 님] 고른 목소리 그대로(속도 1.0·분위기 보통·음높이 0)이면 목소리 카드의 샘플을 그대로 들려 준다 = 카드에서 듣던 소리와 같다(Gemini 는 읽을 때마다 억양이 달라서 새로 만들면 달라진다). 값을 바꾸면 아래처럼 새로 만든다
+      var 샘플 = 기본값샘플();
+      if (샘플) {
+        if (pvAudio) { try { pvAudio.pause(); } catch (e) {} pvAudio = null; }
+        pvAudio = new Audio(샘플.url); pvAudio.onended = function () { if (note) note.textContent = '「' + 샘플.이름 + '」 선택한 목소리 그대로예요 · 속도·분위기를 바꾸면 그 값으로 들려 줘요'; };
+        if (note) note.textContent = '「' + 샘플.이름 + '」 목소리를 들려 주는 중이에요';
+        pvAudio.play().catch(function () { if (note) note.textContent = '재생하지 못했어요. 다시 눌러 주세요'; });
+        return;
+      }
       var token = host.token && host.token();
       if (!token) { if (note) note.textContent = '로그인한 뒤에 들어 볼 수 있어요'; return; }
       if (pvAudio) { try { pvAudio.pause(); } catch (e) {} pvAudio = null; }
