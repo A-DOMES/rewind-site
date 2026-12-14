@@ -254,3 +254,15 @@ html:root body #cg-xform input[type=range] { height: 26px; }
 html:root body #cg-xform #fill { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 html:root body #cg-xform #fill .chip { justify-content: center; min-height: 42px; border-radius: 12px; white-space: nowrap; padding: 0 6px; }
 html:root body #cg-xform .cg-ends { font-size: 1rem; font-weight: 600; }
+
+/* ───── 위쪽 하위 메뉴(문구·꾸미기 / 장면·영상 장면…)와 왼쪽 큰 메뉴(글자·배경·스티커): 조금 더 크게 (컴퓨터 화면만) ───── */
+@media (min-width: 901px) {
+  html:root body .subtabs { overflow-x: auto; scrollbar-width: none; }
+  html:root body .subtabs::-webkit-scrollbar { display: none; }
+  html:root body .sub-tab { flex: 1 1 auto; min-height: 42px; padding: 0 5px; font-size: .86rem; border-radius: 11px; }
+  html:root body .subtabs { gap: 3px; }
+  html:root body .sub-tab .src-lock { width: 12px; height: 12px; }
+  html:root body nav.rail { gap: 6px; }
+  html:root body nav.rail .tab { gap: 7px; padding: 14px 2px; font-size: .86rem; border-radius: 14px; }
+  html:root body nav.rail .tab svg.i { width: 27px; height: 27px; }
+}
