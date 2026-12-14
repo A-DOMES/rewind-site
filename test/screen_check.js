@@ -217,7 +217,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       {   // [2026-12-14] 썸네일을 켠 영상이 막 완성되고 썸네일 주소가 아직 없으면 노란 '썸네일 제작 중입니다' + 돌아가는 표시
         ({ c, p, 오류 } = await 열기2({ id: '261201000007', title: '시험', status: '배포', form: '쇼츠', paid: true, videoUrl: 'https://b2.example/final.mp4', thumbnailWanted: true, thumbnailUrl: '', completedAt: new Date().toISOString() }, 390, 844));
         const 문구 = await p.locator('.thumb-head span.is-making').innerText().catch(() => ''), 색 = await p.evaluate(() => { const e = document.querySelector('.thumb-head span.is-making'); return e ? [getComputedStyle(e).color, getComputedStyle(e, '::before').animationName] : []; });
-        ok(/썸네일 제작 중입니다/.test(문구) && 색[0] === 'rgb(226, 162, 60)' && 색[1] === 'spin' && 오류.length === 0, '프로젝트 완성: 썸네일 제작 중입니다 = 노란색 + 돌아가는 표시 ' + 색.join(' / ') + ' ' + 오류.join(' | '));
+        ok(/썸네일 제작 중입니다/.test(문구) && 색[0] === 'rgb(255, 212, 59)' && 색[1] === 'spin' && 오류.length === 0, '프로젝트 완성: 썸네일 제작 중입니다 = 노란색 + 돌아가는 표시 ' + 색.join(' / ') + ' ' + 오류.join(' | '));
       }
       {
         ({ c, p, 오류 } = await 열기2({ id: '261201000005', title: '시험', status: '배포', form: '쇼츠', paid: true, videoUrl: 'https://b2.example/final.mp4' }, 1280, 900));
