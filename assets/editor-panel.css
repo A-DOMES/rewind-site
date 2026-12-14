@@ -164,3 +164,38 @@ html:root body #cg-groups .cg-head small { font-size: .82rem; }
 html:root body #cg-groups .cg-head:hover { color: var(--ic); }
 html:root body #cg-groups input[type=range], html:root body .tx-card input[type=range] { accent-color: var(--ic, var(--pick, #c9a24a)); }
 html:root body .pane[data-pane="color"] .cg-chips .chip { min-height: 40px; border-radius: 12px; }
+
+/* ───── 보정: 빛·색·효과를 세로 막대(믹서) 모양으로 (컴퓨터 화면만, 휴대폰은 칩+막대 그대로) ───── */
+@media (min-width: 901px) {
+  html:root body #cg-groups .cg-body { flex-direction: row; gap: 8px; padding: 4px 0 2px; }
+  html:root body #cg-groups .cg-row { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 2px 10px; min-height: 0;
+    border-radius: 12px; border: 1px solid var(--line); border-top: 2px solid var(--ic);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg-input) 70%, var(--bg-raised)), var(--bg-input)); transition: border-color .15s, transform .15s; }
+  html:root body #cg-groups .cg-row:hover { border-color: color-mix(in srgb, var(--ic) 55%, var(--line)); transform: translateY(-1px); }
+  html:root body #cg-groups .cg-row .cg-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .76rem; font-weight: 600; color: var(--ink); text-align: center; }
+  html:root body #cg-groups .cg-row input[type=range] { -webkit-appearance: none; appearance: none; writing-mode: vertical-lr; direction: rtl; width: 34px; height: 150px; margin: 0; padding: 0; cursor: ns-resize;
+    background:
+      repeating-linear-gradient(to bottom, var(--ink-faint) 0 1px, transparent 1px 25%) left center / 7px 100% no-repeat,
+      repeating-linear-gradient(to bottom, var(--ink-faint) 0 1px, transparent 1px 25%) right center / 7px 100% no-repeat; }
+  html:root body #cg-groups .cg-row input[type=range]::-webkit-slider-runnable-track { width: 7px; height: 100%; border-radius: 4px; background: #060606; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  html:root body #cg-groups .cg-row input[type=range]::-moz-range-track { width: 7px; height: 100%; border-radius: 4px; background: #060606; }
+  html:root body #cg-groups .cg-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 15px; margin-left: -11.5px; border-radius: 3px; border: 0;
+    background: linear-gradient(180deg, #f4f4f4, #b9b9b9 48%, #8e8e8e 52%, #d6d6d6); box-shadow: 0 2px 4px rgba(0,0,0,.55); }
+  html:root body #cg-groups .cg-row input[type=range]::-moz-range-thumb { width: 30px; height: 15px; border-radius: 3px; border: 0; background: linear-gradient(180deg, #f4f4f4, #b9b9b9 48%, #8e8e8e 52%, #d6d6d6); }
+  html:root body #cg-groups .cg-row input[type=range]:hover::-webkit-slider-thumb, html:root body #cg-groups .cg-row input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--ic), 0 2px 4px rgba(0,0,0,.55); }
+  html:root body #cg-groups .cg-row input[type=range]:disabled { opacity: .45; cursor: default; }
+  /* 색온도·색조: 막대 색이 위아래로 */
+  html:root body #cg-groups .cg-row input.cg-temp[type=range]::-webkit-slider-runnable-track { width: 7px; height: 100%; background: linear-gradient(0deg, #4a8fe0, #9aa0a6, #e8b23a); }
+  html:root body #cg-groups .cg-row input.cg-tint[type=range]::-webkit-slider-runnable-track { width: 7px; height: 100%; background: linear-gradient(0deg, #4fbf6a, #9aa0a6, #d65fb0); }
+  html:root body #cg-groups .cg-row input.cg-temp[type=range]::-moz-range-track { width: 7px; height: 100%; background: linear-gradient(0deg, #4a8fe0, #9aa0a6, #e8b23a); }
+  html:root body #cg-groups .cg-row input.cg-tint[type=range]::-moz-range-track { width: 7px; height: 100%; background: linear-gradient(0deg, #4fbf6a, #9aa0a6, #d65fb0); }
+  html:root body #cg-groups .cg-row input.cg-temp[type=range]::-webkit-slider-thumb, html:root body #cg-groups .cg-row input.cg-tint[type=range]::-webkit-slider-thumb { width: 30px; height: 15px; margin-left: -11.5px; border-radius: 3px; border: 0;
+    background: linear-gradient(180deg, #f4f4f4, #b9b9b9 48%, #8e8e8e 52%, #d6d6d6); }
+  html:root body #cg-groups .cg-row input.cg-temp[type=range]::-moz-range-thumb, html:root body #cg-groups .cg-row input.cg-tint[type=range]::-moz-range-thumb { width: 30px; height: 15px; border-radius: 3px; border: 0; background: linear-gradient(180deg, #f4f4f4, #b9b9b9 48%, #8e8e8e 52%, #d6d6d6); }
+  /* 값 칸 + 처음으로 */
+  html:root body #cg-groups .cg-row .cg-val { gap: 4px; justify-content: center; width: 100%; }
+  html:root body #cg-groups .cg-row .cg-val output { min-width: 30px; padding: 5px 4px; text-align: center; border-radius: 7px; background: #000; color: var(--ink); font-size: .84rem; font-weight: 600; border: 1px solid var(--line); }
+  html:root body #cg-groups .cg-row .cg-val output.on { color: var(--ic); border-color: color-mix(in srgb, var(--ic) 50%, var(--line)); }
+  html:root body #cg-groups .cg-row .cg-one { width: 24px; height: 24px; padding: 0; border-radius: 7px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-dim); font-size: .9rem; transition: color .15s, border-color .15s; }
+  html:root body #cg-groups .cg-row .cg-one:hover:not(:disabled) { color: var(--ink); border-color: var(--ic); }
+}
