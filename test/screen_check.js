@@ -222,7 +222,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.isVisible('.pane[data-pane="tpl"] .tx-card .tx-ic svg') && (await p.locator('#tpl-grid .tpl-btn').count()) > 0, '썸네일 편집: 템플릿 탭 카드에 색 아이콘, 템플릿 목록이 보임');
     await p.click('#subtabs .sub-tab:nth-child(5)'); await p.waitForTimeout(300);
     ok((await p.locator('.pane[data-pane="color"] .tx-card .tx-ic svg').count()) === 3 && (await p.locator('#cg-groups .cg-grp').count()) >= 3, '썸네일 편집: 보정 탭 카드 3개에 색 아이콘, 빛·색·효과 묶음이 있음');
-    ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#cg-groups .cg-row')]; if (r.length < 11) return false; const b = r[0].querySelector('input').getBoundingClientRect(); return b.height > 100 && b.height > b.width * 2; }), '썸네일 편집: 보정 탭 빛·색·효과가 세로 막대로 보임');
+    ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#cg-groups .cg-row')]; if (r.length < 11) return false; const b = r[0].querySelector('input').getBoundingClientRect(); return b.height > 100 && b.height > b.width * 2 && document.querySelectorAll('#cg-groups .cg-head .g-ic svg').length === 3 && document.querySelectorAll('#cg-groups .cg-row .cg-name svg').length === r.length; }), '썸네일 편집: 보정 탭 빛·색·효과가 세로 막대로 보임');
     await c.close(); ({ c, p, 오류 } = await 편집(390, 844));
     ok(오류.length === 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '썸네일 편집(휴대폰): 오류 없음·가로 넘침 없음'); await c.close(); }
   // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다

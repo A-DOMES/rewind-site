@@ -445,7 +445,7 @@
 <script>RWConsent.guard();</script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261130c">
 <link rel="stylesheet" href="./assets/editor-v2.css?v=20261206">
-<link rel="stylesheet" href="./assets/editor-panel.css?v=20261214d">
+<link rel="stylesheet" href="./assets/editor-panel.css?v=20261214f">
 </head>
 <body>
 
@@ -2182,13 +2182,31 @@
       { 키: '밝은곳', 이름: '밝은 곳', 끝: ['누르기', '살리기'] }, { 키: '어두운곳', 이름: '어두운 곳', 끝: ['누르기', '살리기'] }] },
     { id: 'color', 이름: '색', 설명: '색온도·색조·채도', 항목: [
       { 키: '색온도', 이름: '색온도', 끝: ['차갑게', '따뜻하게'], 막대: 'cg-temp' }, { 키: '색조', 이름: '색조', 끝: ['초록', '분홍'], 막대: 'cg-tint' },
-      { 키: '채도', 이름: '채도', 끝: ['흑백', '진하게'] }] },
+      { 키: '채도', 이름: '채도', 끝: ['흑백', '진하게'], 막대: 'cg-sat' }] },
     { id: 'fx', 이름: '효과', 설명: '선명·번짐·입자·가장자리', 항목: [
       { 키: '선명', 이름: '선명하게', 끝: ['부드럽게', '선명하게'] },
       { 키: '번짐', 이름: '번짐', 끝: ['흐리게', '빛 번짐'], 설명: '왼쪽은 흐리게, 오른쪽은 밝은 곳이 은은하게 퍼져요' },
       { 키: '입자', 이름: '입자', 끝: ['매끈하게', '거칠게'], 설명: '왼쪽은 매끈하게, 오른쪽은 필름처럼 거칠게' },
       { 키: '비네팅', 이름: '가장자리', 끝: ['어둡게', '밝게'], 반전: true }] }
   ];
+  // 빛·색·효과 묶음과 항목 앞의 작은 아이콘 (모양만, 값과 무관)
+  const 색감아이콘 = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+    color: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.6-1.8-.2-1 .4-1.9 1.4-1.9H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+    fx: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+    밝기: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6"/>',
+    대비: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7.5h3.5M12 12h4.5M12 16.5h3.5"/>',
+    밝은곳: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6"/>',
+    어두운곳: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    색온도: '<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+    색조: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z"/>',
+    채도: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z"/><path d="M8.5 14.5a3.5 3.5 0 0 0 3.5 3.5"/>',
+    선명: '<path d="M12 4l9 16H3z"/>',
+    번짐: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/>',
+    입자: '<path d="M6 6h.01M12 6h.01M18 6h.01M9 10h.01M15 10h.01M6 14h.01M12 14h.01M18 14h.01M9 18h.01M15 18h.01" stroke-width="2.6"/>',
+    비네팅: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="2"/>'
+  };
+  const 아이콘 = k => `<svg class="cg-ic" viewBox="0 0 24 24" aria-hidden="true">${색감아이콘[k] || ''}</svg>`;
   const 색감항목들 = () => 색감묶음.flatMap(g => g.항목);
   const 색감배경 = () => 현재().배경 || null;
   const 색감값 = () => (색감배경() && 색감배경().보정) || {};
@@ -2205,8 +2223,8 @@
   function 색감UI만들기() {
     $('cg-presets').innerHTML = [['', '없음'], ...Object.entries(R.보정프리셋).map(([k, p]) => [k, p.이름])]
       .map(([k, 이름]) => `<button type="button" data-preset="${k}" aria-pressed="false"><canvas></canvas><span>${이름}</span></button>`).join('');
-    $('cg-groups').innerHTML = 색감묶음.map((g, gi) => `<div class="cg-grp"><button type="button" class="cg-head" data-grp="${g.id}" aria-expanded="true">${g.이름} <small>${g.설명}</small><span class="dot" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`
-      + `<div class="cg-body" data-body="${g.id}">` + g.항목.map(h => `<div class="cg-row" data-k="${h.키}"><span class="cg-name" title="${h.이름}">${h.짧게 || h.이름}</span>`
+    $('cg-groups').innerHTML = 색감묶음.map((g, gi) => `<div class="cg-grp"><button type="button" class="cg-head" data-grp="${g.id}" aria-expanded="true"><span class="g-ic">${아이콘(g.id)}</span>${g.이름} <small>${g.설명}</small><span class="dot" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`
+      + `<div class="cg-body" data-body="${g.id}">` + g.항목.map(h => `<div class="cg-row" data-k="${h.키}"><span class="cg-name" title="${h.이름}">${아이콘(h.키)}<span class="cg-nt">${h.짧게 || h.이름}</span></span>`
         + `<input type="range" min="-100" max="100" step="1" value="0" class="${h.막대 || ''}" aria-label="${h.이름}" title="${h.설명 || h.이름}">`
         + `<span class="cg-val"><output>0</output><button type="button" class="cg-one" aria-label="${h.이름} 처음으로" title="처음으로" hidden>↺</button></span></div>`).join('') + '</div></div>').join('');
     // 휴대폰: 항목 칩 + 막대 하나 (같은 값을 고친다)

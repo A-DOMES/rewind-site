@@ -199,3 +199,58 @@ html:root body .pane[data-pane="color"] .cg-chips .chip { min-height: 40px; bord
   html:root body #cg-groups .cg-row .cg-one { width: 24px; height: 24px; padding: 0; border-radius: 7px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-dim); font-size: .9rem; transition: color .15s, border-color .15s; }
   html:root body #cg-groups .cg-row .cg-one:hover:not(:disabled) { color: var(--ink); border-color: var(--ic); }
 }
+
+/* ───── 보정 막대 다듬기: 아이콘·은색 막대·촘촘한 눈금·묶음 색 배경 (시안 반영) ───── */
+.cg-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html:root body #cg-groups .cg-head .g-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--ic) 20%, transparent); color: var(--ic); flex: none; }
+html:root body #cg-groups .cg-head .g-ic svg, html:root body #cg-groups .cg-head[aria-expanded="true"] .g-ic svg { width: 19px; height: 19px; margin: 0; transform: none; stroke: currentColor; stroke-width: 1.8; }
+html:root body #cg-groups .cg-head { gap: 10px; }
+html:root body #cg-groups .cg-grp { background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 16%, #070707), color-mix(in srgb, var(--ic) 7%, #050505)); border-color: color-mix(in srgb, var(--ic) 38%, var(--line)); }
+@media (min-width: 901px) {
+  html:root body #cg-groups .cg-row { background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 11%, #0a0a0a), color-mix(in srgb, var(--ic) 5%, #060606)); border-color: color-mix(in srgb, var(--ic) 22%, var(--line)); border-top-color: var(--ic); }
+  html:root body #cg-groups .cg-row .cg-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 5px; overflow: visible; font-size: .78rem; }
+  html:root body #cg-groups .cg-row .cg-name .cg-ic { color: var(--ic); width: 15px; height: 15px; }
+  html:root body #cg-groups .cg-row .cg-nt { white-space: nowrap; }
+  html:root body #cg-groups .cg-row input[type=range] { width: 40px; height: 168px;
+    background:
+      repeating-linear-gradient(to bottom, rgba(255,255,255,.28) 0 1px, transparent 1px 10%) left center / 5px 100% no-repeat,
+      repeating-linear-gradient(to bottom, rgba(255,255,255,.28) 0 1px, transparent 1px 10%) right center / 5px 100% no-repeat,
+      repeating-linear-gradient(to bottom, rgba(255,255,255,.7) 0 1px, transparent 1px 25%) left center / 9px 100% no-repeat,
+      repeating-linear-gradient(to bottom, rgba(255,255,255,.7) 0 1px, transparent 1px 25%) right center / 9px 100% no-repeat; }
+  html:root body #cg-groups .cg-row input[type=range]::-webkit-slider-runnable-track { width: 9px; border-radius: 5px; background: linear-gradient(90deg, #4a4a4a, #d2d2d2 45%, #f2f2f2 55%, #6e6e6e); box-shadow: 0 0 0 1px #000, inset 0 0 3px rgba(0,0,0,.6); }
+  html:root body #cg-groups .cg-row input[type=range]::-moz-range-track { width: 9px; border-radius: 5px; background: linear-gradient(90deg, #4a4a4a, #d2d2d2 45%, #f2f2f2 55%, #6e6e6e); }
+  html:root body #cg-groups .cg-row input[type=range]::-webkit-slider-thumb { width: 36px; height: 17px; margin-left: -13.5px; border-radius: 4px; box-shadow: 0 3px 6px rgba(0,0,0,.65), inset 0 1px 0 #fff;
+    background: linear-gradient(180deg, #fafafa, #c4c4c4 46%, #7d7d7d 50%, #d9d9d9 54%, #a9a9a9); }
+  html:root body #cg-groups .cg-row input[type=range]::-moz-range-thumb { width: 36px; height: 17px; border-radius: 4px; background: linear-gradient(180deg, #fafafa, #c4c4c4 46%, #7d7d7d 50%, #d9d9d9 54%, #a9a9a9); }
+  html:root body #cg-groups .cg-row input.cg-temp[type=range]::-webkit-slider-runnable-track { background: linear-gradient(0deg, #4a8fe0, #9aa0a6, #ffd36b); }
+  html:root body #cg-groups .cg-row input.cg-tint[type=range]::-webkit-slider-runnable-track { background: linear-gradient(0deg, #4fbf6a, #9aa0a6, #d65fb0); }
+  html:root body #cg-groups .cg-row input.cg-sat[type=range]::-webkit-slider-runnable-track { background: linear-gradient(0deg, #3a3a3a 0, #7a7a7a 50%, #29b6f6 58%, #34c759 70%, #ffd60a 84%, #ff3b30); }
+  html:root body #cg-groups .cg-row input.cg-temp[type=range]::-moz-range-track { background: linear-gradient(0deg, #4a8fe0, #9aa0a6, #ffd36b); }
+  html:root body #cg-groups .cg-row input.cg-tint[type=range]::-moz-range-track { background: linear-gradient(0deg, #4fbf6a, #9aa0a6, #d65fb0); }
+  html:root body #cg-groups .cg-row input.cg-sat[type=range]::-moz-range-track { background: linear-gradient(0deg, #3a3a3a 0, #7a7a7a 50%, #29b6f6 58%, #34c759 70%, #ffd60a 84%, #ff3b30); }
+  html:root body #cg-groups .cg-row input.cg-temp[type=range]::-webkit-slider-thumb, html:root body #cg-groups .cg-row input.cg-tint[type=range]::-webkit-slider-thumb, html:root body #cg-groups .cg-row input.cg-sat[type=range]::-webkit-slider-thumb { width: 36px; height: 17px; margin-left: -13.5px; }
+}
+@media (min-width: 901px) {
+  html:root body #cg-groups .cg-row .cg-name { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; min-height: 40px; }
+}
+html:root body #cg-groups .cg-head small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root body #cg-groups .cg-head .dot { flex: none; margin-left: auto; }
+
+/* ───── 곡선·변형 카드 다듬기 ───── */
+/* 곡선: 캔버스가 이 변수를 읽어 선·눈금 색을 정한다 */
+#cg-curve { --line-strong: #7a7488; --ink-faint: #b9b3c9; --amber: var(--ic, #b99bff); }
+html:root body #cg-curve-card #cg-curve { max-width: none; width: 100%; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ic) 35%, var(--line));
+  background: radial-gradient(120% 100% at 50% 100%, color-mix(in srgb, var(--ic) 14%, #050505), #050505 70%); box-shadow: inset 0 0 18px rgba(0,0,0,.6); }
+html:root body #cg-curve-card #cg-curve:hover { border-color: var(--ic); }
+html:root body #cg-curve-card .cg-ends { position: relative; padding-top: 16px; font-size: .86rem; }
+html:root body #cg-curve-card .cg-ends::before { content: ''; position: absolute; left: 4px; right: 4px; top: 0; height: 7px; border-radius: 4px;
+  background: linear-gradient(90deg, #000, #8a8a8a 55%, #fff); box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
+/* 변형: 항목마다 작은 카드 */
+html:root body #cg-xform { gap: 12px; }
+html:root body #cg-xform > .fld { padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ic) 22%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 9%, #0a0a0a), color-mix(in srgb, var(--ic) 4%, #060606)); transition: border-color .15s; }
+html:root body #cg-xform > .fld:hover { border-color: color-mix(in srgb, var(--ic) 55%, var(--line)); }
+html:root body #cg-xform input[type=range] { height: 26px; }
+html:root body #cg-xform #fill { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html:root body #cg-xform #fill .chip { justify-content: center; min-height: 42px; border-radius: 12px; white-space: nowrap; padding: 0 6px; }
+html:root body #cg-xform .cg-ends { font-size: 1rem; font-weight: 600; }
