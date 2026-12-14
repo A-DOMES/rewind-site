@@ -1199,6 +1199,7 @@ function init(o){
   cfg.form=o.form==='롱폼'?'롱폼':'쇼츠';   /* 일반 영상(gen)의 형태 */
   setPace();
   cfg.sec=+o.sec>0?Math.round(+o.sec):0;   /* 2단계에서 고른 영상 길이(초) */
+  cfg.topic=cfg.kind==='gen'?String(o.topic||'').slice(0,300):'';   /* [2026-12-14] 직접 설정하기에서 적은 주제 */
   (function(){var g=document.getElementById('guardNote');if(g)g.hidden=cfg.kind!=='gen'})();
   cfg.type=cfg.kind==='gen'?(cfg.form==='쇼츠'?'short':'long'):((o.type==='short'||cfg.kind==='mood')?'short':'long');
   cfg.src=o.src==='mine'?'mine':'ai';
@@ -1897,7 +1898,7 @@ function renderBrief(){
   if(typeof aiRefresh==='function')aiRefresh()
 }
 function setupKind(){
-  resetBrief();if(cfg.kind==='gen'&&cfg.sec){if(cfg.form==='롱폼'){var mm=cfg.sec/60,LL=[2,3,5,7,10];B.min=LL.reduce(function(a,b){return Math.abs(b-mm)<Math.abs(a-mm)?b:a})}else B.sec=Math.min(180,Math.max(15,cfg.sec))}topicBarRefresh();
+  resetBrief();if(cfg.kind==='gen'&&cfg.sec){if(cfg.form==='롱폼'){var mm=cfg.sec/60,LL=[2,3,5,7,10];B.min=LL.reduce(function(a,b){return Math.abs(b-mm)<Math.abs(a-mm)?b:a})}else B.sec=Math.min(180,Math.max(15,cfg.sec))}if(cfg.topic)B.topic=cfg.topic;topicBarRefresh();
   var mood=cfg.kind==='mood';
   $('dzH').textContent=mood?'영상 편지 글을 붙여넣거나 파일을 끌어다 놓으세요':'대본을 붙여넣거나 파일을 끌어다 놓으세요';
   $('dzP').innerHTML=mood?'직접 쓴 글도, 다른 AI가 써 준 글도 괜찮아요.<br>읽기 좋게 자동으로 정리해 드려요.':'다른 AI로 쓴 글, 시나리오, 자막 파일도 괜찮아요.<br>대본 형식은 자동으로 맞춰 드려요.';
@@ -2266,7 +2267,7 @@ var PL=(function(){
 /* ---------- 시작 ---------- */
 (function(){
   var u={};try{new URLSearchParams(location.search).forEach(function(v,k){u[k]=v})}catch(e){}
-  init({type:u.type||'long',kind:u.kind,form:u.form,sec:u.sec,src:u.src||'ai',mode:u.mode||'pre',lite:u.lite,target:u.target?+u.target:0});
+  init({type:u.type||'long',kind:u.kind,form:u.form,sec:u.sec,topic:u.topic,src:u.src||'ai',mode:u.mode||'pre',lite:u.lite,target:u.target?+u.target:0});
   applyRail();syncRwBtn();tell({type:'rw-plan-full',on:false});   /* 다시 불러와도 전체 화면이 남지 않게(비판자 4) */
 })();
 var _stats=stats;stats=function(){var r=_stats();syncRwBtn();return r};
