@@ -204,6 +204,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('.pw-toggle'); const 접힘 = parseFloat(await 열()); await p.click('.pw-toggle'); const 펼침 = parseFloat(await 열());
     ok(넓음 > 400 && 접힘 === 0 && 펼침 === 넓음, '썸네일 편집: 도구 패널을 끌어 넓히고(' + 넓음 + 'px), 접었다 펼 수 있음');
     ok((await p.locator('.pane[data-pane="text"] .tx-card .tx-ic svg').count()) >= 4 && (await p.locator('#pos .pos-card').count()) === 3, '썸네일 편집: 문구 탭 항목마다 색 아이콘, 글씨 위치는 미니 화면 3개');
+    ok((await p.locator('.pane[data-pane="style"] .tx-card .tx-ic svg').count()) === 4 && (await p.locator('.pane[data-pane="style"] .tx-card .rl svg').count()) >= 7, '썸네일 편집: 꾸미기 탭 카드 4개와 항목 아이콘');
     const 후보그림 = await p.evaluate(() => { const c = document.querySelector('#pick canvas'); return c ? { 그림: c.width, 보임: c.getBoundingClientRect().width } : null; });
     ok(후보그림 && 후보그림.그림 >= 후보그림.보임, '썸네일 편집: 후보 그림이 보이는 크기 이상으로 그려짐(늘려 보이지 않음)');
     const 후보 = await p.locator('#pick').boundingBox(), 무대 = await p.locator('#stage').boundingBox();

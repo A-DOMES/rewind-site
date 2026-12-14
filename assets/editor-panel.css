@@ -81,3 +81,29 @@ html:root body .tx-reset:hover:not(:disabled) { color: var(--ink); border-color:
   .app.pw-off .pw-toggle svg { transform: rotate(180deg); }
 }
 @media (max-width: 900px) { .pw-handle, .pw-toggle { display: none; } }
+
+/* ───── 꾸미기 탭: 같은 카드·아이콘 모양 ───── */
+html:root body .pane[data-pane="style"] { font-size: 15px; gap: 18px; }
+html:root body .pane[data-pane="style"] h2 { font-size: 1.25rem; }
+html:root body .pane[data-pane="style"] .sub { font-size: .9rem; line-height: 1.6; }
+.tx-card .rl { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; color: var(--ink); }
+.tx-card .rl svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ic); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tx-card .lbl { font-size: .95rem; align-items: center; }
+.tx-card .lbl output { min-width: 3.2em; text-align: center; padding: 2px 10px; border-radius: 999px; font-size: .86rem; font-weight: 600; color: var(--ink);
+  background: color-mix(in srgb, var(--ic) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ic) 30%, transparent); }
+html:root body .tx-card input[type=range] { height: 30px; accent-color: var(--ic); }
+html:root body .tx-card .fp-btn { min-height: 54px; border-radius: 13px; padding: 0 14px; }
+html:root body .tx-card .fp-cur { font-size: 1.25rem; }
+html:root body .tx-card .sw { gap: 12px; }
+html:root body .tx-card .sw button, html:root body .tx-card .sw .sw-pick { width: 38px; height: 38px; transition: transform .15s; }
+html:root body .tx-card .sw button:hover, html:root body .tx-card .sw .sw-pick:hover { transform: scale(1.1); }
+/* 그림자: 스위치 */
+html:root body .tx-card .toggle { min-height: 46px; padding: 0 2px; }
+html:root body .tx-card .toggle input { appearance: none; -webkit-appearance: none; width: 46px; height: 26px; border-radius: 999px; background: var(--line-strong); position: relative; flex: none;
+  cursor: pointer; transition: background-color .15s; accent-color: auto; }
+html:root body .tx-card .toggle input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+html:root body .tx-card .toggle input:checked { background: var(--pick, #c9a24a); }
+html:root body .tx-card .toggle input:checked::before { transform: translateX(20px); }
+html:root body .tx-card .toggle input:hover { filter: brightness(1.15); }
+html:root body .tx-card .sw { padding: 5px 4px; }
+.tx-card .cg-ends { font-size: .95rem; color: var(--ink-dim); padding: 0 4px; }
