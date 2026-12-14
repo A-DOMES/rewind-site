@@ -199,6 +199,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok((await p.locator('nav.rail .tab:visible').count()) === 4 && await p.isVisible('#subtabs'), '썸네일 편집: 왼쪽 도구 3묶음 + 도움말, 윗줄 하위 메뉴 보임');
     const 닫기 = await p.locator('#b-close').boundingBox(), 윗줄 = await p.locator('header.top').boundingBox();
     ok(닫기 && 윗줄 && 닫기.x + 닫기.width >= 윗줄.x + 윗줄.width - 24 && 닫기.y >= 0, '썸네일 편집: 닫기 버튼이 맨 위 줄 오른쪽 끝에 보임');
+    const 후보그림 = await p.evaluate(() => { const c = document.querySelector('#pick canvas'); return c ? { 그림: c.width, 보임: c.getBoundingClientRect().width } : null; });
+    ok(후보그림 && 후보그림.그림 >= 후보그림.보임, '썸네일 편집: 후보 그림이 보이는 크기 이상으로 그려짐(늘려 보이지 않음)');
     const 후보 = await p.locator('#pick').boundingBox(), 무대 = await p.locator('#stage').boundingBox();
     ok(후보 && 무대 && 후보.x + 후보.width <= 무대.x + 1 && 무대.height > 400, '썸네일 편집: 후보 목록이 미리보기 왼쪽에 있음');
     await p.click('#subtabs .sub-tab:nth-child(2)'); await p.waitForTimeout(300);

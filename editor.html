@@ -2670,6 +2670,9 @@
       const c = b.querySelector('canvas');
       c.width = Math.round(hpx * W / H * dpr); c.height = Math.round(hpx * dpr);
       c.style.width = Math.round(hpx * W / H) + 'px'; c.style.height = hpx + 'px';
+      // [12-14] 화면에서 CSS 로 칸 너비까지 늘어나 보이면(데스크톱) 그리는 크기도 보이는 크기에 맞춘다(작게 그려 늘리면 흐려진다)
+      const 보임 = c.getBoundingClientRect().width;
+      if (보임 > c.width / dpr + 1) { c.width = Math.min(640, Math.round(보임 * dpr)); c.height = Math.round(c.width * H / W); }
       const 장 = 장면[i]; 장.글씨 = R.블록에서글씨(상태.설계, 장);
       R.그리기(c.getContext('2d'), 상태.설계, 장, 배경이미지(장), { 배율: c.width / W, 보정크기: 480 });   // 작은 목록 그림은 작게 보정(빠르게)
       const 바뀜 = JSON.stringify(장요약(장)) !== JSON.stringify(저장[i]);
