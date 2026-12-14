@@ -110,16 +110,17 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
       const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
       const 그림 = i => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="160"><rect width="90" height="160" fill="hsl(${i * 40},50%,40%)"/></svg>`);
-      for (const 횟수 of [0, 1]) {
+      for (const 횟수 of [0, 1, 2]) {   // 2 = 정보 카드 장면(그림 없음): 그림 작업 총 2장, 계획 3장
         const c = await b.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
         const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
-        const 항목 = { id: '261214000002', title: '시험', status: '검수 대기', form: '쇼츠', paid: true, planPaid: true, motion: '이미지 중심', ownScript: true, script: '첫째 문장입니다. 둘째 문장입니다. 셋째 문장입니다.', scenesPreview: '1. [정지] 첫째 / 2. [정지] 둘째 / 3. [정지] 셋째', 재작성횟수: 횟수, sceneImages: [1, 3].map(n => ({ n, url: 그림(n), text: '장면 ' + n })), sceneProgress: null };
+        const 항목 = { id: '261214000002', title: '시험', status: '검수 대기', form: '쇼츠', paid: true, planPaid: true, motion: '이미지 중심', ownScript: true, script: '첫째 문장입니다. 둘째 문장입니다. 셋째 문장입니다.', scenesPreview: '1. [정지] 첫째 / 2. [정지] 둘째 / 3. [정지] 셋째', 재작성횟수: 횟수 === 2 ? 0 : 횟수, sceneImages: (횟수 === 2 ? [1, 2] : [1, 3]).map(n => ({ n, url: 그림(n), text: '장면 ' + n })), sceneProgress: 횟수 === 2 ? { live: false, total: 2, done: [1, 2].map(n => ({ n, url: 그림(n), text: '' })) } : null };
         await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [항목] }) }); return r.abort(); });
         await p.goto(base + 'project.html?id=261214000002', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
         await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
         const 빨강 = await p.locator('.sg-miss').count(), 안내 = await p.locator('.rv-miss').innerText().catch(() => ''), 잠김 = await p.locator('#rv-approve').isDisabled(), 카드수 = await p.locator('.sg-card').count();
         if (횟수 === 0) ok(빨강 === 1 && 카드수 === 2 && /2번/.test(안내) && /다시 만들기/.test(안내) && 잠김 && await p.locator('#rv-retry.rv-strong').count() === 1 && 오류.length === 0, '프로젝트 최종 확인: 빠진 장면은 빨간 칸+안내, 다시 만들기 강조, 승인 잠김 ' + 오류.join(' | '));
-        else ok(빨강 === 1 && /2번/.test(안내) && !잠김 && 오류.length === 0, '프로젝트 최종 확인: 다시 만들기를 이미 썼으면 안내만 바뀌고 승인은 열림 ' + 오류.join(' | '));
+        else if (횟수 === 1) ok(빨강 === 1 && /2번/.test(안내) && !잠김 && 오류.length === 0, '프로젝트 최종 확인: 다시 만들기를 이미 썼으면 안내만 바뀌고 승인은 열림 ' + 오류.join(' | '));
+        else ok(빨강 === 0 && 안내 === '' && !잠김 && 오류.length === 0, '프로젝트 최종 확인: 정보 카드 장면은 그림이 없어도 빠진 장면으로 세지 않고 승인이 열림 ' + 오류.join(' | '));
         await c.close();
       }
     }
