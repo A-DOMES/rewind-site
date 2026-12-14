@@ -88,6 +88,23 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await c.close();
       }
     }
+    // [2026-12-14] 최종 확인(검수 대기)인데 그림 작업이 아직 시작되지 않았을 때(이미지 중심): 빈 칸이 보이고 승인 버튼이 잠김 · 이미지 중심이 아니면 그대로
+    {
+      const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+      const tok = b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x';
+      for (const 움직임 of ['이미지 중심', '혼합']) {
+        const c = await b.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
+        const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120)));
+        const 항목 = { id: '261214000001', title: '시험', status: '검수 대기', form: '쇼츠', paid: true, planPaid: true, motion: 움직임, script: '첫째 문장입니다. 둘째 문장입니다.', scenesPreview: '1. [정지] 첫째 / 2. [정지] 둘째', 재작성횟수: 0, sceneImages: [], sceneProgress: null };
+        await p.route('**/*', r => { const u = r.request().url(); if (/localhost/.test(u)) return r.continue(); if (/accounts\.google\.com\/gsi\/client/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: 'window.google={accounts:{id:{initialize(){},renderButton(){},prompt(){},cancel(){}}}};' }); if (/webhook\/my-projects/.test(u)) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ projects: [항목] }) }); return r.abort(); });
+        await p.goto(base + 'project.html?id=261214000001', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
+        await p.evaluate(t => window.handleGoogleSignIn({ credential: t }), tok); await p.waitForTimeout(1800);
+        const 잠김 = await p.locator('#rv-approve').isDisabled(), 빈칸 = await p.locator('#scene-live .lv-wait').count();
+        if (움직임 === '이미지 중심') ok(잠김 && 빈칸 === 2 && 오류.length === 0, '프로젝트 최종 확인: 그림 작업 시작 전에도 빈 칸 2개가 보이고 승인 버튼이 잠김 ' + 오류.join(' | '));
+        else ok(!잠김 && 빈칸 === 0 && 오류.length === 0, '프로젝트 최종 확인: 이미지 중심이 아니면 승인 버튼은 그대로 ' + 오류.join(' | '));
+        await c.close();
+      }
+    }
     // 프로젝트 화면: 장면 그림 만드는 중(장면구성중) 진행 카드 — 완성 칸·만드는 칸·대기 칸
     {
       const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
