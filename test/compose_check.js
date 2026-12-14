@@ -19,7 +19,7 @@ window.__올림 = []; window.__문구 = []; RWCompose.open({ 종류: '쇼츠', �
   타임라인: { 길이초: 30, 사진: window.cards.map(c => c.src), 사진수: 2, 소리: '', 효과음: { auto: true, lead: 0.15, max: 6, vol: 0.6, list: [{ id: 'sfx:w1', kind: 'whoosh', name: 'w' }] } }, 화면목록: [{ 값: '제목고정형' }, { 값: '전체화면형' }], 화면구성: '전체화면형', 문구시간: 'all', 문구: '제목', 샘플: '샘플 문장', 대본: '', onDone() {} });
 </script>`;
 const srv = http.createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/__h') { const g = (/[?&]g=([^&]+)/.exec(q.url) || [])[1]; r.writeHead(200, { 'content-type': 'text/html' }); r.end(g ? 쪽.replace("화면구성: '전체화면형'", "화면구성: '" + decodeURIComponent(g) + "', 문구: '얼음이 뜨는 이유', 화면목록: [{ 값: '전체화면형' }, { 값: '제목고정형' }, { 값: '자막바형' }, { 값: '가운데영상형' }]") : 쪽); return; }
+  const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/__h') { const g = (/[?&]g=([^&]+)/.exec(q.url) || [])[1]; r.writeHead(200, { 'content-type': 'text/html' }); r.end(((x) => /[?&]t=1/.test(q.url) ? x.replace("RWCompose.open({ 종류: '쇼츠',", "RWCompose.open({ 제목방식쓰기: true, 제목방식: window.__처음방식 || '고정', 종류: '쇼츠',").replace('onDone() {}', 'onDone(r) { window.__끝 = r; }') : x)(g ? 쪽.replace("화면구성: '전체화면형'", "화면구성: '" + decodeURIComponent(g) + "', 문구: '얼음이 뜨는 이유', 화면목록: [{ 값: '전체화면형' }, { 값: '제목고정형' }, { 값: '자막바형' }, { 값: '가운데영상형' }]") : 쪽)); return; }
   const f = u === '/__clip.webm' ? 영상 : path.join(R, u.replace(/^\/+/, '')); if (!(f === 영상 || f.startsWith(R)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   const 크기 = fs.statSync(f).size, 범위 = /bytes=(\d*)-(\d*)/.exec(q.headers.range || ''), 헤더 = { 'content-type': 형식[path.extname(f)] || 'application/octet-stream', 'accept-ranges': 'bytes' };
   if (범위) { const a = Number(범위[1]) || 0, b = 범위[2] ? Number(범위[2]) : 크기 - 1; r.writeHead(206, Object.assign(헤더, { 'content-range': `bytes ${a}-${b}/${크기}`, 'content-length': b - a + 1 })); fs.createReadStream(f, { start: a, end: b }).pipe(r); return; }
@@ -226,6 +226,27 @@ const srv = http.createServer((q, r) => {
         ok(뒤 - 앞 > 8, g + ': 제목을 끌어 아래로 옮기면 따라 움직임 (' + Math.round(앞) + '→' + Math.round(뒤) + ')');
         await q.close();
       }
+    }
+    {   // [2026-12-15] 제목 방식 칸: 고정 / 장면마다 바뀜 — 제목이 계속 보일 때만 고를 수 있고, 닫을 때 값이 돌아옴
+      const q = await c.newPage(); q.on('pageerror', e => 오류.push('제목방식: ' + String(e).slice(0, 120))); await q.goto(base + '/__h?t=1&g=' + encodeURIComponent('제목고정형')); await q.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await q.locator('.cz-pages button', { hasText: '제목' }).first().click(); await q.waitForTimeout(400);
+      const 칩 = txt => q.locator('.cz-chip', { hasText: txt });
+      ok(await 칩('장면마다 바뀜').count() === 1, '제목 방식 칸: "고정 / 장면마다 바뀜" 칩이 있음');
+      ok(await 칩('장면마다 바뀜').isEnabled(), '제목이 계속 보일 때 고를 수 있음');
+      await 칩('장면마다 바뀜').click(); await q.waitForTimeout(150);
+      ok((await 칩('장면마다 바뀜').getAttribute('aria-pressed')) === 'true', '장면마다 바뀜을 누르면 눌린 표시');
+      await 칩('숨기기').click(); await q.waitForTimeout(150);
+      ok(await 칩('장면마다 바뀜').isDisabled(), '제목을 숨기면 제목 방식은 막힘');
+      await 칩('계속 보이기').click(); await q.waitForTimeout(150);
+      ok(await 칩('장면마다 바뀜').isEnabled() && (await 칩('장면마다 바뀜').getAttribute('aria-pressed')) === 'true', '다시 계속 보이기로 돌리면 고른 값이 남아 있음');
+      await q.locator('.cz-btn.cz-main', { hasText: '적용하기' }).first().click(); await q.waitForTimeout(250);
+      ok(await q.evaluate(() => window.__끝 && window.__끝.제목방식) === '장면마다', '적용하면 제목방식 = 장면마다 로 돌아옴');
+      await q.close();
+      const q2 = await c.newPage(); await q2.goto(base + '/__h?t=1&g=' + encodeURIComponent('제목고정형')); await q2.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await q2.locator('.cz-pages button', { hasText: '제목' }).first().click(); await q2.waitForTimeout(300);
+      await q2.locator('.cz-chip', { hasText: '장면마다 바뀜' }).click(); await q2.locator('.cz-chip', { hasText: '숨기기' }).click(); await q2.locator('.cz-btn.cz-main', { hasText: '적용하기' }).first().click(); await q2.waitForTimeout(250);
+      ok(await q2.evaluate(() => window.__끝 && window.__끝.제목방식) === '고정', '제목을 숨긴 채 적용하면 제목방식 = 고정');
+      await q2.close();
+      const q3 = await c.newPage(); await q3.goto(base + '/__h?g=' + encodeURIComponent('제목고정형')); await q3.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await q3.locator('.cz-pages button', { hasText: '제목' }).first().click();
+      ok(await q3.locator('.cz-chip', { hasText: '장면마다 바뀜' }).count() === 0, '기능이 닫혀 있으면(제목방식쓰기 없음) 제목 방식 칸이 안 보임'); await q3.close();
     }
     ok(오류.length === 0, '꾸미기 창: 시험 중 오류 없음 ' + 오류.join(' | '));
     await c.close();

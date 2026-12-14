@@ -203,7 +203,7 @@
     function 화면가능(v) { return 화면목록.some(function (x) { return x.값 === v && !x.꺼짐; }); }
     var 제작방식 = opt.제작방식 || null, 제작값 = 제작방식 ? 제작방식.값 : '', 제작바꿈 = false;
     var 화면바꿈 = false; var 선택 = Object.assign({}, opt.값 || {}); var 자막위치 = opt.자막위치 || '아래'; var 처음위치 = 자막위치, 위치바꿈 = false, 초기화함 = false; var 가이드켜짐 = true;
-    var 샘플 = String(opt.샘플 || '').trim() || 샘플기본; var 자막방식 = ['구절형', '문장형', '단어형'].indexOf(opt.자막방식) >= 0 ? opt.자막방식 : '구절형', 자막방식바꿈 = false; var 시간받음 = /^(\d+(?:\.\d+)?)s$/.exec(String(opt.문구시간 || '')), 문구시간 = 시간받음 ? (Number(시간받음[1]) > 0 || 종류 === '상품쇼츠' ? '초' : 'hide') : 'all', 문구초 = 시간받음 ? Math.min(60, Number(시간받음[1])) : 3, 문구시간쓰기 = opt.문구시간 !== undefined;   // 문구가 보이는 시간은 상품쇼츠만: 계속 보이기 / 처음 N초만(0이면 안 보임). 예전 값 '3s' 도 받는다
+    var 샘플 = String(opt.샘플 || '').trim() || 샘플기본; var 자막방식 = ['구절형', '문장형', '단어형'].indexOf(opt.자막방식) >= 0 ? opt.자막방식 : '구절형', 자막방식바꿈 = false; var 시간받음 = /^(\d+(?:\.\d+)?)s$/.exec(String(opt.문구시간 || '')), 문구시간 = 시간받음 ? (Number(시간받음[1]) > 0 || 종류 === '상품쇼츠' ? '초' : 'hide') : 'all', 문구초 = 시간받음 ? Math.min(60, Number(시간받음[1])) : 3, 문구시간쓰기 = opt.문구시간 !== undefined, 제목방식쓰기 = opt.제목방식쓰기 === true && 종류 !== '상품쇼츠' && !가로, 제목방식 = opt.제목방식 === '장면마다' ? '장면마다' : '고정';   // 문구가 보이는 시간은 상품쇼츠만: 계속 보이기 / 처음 N초만(0이면 안 보임). 예전 값 '3s' 도 받는다
     // 재생 위치가 장면을 넘어가면 그 장면의 사진과 대본 문장으로 바꾼다(실제 영상이 이렇게 이어진다는 것을 보여 주는 근사치: 대본을 장면 수만큼 문장 단위로 나눈다)
     var 샘플원본 = 샘플, 대본문장 = (String(opt.대본 || '').match(/[^.!?。！？]+[.!?。！？]*/g) || []).map(function (x) { return x.trim(); }).filter(Boolean), 지난장 = 0;
     function 장면대본(장, 수) { var 고 = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].대본; if (typeof 고 === 'string') return 고 || ' '; if (!대본문장.length) return 샘플원본; var a = Math.floor((장 - 1) * 대본문장.length / 수), b = Math.max(a + 1, Math.floor(장 * 대본문장.length / 수)); return 대본문장.slice(a, b).join(' ') || 샘플원본; }
@@ -1453,6 +1453,13 @@
         눌림목록.push(function () { Array.prototype.forEach.call(시간줄.querySelectorAll('.cz-chip'), function (b) { b.disabled = 잠김('제목'); }); 초칸.disabled = 잠김('제목'); });   // 제목 트랙이 잠기면 이 카드도 막는다
         눌림목록.push(function () { var 띠 = 화면 === '제목고정형' || 화면 === '가운데영상형'; if (띠 && 문구시간 === '초') 문구시간 = 'all'; 초줄.style.display = !띠 && 문구시간 === '초' ? '' : 'none'; Array.prototype.forEach.call(시간줄.querySelectorAll('.cz-chip'), function (b) { if (b.textContent === '처음 N초만') b.style.display = 띠 ? 'none' : ''; });   /* [2026-11-19] 띠 구성은 제목이 계속 보이므로(결정 2026-11-04) 누를 수 없는 '처음 N초만'을 숨긴다 */ 시간글.textContent = 문구시간 === 'hide' ? (띠 ? '제목을 숨기면 띠 없이 화면 가득 만들어요.' : '영상에 제목이 나오지 않아요.') : 띠 ? (화면 === '제목고정형' ? '제목고정형' : '가운데영상형') + '은 위 띠가 계속 있어서 문구도 계속 보여요.' : (문구시간 === '초' ? (문구초 > 0 ? '영상이 시작하고 ' + 문구초 + '초 동안 보이다 서서히 사라져요.' : '0초로 두면 문구가 나오지 않아요.') : ''); });
       }
+      if (제목방식쓰기 && 문구시간쓰기) {   // [2026-12-15] 제목 방식: 고정 / 장면마다 바뀜(제목이 계속 보일 때만)
+        var c1e = 카드('제목 방식', '장면이 바뀔 때 위쪽 제목도 바뀌게 할 수 있어요', '제목');
+        var 방식칩줄 = el('div', 'cz-chips'); c1e.appendChild(방식칩줄);
+        칩묶음(방식칩줄, [['고정', '고정'], ['장면마다', '장면마다 바뀜']], function () { return 제목방식; }, function (v) { if (문구시간 === 'all') 제목방식 = v; }, '제목 방식');
+        var 방식글 = el('p', 'cz-hint', ''); c1e.appendChild(방식글);
+        눌림목록.push(function () { var 계속 = 문구시간 === 'all'; Array.prototype.forEach.call(방식칩줄.querySelectorAll('.cz-chip'), function (b) { b.disabled = 잠김('제목') || !계속; }); 방식글.textContent = !계속 ? '제목이 계속 보일 때만 고를 수 있어요' : 제목방식 === '장면마다' ? '설명·정보 영상은 장면마다 제목이 바뀌어요. 이야기·분위기 영상은 고정으로 나와요' : '처음 정한 제목이 영상 내내 보여요'; });
+      }
       if (opt.자막방식 !== undefined) {   // 자막 방식은 상품쇼츠만(렌더 서버가 한 줄씩·문장째·한두 단어씩을 그린다)
         var c1d = 카드('자막 방식', '한 번에 나오는 글자 양', '자막');
         var 방식줄 = el('div', 'cz-chips'); c1d.appendChild(방식줄);
@@ -1811,7 +1818,7 @@
       if (선택.블록) { 선택.블록 = 선택.블록.filter(function (b) { return String(b.글 || '').trim(); }).map(function (b) { return Object.assign({ 글: String(b.글).trim(), 위치: b.위치, 크기: b.크기, 모양: b.모양, 글꼴: b.글꼴 }, 헥스.test(b.색 || '') ? { 색: b.색 } : {}, Array.isArray(b.장면) ? { 장면: b.장면.slice() } : {}); }); if (!선택.블록.length) delete 선택.블록; }
       if (선택.자막크기 !== undefined) 선택.자막크기 = Math.round(선택.자막크기); if (선택.줄길이 !== undefined) 선택.줄길이 = Math.round(선택.줄길이 * 100) / 100; if (선택.자막거리 !== undefined) 선택.자막거리 = Math.round(선택.자막거리 * 100) / 100;   /* 페이더로 만든 소수는 여기서 정리한다 */
       if (대본고정됨()) { var 수끝 = Math.max(1, 클립목록.length || 1); for (var 끝n = 1; 끝n <= 수끝; 끝n++) { 선택.장면별 = 선택.장면별 || {}; if (typeof (선택.장면별[끝n] || {}).대본 !== 'string') 선택.장면별[끝n] = Object.assign({}, 선택.장면별[끝n] || {}, { 대본: '' }); } }   // 고정했으면 대본 없는 장면은 말 없음(서버가 다른 나레이션을 쓰지 않게)
-      var m = 합치기(선택, 종류); 닫기({ compose: Object.assign({}, 선택), 문구시간: 문구시간쓰기 ? (문구시간 === 'hide' ? '0s' : 문구시간 === '초' ? 문구초 + 's' : 'all') : undefined, 자막방식: opt.자막방식 !== undefined ? 자막방식 : undefined, 자막위치: 자막위치, 화면구성: 화면바꿈 ? 화면 : (opt.화면구성 || 화면), 제작방식: 제작바꿈 ? 제작값 : undefined, 위치바뀜: 자막위치 !== 처음위치, 초기화: 초기화함 && !Object.keys(선택).length && 자막위치 === '아래' }); });
+      var m = 합치기(선택, 종류); 닫기({ compose: Object.assign({}, 선택), 문구시간: 문구시간쓰기 ? (문구시간 === 'hide' ? '0s' : 문구시간 === '초' ? 문구초 + 's' : 'all') : undefined, 제목방식: 제목방식쓰기 && 문구시간쓰기 ? (문구시간 === 'all' ? 제목방식 : '고정') : undefined, 자막방식: opt.자막방식 !== undefined ? 자막방식 : undefined, 자막위치: 자막위치, 화면구성: 화면바꿈 ? 화면 : (opt.화면구성 || 화면), 제작방식: 제작바꿈 ? 제작값 : undefined, 위치바뀜: 자막위치 !== 처음위치, 초기화: 초기화함 && !Object.keys(선택).length && 자막위치 === '아래' }); });
     document.addEventListener('keydown', 키);
     var 이전스크롤 = document.body.style.overflow; document.body.style.overflow = 'hidden'; dlg.tabIndex = -1;
     document.body.appendChild(ov); dlg.focus();
