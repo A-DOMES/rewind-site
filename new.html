@@ -292,7 +292,8 @@
   .df-price .amt { font-family: 'Fraunces', serif; font-size: 1.3rem; color: var(--gold); font-weight: 600; }
   .df-price .amt .lab { font-family: inherit; font-size: 0.9rem; font-weight: 500; color: var(--ink-dim); margin-right: 4px; }
   .df-price .amt .val { font-size: 1.7rem; font-weight: 700; }
-  html:root body .df-price .amt .val.rng { font-size: 1.4rem; }   /* 방식을 고르기 전 '범위' 표시는 작게(한 금액이 아니므로) */
+  html:root body .df-price .amt .val.rng { font-size: 1.6rem; }
+  html:root body .df-price .amt .lab { font-size: 1.1rem; font-weight: 600; color: var(--ink); }   /* 방식을 고르기 전 '범위' 표시는 작게(한 금액이 아니므로) */
   .df-price p { margin: 4px 0 0; font-size: 0.78rem; color: var(--ink-faint); }
   .mode-badge {
     display: flex; align-items: flex-start; gap: 8px; width: 100%;
@@ -441,6 +442,20 @@
   .mb-fill { height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--amber) 45%, var(--line)); }
   .mb-row.on .mb-fill { background: var(--amber); }
   .mb-row .v { font-variant-numeric: tabular-nums; }
+  /* [2026-12-14] 가격 카드 가독성: 이름·막대·금액을 크고 또렷하게(민구 님 시안) */
+  html:root body .df-price { padding: 18px 20px; }
+  html:root body .df-price > p { margin: 8px 0 0; font-size: .92rem; line-height: 1.55; color: var(--ink-dim); }
+  html:root body .df-price .mb-chart { margin-top: 16px; gap: 12px; }
+  html:root body .df-price .mb-row { grid-template-columns: 7.6em 1fr auto; gap: 12px; font-size: 1rem; font-weight: 600; color: var(--ink); }
+  html:root body .df-price .mb-row > span:first-child { display: inline-flex; align-items: center; }
+  html:root body .df-price .mb-row.mc > span:first-child::before { width: 12px; height: 12px; margin-right: 9px; box-shadow: 0 0 8px var(--mc); }
+  html:root body .df-price .mb-bar { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  html:root body .df-price .mb-fill { border-radius: 6px; }
+  html:root body .df-price .mb-row.mc .mb-fill { background: color-mix(in srgb, var(--mc) 70%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--mc) 55%, transparent); }
+  html:root body .df-price .mb-row.mc.on .mb-fill { background: var(--mc); }
+  html:root body .df-price .mb-row .v { min-width: 3.6em; text-align: center; padding: 3px 10px; border-radius: 9px; font-size: .98rem; font-weight: 700; color: var(--ink);
+    background: color-mix(in srgb, var(--mc, var(--amber)) 18%, transparent); border: 1px solid color-mix(in srgb, var(--mc, var(--amber)) 45%, transparent); }
+  @media (max-width: 760px) { html:root body .df-price .mb-row { grid-template-columns: 6.6em 1fr auto; font-size: .92rem; gap: 9px; } html:root body .df-price .mb-row .v { font-size: .9rem; padding: 2px 8px; } }
   .chat-price { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 8px; background: var(--bg-raised); overflow-x: auto; }
   .chat-price .price-table { font-size: 0.8rem; min-width: 300px; }
   .chat-price .price-table th, .chat-price .price-table td { padding: 6px 5px; }
