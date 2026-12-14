@@ -292,6 +292,7 @@
   .df-price .amt { font-family: 'Fraunces', serif; font-size: 1.3rem; color: var(--gold); font-weight: 600; }
   .df-price .amt .lab { font-family: inherit; font-size: 0.9rem; font-weight: 500; color: var(--ink-dim); margin-right: 4px; }
   .df-price .amt .val { font-size: 1.7rem; font-weight: 700; }
+  html:root body .df-price .amt .val.rng { font-size: 1.4rem; }   /* 방식을 고르기 전 '범위' 표시는 작게(한 금액이 아니므로) */
   .df-price p { margin: 4px 0 0; font-size: 0.78rem; color: var(--ink-faint); }
   .mode-badge {
     display: flex; align-items: flex-start; gap: 8px; width: 100%;
@@ -2713,7 +2714,7 @@
     if (!상품 && dfMode !== 'media' && !(window.__rwNarrateOn && window.__rwNarrateOn()) && !motionPicked) {
       const 낮 = computePrice(len, '이미지 중심'), 높 = computePrice(len, '모두 영상');
       const 안내막대 = '<div class="mb-chart">' + MOTION_LIST.map(m => { const v = computePrice(len, m); return `<div class="mb-row ${MOTION_CLS[m]}"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`; }).join('') + '</div>';
-      priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val">${pt(낮)}~${pt(높)}</b></div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · 영상 제작 방식에 따라 달라져요 · 장면 수는 요금과 무관</p>${안내막대}`;
+      priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val rng">${pt(낮)}~${pt(높)}</b></div><p>${lenLabel(len)} 영상 기준 · 길이와 제작 방식에 따라 달라져요 · 장면 수는 요금과 무관</p>${안내막대}`;
       return;
     }
     priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val">약 ${범위 ? pt(범위.낮) + '~' + pt(범위.높) : pt(computePrice(len, 고른))}</b></div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · ${상품 ? '상품쇼츠 · ' + 고른 : 고른} 기준 필요 포인트 · 장면 수는 요금과 무관${범위 ? ' · 목소리를 자동으로 두면 뽑힌 목소리에 따라 달라져요' : ''}</p>${pointLine(범위 ? 범위.높 : computePrice(len, 고른))}${막대}`;
@@ -4116,7 +4117,7 @@ ${비율칸Html(kind, 상태)}</div>`;
   function motionOf(v) { return MOTION_RATE[v] ? v : '혼합'; }
   const MOTION_CLS = { '이미지 중심': 'mc mc-img', '혼합': 'mc mc-mix', '모두 영상': 'mc mc-all' };
   const MOTION_COLOR = { '이미지 중심': '#4a9be8', '혼합': '#e2a23c', '모두 영상': '#f0694a' };
-  function defaultLen(form) { return form === '롱폼' ? 3 : 1; } // 길이를 비워두면 쇼츠 1분 / 롱폼 3분 (대본도 이 길이로 써서 요금과 영상 길이가 같다)
+  function defaultLen(form) { return form === '롱폼' ? 3 : (planMode === 'paid' ? 0.5 : 1); } // 길이를 비워두면 롱폼 3분 / 쇼츠는 정식 모드 30초(2026-12-14 변경)·체험 모드 1분(서버 접수가 길이를 안 받으면 1분으로 만들어서, 체험은 그대로 둔다). 정식은 신청 때 길이를 확정해 보내므로 요금과 영상 길이가 같다
   function computePrice(lengthMin, motion) {
     const len = Math.max(0.25, Number(lengthMin) || 0.75);
     let price = priceBase(len) + len * MOTION_RATE[motionOf(motion)];
@@ -4804,10 +4805,10 @@ ${비율칸Html(kind, 상태)}</div>`;
     if (!box || !input) return;
     function draw() {
       const 롱폼 = formSel.value === '롱폼';
-      input.placeholder = 롱폼 ? '비워두면 3분' : '비워두면 1분';
+      input.placeholder = 롱폼 ? '비워두면 3분' : '비워두면 ' + lenLabel(defaultLen('쇼츠'));
       const 후보 = 롱폼 ? [3, 5, 10] : [0.5, 0.75, 1, 2];
       const 지금 = parseFloat(input.value) || defaultLen(formSel.value);
-      box.innerHTML = 후보.map(m => `<button type="button" class="len-chip${Math.abs(m - 지금) < 1e-9 ? ' on' : ''}" data-len="${m}">${lenLabel(m)}${m === 1 ? ' · 추천' : ''}</button>`).join('');
+      box.innerHTML = 후보.map(m => `<button type="button" class="len-chip${Math.abs(m - 지금) < 1e-9 ? ' on' : ''}" data-len="${m}">${lenLabel(m)}${!롱폼 && Math.abs(m - defaultLen('쇼츠')) < 1e-9 ? ' · 추천' : ''}</button>`).join('');
     }
     box.addEventListener('click', e => {
       const b = e.target.closest('.len-chip'); if (!b) return;
