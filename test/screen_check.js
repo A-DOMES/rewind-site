@@ -199,6 +199,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok((await p.locator('nav.rail .tab:visible').count()) === 4 && await p.isVisible('#subtabs'), '썸네일 편집: 왼쪽 도구 3묶음 + 도움말, 윗줄 하위 메뉴 보임');
     const 닫기 = await p.locator('#b-close').boundingBox(), 윗줄 = await p.locator('header.top').boundingBox();
     ok(닫기 && 윗줄 && 닫기.x + 닫기.width >= 윗줄.x + 윗줄.width - 24 && 닫기.y >= 0, '썸네일 편집: 닫기 버튼이 맨 위 줄 오른쪽 끝에 보임');
+    const 열 = () => p.evaluate(() => getComputedStyle(document.getElementById('editor')).gridTemplateColumns.split(' ')[1]);
+    const 손 = await p.locator('.pw-handle').boundingBox(); await p.mouse.move(손.x + 5, 300); await p.mouse.down(); await p.mouse.move(손.x + 125, 300, { steps: 4 }); await p.mouse.up(); const 넓음 = parseFloat(await 열());
+    await p.click('.pw-toggle'); const 접힘 = parseFloat(await 열()); await p.click('.pw-toggle'); const 펼침 = parseFloat(await 열());
+    ok(넓음 > 400 && 접힘 === 0 && 펼침 === 넓음, '썸네일 편집: 도구 패널을 끌어 넓히고(' + 넓음 + 'px), 접었다 펼 수 있음');
+    ok((await p.locator('.pane[data-pane="text"] .tx-card .tx-ic svg').count()) >= 4 && (await p.locator('#pos .pos-card').count()) === 3, '썸네일 편집: 문구 탭 항목마다 색 아이콘, 글씨 위치는 미니 화면 3개');
     const 후보그림 = await p.evaluate(() => { const c = document.querySelector('#pick canvas'); return c ? { 그림: c.width, 보임: c.getBoundingClientRect().width } : null; });
     ok(후보그림 && 후보그림.그림 >= 후보그림.보임, '썸네일 편집: 후보 그림이 보이는 크기 이상으로 그려짐(늘려 보이지 않음)');
     const 후보 = await p.locator('#pick').boundingBox(), 무대 = await p.locator('#stage').boundingBox();

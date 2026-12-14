@@ -445,6 +445,7 @@
 <script>RWConsent.guard();</script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261130c">
 <link rel="stylesheet" href="./assets/editor-v2.css?v=20261206">
+<link rel="stylesheet" href="./assets/editor-panel.css?v=20261214">
 </head>
 <body>
 
@@ -478,20 +479,20 @@
     <!-- 문구 -->
     <section class="pane" data-pane="text">
       <div><h2>문구</h2><p class="sub">목록에서 1초 안에 눈에 띄도록 짧고 강하게. 한 줄에 6자 안팎이 가장 잘 읽혀요.</p></div>
-      <div class="fld cardx">
-        <div class="lbl"><span>글씨 상자</span><span>빈 곳을 두 번 눌러도 추가</span></div>
-        <div class="chips" id="boxes"></div>
+      <div class="fld cardx tx-card" style="--ic:#74b6ff">
+        <div class="lbl tx-h"><span class="tx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke-dasharray="3 2.5"/><path d="M9 10h6M12 10v5"/></svg></span><span class="tx-t">글씨 상자</span><span class="tx-tip" tabindex="0" role="img" aria-label="빈 곳을 두 번 눌러도 추가" title="빈 곳을 두 번 눌러도 추가">?</span></div>
+        <div class="chips box-list" id="boxes"></div>
       </div>
-      <div class="fld cardx">
-        <div class="lbl"><span id="box-title">문구</span><span>★ 강조 · ✕ 줄 지우기</span></div>
-        <div id="lines" style="display:flex;flex-direction:column;gap:8px"></div>
-        <div class="row-actions"><button class="chip" id="b-add-line">＋ 줄 추가</button><button class="chip danger" id="box-del" hidden>이 글씨 상자 지우기</button></div>
+      <div class="fld cardx tx-card" style="--ic:#ffb454">
+        <div class="lbl tx-h"><span class="tx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg></span><span class="tx-t" id="box-title">문구</span></div>
+        <div id="lines" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div class="row-actions"><button class="chip" id="b-add-line" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="t">줄 추가</span></button><button class="chip danger" id="box-del" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span class="t">상자 지우기</span></button></div>
       </div>
-      <div class="fld cardx" id="rec-wrap"><div class="lbl"><span>추천 문구</span><span>누르면 바로 바뀌어요</span></div><div class="chips" id="recs"></div></div>
-      <div class="fld cardx"><div class="lbl"><span>글씨 위치</span></div><div class="chips" id="pos">
-        <button class="chip" data-pos="bottom">아래쪽 (추천)</button><button class="chip" data-pos="middle">가운데</button><button class="chip" data-pos="top">위쪽</button></div></div>
+      <div class="fld cardx tx-card" id="rec-wrap" style="--ic:#b99bff"><div class="lbl tx-h"><span class="tx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></span><span class="tx-t">추천 문구</span></div><div class="chips rec-list" id="recs"></div></div>
+      <div class="fld cardx tx-card" style="--ic:#4fd6bd"><div class="lbl tx-h"><span class="tx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 17.5h4"/></svg></span><span class="tx-t">글씨 위치</span></div><div class="pos-list" id="pos">
+        <button class="pos-card" type="button" data-pos="bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path class="bar" d="M9 16.5h6"/></svg><span class="t">아래쪽</span><em class="rec-badge">추천</em></button><button class="pos-card" type="button" data-pos="middle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path class="bar" d="M9 12h6"/></svg><span class="t">가운데</span></button><button class="pos-card" type="button" data-pos="top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path class="bar" d="M9 7.5h6"/></svg><span class="t">위쪽</span></button></div></div>
       <hr class="divider">
-      <button class="linkbtn" id="b-reset">처음 모습으로 되돌리기</button>
+      <button class="linkbtn tx-reset" id="b-reset" type="button" style="--ic:#ff8f6b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/></svg><span class="t">처음 모습으로 되돌리기</span></button>
     </section>
 
     <!-- 글씨 꾸미기 -->
@@ -2003,7 +2004,7 @@
     넣기(상태.재료.고객문구); 넣기(상태.재료.후킹문구);
     const 지금 = (상자().문구.줄 || []).join(' ');
     $('rec-wrap').hidden = !모음.length;
-    $('recs').innerHTML = 모음.slice(0, 6).map((t, i) => `<button class="chip" data-i="${i}" aria-pressed="${t === 지금}" type="button">${escapeHtml(t)}</button>`).join('');
+    $('recs').innerHTML = 모음.slice(0, 6).map((t, i) => `<button class="chip rec-chip" data-i="${i}" aria-pressed="${t === 지금}" type="button">${escapeHtml(t)}</button>`).join('');
     $('recs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       const t = 모음[Number(b.dataset.i)];
       변경(() => {
@@ -2020,8 +2021,8 @@
     const 모음 = 상자들(), 고른 = 상자();
     $('boxes').innerHTML = 모음.map((b, i) => {
       const 이름 = (b.문구.줄 || []).join(' ').trim() || '빈 상자';
-      return `<button class="chip box-chip" data-box="${i}" aria-pressed="${i === 상태.상자}" type="button"><b>${i + 1}</b> ${escapeHtml(이름.length > 8 ? 이름.slice(0, 8) + '…' : 이름)}</button>`;
-    }).join('') + `<button class="chip add-chip" id="b-add-box" type="button" ${모음.length >= 최대상자 ? 'disabled' : ''}>＋ 글씨 상자</button>`;
+      return `<button class="chip box-chip" data-box="${i}" aria-pressed="${i === 상태.상자}" type="button"><b class="bn">${i + 1}</b><span class="bt">${escapeHtml(이름)}</span></button>`;
+    }).join('') + `<button class="chip add-chip" id="b-add-box" type="button" ${모음.length >= 최대상자 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="t">글씨 상자</span></button>`;
     $('boxes').querySelectorAll('[data-box]').forEach(c => c.addEventListener('click', () => { 상태.상자 = Number(c.dataset.box); 상태.선택 = true; 상태.도형 = -1; 입력반영(); 덧그림(); }));
     $('b-add-box').addEventListener('click', () => 상자추가(false));
     $('box-del').hidden = 상태.상자 === 0;
@@ -2032,7 +2033,7 @@
     const 같은모양 = box.dataset.sig === `${상태.장}-${상태.상자}-${줄.length}`;
     if (!같은모양) {
       box.dataset.sig = `${상태.장}-${상태.상자}-${줄.length}`;
-      box.innerHTML = 줄.map((t, i) => `<div class="line-row"><input type="text" maxlength="20" data-line="${i}" placeholder="${i === 0 ? '문구를 적어주세요' : '문구'}" aria-label="${i + 1}번째 줄"><button type="button" class="star" data-star="${i + 1}" aria-label="${i + 1}번째 줄 강조" title="강조색으로 보여주기"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><button type="button" class="xdel" data-del="${i}" aria-label="${i + 1}번째 줄 지우기" title="이 줄 지우기" ${줄.length <= 1 ? 'disabled' : ''}>✕</button></div>`).join('');
+      box.innerHTML = 줄.map((t, i) => `<div class="line-row"><input type="text" maxlength="20" data-line="${i}" placeholder="${i === 0 ? '문구를 적어주세요' : '문구'}" aria-label="${i + 1}번째 줄"><button type="button" class="star" data-star="${i + 1}" aria-label="${i + 1}번째 줄 강조" title="강조색으로 보여주기"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><button type="button" class="xdel" data-del="${i}" aria-label="${i + 1}번째 줄 지우기" title="이 줄 지우기" ${줄.length <= 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
       box.querySelectorAll('input').forEach(inp => {
         inp.addEventListener('input', () => 변경(() => {
           const b = 상자(), i = Number(inp.dataset.line);
@@ -2054,7 +2055,7 @@
     box.querySelectorAll('input').forEach((inp, i) => { if (inp.dataset.line !== 입력중 || document.activeElement !== inp) inp.value = 줄[i] || ''; });
     box.querySelectorAll('.star').forEach(st => st.setAttribute('aria-pressed', String(Number(st.dataset.star) === 고른.블록.강조줄)));
     $('b-add-line').disabled = 줄.length >= 최대줄 || 잠김();
-    $('b-add-line').textContent = 줄.length >= 최대줄 ? `한 상자에 ${최대줄}줄까지예요` : '＋ 줄 추가';
+    $('b-add-line').querySelector('.t').textContent = 줄.length >= 최대줄 ? `최대 ${최대줄}줄` : '줄 추가';
   }
   function 줄추가(포커스) {
     const b = 상자(), 줄 = b.문구.줄 && b.문구.줄.length ? b.문구.줄 : [''];
@@ -3074,5 +3075,6 @@ if (
 })();
 </script>
 <script src="./assets/editor-v2.js?v=20261206"></script>
+<script src="./assets/editor-panel.js?v=20261214"></script>
 </body>
 </html>

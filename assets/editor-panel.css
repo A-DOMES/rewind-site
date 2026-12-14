@@ -1,0 +1,83 @@
+/* 썸네일 편집 화면 — 문구 탭 디자인 + 왼쪽 도구 패널 접기·넓히기 (2026-12-14)
+   되돌리기 = editor.html 의 이 파일 연결 한 줄과 assets/editor-panel.js 연결 한 줄을 지우면 이전 모습.
+   색은 editor.html 의 변수(--ink, --line …)와 editor-v2.css 의 --pick 을 그대로 쓴다(밝은 화면·어두운 화면 모두). */
+
+/* ───── 문구 탭: 글자 키우고, 항목마다 색 아이콘 ───── */
+html:root body .pane[data-pane="text"] { font-size: 15px; gap: 18px; }
+html:root body .pane[data-pane="text"] h2 { font-size: 1.25rem; }
+html:root body .pane[data-pane="text"] .sub { font-size: .9rem; line-height: 1.6; }
+
+.tx-card { --ic: var(--pick, #c9a24a); padding: 16px; border-radius: 16px; gap: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 6%, var(--bg-raised)), var(--bg-raised) 70%);
+  border: 1px solid color-mix(in srgb, var(--ic) 24%, var(--line)); }
+.tx-h { display: flex; justify-content: flex-start; align-items: center; gap: 10px; font-size: 1rem; color: var(--ink); }
+.tx-t { font-weight: 700; font-size: 1.02rem; color: var(--ink); white-space: nowrap; }
+.tx-ic { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--ic) 18%, transparent); }
+.tx-ic svg, .tx-card .chip svg, .tx-reset svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tx-ic svg { width: 19px; height: 19px; stroke: var(--ic); }
+.tx-tip { margin-left: auto; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-strong);
+  display: grid; place-items: center; font-size: .72rem; font-weight: 700; color: var(--ink-faint); cursor: help; }
+.tx-tip:hover, .tx-tip:focus-visible { color: var(--ink); border-color: var(--ic); }
+
+/* 글씨 상자: 숫자 배지 + 이름 카드 */
+.box-list { gap: 8px; }
+html:root body .box-chip { min-height: 46px; padding: 0 14px 0 8px; border-radius: 13px; display: inline-flex; align-items: center; gap: 9px; max-width: 100%; font-size: .96rem; color: var(--ink); }
+.box-chip .bn { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .82rem; font-weight: 700;
+  background: color-mix(in srgb, var(--ic) 22%, transparent); color: var(--ic); }
+.box-chip[aria-pressed="true"] .bn { background: var(--pick, #c9a24a); color: #0c0c0c; }
+.box-chip .bt { min-width: 0; max-width: 8.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root body .tx-card .add-chip, html:root body .tx-card #b-add-line, html:root body .tx-card #box-del { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 14px; border-radius: 13px; font-size: .94rem; }
+.tx-card .chip svg { width: 17px; height: 17px; flex: none; }
+.add-chip { border-style: dashed; color: var(--ink-dim); }
+.add-chip:hover:not(:disabled) { color: var(--ink); border-color: var(--ic); }
+
+/* 문구 줄: 크게, 별·지우기는 아이콘 */
+html:root body .tx-card .line-row { height: 54px; border-radius: 14px; }
+html:root body .tx-card .line-row input { font-size: 1.1rem; padding: 0 16px; }
+html:root body .tx-card .line-row .star { width: 44px; }
+html:root body .tx-card .line-row .star svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; fill: none; }
+html:root body .tx-card .line-row .star[aria-pressed="true"] svg { fill: currentColor; }
+html:root body .tx-card .line-row .star:hover { color: #f5c518; }
+html:root body .tx-card .line-row .xdel { width: 40px; display: grid; place-items: center; }
+html:root body .tx-card .line-row .xdel svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* 추천 문구: 한 줄씩 넓은 카드 */
+.rec-list { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+html:root body .rec-chip { width: 100%; border-radius: 13px; padding: 12px 14px; min-height: 46px; font-size: .96rem; line-height: 1.45; color: var(--ink); text-align: left; white-space: normal; }
+
+/* 글씨 위치: 미니 폰 화면 3개 */
+.pos-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pos-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px 11px; border-radius: 14px;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--ink-dim); transition: border-color .15s, background-color .15s, color .15s, transform .15s; }
+.pos-card svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.pos-card .bar { stroke: var(--ic); stroke-width: 3; }
+.pos-card .t { font-size: .9rem; }
+.pos-card .rec-badge { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: .66rem; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ic) 22%, transparent); color: var(--ic); }
+.pos-card:hover:not([aria-pressed="true"]) { color: var(--ink); border-color: var(--ink-dim); transform: translateY(-1px); }
+.pos-card[aria-pressed="true"] { color: var(--ink); border-color: var(--pick, #c9a24a); background: rgba(201, 162, 74, .10); box-shadow: 0 0 0 1px var(--pick, #c9a24a); }
+
+/* 되돌리기 */
+html:root body .tx-reset { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 13px;
+  text-decoration: none; font-size: .94rem; color: var(--ink-dim); align-self: flex-start; transition: border-color .15s, color .15s, transform .15s; }
+.tx-reset svg { width: 18px; height: 18px; stroke: var(--ic, #ff8f6b); }
+html:root body .tx-reset:hover:not(:disabled) { color: var(--ink); border-color: var(--ic, #ff8f6b); transform: translateY(-1px); }
+
+/* ───── 왼쪽 도구 패널 접기·넓히기 (컴퓨터 화면만) ───── */
+@media (min-width: 901px) {
+  html:root body .app { --pw: 330px; --rw: 76px; position: relative; grid-template-columns: var(--rw) var(--pw) minmax(0, 1fr); }
+  html:root body .app.chat-open { --rw: 84px; grid-template-columns: var(--rw) var(--pw) minmax(0, 1fr) 360px; }
+  html:root body .app.pw-off aside.panel { overflow: hidden; visibility: hidden; border-right: 0; }
+  .pw-handle { position: absolute; top: 0; bottom: 0; left: calc(var(--rw) + var(--pw) - 5px); width: 10px; cursor: col-resize; z-index: 30; touch-action: none; }
+  .pw-handle::after { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background-color .15s; }
+  .pw-handle:hover::after, .pw-handle.drag::after, .pw-handle:focus-visible::after { background: var(--pick, #c9a24a); }
+  .app.pw-off .pw-handle { display: none; }
+  .pw-toggle { position: absolute; top: 50%; left: calc(var(--rw) + var(--pw) - 13px); transform: translateY(-50%); width: 26px; height: 54px; padding: 0; border-radius: 13px;
+    border: 1px solid var(--line-strong); background: var(--bg-raised); color: var(--ink-dim); display: grid; place-items: center; z-index: 31; transition: color .15s, border-color .15s; }
+  .pw-toggle:hover { color: var(--ink); border-color: var(--pick, #c9a24a); }
+  .pw-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  .app.pw-off .pw-toggle { left: calc(var(--rw) - 1px); border-radius: 0 13px 13px 0; }
+  .app.pw-off .pw-toggle svg { transform: rotate(180deg); }
+}
+@media (max-width: 900px) { .pw-handle, .pw-toggle { display: none; } }
