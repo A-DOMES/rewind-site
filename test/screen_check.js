@@ -211,7 +211,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(후보 && 무대 && 후보.x + 후보.width <= 무대.x + 1 && 무대.height > 400, '썸네일 편집: 후보 목록이 미리보기 왼쪽에 있음');
     await p.click('#subtabs .sub-tab:nth-child(2)'); await p.waitForTimeout(300);
     ok(await p.isVisible('.pane[data-pane="style"]') && /꾸미기/.test(await p.innerText('#subtabs .sub-tab[aria-selected="true"]')), '썸네일 편집: 하위 메뉴 "꾸미기"가 글씨 꾸미기 창을 연다');
+    await p.evaluate(() => document.querySelector('nav.rail .tab[data-tab="shape"]').click()); await p.waitForTimeout(300);
+    ok((await p.locator('.pane[data-pane="shape"] .tx-card .tx-ic svg').count()) >= 4 && (await p.locator('.pane[data-pane="shape"] .dz-btn').count()) >= 6, '썸네일 편집: 스티커 탭 카드마다 색 아이콘, 도형 단추가 보임');
     await p.evaluate(() => document.querySelector('nav.rail .tab[data-tab="bg"]').click()); await p.waitForTimeout(300);
+    ok((await p.locator('.pane[data-pane="bg"] .tx-card .tx-ic svg').count()) === 1 && !!(await p.locator('.pane[data-pane="bg"] .tx-tip').count()), '썸네일 편집: 배경 탭 카드에 색 아이콘과 ? 안내');
     ok((await p.locator('#subtabs .sub-tab').count()) === 5 && !(await p.isVisible('.srcbar')), '썸네일 편집: 배경 하위 메뉴는 한 줄 5칸(장면·영상 장면·내 사진·템플릿·보정)');
     await p.click('#subtabs .sub-tab:nth-child(2)'); await p.waitForTimeout(300);
     ok(await p.isVisible('.pane[data-pane="video"]'), '썸네일 편집: "영상 장면"이 영상에서 뽑기 창을 연다');

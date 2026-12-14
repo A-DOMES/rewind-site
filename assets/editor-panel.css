@@ -107,3 +107,35 @@ html:root body .tx-card .toggle input:checked::before { transform: translateX(20
 html:root body .tx-card .toggle input:hover { filter: brightness(1.15); }
 html:root body .tx-card .sw { padding: 5px 4px; }
 .tx-card .cg-ends { font-size: .95rem; color: var(--ink-dim); padding: 0 4px; }
+
+/* ───── 배경·영상 장면·내 사진·스티커 탭: 같은 카드·아이콘 모양 (2026-12-14) ───── */
+html:root body .pane[data-pane="bg"], html:root body .pane[data-pane="video"], html:root body .pane[data-pane="photo"], html:root body .pane[data-pane="shape"] { font-size: 15px; gap: 18px; }
+html:root body .pane[data-pane="bg"] h2, html:root body .pane[data-pane="video"] h2, html:root body .pane[data-pane="photo"] h2, html:root body .pane[data-pane="shape"] h2 { font-size: 1.25rem; }
+html:root body .pane[data-pane="bg"] .sub, html:root body .pane[data-pane="video"] .sub, html:root body .pane[data-pane="photo"] .sub, html:root body .pane[data-pane="shape"] .sub { font-size: .9rem; line-height: 1.6; }
+.tx-h .lbl-r { margin-left: auto; gap: 10px; }
+.tx-h .lbl-r .tx-tip { margin-left: 0; }
+.tx-sm { color: var(--ink-dim); font-size: .84rem; font-weight: 400; }
+.tx-card .hint { font-size: .84rem; line-height: 1.55; }
+/* 장면·사진 목록: 올리면 반응, 고르면 금색 */
+.tx-card .scenes { gap: 10px; }
+html:root body .tx-card .scenes button { border-radius: 12px; transition: transform .15s, border-color .15s, box-shadow .15s; }
+html:root body .tx-card .scenes button:hover:not([aria-pressed="true"]):not(:disabled) { border-color: var(--ink-dim); transform: translateY(-1px); }
+html:root body .tx-card .scenes button[aria-pressed="true"] { border-color: var(--pick, #c9a24a); box-shadow: 0 0 0 1px var(--pick, #c9a24a); }
+/* 단추 */
+html:root body .tx-card .btn { min-height: 46px; border-radius: 13px; font-size: .95rem; }
+html:root body .tx-card .btn.small { min-height: 42px; }
+html:root body .tx-card .pc-mode .chip, html:root body .tx-card .row-actions .chip { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 13px; font-size: .94rem; }
+html:root body .tx-card .row-actions { gap: 8px; flex-wrap: wrap; }
+html:root body .tx-card .row-actions .chips { gap: 8px; }
+/* 도형·스티커 격자 */
+html:root body .tx-card .dz-grid { gap: 10px; }
+html:root body .tx-card .dz-btn { min-height: 78px; border-radius: 14px; font-size: .88rem; gap: 7px; transition: transform .15s, border-color .15s, color .15s, background-color .15s; }
+html:root body .tx-card .dz-stk .dz-btn { font-size: .8rem; }
+html:root body .tx-card .dz-btn:hover:not(:disabled) { border-color: var(--pick, #c9a24a); background: rgba(201, 162, 74, .08); transform: translateY(-1px); }
+/* 고른 도형: 앞·뒤 */
+html:root body .tx-card #dz-layer .chip { flex: 1; justify-content: center; min-height: 44px; border-radius: 13px; }
+html:root body #dz-edit .row-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+html:root body #dz-edit .row-actions .chips { display: contents; }
+html:root body #dz-edit .row-actions .chip { padding: 0 6px; gap: 5px; white-space: nowrap; font-size: .88rem; }
+html:root body #dz-edit .row-actions .chip svg { width: 16px; height: 16px; }
+html:root body .tx-card .pc-mode .chip { white-space: nowrap; }
