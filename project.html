@@ -216,7 +216,8 @@
   .sg-miss { display: flex; flex-direction: column; align-self: start; background: var(--bg-input); border: 1px dashed var(--err); border-radius: 12px; padding: 6px; }
   .sg-miss .sg-img { display: flex; align-items: center; justify-content: center; background: transparent; }
   .sg-miss-txt { padding: 0 8px; text-align: center; font-size: 0.78rem; font-weight: 700; line-height: 1.4; color: var(--err); }
-  .rv-miss { margin: 10px 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--err); font-weight: 600; }
+  .rv-miss { margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--err); border-radius: 12px; font-size: 0.95rem; line-height: 1.7; color: var(--ink); }
+  .rv-miss strong { display: block; margin-bottom: 4px; color: var(--err); font-size: 1rem; font-weight: 700; }
   .rv-retry.rv-strong { color: var(--ink); border-color: var(--err); font-weight: 700 !important; }
   .sg-img { position: relative; aspect-ratio: 9 / 16; border-radius: 8px; overflow: hidden; background: #000; }
   .sg-grid.wide .sg-img { aspect-ratio: 16 / 9; }
@@ -1220,7 +1221,7 @@
         <div class="review-field">
           <label>장면 그림 (${p.sceneImages.length}장 · 누르면 크게 보여요)</label>
           ${장면그림HTML(p)}
-          ${빠진장면(p).length ? `<p class="rv-miss">장면 ${빠진장면(p).join('·')}번 그림을 만들지 못했어요. ${재작성가능 ? '아래 "같은 대본으로 장면 다시 만들기"를 눌러 주세요. 대본은 그대로예요.' : '이 장면은 영상을 만들 때 한 번 더 시도해요. 그래도 안 되면 건너뛸 수 있어요.'}</p>` : ''}
+          ${빠진장면(p).length ? `<p class="rv-miss"><strong>장면 ${빠진장면(p).join('·')}번 그림을 만들지 못했어요.</strong>${재작성가능 ? '아래 "같은 대본으로 장면 다시 만들기"를 눌러 주세요. 대본은 그대로예요.' : '영상을 만들 때 한 번 더 시도해요. 그래도 안 되면 가까운 장면의 그림으로 채워서 완성해요.'}</p>` : ''}
         </div>` : (p.scenesPreview ? `
         <div class="review-field">
           <label>장면 구성 미리보기</label>
