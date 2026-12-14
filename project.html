@@ -487,10 +487,10 @@
   .thumb-head strong { font-size: 1rem; font-weight: 600; color: var(--ink); }
   .thumb-head span { font-size: 0.82rem; color: var(--ink-faint); }
   /* 썸네일 제작 중입니다: 밝은 테마에서 --gold 가 붉은색이라 노란색을 직접 지정 + 돌아가는 진행 표시 */
-  .thumb-head span.is-making { display: inline-flex; align-items: center; gap: 8px; color: #e2a23c; font-weight: 600; }
+  .thumb-head span.is-making { display: inline-flex; align-items: center; gap: 8px; color: #ffd43b; font-weight: 700; }
   .thumb-head span.is-making::before { content: ""; width: 12px; height: 12px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
-  :root[data-theme="light"] .thumb-head span.is-making { color: #946400; }
-  @media (prefers-color-scheme: light) { :root[data-theme="system"] .thumb-head span.is-making { color: #946400; } }
+  :root[data-theme="light"] .thumb-head span.is-making { color: #b07a00; }
+  @media (prefers-color-scheme: light) { :root[data-theme="system"] .thumb-head span.is-making { color: #b07a00; } }
   @media (prefers-reduced-motion: reduce) { .thumb-head span.is-making::before { animation: none; } }
   .thumb-grid { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 14px; max-width: calc(var(--n, 1) * 220px); }
   @media (max-width: 560px) { .thumb-grid { grid-template-columns: repeat(min(var(--n, 1), 2), minmax(0, 1fr)); } }
