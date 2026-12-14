@@ -218,6 +218,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok((await p.locator('#subtabs .sub-tab').count()) === 5 && !(await p.isVisible('.srcbar')), '썸네일 편집: 배경 하위 메뉴는 한 줄 5칸(장면·영상 장면·내 사진·템플릿·보정)');
     await p.click('#subtabs .sub-tab:nth-child(2)'); await p.waitForTimeout(300);
     ok(await p.isVisible('.pane[data-pane="video"]'), '썸네일 편집: "영상 장면"이 영상에서 뽑기 창을 연다');
+    await p.click('#subtabs .sub-tab:nth-child(4)'); await p.waitForTimeout(300);
+    ok(await p.isVisible('.pane[data-pane="tpl"] .tx-card .tx-ic svg') && (await p.locator('#tpl-grid .tpl-btn').count()) > 0, '썸네일 편집: 템플릿 탭 카드에 색 아이콘, 템플릿 목록이 보임');
+    await p.click('#subtabs .sub-tab:nth-child(5)'); await p.waitForTimeout(300);
+    ok((await p.locator('.pane[data-pane="color"] .tx-card .tx-ic svg').count()) === 3 && (await p.locator('#cg-groups .cg-grp').count()) >= 3, '썸네일 편집: 보정 탭 카드 3개에 색 아이콘, 빛·색·효과 묶음이 있음');
     await c.close(); ({ c, p, 오류 } = await 편집(390, 844));
     ok(오류.length === 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '썸네일 편집(휴대폰): 오류 없음·가로 넘침 없음'); await c.close(); }
   // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다

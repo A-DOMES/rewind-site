@@ -139,3 +139,28 @@ html:root body #dz-edit .row-actions .chips { display: contents; }
 html:root body #dz-edit .row-actions .chip { padding: 0 6px; gap: 5px; white-space: nowrap; font-size: .88rem; }
 html:root body #dz-edit .row-actions .chip svg { width: 16px; height: 16px; }
 html:root body .tx-card .pc-mode .chip { white-space: nowrap; }
+
+/* ───── 템플릿·보정 탭 (2026-12-14) ───── */
+html:root body .pane[data-pane="tpl"], html:root body .pane[data-pane="color"] { font-size: 15px; gap: 18px; }
+html:root body .pane[data-pane="tpl"] h2, html:root body .pane[data-pane="color"] h2 { font-size: 1.25rem; }
+html:root body .pane[data-pane="tpl"] .sub, html:root body .pane[data-pane="color"] .sub { font-size: .9rem; line-height: 1.6; }
+html:root body .tx-card .tpl-btn { border-radius: 14px; transition: transform .15s, border-color .15s; }
+html:root body .tx-card .tpl-btn:hover:not(:disabled) { border-color: var(--pick, #c9a24a); transform: translateY(-1px); }
+.tx-card .tpl-h { font-size: .84rem; }
+/* 보정 위쪽 단추 */
+html:root body .pane[data-pane="color"] .cg-top { gap: 8px; }
+html:root body .pane[data-pane="color"] .cg-top .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border-radius: 13px; font-size: .92rem; }
+.cg-top .btn svg, #cg-all svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html:root body #cg-all { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 13px; }
+/* 빛·색·효과 묶음 카드: 색 띠 */
+html:root body #cg-groups { display: flex; flex-direction: column; gap: 12px; }
+html:root body #cg-groups .cg-grp { --ic: #74b6ff; border-radius: 16px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--ic) 24%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 6%, var(--bg-raised)), var(--bg-raised) 70%); }
+html:root body #cg-groups .cg-grp:nth-child(2) { --ic: #ffb454; }
+html:root body #cg-groups .cg-grp:nth-child(3) { --ic: #4fd6bd; }
+html:root body #cg-groups .cg-grp:nth-child(4) { --ic: #ff8cc0; }
+html:root body #cg-groups .cg-head { font-size: 1.02rem; color: var(--ink); }
+html:root body #cg-groups .cg-head small { font-size: .82rem; }
+html:root body #cg-groups .cg-head:hover { color: var(--ic); }
+html:root body #cg-groups input[type=range], html:root body .tx-card input[type=range] { accent-color: var(--ic, var(--pick, #c9a24a)); }
+html:root body .pane[data-pane="color"] .cg-chips .chip { min-height: 40px; border-radius: 12px; }
