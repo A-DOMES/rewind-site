@@ -266,3 +266,7 @@ html:root body #cg-xform .cg-ends { font-size: 1rem; font-weight: 600; }
   html:root body nav.rail .tab { gap: 7px; padding: 14px 2px; font-size: .86rem; border-radius: 14px; }
   html:root body nav.rail .tab svg.i { width: 27px; height: 27px; }
 }
+@media (min-width: 901px) {
+  html:root body .subtabs .sub-tab { font-size: .92rem; height: 44px; min-height: 44px; }
+  html:root body .subtabs:has(.sub-tab:nth-child(2):last-child) .sub-tab { font-size: 1.02rem; }
+}
