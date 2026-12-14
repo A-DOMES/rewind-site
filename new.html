@@ -2709,7 +2709,14 @@
       const 값 = g => computePrice(window.__rwGenLen(글, { paid: true, speed: window.__rwNarSpeed ? window.__rwNarSpeed() : 1, voice: { id: '', gender: g } }), 고른);
       const a = 값('남성'), b = 값('여성'); return a === b ? null : { 낮 : Math.min(a, b), 높 : Math.max(a, b) };
     } catch (e) { return null; } })();
-    priceBox.innerHTML = `<div class="amt" id="df-price-amt">약 ${범위 ? pt(범위.낮) + '~' + pt(범위.높) : pt(computePrice(len, 고른))}</div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · ${상품 ? '상품쇼츠 · ' + 고른 : 고른} 기준 필요 포인트 · 장면 수는 요금과 무관${범위 ? ' · 목소리를 자동으로 두면 뽑힌 목소리에 따라 달라져요' : ''}</p>${pointLine(범위 ? 범위.높 : computePrice(len, 고른))}${막대}`;
+    // [2026-12-14] 제작 방식(구성 단계)을 고르기 전에는 한 가지 금액(자동=혼합 기준)을 크게 보이지 않고, 방식별 범위와 막대만 안내한다. 고른 뒤에는 '예상 지출 포인트 : 약 N P'(만드는 동안 달라질 수 있음)
+    if (!상품 && dfMode !== 'media' && !(window.__rwNarrateOn && window.__rwNarrateOn()) && !motionPicked) {
+      const 낮 = computePrice(len, '이미지 중심'), 높 = computePrice(len, '모두 영상');
+      const 안내막대 = '<div class="mb-chart">' + MOTION_LIST.map(m => { const v = computePrice(len, m); return `<div class="mb-row ${MOTION_CLS[m]}"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`; }).join('') + '</div>';
+      priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">예상 지출 포인트 :</span> <b class="val">${pt(낮)}~${pt(높)}</b></div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · 영상 제작 방식에 따라 달라져요 · 장면 수는 요금과 무관</p>${안내막대}`;
+      return;
+    }
+    priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">예상 지출 포인트 :</span> <b class="val">약 ${범위 ? pt(범위.낮) + '~' + pt(범위.높) : pt(computePrice(len, 고른))}</b></div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · ${상품 ? '상품쇼츠 · ' + 고른 : 고른} 기준 필요 포인트 · 장면 수는 요금과 무관${범위 ? ' · 목소리를 자동으로 두면 뽑힌 목소리에 따라 달라져요' : ''}</p>${pointLine(범위 ? 범위.높 : computePrice(len, 고른))}${막대}`;
   }
   function refreshDirectFormIfOpen() {
     updatePrice(); // 폼이 안 열려있으면 updatePrice 안에서 조용히 무시됨
@@ -4929,6 +4936,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     inp.value = 분에서초(); draw(); 보임();
   }
 
+  var motionPicked = false;   // 제작 방식 카드를 고객이 직접 눌렀는가(안 눌렀으면 가격 카드는 방식별 범위만 안내)
   const MOTION_OPTS = [['자동', '보통 혼합'], ['이미지 중심', '사진+카메라 움직임'], ['혼합', '핵심 장면만 영상'], ['모두 영상', '전 장면 움직임']];
   function setupMotionPicker() {
     const box = document.getElementById('df-motion');
@@ -4936,6 +4944,9 @@ ${비율칸Html(kind, 상태)}</div>`;
     box.innerHTML = MOTION_OPTS.map(([v, sub]) =>
       `<label class="lp-opt ${MOTION_CLS[v === '자동' ? '혼합' : v]}"><input type="radio" name="df-motion" value="${v}"${v === '자동' ? ' checked' : ''}><span class="lp-card">${motionSvg(v === '자동' ? '혼합' : v, v === '자동')}<b>${v}</b><small>${sub}</small></span></label>`).join('');
     box.dataset.wasTrial = '0';
+    motionPicked = false;
+    const 눌림 = e => { if (e.target.closest && e.target.closest('input[name="df-motion"]')) { motionPicked = true; updatePrice(); } };
+    box.addEventListener('click', 눌림); box.addEventListener('change', 눌림);
   }
 
   // ===== 영상 종류(일반 / 수면음악 / 야담) 선택 - 직접 설정하기 =====
