@@ -1430,7 +1430,7 @@
       <p class="requested">정식 요금만큼 포인트가 쓰여요. 체험에 쓴 포인트는 정식 요금에서 빼지 않아요.</p>`;
   }
 
-  async function submitReview(action) {
+  async function submitReview(action, 확인됨, 확인금액) {
     const status = document.getElementById('rv-status');
     const buttons = document.querySelectorAll('.review-actions button');
     buttons.forEach(b => b.disabled = true);
@@ -1438,6 +1438,7 @@
     status.textContent = action === 'approve' ? '승인을 보내고 있어요… 잠시만 기다려 주세요. 다시 누르지 않으셔도 돼요.' : '처리하고 있어요…'; status.className = 'review-status busy';
 
     const payload = { idToken: currentIdToken, id: currentProject.id, action };
+    if (확인됨 === true) { payload.confirm = true; payload.confirmCharge = 확인금액; }   // [2026-12-15] 장면 다시 만들기가 포인트를 쓰는 경우, 서버가 알려 준 금액을 고객이 확인한 뒤에만
     if (action === 'edit_save') {
       payload.editedScript = document.getElementById('rv-script').value;
       payload.editedTitle = document.getElementById('rv-title').value;
@@ -1448,8 +1449,14 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => null);
+      if (data && data.needConfirm) {   // [2026-12-15] 무료 횟수를 다 쓴 장면 다시 만들기: 금액을 보여 주고 확인을 받는다
+        if (confirm(data.message || '포인트가 차감돼요. 진행할까요?')) return submitReview(action, true, data.charge);
+        status.textContent = ''; status.className = 'review-status';
+        buttons.forEach(b => { if (!(b.id === 'rv-approve' && b.dataset.그림잠금 === '1')) b.disabled = false; });
+        return;
+      }
       if (!res.ok || !data || data.ok === false) throw new Error((data && data.message) || '처리에 실패했어요.');
-      status.textContent = action === 'approve' ? '✓ 승인됐어요! 제작이 이어서 진행돼요. 다시 누르지 않으셔도 돼요.' : action === 'retry_script' ? '✓ 다시 만들도록 요청했어요.' : action === 'retry_scenes' ? '✓ 요청했어요. 곧 빠진 장면을 다시 만들기 시작해요.' : '수정 내용을 저장했어요.';
+      status.textContent = action === 'approve' ? '✓ 승인됐어요! 제작이 이어서 진행돼요. 다시 누르지 않으셔도 돼요.' : action === 'retry_script' ? '✓ 다시 만들도록 요청했어요.' : action === 'retry_scenes' ? '✓ 요청했어요. 곧 빠진 장면을 다시 만들기 시작해요.' + (data.charged > 0 ? ' ' + data.charged + 'P가 차감됐어요.' : '') : '수정 내용을 저장했어요.';
       status.className = 'review-status ok';
       if (action === 'approve' || action === 'retry_script') 보냄기록(action);   // [2026-11-19] 새로고침·자동 새로고침 뒤에도 같은 단계에서는 다시 못 누르게
       if (action === 'edit_save') { 대본고치는중 = false; 대본화면서명 = ''; }
