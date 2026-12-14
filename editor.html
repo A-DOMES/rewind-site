@@ -65,6 +65,9 @@
   .btn:hover:not(:disabled) { border-color: var(--ink-faint); }
   .btn.primary { background: var(--amber); color: var(--on-amber); border-color: var(--amber); }
   .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .top-close { width: 42px; padding: 0; margin-left: auto; flex: none; }   /* 맨 위 줄 오른쪽 끝 닫기 */
+  .top-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .top-close:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
   .btn:disabled { opacity: .45; }
   .btn.small { height: 38px; font-size: .84rem; font-weight: 500; padding: 0 12px; }
   .btn.block { width: 100%; }
@@ -453,6 +456,7 @@
   <span class="pill" id="deadline" hidden></span>
   <span class="pill" id="quota" hidden>다운로드 <b id="quota-n">10</b>번 남음</span>
   <button class="btn primary" id="b-save" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="b-save-t">받기</span></button>
+  <button class="btn top-close" id="b-close" type="button" aria-label="닫기" title="닫기 (이전 화면으로)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </header>
 
 <div class="screen" id="scr-login" hidden><h1>썸네일 편집</h1><p>신청하실 때 사용한 구글 계정으로 로그인해주세요.</p><div id="gsi-area"></div></div>
@@ -2510,6 +2514,11 @@
     $('v-orig').addEventListener('click', 원본장면쓰기);
     자르기설정();
     $('b-save').addEventListener('click', 저장하기);
+    // 닫기: 편집 화면으로 오기 전에 보던 화면으로. 주소로 바로 들어와 돌아갈 곳이 없으면 프로젝트 화면(← 이전과 같은 곳)으로
+    $('b-close').addEventListener('click', () => {
+      let 같은곳 = false; try { 같은곳 = !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; } catch (e) {}
+      if (같은곳) history.back(); else location.href = $('back-link').href;
+    });
     // 편집 내용은 서버에 저장되지 않는다 → 받지 않은 채 창을 닫으면 사라진다고 알려준다
     window.addEventListener('beforeunload', e => { if (!$('editor').hidden && 수정됨()) { e.preventDefault(); e.returnValue = ''; } });
     $('b-help').addEventListener('click', () => 대화열기());
