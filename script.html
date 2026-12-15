@@ -1330,6 +1330,7 @@ function stats(){
   $('studio').classList.toggle('stage',!!(cfg.blank&&n));
   $('len').textContent=n?('약 '+fmtLen(m)+(cfg.kind==='gen'&&Math.abs(genSpeed()-1)>0.001?' · 말 속도 ×'+genSpeed()+' (×1이면 약 '+fmtLen(m*genSpeed())+')':'')):'아직 비어 있어요';
   var hasT=cfg.mode==='review'||cfg.src==='ai';
+  if(!hasT&&cfg.kind==='gen'){try{var ps=window.parent&&window.parent!==window&&window.parent.__rwGenTargetSec?window.parent.__rwGenTargetSec(cfg.form):0;if(ps>0)cfg.sec=ps}catch(x){}}   /* [2026-12-15] 작업실이 먼저 열렸거나 2단계 길이를 안 눌렀어도, 대본을 넣을 때마다 2단계의 현재 목표를 다시 읽는다 */
   var tgtG=(!hasT&&cfg.kind==='gen'&&cfg.sec>0)?cfg.sec/60:0;   /* [2026-11-30] 내 대본도 2단계에서 고른 길이와 견줘 알려만 준다(막지 않음·요금은 대본 기준 그대로) */
   var g=$('gauge');g.style.display=(hasT||tgtG)&&n?'':'none';
   var v=$('verdict');
