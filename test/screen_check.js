@@ -315,6 +315,21 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#cg-groups .cg-row')]; if (r.length < 11) return false; const b = r[0].querySelector('input').getBoundingClientRect(); return b.height > 100 && b.height > b.width * 2 && document.querySelectorAll('#cg-groups .cg-head .g-ic svg').length === 3 && document.querySelectorAll('#cg-groups .cg-row .cg-name svg').length === r.length; }), '썸네일 편집: 보정 탭 빛·색·효과가 세로 막대로 보임');
     await c.close(); ({ c, p, 오류 } = await 편집(390, 844));
     ok(오류.length === 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '썸네일 편집(휴대폰): 오류 없음·가로 넘침 없음'); await c.close(); }
+  // [2026-12-20] 내 자료도 7단계: 종류 카드 → 단계 막대(7칸) · 폴더 링크 칸 · 잘못된 링크는 2단계에서 막힘
+  {
+    let c, p, 오류;
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
+    await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await p.waitForTimeout(700);
+    await p.evaluate(() => { const r = document.querySelector('input[name="df-type"][value="내자료"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(500);
+    const 칸 = id => p.evaluate(i => { const e = document.getElementById(i); return !!(e && e.offsetParent); }, id);
+    const 막대 = await p.evaluate(() => { const b = document.querySelector('.pw-bar'); return !!(b && !b.hidden && b.offsetParent) && /7/.test((document.querySelector('.pw-pos') || {}).textContent || ''); });
+    ok(오류.length === 0 && 막대, '내 자료: 종류 카드를 고르면 7단계 막대가 보임 ' + 오류.join(' | '));
+    await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
+    ok(await 칸('df-driveLink') && !(await 칸('df-mediaNote')), '내 자료: 2단계에는 드라이브 폴더 링크 칸만 보임');
+    await p.fill('#df-driveLink', 'abc'); await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
+    ok(await 칸('df-driveLink'), '내 자료: 폴더 링크가 아니면 다음 단계로 넘어가지 않음');
+    await c.close();
+  }
   // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다
   {
     const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
