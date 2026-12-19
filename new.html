@@ -2225,7 +2225,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261123"></script>
-<script src="./assets/media-input.js?v=20261220a"></script>
+<script src="./assets/media-input.js?v=20261220b"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -3815,7 +3815,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     // [요금] 챗봇이 알려준 값 대신 화면에서 같은 공식으로 다시 계산한다 (서버도 접수할 때 한 번 더 계산)
     견적다시계산();
     const rows = Object.keys(answers)
-      .filter(k => answers[k] && k !== 'thumbnail' && k !== 'musicRights' && k !== 'customMusicUrls' && k !== 'voiceUploadUrl' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'estimatedPrice' && planMode !== 'paid'))
+      .filter(k => answers[k] && k !== 'thumbnail' && k !== 'musicRights' && k !== 'customMusicUrls' && k !== 'voiceUploadUrl' && k !== 'customPhotoUrls' && k !== 'photoRights' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'estimatedPrice' && planMode !== 'paid'))
       .filter(k => !((k === 'productLink' || k === 'productImageUrl') && !/^https?:\/\//i.test(String(answers[k]))))
       .filter(k => !['productImages', 'productShort', 'mediaShort', 'imageRights', 'affiliateNotice', 'disclosureCaption', 'voice', 'yadamKind'].includes(k) && !(k === 'productImageUrl' && answers.productShort))
       .map(k => `<div class="summary-row"><span class="k">${FIELD_LABEL[k] || k}</span><span class="v">${k === 'characterUse' ? (answers[k] ? '예' : '아니오') : k === 'hookText' ? escapeHtml(String(answers[k]).replace(/\|/g, ' ')) : k === 'narrate' ? '낭독형 · 목소리가 읽고 그림이 천천히 바뀌어요' : k === 'videoLength' && answers.productShort ? lenLabel(parseFloat(answers[k])) : k === 'estimatedPrice' && !isNaN(Number(answers[k])) ? Number(answers[k]).toLocaleString('ko-KR') + 'P' : k === 'videoLength' && answers.videoType ? (parseFloat(answers[k]) < 30 && answers.videoType === '수면음악' ? lenLabel(parseFloat(answers[k])) : hourLabel(parseFloat(answers[k]))) : k === 'videoLength' && parseFloat(answers[k]) > 0 ? lenLabel(parseFloat(answers[k])) : k === 'videoType' ? kindName(answers[k]) : k === 'yadamKind' ? (answers[k] === 'long' ? '인트로 영상 + 긴 이야기' : '그림이 자주 바뀌는 야담') : k === 'introSeconds' ? (answers[k] + '초') : k === 'soundMode' ? (소리이름[answers[k]] || answers[k]) : escapeHtml(String(answers[k])).slice(0, 60)}</span></div>`)
@@ -3977,7 +3977,8 @@ ${비율칸Html(kind, 상태)}</div>`;
       payload.videoType = answers.videoType;
       payload.tier = answers.tier || '표준형';
       if (answers.screenMode) payload.screenMode = answers.screenMode;
-      if (answers.imageSource) payload.imageSource = answers.imageSource;
+      if (answers.imageSource) payload.imageSource = answers.imageSource === '내 사진' ? '무료사진' : answers.imageSource;   // 내 사진은 customPhotoUrls 로 따로 간다(접수가 있으면 검색·AI 그림 대신 이 사진을 쓴다)
+      if (answers.customPhotoUrls) { payload.customPhotoUrls = answers.customPhotoUrls; payload.photoRights = answers.photoRights === true; }
       if (answers.subtitles) payload.subtitles = answers.subtitles;
       if (answers.photoCount) payload.photoCount = parseInt(answers.photoCount, 10) || 0;
       if (answers.soundRequest) payload.soundRequest = answers.soundRequest;
@@ -5126,10 +5127,13 @@ ${비율칸Html(kind, 상태)}</div>`;
   let dfPreType = null; // 챗봇에서 "수면음악 만들고 싶어요" 하면 직접 설정하기를 이 종류로 열어준다
   function 현재종류() { return document.querySelector('input[name="df-type"]:checked')?.value || '일반'; }
   // 내 컴퓨터에서 올린 소리(내 음악·내 목소리). 올리기 부품은 assets/media-input.js(RWMedia.audio)
+  function 현재그림() { return document.querySelector('input[name="df-img"]:checked')?.value || '무료사진'; }
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
   function 소리올리기붙이기() {
     if (!window.RWMedia || !RWMedia.audio) return;
-    [['df-music-up', 5], ['df-voice-up', 1]].forEach(([id, max]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, token: () => googleIdToken, changed: () => { } }); });
+    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { } }); });
+    const 그림칸 = () => { const p = document.getElementById('df-sp-내사진'); if (p) p.classList.toggle('df-hide', 현재그림() !== '내사진'); };
+    document.querySelectorAll('input[name="df-img"]').forEach(r => r.addEventListener('change', 그림칸)); 그림칸();
   }
   function 소리올림문제(id) { const a = 올린소리(id); return a.busy ? '파일을 올리는 중이에요. 다 올린 뒤에 진행해 주세요.' : a.failed ? '올리지 못한 파일이 있어요. 다시 시도하거나 ✕ 로 빼 주세요.' : ''; }
   function 현재소리() { return document.querySelector('input[name="df-sound"]:checked')?.value || '자동'; }
@@ -5347,7 +5351,10 @@ ${비율칸Html(kind, 상태)}</div>`;
         <div class="df-sound" role="radiogroup" aria-label="그림 방식">
           <label><input type="radio" name="df-img" value="무료사진" checked><span class="scard"><span class="dot"></span><span><b>실제 사진을 찾아서 써요 · 추천</b><small>우주·자연·도시 풍경처럼 실제 사진이 어울리는 영상에 좋고, 사진이 많이 바뀌어도 부담이 없어요</small></span></span></label>
           <label><input type="radio" name="df-img" value="AI"><span class="scard"><span class="dot"></span><span><b>AI가 장면을 새로 그려요</b><small>"비 오는 밤 작은 오두막"처럼 구체적인 장면을 원할 때 좋아요</small></span></span></label>
+          <label><input type="radio" name="df-img" value="내사진"><span class="scard"><span class="dot"></span><span><b>내 사진을 쓸게요</b><small>내 컴퓨터에 있는 사진을 올리면 올린 순서대로 영상이 돼요</small></span></span></label>
         </div>
+        <div class="df-soundpanel df-hide" id="df-sp-내사진"><div id="df-photo-up"></div>
+          <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-photoRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 사진의 사용 권리가 저에게 있음을 확인합니다.</span></label></div>
         <div class="df-subfield" id="df-pc-field" hidden><label>사진은 몇 장 쓸까요 <span class="opt">자동이 가장 좋아요</span></label>
           <div class="df-chipset" id="df-pc-chips" role="radiogroup" aria-label="사진 장수"></div><p class="df-hint" id="df-pc-note"></p></div></div>
     <p class="df-hint df-hide" id="mo-nosound" data-pw="4">이 영상 구성은 소리를 따로 정하지 않아요. 다음 단계로 넘어가 주세요.</p>${composeEntryHtml('sl', '수면음악')}</section>`;
@@ -5561,6 +5568,11 @@ ${비율칸Html(kind, 상태)}</div>`;
       if (소리올림문제('df-voice-up')) add('sound', '내 목소리 파일', 소리올림문제('df-voice-up'), g('df-voice-up'));
       else if (!올린소리('df-voice-up').urls.length && !/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|file\/d\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(v('df-voiceUrl'))) add('sound', '내 목소리 녹음', '내 컴퓨터에서 녹음 파일을 올리거나 구글 드라이브 링크를 붙여넣어 주세요.', g('df-voiceUrl'));
       if (!(g('df-voiceRights') && g('df-voiceRights').checked)) add('sound', '녹음 사용 권리 확인', '녹음 사용 권리 확인에 체크해 주세요.', g('df-voiceRights'));
+    }
+    if (현재그림() === '내사진') {
+      if (소리올림문제('df-photo-up')) add('content', '내 사진', 소리올림문제('df-photo-up'), g('df-photo-up'));
+      else if (!올린소리('df-photo-up').urls.length) add('content', '내 사진', '내 컴퓨터에서 사진을 한 장 이상 올려 주세요.', g('df-photo-up'));
+      if (!(g('df-photoRights') && g('df-photoRights').checked)) add('content', '사진 사용 권리 확인', '내 사진을 쓰시려면 사용 권리 확인에 체크해 주세요.', g('df-photoRights'));
     }
     if (소리 === '내음악') {
       if (소리올림문제('df-music-up')) add('sound', '내 음악 파일', 소리올림문제('df-music-up'), g('df-music-up'));
@@ -6212,7 +6224,7 @@ ${비율칸Html(kind, 상태)}</div>`;
         const 길이 = planMode !== 'paid' ? '3분 (체험판)' : 읽기 ? '대본 길이에 맞춰요' + (대본 && 대본.minutes ? ' (약 ' + 분표시(대본.minutes) + ')' : '') : 분표시(롱폼길이분());
         const 소리칸 = !document.getElementById('df-snd-field').classList.contains('df-hide');
         review.innerHTML = head + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('이야기·분위기', gv('df-topic') || (대본 ? 대본제목(대본) : '아직 비어 있어요'), 3) +
-          (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 길이', 길이, 1) + row('품질 등급', lab('df-tier'), 'L') + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img'), 'L') +
+          (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 길이', 길이, 1) + row('품질 등급', lab('df-tier'), 'L') + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img') + (현재그림() === '내사진' ? ' · ' + 올린소리('df-photo-up').urls.length + '장 올림' : ''), 'L') +
           (소리칸 ? row('소리', 소리이름[현재소리()] || 현재소리(), 2) : '') + (말 === '목소리' && window.RWVoice ? row('목소리', RWVoice.summary() || '기본', 2) : '') + row('영상 꾸미기', (document.getElementById((MO() ? 'sl' : 'yd') + '-compose-sum') || {}).textContent || '기본 모양', 4) +
           `<p class="pw-note">${planMode === 'paid' ? '' : '체험판은 3분 길이로 만들어요. '}AI 목소리나 AI 그림이 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시를 확인해 주세요.${대본 && 대본.occ === '부고·추모' && 읽기 ? esc(' 부고·추모 영상이라 신청 직전에 성함·일시·장소를 한 번 더 확인해요.') : ''}</p>` + 신청안내HTML;
       } else {
@@ -6860,7 +6872,12 @@ ${비율칸Html(kind, 상태)}</div>`;
         if (!val('df-topic') && !((현재말() === '글자' || 현재말() === '목소리') && 무드대본())) { alert('어떤 분위기의 영상인지 적어주세요.'); return; }   // 대본을 읽는 영상은 주제를 비워도 대본 제목을 쓴다
         const 소리 = 현재소리();
         const 폴더 = val('df-musicFolder');
-        const 올린음악 = 올린소리('df-music-up').urls, 올린목소리 = 올린소리('df-voice-up').urls;
+        const 올린음악 = 올린소리('df-music-up').urls, 올린목소리 = 올린소리('df-voice-up').urls, 올린사진 = 올린소리('df-photo-up').urls;
+        if (현재그림() === '내사진') {
+          if (소리올림문제('df-photo-up')) { alert(소리올림문제('df-photo-up')); return; }
+          if (!올린사진.length) { alert('내 컴퓨터에서 사진을 한 장 이상 올려 주세요.'); return; }
+          if (!document.getElementById('df-photoRights').checked) { alert('내 사진을 쓰시려면 사용 권리 확인에 체크해 주세요.'); return; }
+        }
         if (소리 === '내음악') {
           if (소리올림문제('df-music-up')) { alert(소리올림문제('df-music-up')); return; }
           if (!올린음악.length && !/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(폴더)) { alert('내 컴퓨터에서 음악 파일을 올리거나 구글 드라이브 폴더 링크를 붙여넣어 주세요. (링크는 https://drive.google.com/drive/folders/… 모양이에요)'); return; }
@@ -6878,7 +6895,8 @@ ${비율칸Html(kind, 상태)}</div>`;
         const 분 = planMode === 'paid' ? 롱폼길이분() : 3;
         answers = { topic: val('df-topic') || (대본 ? 대본제목(대본) : ''), form: '롱폼', videoType: '수면음악', tier: 현재등급(), videoLength: String(Math.round(분 * 100) / 100) }; stampPending = true;
         answers.screenMode = document.querySelector('input[name="df-smode"]:checked')?.value || '숨쉬기';
-        answers.imageSource = document.querySelector('input[name="df-img"]:checked')?.value || '무료사진';
+        answers.imageSource = 현재그림() === '내사진' ? '내 사진' : 현재그림();
+        if (현재그림() === '내사진') { answers.customPhotoUrls = 올린사진; answers.photoRights = true; }
         if (val('df-style')) answers.style = val('df-style');
         answers.soundMode = 소리;
         if (말 === '목소리') 목소리카드담기();

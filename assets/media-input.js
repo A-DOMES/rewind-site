@@ -37,6 +37,7 @@
     + '.mm-au-list{list-style:none;margin:var(--sp-2,8px) 0 0;padding:0;display:grid;gap:var(--sp-2,8px)}'
     + '.mm-au-li{border:1px solid var(--line);border-radius:var(--r-md,10px);padding:8px 12px;background:var(--surface,#000)}.mm-au-li:hover{border-color:var(--accent,#e2a23c)}'
     + '.mm-au-row{display:flex;align-items:center;gap:8px}.mm-au-row b{flex:1;min-width:0;font-weight:500;font-size:.9rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.mm-au-th{width:36px;height:36px;object-fit:cover;border-radius:6px;flex:none}'
     + '.mm-au-st{font-size:var(--fs-xs,.8rem);color:var(--ink-faint)}.mm-au-li[data-up="fail"] .mm-au-st{color:var(--err,#d4663f)}.mm-au-li[data-up="ok"] .mm-bar2{display:none}'
     + '.mm-au-x{border:0;background:transparent;color:var(--ink-faint);cursor:pointer;min-width:30px;min-height:30px;border-radius:6px}.mm-au-x:hover,.mm-au-x:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--accent,#e2a23c) 14%,transparent)}'
     + '.pimg-grip{cursor:grab;touch-action:none;font-size:1rem!important}'
@@ -286,28 +287,35 @@
 
   // ---------- 소리 올리기(내 음악·내 목소리): 파일 목록 + 내 컴퓨터에서 고르기 ----------
   // RWMedia.audio(box, { max, token(), changed() }) → { urls(), busy(), names(), count() }.  올린 주소(읽기 주소)는 urls() 로 받는다.
+  // 목록을 한 번에 n개씩만 처리한다(휴대폰에서 100장을 한꺼번에 풀지 않게)
+  function pool(list, n, fn) {
+    var i = 0, out = new Array(list.length);
+    function next() { if (i >= list.length) return Promise.resolve(); var k = i++; return Promise.resolve(fn(list[k])).then(function (r) { out[k] = r; return next(); }); }
+    var w = []; for (var j = 0; j < Math.min(n, list.length); j++) w.push(next());
+    return Promise.all(w).then(function () { return out; });
+  }
   function audio(box, o) {
     if (!box) return null; if (box.__au) return box.__au;
     injectCss();
     var items = [], seq = 0, say;
-    var root = el('<div class="mm-au"><div class="pimg-top"><button type="button" class="mm-pick">내 컴퓨터에서 올리기</button><span class="mm-hint"></span></div><p class="mm-msg" role="status"></p><ul class="mm-au-list"></ul><input type="file" class="mm-file" accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4" multiple hidden></div>');
+    var root = el('<div class="mm-au"><div class="pimg-top"><button type="button" class="mm-pick">내 컴퓨터에서 올리기</button><span class="mm-hint"></span></div><p class="mm-msg" role="status"></p><ul class="mm-au-list"></ul><input type="file" class="mm-file" accept="' + (o.image ? '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp' : '.mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4') + '" multiple hidden></div>');
     box.appendChild(root);
     var pick = root.querySelector('.mm-pick'), file = root.querySelector('.mm-file'), ul = root.querySelector('.mm-au-list'), hint = root.querySelector('.mm-hint'), msg = root.querySelector('.mm-msg');
     say = function (t) { msg.textContent = t || ''; };
-    function max() { return o.max ? Math.min(o.max, LIMITS.audioMax) : LIMITS.audioMax; }   // 시트 설정(audioMax)이 더 작으면 그 값
-    function paintHint() { hint.textContent = 'MP3·WAV·M4A · 한 개 ' + LIMITS.audioMB + 'MB까지' + (max() > 1 ? ' · 최대 ' + max() + '개' : ''); }
+    function max() { return o.image ? (o.max || 100) : (o.max ? Math.min(o.max, LIMITS.audioMax) : LIMITS.audioMax); }   // 시트 설정(audioMax)이 더 작으면 그 값
+    function paintHint() { hint.textContent = o.image ? 'JPG·PNG·WEBP · 최대 ' + max() + '장 · 올리기 전에 자동으로 줄여요' : 'MP3·WAV·M4A · 한 개 ' + LIMITS.audioMB + 'MB까지' + (max() > 1 ? ' · 최대 ' + max() + '개' : ''); }
     paintHint();
     function changed() { if (o.changed) o.changed(); }
     function paint(it) {
       var li = it.li; li.dataset.up = it.state;
-      li.querySelector('.mm-au-st').textContent = it.state === 'ok' ? '올렸어요' : it.state === 'fail' ? it.msg : '올리는 중…';
-      var rt = li.querySelector('.mm-retry'); if (it.state === 'fail' && !rt) { var b = el('<button type="button" class="mm-retry">다시 시도</button>'); li.appendChild(b); } else if (it.state !== 'fail' && rt) rt.remove();
+      li.querySelector('.mm-au-st').textContent = it.state === 'ok' ? '올렸어요' : it.state === 'fail' ? it.msg : it.state === 'prep' ? '준비 중…' : '올리는 중…';
+      var rt = li.querySelector('.mm-retry'); if (it.state === 'fail' && !rt && !(o.image && !it.blob)) { var b = el('<button type="button" class="mm-retry">다시 시도</button>'); li.appendChild(b); } else if (it.state !== 'fail' && rt) rt.remove();
     }
     function upOne(it) {
       it.state = 'busy'; paint(it); changed();
-      var g = it.sig && Date.now() - it.sig.at < 800 * 1000 ? Promise.resolve(it.sig.it) : sign({ token: o.token }, [{ name: it.file.name, size: it.file.size, type: it.type }]).then(function (a) { it.sig = { it: a[0], at: Date.now() }; return a[0]; });
+      var g = it.sig && Date.now() - it.sig.at < 800 * 1000 ? Promise.resolve(it.sig.it) : sign({ token: o.token }, [{ name: it.file.name, size: (it.blob || it.file).size, type: it.type }]).then(function (a) { it.sig = { it: a[0], at: Date.now() }; return a[0]; });
       return g.then(function (sg) {
-        return put(it.li, sg, it.file).catch(function () { return put(it.li, sg, it.file); }).then(function () { it.url = sg.readUrl; it.state = 'ok'; }, function () { it.sig = null; throw new Error('올리지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.'); });
+        return put(it.li, sg, it.blob || it.file).catch(function () { return put(it.li, sg, it.blob || it.file); }).then(function () { it.url = sg.readUrl; it.state = 'ok'; }, function () { it.sig = null; throw new Error('올리지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.'); });
       }).catch(function (e) { it.state = 'fail'; it.msg = e.message || '올리기에 실패했어요.'; }).then(function () { if (it.li.isConnected) paint(it); changed(); });
     }
     function take(files) {
@@ -315,17 +323,17 @@
       var sk = { type: 0, big: 0, dup: 0, full: 0 }, have = {}; items.forEach(function (x) { have[fkey(x.file)] = 1; });
       var add = [];
       files.forEach(function (f) {
-        var t = audioType(f); if (!t) { sk.type++; return; }
-        if (f.size > LIMITS.audioMB * 1024 * 1024) { sk.big++; return; }
+        var t = o.image ? (OK_TYPE[f.type] ? 'image/jpeg' : null) : audioType(f); if (!t) { sk.type++; return; }
+        if (!o.image && f.size > LIMITS.audioMB * 1024 * 1024) { sk.big++; return; }
         var k = fkey(f); if (have[k]) { sk.dup++; return; } have[k] = 1;
         if (items.length + add.length >= max()) { sk.full++; return; }
         add.push({ file: f, type: t });
       });
       var t = [];
-      if (sk.type) t.push('소리는 MP3·WAV·M4A만 올릴 수 있어요 (' + sk.type + '개 건너뜀).');
+      if (sk.type) t.push(o.image ? '사진은 JPG·PNG·WEBP만 올릴 수 있어요 (' + sk.type + '장 건너뜀).' : '소리는 MP3·WAV·M4A만 올릴 수 있어요 (' + sk.type + '개 건너뜀).');
       if (sk.big) t.push('한 개는 ' + LIMITS.audioMB + 'MB까지예요 (' + sk.big + '개 건너뜀).');
       if (sk.dup) t.push('이미 넣은 파일 ' + sk.dup + '개는 건너뛰었어요.');
-      if (sk.full) t.push('최대 ' + max() + '개까지라 ' + sk.full + '개는 넣지 못했어요.');
+      if (sk.full) t.push('최대 ' + max() + (o.image ? '장' : '개') + '까지라 ' + sk.full + (o.image ? '장' : '개') + '는 넣지 못했어요.');
       say(t.join(' '));
       add.forEach(function (it) {
         it.id = ++seq; it.state = 'busy';
@@ -333,13 +341,27 @@
         it.li.querySelector('b').textContent = it.file.name; it.li.__it = it; ul.appendChild(it.li); items.push(it);
       });
       if (!add.length) return;
-      // 서명은 한 번에 묶어서 받는다(하루 한도가 한 번만 깎인다)
-      add.forEach(function (it) { paint(it); });
       changed();
-      sign({ token: o.token }, add.map(function (it) { return { name: it.file.name, size: it.file.size, type: it.type }; })).then(function (a) {
-        add.forEach(function (it, i) { it.sig = { it: a[i], at: Date.now() }; });
-        return Promise.all(add.map(upOne));
-      }, function (e) { add.forEach(function (it) { it.state = 'fail'; it.msg = e.message || '올리기에 실패했어요.'; if (it.li.isConnected) paint(it); }); changed(); });
+      // 사진은 먼저 줄인다(긴 변 2048px). 서명은 묶어서 받는다(하루 한도가 한 번씩만 깎인다)
+      pool(add, LIMITS.conc, function (it) {
+        if (!o.image) { paint(it); return Promise.resolve(it); }
+        it.state = 'prep'; paint(it);
+        return shrink(it.file).then(function (b) {
+          it.blob = b; it.state = 'busy'; paint(it);
+          var im = new Image(); im.alt = ''; im.className = 'mm-au-th'; it.th = URL.createObjectURL(b); im.src = it.th; it.li.querySelector('.mm-au-row').insertBefore(im, it.li.querySelector('b')); return it;
+        }, function () { it.state = 'fail'; it.msg = '이 사진은 열 수 없어요. ✕ 로 빼 주세요.'; paint(it); return null; });
+      }).then(function (rs) {
+        var good = rs.filter(Boolean), chunks = []; for (var i = 0; i < good.length; i += LIMITS.batch) chunks.push(good.slice(i, i + LIMITS.batch));
+        changed();
+        return chunks.reduce(function (pr, ch) {
+          return pr.then(function () {
+            return sign({ token: o.token }, ch.map(function (it) { return { name: it.file.name, size: (it.blob || it.file).size, type: it.type }; })).then(function (a) {
+              ch.forEach(function (it, i) { it.sig = { it: a[i], at: Date.now() }; });
+              return pool(ch, LIMITS.conc, upOne);
+            }, function (e) { ch.forEach(function (it) { it.state = 'fail'; it.msg = e.message || '올리기에 실패했어요.'; if (it.li.isConnected) paint(it); }); changed(); });
+          });
+        }, Promise.resolve());
+      });
     }
     pick.addEventListener('click', function () { file.click(); });
     file.addEventListener('change', function () { take(Array.prototype.slice.call(file.files)); file.value = ''; });
@@ -348,13 +370,13 @@
     root.addEventListener('drop', function (e) { take(Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || [])); });
     ul.addEventListener('click', function (e) {
       var li = e.target.closest('.mm-au-li'); if (!li) return; var it = li.__it;
-      if (e.target.closest('.mm-au-x')) { items = items.filter(function (x) { return x !== it; }); li.remove(); say(''); changed(); }
+      if (e.target.closest('.mm-au-x')) { items = items.filter(function (x) { return x !== it; }); if (it.th) URL.revokeObjectURL(it.th); li.remove(); say(''); changed(); }
       else if (e.target.closest('.mm-retry')) upOne(it);
     });
     box.__au = {
       urls: function () { return items.filter(function (x) { return x.state === 'ok'; }).map(function (x) { return x.url; }); },
       names: function () { return items.filter(function (x) { return x.state === 'ok'; }).map(function (x) { return x.file.name; }); },
-      busy: function () { return items.some(function (x) { return x.state === 'busy'; }); },
+      busy: function () { return items.some(function (x) { return x.state === 'busy' || x.state === 'prep'; }); },
       failed: function () { return items.some(function (x) { return x.state === 'fail'; }); },
       repaint: paintHint
     };
