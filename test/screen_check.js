@@ -64,25 +64,36 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
-    // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · 읽을 대본은 4단계, 내 목소리 칸은 3단계
+    // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await p.waitForTimeout(700);
     const 다음 = async () => { await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450); }, 보임 = id => p.evaluate(i => { const e = document.getElementById(i); return !!(e && e.offsetParent); }, id);
+    await p.waitForTimeout(100); ok((await p.locator('.pw-fr').count()) === 7 && (await p.locator('.pw-st b').allInnerTexts()).join('|') === '종류|화면·길이|구성|소리|대본|꾸미기|확인', '분위기 영상: 단계 7개(종류·화면·길이·구성·소리·대본·꾸미기·확인)');
+    await 다음(); ok(await 보임('mo-lenauto') && !(await 보임('df-comp-field')), '분위기 화면·길이(2단계): 음성·자막 구성이면 길이는 대본에 맞춘다는 안내만, 영상 구성은 다음 단계');
     await 다음();
-    ok(await 보임('df-ck-music') && await p.isDisabled('#df-ck-pic') && await p.isChecked('#df-ck-pic') && !(await p.isDisabled('#df-ck-sub')), '분위기 구성(2단계): 그림 고정 + 음악·자막·음성 체크 4개');
+    ok(await 보임('df-ck-music') && await p.isDisabled('#df-ck-pic') && await p.isChecked('#df-ck-pic') && !(await p.isDisabled('#df-ck-sub')), '분위기 구성(3단계): 그림 고정 + 음악·자막·음성 체크 4개');
     ok(await p.evaluate(() => { const y = ['pic', 'music', 'sub', 'voice'].map(k => Math.round(document.getElementById('df-ck-' + k).closest('label').getBoundingClientRect().top)); return new Set(y).size === 1; }) && (await p.locator('#df-comp-list .cmb-row').count()) === 8 && (await p.locator('#df-comp-list .cmb-row.on').count()) === 1 && /가지 선택/.test(await p.innerText('#df-comp-n')) && (await p.innerText('#df-comp-res')).length > 10, '분위기 구성: 한 줄에 4개 + 현재 선택 설명 + 8가지 조합 목록(현재 1개 표시)');
     await p.evaluate(() => document.querySelector('input[name="df-vtype"][value="내목소리"]').click()); await p.waitForTimeout(200);
     ok(await p.isDisabled('#df-ck-sub') && !(await p.isChecked('#df-ck-sub')) && /자막은 쓸 수 없어요/.test(await p.innerText('#df-comp-why')), '분위기 구성: 내 목소리를 고르면 자막 비활성 + 이유 한 줄');
     await p.evaluate(() => { const u = document.getElementById('df-voiceUrl'); u.value = 'https://drive.google.com/file/d/1234567890abcdefg/view'; document.getElementById('df-voiceRights').checked = true; const t = document.getElementById('df-topic'); t.value = '비 오는 밤'; t.dispatchEvent(new Event('input', { bubbles: true })); });
-    await 다음(); ok(await 보임('df-nar-own-field') && !(await 보임('df-nar-script-field')), '분위기 소리(3단계): 내 목소리 칸 보임, 읽을 대본 칸은 아직 아님');
+    await 다음(); ok(await 보임('df-nar-own-field') && !(await 보임('df-nar-script-field')), '분위기 소리(4단계): 내 목소리 칸 보임, 읽을 대본 칸은 아직 아님');
     await p.evaluate(() => document.querySelector('.pw-prev').click()); await p.waitForTimeout(450);
     await p.evaluate(() => { document.querySelector('input[name="df-vtype"][value="AI"]').click(); document.getElementById('df-ck-sub').click(); }); await p.waitForTimeout(200);
-    await 다음(); await 다음(); ok(await 보임('df-nar-script-field') && !(await 보임('df-nar-own-field')), '분위기 대본(4단계): AI 음성+자막이면 읽을 대본 칸 보임');
+    await 다음(); await 다음(); ok(await 보임('df-nar-script-field') && !(await 보임('df-nar-own-field')), '분위기 대본(5단계): AI 음성+자막이면 읽을 대본 칸 보임');
     await c.close();
-    ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 그림+음악만 고르면 읽을 대본이 필요 없어 4단계에 빈 '소리' 카드가 없다
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 그림+음악만 고르면 읽을 대본이 필요 없어 5단계에 빈 '소리' 카드가 없다
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); document.getElementById('df-ck-sub').click(); document.getElementById('df-ck-voice').click(); const t = document.getElementById('df-topic'); t.value = '비 오는 밤'; t.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(500);
-    await p.evaluate(() => { for (let i = 0; i < 3; i++) document.querySelector('.pw-next').click(); }); await p.waitForTimeout(700);
-    ok(await p.evaluate(() => document.getElementById('df-fields').dataset.pwstep) === '4' && !(await p.evaluate(() => { const e = document.querySelector('.df-sleep'); return !!(e && e.offsetParent); })), '분위기 대본(4단계): 대본이 필요 없는 구성이면 빈 소리 카드 없음');
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) document.querySelector('.pw-next').click(); }); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => document.getElementById('df-fields').dataset.pwstep) === '5' && !(await p.evaluate(() => { const e = document.querySelector('.df-sleep'); return !!(e && e.offsetParent); })), '분위기 대본(5단계): 대본이 필요 없는 구성이면 빈 소리 카드 없음');
+    await c.close();
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 야담도 같은 7단계: 구성 단계에 인트로·품질, 소리 단계에 이야기꾼 목소리, 대본 단계에 소재 안내
+    await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoYadam(); }); await p.waitForTimeout(700);
+    ok((await p.locator('.pw-st b').allInnerTexts()).join('|') === '종류|화면·길이|구성|소리|대본|꾸미기|확인', '야담: 단계 7개(분위기 영상과 같은 이름)');
+    { const 야 = id => p.evaluate(i => { const e = document.getElementById(i); return !!(e && e.offsetParent); }, id), 한 = async () => { await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450); };
+      await 한(); ok(await 야('df-yd-min') || await 야('df-yl-h'), '야담 화면·길이(2단계): 영상 길이 보임');
+      await 한(); ok(await p.evaluate(() => !!document.querySelector('.df-yadam [data-pw="3"]') && document.querySelector('.df-yadam [data-pw="3"]').offsetParent !== null) && !(await 야('df-yvoice')), '야담 구성(3단계): 품질 등급 보임, 이야기꾼 목소리는 다음 단계');
+      await 한(); ok(await p.evaluate(() => { const e = document.querySelector('.df-voicesec'); return !!(e && e.offsetParent); }), '야담 소리(4단계): 이야기꾼 목소리 카드 보임'); }
+    ok(오류.length === 0, '야담 7단계: 스크립트 오류 없음 ' + 오류.join(' | '));
     await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); { const 주소 = await p.evaluate(() => { window.RWVoiceEngine = 'gemini'; const v = window.RWVoiceCatalog && RWVoiceCatalog.찾기('Korean_SweetGirl'); return v ? v.샘플 : ''; }); ok(/gemini\/Korean_SweetGirl\.mp3\?v=\d+/.test(주소), '목소리 샘플 주소: Gemini 샘플 + 캐시 버전 ' + 주소); } await c.close();
     ok(/function 기본값샘플\(\)[\s\S]*?Math\.abs\(speedValue\(\) - 1\) > 0\.005[\s\S]*?pitchValue\(\) !== 0/.test(fs.readFileSync(path.join(R, 'assets/voice-panel.js'), 'utf8')), '최종 미리 듣기: 속도 1.0·분위기 보통·음높이 0 이면 고른 목소리 샘플 재생(아니면 새로 만듦)');
