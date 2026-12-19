@@ -165,6 +165,31 @@
   #df-ck-group input:disabled + .ccard { cursor: not-allowed; }
   #df-ck-group input:disabled:not(:checked) + .ccard { opacity: .45; }
   #df-ck-group input:disabled:checked + .ccard { opacity: .85; }
+  /* 영상 구성: 한 줄에 4개 · 선택 표시(✓) · 현재 선택 설명 · 8가지 조합 목록 */
+  #df-ck-group { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  #df-ck-group .ccard { position: relative; align-items: center; text-align: center; padding: 12px 4px 10px; gap: 3px; }
+  #df-ck-group .ccard b { font-size: .92rem; }
+  #df-ck-group .ccard small { font-size: .68rem; line-height: 1.3; }
+  #df-ck-group .ccard .ci { width: 30px; height: 30px; }
+  #df-ck-group input:checked + .ccard::after { content: "✓"; position: absolute; top: 5px; right: 6px; width: 17px; height: 17px; border-radius: 50%; background: var(--amber); color: #111; font-size: .72rem; font-weight: 800; line-height: 17px; text-align: center; }
+  .cmb-hint { margin-left: auto; font-size: .78rem; font-weight: 400; letter-spacing: 0; color: var(--ink-faint); text-align: right; }
+  .cmb-now { margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--amber); border-radius: 12px; background: color-mix(in srgb, var(--amber) 8%, var(--bg)); }
+  .cmb-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .cmb-lab { font-size: .76rem; color: var(--ink-faint); }
+  .cmb-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .cmb-chips i { font-style: normal; font-size: .8rem; font-weight: 650; color: var(--ink); padding: 2px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--amber) 60%, var(--line)); }
+  .cmb-n { margin-left: auto; font-size: .76rem; color: var(--ink-dim); }
+  .cmb-res { margin: 6px 0 0; font-size: .86rem; line-height: 1.5; color: var(--ink); }
+  .cmb-all { margin-top: 10px; }
+  .cmb-all summary { cursor: pointer; font-size: .84rem; font-weight: 650; color: var(--ink-dim); padding: 4px 0; }
+  .cmb-all summary:hover { color: var(--ink); }
+  .cmb-grp { margin: 8px 0 3px; font-size: .72rem; color: var(--ink-faint); }
+  .cmb-row { display: flex; align-items: flex-start; gap: 8px; width: 100%; box-sizing: border-box; margin: 0 0 4px; padding: 7px 10px; text-align: left; font: inherit; font-size: .8rem; line-height: 1.4; color: var(--ink-dim); background: transparent; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+  .cmb-row b { flex: 0 0 8.5em; color: var(--ink); font-weight: 650; }
+  .cmb-row:hover, .cmb-row:focus-visible { border-color: var(--amber); color: var(--ink); }
+  .cmb-row.on { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, var(--bg)); color: var(--ink); }
+  .cmb-row.on::after { content: "✓"; margin-left: auto; color: var(--amber); font-weight: 800; }
+  @media (max-width: 420px) { .cmb-row { flex-direction: column; gap: 2px; } .cmb-row b { flex: none; } .cmb-hint { display: none; } }
   .df-subfield { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
   .df-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
   /* [상품쇼츠] 제품 이미지 카드(명함 모양) - 처음엔 1장, + 카드를 누르면 한 장씩 늘어난다 */
@@ -5261,8 +5286,8 @@ ${비율칸Html(kind, 상태)}</div>`;
     const mode = (v, sub) => `<label><input type="radio" name="df-smode" value="${v}"${v === '숨쉬기' ? ' checked' : ''}><span class="tcard"><b>${v}${v === '숨쉬기' ? ' · 추천' : ''}</b><small>${sub}</small></span></label>`;
     return `<section class="df-sec df-sleep df-hide" style="--c:#8fa9ff"><div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><div><h3>${kindName('수면음악')} 설정</h3><p>영상 구성부터 차례로 골라 주세요. 고른 것에 맞춰 필요한 칸만 보여요</p></div></div>
       <div class="df-use" data-pw="2"><p>수면·집중·힐링 영상부터 <b>생일·결혼 축하, 감사, 추억 영상</b>까지, 사진과 소리로 분위기를 담는 영상이에요. 눌러서 예시로 시작해 보세요.</p><div class="len-chips" id="df-ex-chips">${[['수면 · 비 오는 밤 빗소리','비 오는 밤 작은 오두막의 빗소리'],['집중 · 도서관 BGM','도서관 같은 조용한 공부 집중 BGM'],['힐링 · 숲속 시냇물','숲속 시냇물 소리 힐링 자연음'],['카페 · 재즈','비 오는 날 재즈 카페 분위기'],['축하 · 생일','사랑하는 사람의 생일을 축하하는 따뜻한 영상'],['추억 · 가족 여행','가족과 함께한 여행의 추억을 담은 영상']].map(([l, t]) => `<button type="button" class="len-chip" data-topic="${t}">${l}</button>`).join('')}</div></div>
-      <div class="df-field df-blk" id="df-comp-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span>영상 구성</span></div>
-        <div class="df-comp" id="df-ck-group" role="group" aria-label="영상 구성"><label><input type="checkbox" id="df-ck-pic" checked disabled><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><b>그림</b><small>항상 들어가요</small></span></label><label><input type="checkbox" id="df-ck-music" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>음악</b><small>배경 소리를 깔아요</small></span></label><label><input type="checkbox" id="df-ck-sub"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><b>자막</b><small>화면에 글을 보여줘요</small></span></label><label><input type="checkbox" id="df-ck-voice"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>음성</b><small>목소리로 읽어 줘요</small></span></label></div><div class="df-subfield df-hide" id="df-vtype-wrap"><label>음성 종류</label><div class="df-chipset" role="radiogroup" aria-label="음성 종류" style="grid-template-columns:repeat(2,1fr)"><label><input type="radio" name="df-vtype" value="AI" checked><span class="tcard"><b>AI 목소리</b><small>대본을 AI가 읽어 줘요</small></span></label><label><input type="radio" name="df-vtype" value="내목소리"><span class="tcard"><b>내 목소리</b><small>내가 녹음한 파일을 써요</small></span></label></div></div><p class="df-hint" id="df-comp-why" aria-live="polite"></p><div class="df-hide" aria-hidden="true"><div class="df-comp" role="radiogroup" aria-label="영상 구성 값"><label><input type="radio" name="df-comp" value="그림만"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><b>그림만</b><small>소리·글 없이 화면만</small></span></label><label><input type="radio" name="df-comp" value="그림+음악" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>그림 + 음악</b><small>수면·집중·힐링 영상</small></span></label><label><input type="radio" name="df-comp" value="그림+자막"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><b>그림 + 자막</b><small>대본이 글자로 나와요</small></span></label><label><input type="radio" name="df-comp" value="그림+음성"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>그림 + 음성</b><small>AI가 대본을 읽어줘요</small></span></label><label><input type="radio" name="df-comp" value="그림+음성+자막"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span><b>음성 + 자막</b><small>읽어 주면서 글도 보여줘요</small></span></label><label><input type="radio" name="df-comp" value="내목소리파일"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></span><b>내 목소리 파일</b><small>내가 녹음한 목소리를 넣어요</small></span></label></div><div class="df-sound" role="radiogroup" aria-label="말 넣기"><label><input type="radio" name="df-nar" value="없음" checked><span></span></label><label><input type="radio" name="df-nar" value="글자"><span></span></label><label><input type="radio" name="df-nar" value="목소리"><span></span></label><label><input type="radio" name="df-nar" value="내목소리"><span></span></label></div></div></div>
+      <div class="df-field df-blk" id="df-comp-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span>영상 구성</span><span class="cmb-hint">넣고 싶은 것을 골라 영상 모양을 정해요</span></div>
+        <div class="df-comp" id="df-ck-group" role="group" aria-label="영상 구성"><label><input type="checkbox" id="df-ck-pic" checked disabled><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><b>그림</b><small>항상 들어가요</small></span></label><label><input type="checkbox" id="df-ck-music" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>음악</b><small>배경 소리를 깔아요</small></span></label><label><input type="checkbox" id="df-ck-sub"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><b>자막</b><small>화면에 글을 보여줘요</small></span></label><label><input type="checkbox" id="df-ck-voice"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>음성</b><small>목소리로 읽어 줘요</small></span></label></div><div class="df-subfield df-hide" id="df-vtype-wrap"><label>음성 종류</label><div class="df-chipset" role="radiogroup" aria-label="음성 종류" style="grid-template-columns:repeat(2,1fr)"><label><input type="radio" name="df-vtype" value="AI" checked><span class="tcard"><b>AI 목소리</b><small>대본을 AI가 읽어 줘요</small></span></label><label><input type="radio" name="df-vtype" value="내목소리"><span class="tcard"><b>내 목소리</b><small>내가 녹음한 파일을 써요</small></span></label></div></div><div class="cmb-now" id="df-comp-now" aria-live="polite"><div class="cmb-top"><span class="cmb-lab">현재 선택</span><span class="cmb-chips" id="df-comp-chips"></span><span class="cmb-n" id="df-comp-n"></span></div><p class="cmb-res" id="df-comp-res"></p></div><p class="df-hint" id="df-comp-why" aria-live="polite"></p><details class="cmb-all" id="df-comp-all" open><summary>8가지 조합 한눈에 보기</summary><div id="df-comp-list"></div><p class="df-hint">조합을 누르면 그대로 골라져요. 음성에서 내 목소리를 고르면 자막은 쓸 수 없어요.</p></details><div class="df-hide" aria-hidden="true"><div class="df-comp" role="radiogroup" aria-label="영상 구성 값"><label><input type="radio" name="df-comp" value="그림만"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><b>그림만</b><small>소리·글 없이 화면만</small></span></label><label><input type="radio" name="df-comp" value="그림+음악" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>그림 + 음악</b><small>수면·집중·힐링 영상</small></span></label><label><input type="radio" name="df-comp" value="그림+자막"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><b>그림 + 자막</b><small>대본이 글자로 나와요</small></span></label><label><input type="radio" name="df-comp" value="그림+음성"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>그림 + 음성</b><small>AI가 대본을 읽어줘요</small></span></label><label><input type="radio" name="df-comp" value="그림+음성+자막"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span><b>음성 + 자막</b><small>읽어 주면서 글도 보여줘요</small></span></label><label><input type="radio" name="df-comp" value="내목소리파일"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></span><b>내 목소리 파일</b><small>내가 녹음한 목소리를 넣어요</small></span></label></div><div class="df-sound" role="radiogroup" aria-label="말 넣기"><label><input type="radio" name="df-nar" value="없음" checked><span></span></label><label><input type="radio" name="df-nar" value="글자"><span></span></label><label><input type="radio" name="df-nar" value="목소리"><span></span></label><label><input type="radio" name="df-nar" value="내목소리"><span></span></label></div></div></div>
       <div class="df-field df-blk df-hide" id="df-nar-script-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></span><span>읽을 대본</span></div><div class="df-soundpanel df-hide" id="df-np-script"><div id="df-mood-script"></div>
           <div id="df-mvoice-wrap" class="df-hide" style="margin-top:12px">
             <label style="font-weight:400">읽어 줄 목소리</label>
@@ -6592,8 +6617,46 @@ ${비율칸Html(kind, 상태)}</div>`;
       if (내) sub.checked = false;
       sub.disabled = 내;
       const 대본필요 = sub.checked || (음성 && !내);
+      조합그리기();
       ck('df-comp-why').textContent = 내 ? '내 목소리를 쓰면 자막은 쓸 수 없어요.' : 대본필요 ? '읽을 대본이 필요해요. 대본 단계에서 골라 주세요.' : '읽을 대본은 필요하지 않아요.';
     }
+    // 8가지 조합 설명(그림은 항상 포함): [음악, 자막, 음성] → 이름 · 만들어지는 영상
+    const 조합 = [
+      [[0, 0, 0], '그림만', '그림만 이어져요. 소리와 글 없이 화면만 만들어요.'],
+      [[1, 0, 0], '그림 + 음악', '그림에 배경 음악이 깔려요. 수면·집중·휴식 영상에 어울려요.'],
+      [[0, 1, 0], '그림 + 자막', '그림 위에 대본 글이 자막으로 나와요. 소리 없이 읽는 영상이에요.'],
+      [[0, 0, 1], '그림 + 음성', '목소리가 대본을 읽어 줘요. 자막은 나오지 않아요.'],
+      [[1, 1, 0], '그림 + 음악 + 자막', '배경 음악이 흐르고 그림 위에 대본 글이 나와요.'],
+      [[1, 0, 1], '그림 + 음악 + 음성', '배경 음악이 낮게 깔리고 목소리가 대본을 읽어 줘요. 자막은 없어요.'],
+      [[0, 1, 1], '그림 + 자막 + 음성', '목소리가 읽는 대로 자막이 나와요. 소리는 목소리만 나와요.'],
+      [[1, 1, 1], '그림 + 음악 + 자막 + 음성', '모두 담아요. 음악 위에 목소리가 읽고 자막도 함께 나와요.'],
+    ];
+    function 현재조합() { return [ck('df-ck-music').checked ? 1 : 0, ck('df-ck-sub').checked ? 1 : 0, ck('df-ck-voice').checked ? 1 : 0]; }
+    function 조합그리기() {
+      const 지금 = 현재조합(), 키 = a => a.join(''), 내 = 내목소리고름();
+      const 한 = 조합.find(x => 키(x[0]) === 키(지금)) || 조합[0];
+      const 수 = 1 + 지금.reduce((a, b) => a + b, 0);
+      const 글 = 내 ? (지금[0] ? '내 녹음 목소리가 나오고 배경 음악이 낮게 깔려요. 자막은 쓸 수 없어요.' : '내 녹음 목소리만 나와요. 자막은 쓸 수 없어요.') : 한[2];
+      const chips = ['그림'].concat(지금[0] ? ['음악'] : [], 지금[1] ? ['자막'] : [], 지금[2] ? [내 ? '내 목소리' : '음성'] : []);
+      ck('df-comp-chips').innerHTML = chips.map(t => `<i>${t}</i>`).join('');
+      ck('df-comp-n').textContent = `${수}가지 선택 · 8가지 중 1`;
+      ck('df-comp-res').textContent = 글;
+      const 묶음 = { 1: '1가지', 2: '2가지', 3: '3가지', 4: '4가지' };
+      let html = '', 이전 = 0;
+      조합.slice().sort((a, b) => a[0].reduce((x, y) => x + y, 0) - b[0].reduce((x, y) => x + y, 0)).forEach(x => {
+        const n = 1 + x[0].reduce((a, b) => a + b, 0);
+        if (n !== 이전) { html += `<div class="cmb-grp">${묶음[n]} 고르면</div>`; 이전 = n; }
+        html += `<button type="button" class="cmb-row${키(x[0]) === 키(지금) ? ' on' : ''}" data-k="${키(x[0])}"><b>${x[1]}</b><span>${x[2]}</span></button>`;
+      });
+      ck('df-comp-list').innerHTML = html;
+    }
+    ck('df-comp-list').addEventListener('click', ev => {
+      const b = ev.target.closest('.cmb-row'); if (!b) return;
+      const [m, s, v] = b.dataset.k.split('').map(Number);
+      ck('df-ck-music').checked = !!m; ck('df-ck-sub').checked = !!s; ck('df-ck-voice').checked = !!v;
+      const ai = document.querySelector('input[name="df-vtype"][value="AI"]'); if (ai) ai.checked = true;
+      체크변경();
+    });
     function 체크변경() { 체크상태정리(); 체크로구성(); applyComp(); }
     ['df-ck-music', 'df-ck-sub', 'df-ck-voice'].forEach(id => ck(id).addEventListener('change', 체크변경));
     document.querySelectorAll('input[name="df-vtype"]').forEach(r => r.addEventListener('change', 체크변경));
