@@ -2225,7 +2225,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261123"></script>
-<script src="./assets/media-input.js?v=20261107a"></script>
+<script src="./assets/media-input.js?v=20261220a"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -3815,7 +3815,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     // [요금] 챗봇이 알려준 값 대신 화면에서 같은 공식으로 다시 계산한다 (서버도 접수할 때 한 번 더 계산)
     견적다시계산();
     const rows = Object.keys(answers)
-      .filter(k => answers[k] && k !== 'thumbnail' && k !== 'musicRights' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'estimatedPrice' && planMode !== 'paid'))
+      .filter(k => answers[k] && k !== 'thumbnail' && k !== 'musicRights' && k !== 'customMusicUrls' && k !== 'voiceUploadUrl' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'estimatedPrice' && planMode !== 'paid'))
       .filter(k => !((k === 'productLink' || k === 'productImageUrl') && !/^https?:\/\//i.test(String(answers[k]))))
       .filter(k => !['productImages', 'productShort', 'mediaShort', 'imageRights', 'affiliateNotice', 'disclosureCaption', 'voice', 'yadamKind'].includes(k) && !(k === 'productImageUrl' && answers.productShort))
       .map(k => `<div class="summary-row"><span class="k">${FIELD_LABEL[k] || k}</span><span class="v">${k === 'characterUse' ? (answers[k] ? '예' : '아니오') : k === 'hookText' ? escapeHtml(String(answers[k]).replace(/\|/g, ' ')) : k === 'narrate' ? '낭독형 · 목소리가 읽고 그림이 천천히 바뀌어요' : k === 'videoLength' && answers.productShort ? lenLabel(parseFloat(answers[k])) : k === 'estimatedPrice' && !isNaN(Number(answers[k])) ? Number(answers[k]).toLocaleString('ko-KR') + 'P' : k === 'videoLength' && answers.videoType ? (parseFloat(answers[k]) < 30 && answers.videoType === '수면음악' ? lenLabel(parseFloat(answers[k])) : hourLabel(parseFloat(answers[k]))) : k === 'videoLength' && parseFloat(answers[k]) > 0 ? lenLabel(parseFloat(answers[k])) : k === 'videoType' ? kindName(answers[k]) : k === 'yadamKind' ? (answers[k] === 'long' ? '인트로 영상 + 긴 이야기' : '그림이 자주 바뀌는 야담') : k === 'introSeconds' ? (answers[k] + '초') : k === 'soundMode' ? (소리이름[answers[k]] || answers[k]) : escapeHtml(String(answers[k])).slice(0, 60)}</span></div>`)
@@ -3983,8 +3983,9 @@ ${비율칸Html(kind, 상태)}</div>`;
       if (answers.soundRequest) payload.soundRequest = answers.soundRequest;
       if (answers.sceneSeconds) payload.sceneSeconds = answers.sceneSeconds;
       if (answers.soundMode) payload.soundMode = answers.soundMode;
-      if (answers.narration) { payload.narration = answers.narration; if (answers.voiceGender) payload.voiceGender = answers.voiceGender; if (answers.voiceId) { payload.voiceId = answers.voiceId; if (answers.voiceAge) payload.voiceAge = answers.voiceAge; } if (answers.voiceTone) payload.voiceTone = answers.voiceTone; if (answers.voiceSpeed) payload.voiceSpeed = answers.voiceSpeed; if (answers.voiceUrl) { payload.voiceUrl = answers.voiceUrl; payload.voiceRights = answers.voiceRights === true; } }
+      if (answers.narration) { payload.narration = answers.narration; if (answers.voiceGender) payload.voiceGender = answers.voiceGender; if (answers.voiceId) { payload.voiceId = answers.voiceId; if (answers.voiceAge) payload.voiceAge = answers.voiceAge; } if (answers.voiceTone) payload.voiceTone = answers.voiceTone; if (answers.voiceSpeed) payload.voiceSpeed = answers.voiceSpeed; if (answers.voiceUrl) { payload.voiceUrl = answers.voiceUrl; payload.voiceRights = answers.voiceRights === true; } if (answers.voiceUploadUrl) { payload.voiceUploadUrl = answers.voiceUploadUrl; payload.voiceRights = answers.voiceRights === true; } }
       if (answers.musicFolderUrl) { payload.musicFolderUrl = answers.musicFolderUrl; payload.musicRights = answers.musicRights === true; }
+      if (answers.customMusicUrls) { payload.customMusicUrls = answers.customMusicUrls; payload.musicRights = answers.musicRights === true; }   // 내 컴퓨터에서 올린 음악(올린 주소 목록)
       delete payload.motion;
     }
     if (answers.hookText && !(answers.productShort && productExtra)) payload.hookText = answers.hookText;
@@ -5124,6 +5125,13 @@ ${비율칸Html(kind, 상태)}</div>`;
   let dfPreNar = null;
   let dfPreType = null; // 챗봇에서 "수면음악 만들고 싶어요" 하면 직접 설정하기를 이 종류로 열어준다
   function 현재종류() { return document.querySelector('input[name="df-type"]:checked')?.value || '일반'; }
+  // 내 컴퓨터에서 올린 소리(내 음악·내 목소리). 올리기 부품은 assets/media-input.js(RWMedia.audio)
+  function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
+  function 소리올리기붙이기() {
+    if (!window.RWMedia || !RWMedia.audio) return;
+    [['df-music-up', 5], ['df-voice-up', 1]].forEach(([id, max]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, token: () => googleIdToken, changed: () => { } }); });
+  }
+  function 소리올림문제(id) { const a = 올린소리(id); return a.busy ? '파일을 올리는 중이에요. 다 올린 뒤에 진행해 주세요.' : a.failed ? '올리지 못한 파일이 있어요. 다시 시도하거나 ✕ 로 빼 주세요.' : ''; }
   function 현재소리() { return document.querySelector('input[name="df-sound"]:checked')?.value || '자동'; }
   const 소리이름 = { '자동': 'AI가 만든 소리', '내음악': '내 음악', '없음': '소리 없음' };
   // 말(나레이션): 없음 / 글자(화면에 글자로) / 목소리(AI 목소리로 읽기) / 내목소리(내 녹음 파일)
@@ -5298,7 +5306,7 @@ ${비율칸Html(kind, 상태)}</div>`;
             <p class="df-hint" id="df-tone-note" style="margin-top:6px" hidden></p>
             <label style="font-weight:400;margin-top:12px;display:block">읽는 속도</label>
             <div class="df-chipset" role="radiogroup" aria-label="읽는 속도" style="grid-template-columns:repeat(3,1fr)">${['느리게', '보통', '빠르게'].map((t, i) => `<label><input type="radio" name="df-mspeed" value="${t}"${i === 1 ? ' checked' : ''}><span class="tcard"><b>${t}</b></span></label>`).join('')}</div></div></div></div>
-      <div class="df-field df-blk df-hide" id="df-nar-own-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span>내 목소리</span></div><div class="df-soundpanel df-hide" id="df-np-own"><label style="font-weight:400">내 목소리 녹음 링크 <em class="req">*</em></label><input type="url" id="df-voiceUrl" placeholder="https://drive.google.com/file/d/… 또는 폴더 링크">
+      <div class="df-field df-blk df-hide" id="df-nar-own-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span>내 목소리</span></div><div class="df-soundpanel df-hide" id="df-np-own"><div id="df-voice-up"></div><label style="font-weight:400;margin-top:10px;display:block">또는 구글 드라이브 링크 <span class="opt">파일을 올렸다면 링크는 쓰지 않아요</span></label><input type="url" id="df-voiceUrl" placeholder="https://drive.google.com/file/d/… 또는 폴더 링크">
           <div class="df-guide"><b>녹음 파일 공유 방법</b><ol><li>휴대폰 녹음기로 녹음한 파일(mp3, m4a, wav)을 구글 드라이브에 올려요.</li><li>파일에서 마우스 오른쪽 버튼 → <b>공유</b> → <b>링크가 있는 모든 사용자(뷰어)</b>로 바꿔요.</li><li><b>링크 복사</b>를 눌러 위 칸에 붙여넣어요.</li></ol>
             <div style="margin-top:6px">녹음 길이가 곧 영상 길이예요. 아래 <b>영상 길이</b>에 대략의 길이를 입력해 주세요. 요금은 이 길이로 계산되고, 입력한 길이보다 25% 넘게 긴 녹음은 끝부분이 잘려요. 폴더 링크를 주면 폴더 안의 첫 번째 녹음 파일을 써요.</div></div>
           <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-voiceRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 녹음의 사용 권리가 저에게 있음을 확인합니다.</span></label></div>
@@ -5320,7 +5328,7 @@ ${비율칸Html(kind, 상태)}</div>`;
           <label data-snd="없음"><input type="radio" name="df-sound" value="없음"><span class="scard"><span class="dot"></span><span><b>소리 없이 만들어요</b><small>영상만 필요해요. 음악은 나중에 직접 넣을 수 있어요</small></span></span></label>
         </div>
         <div class="df-soundpanel" id="df-sp-자동"><label style="font-weight:400">듣고 싶은 소리 <span class="opt">선택 · 300자</span></label><textarea id="df-soundRequest" maxlength="300" placeholder="비워두면 주제에 맞게 AI가 정해요 · 예: 양철지붕 빗소리, 은은한 피아노"></textarea></div>
-        <div class="df-soundpanel df-hide" id="df-sp-내음악"><label style="font-weight:400">내 음악 폴더 링크 <em class="req">*</em></label><input type="url" id="df-musicFolder" placeholder="https://drive.google.com/drive/folders/…">
+        <div class="df-soundpanel df-hide" id="df-sp-내음악"><div id="df-music-up"></div><label style="font-weight:400;margin-top:10px;display:block">또는 구글 드라이브 폴더 링크 <span class="opt">파일을 올렸다면 링크는 쓰지 않아요</span></label><input type="url" id="df-musicFolder" placeholder="https://drive.google.com/drive/folders/…">
           <div class="df-guide"><b>음악 폴더 공유 방법</b><ol>
             <li>구글 드라이브에서 <b>새로 만들기 → 새 폴더</b>를 만들어요.</li>
             <li>쓰고 싶은 음악 파일(mp3, wav, m4a)을 폴더에 넣어요.</li>
@@ -5550,11 +5558,13 @@ ${비율칸Html(kind, 상태)}</div>`;
     if (말 === '내목소리' && !NARRATION_OWN_READY) add('sound', '내 목소리', '내 목소리 녹음은 곧 열려요. 지금은 글자나 AI 목소리로 만들어 주세요.', document.querySelector('input[name="df-nar"]'));
     if ((말 === '글자' || 말 === '목소리') && !대본) add('content', '읽을 대본', '읽을 대본을 먼저 골라 주세요. "영상 편지 대본 만들기"를 누르면 쉽게 만들 수 있어요.', g('df-mood-script') || document.querySelector('input[name="df-nar"]'));
     if (말 === '내목소리') {
-      if (!/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|file\/d\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(v('df-voiceUrl'))) add('sound', '내 목소리 녹음 링크', '내 목소리 녹음이 있는 구글 드라이브 링크를 붙여넣어 주세요.', g('df-voiceUrl'));
+      if (소리올림문제('df-voice-up')) add('sound', '내 목소리 파일', 소리올림문제('df-voice-up'), g('df-voice-up'));
+      else if (!올린소리('df-voice-up').urls.length && !/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|file\/d\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(v('df-voiceUrl'))) add('sound', '내 목소리 녹음', '내 컴퓨터에서 녹음 파일을 올리거나 구글 드라이브 링크를 붙여넣어 주세요.', g('df-voiceUrl'));
       if (!(g('df-voiceRights') && g('df-voiceRights').checked)) add('sound', '녹음 사용 권리 확인', '녹음 사용 권리 확인에 체크해 주세요.', g('df-voiceRights'));
     }
     if (소리 === '내음악') {
-      if (!/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(v('df-musicFolder'))) add('sound', '내 음악 폴더 링크', '구글 드라이브 폴더 링크를 붙여넣어 주세요. (https://drive.google.com/drive/folders/… 모양이에요)', g('df-musicFolder'));
+      if (소리올림문제('df-music-up')) add('sound', '내 음악 파일', 소리올림문제('df-music-up'), g('df-music-up'));
+      else if (!올린소리('df-music-up').urls.length && !/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(v('df-musicFolder'))) add('sound', '내 음악', '내 컴퓨터에서 음악 파일을 올리거나 구글 드라이브 폴더 링크를 붙여넣어 주세요. (https://drive.google.com/drive/folders/… 모양이에요)', g('df-musicFolder'));
       if (!(g('df-musicRights') && g('df-musicRights').checked)) add('sound', '음악 사용 권리 확인', '내 음악을 쓰시려면 사용 권리 확인에 체크해 주세요.', g('df-musicRights'));
     }
     const first = probs[0];
@@ -6202,7 +6212,7 @@ ${비율칸Html(kind, 상태)}</div>`;
         const 길이 = planMode !== 'paid' ? '3분 (체험판)' : 읽기 ? '대본 길이에 맞춰요' + (대본 && 대본.minutes ? ' (약 ' + 분표시(대본.minutes) + ')' : '') : 분표시(롱폼길이분());
         const 소리칸 = !document.getElementById('df-snd-field').classList.contains('df-hide');
         review.innerHTML = head + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('이야기·분위기', gv('df-topic') || (대본 ? 대본제목(대본) : '아직 비어 있어요'), 3) +
-          (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (말 === '내목소리' ? row('내 목소리 녹음', gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 길이', 길이, 1) + row('품질 등급', lab('df-tier'), 'L') + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img'), 'L') +
+          (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 길이', 길이, 1) + row('품질 등급', lab('df-tier'), 'L') + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img'), 'L') +
           (소리칸 ? row('소리', 소리이름[현재소리()] || 현재소리(), 2) : '') + (말 === '목소리' && window.RWVoice ? row('목소리', RWVoice.summary() || '기본', 2) : '') + row('영상 꾸미기', (document.getElementById((MO() ? 'sl' : 'yd') + '-compose-sum') || {}).textContent || '기본 모양', 4) +
           `<p class="pw-note">${planMode === 'paid' ? '' : '체험판은 3분 길이로 만들어요. '}AI 목소리나 AI 그림이 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시를 확인해 주세요.${대본 && 대본.occ === '부고·추모' && 읽기 ? esc(' 부고·추모 영상이라 신청 직전에 성함·일시·장소를 한 번 더 확인해요.') : ''}</p>` + 신청안내HTML;
       } else {
@@ -6803,6 +6813,7 @@ ${비율칸Html(kind, 상태)}</div>`;
     if (!isMedia) { fieldsEl.insertAdjacentHTML('beforeend', window.RWVoice ? RWVoice.sectionHtml({ kind: '상품쇼츠', cls: 'df-voicesec df-hide' }) : ''); setupLayoutPicker(); setupMotionPicker(); setupLengthChips(); setupGnLength(); setupProduct(); setupLongform(); if (window.RWVoice) { RWVoice.init(fieldsEl); RWVoice.setHost({ token: () => (typeof googleIdToken !== 'undefined' ? googleIdToken : null), gender: () => (document.getElementById('df-voiceGender') || {}).value || '', age: () => (document.getElementById('df-voiceAge') || {}).value || '', voiceId: () => { const v = window.__rwVP && __rwVP.쇼츠; try { return v ? (v.값() || (v.실제값 ? v.실제값() : '')) : ''; } catch (e) { return ''; } }, text: () => '' }); const vs = fieldsEl.querySelector('.df-voicesec'); if (vs) vs.insertAdjacentHTML('beforeend', '<p class="df-hint df-prod pd-sndnote df-hide">음높이 · 쉼 · 발음 사전은 다음 단계(꾸미기)에서 정할 수 있어요.</p>'); } }
     setupWizard(wrap, isMedia);
     목소리고르기만들기();
+    소리올리기붙이기();
     wrap.addEventListener('input', updatePrice);
     wrap.addEventListener('change', updatePrice);
     updatePrice();
@@ -6849,15 +6860,18 @@ ${비율칸Html(kind, 상태)}</div>`;
         if (!val('df-topic') && !((현재말() === '글자' || 현재말() === '목소리') && 무드대본())) { alert('어떤 분위기의 영상인지 적어주세요.'); return; }   // 대본을 읽는 영상은 주제를 비워도 대본 제목을 쓴다
         const 소리 = 현재소리();
         const 폴더 = val('df-musicFolder');
+        const 올린음악 = 올린소리('df-music-up').urls, 올린목소리 = 올린소리('df-voice-up').urls;
         if (소리 === '내음악') {
-          if (!/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(폴더)) { alert('구글 드라이브 폴더 링크를 붙여넣어주세요. (https://drive.google.com/drive/folders/… 모양이에요)'); return; }
+          if (소리올림문제('df-music-up')) { alert(소리올림문제('df-music-up')); return; }
+          if (!올린음악.length && !/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(폴더)) { alert('내 컴퓨터에서 음악 파일을 올리거나 구글 드라이브 폴더 링크를 붙여넣어 주세요. (링크는 https://drive.google.com/drive/folders/… 모양이에요)'); return; }
           if (!document.getElementById('df-musicRights').checked) { alert('내 음악을 쓰시려면 사용 권리 확인에 체크해주세요.'); return; }
         }
         const 말 = 현재말(), 대본 = 무드대본();
         if (말 === '내목소리' && !NARRATION_OWN_READY) { alert('내 목소리 녹음은 곧 열려요. 지금은 글자나 AI 목소리로 만들어 주세요.'); return; }
         if ((말 === '글자' || 말 === '목소리') && !대본) { alert('읽을 대본을 먼저 골라 주세요. "영상 편지 대본 만들기"를 누르면 쉽게 만들 수 있어요.'); return; }
         if (말 === '내목소리') {
-          if (!/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|file\/d\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(val('df-voiceUrl'))) { alert('내 목소리 녹음이 있는 구글 드라이브 링크를 붙여넣어 주세요.'); return; }
+          if (소리올림문제('df-voice-up')) { alert(소리올림문제('df-voice-up')); return; }
+          if (!올린목소리.length && !/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|file\/d\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(val('df-voiceUrl'))) { alert('내 컴퓨터에서 녹음 파일을 올리거나 구글 드라이브 링크를 붙여넣어 주세요.'); return; }
           if (!document.getElementById('df-voiceRights').checked) { alert('녹음 사용 권리 확인에 체크해 주세요.'); return; }
         }
         if (말 !== '없음' && 대본 && 대본.occ === '부고·추모' && !confirm('부고·추모 영상이에요.\n성함, 일시, 장소가 정확한지 한 번 더 확인하셨나요?')) return;
@@ -6868,11 +6882,11 @@ ${비율칸Html(kind, 상태)}</div>`;
         if (val('df-style')) answers.style = val('df-style');
         answers.soundMode = 소리;
         if (말 === '목소리') 목소리카드담기();
-        if (말 !== '없음') { answers.narration = 말; if (말 === '목소리') { const v = 목소리값(); answers.voiceGender = v.성별; answers.voiceTone = v.기분; answers.voiceSpeed = v.속도; if (window.__rwVP && __rwVP.분위기 && __rwVP.분위기.값()) { answers.voiceId = __rwVP.분위기.값(); answers.voiceAge = voiceAgeOf(answers.voiceId); } } if (대본) { answers.scriptId = 대본.id; answers.scriptTitle = 대본.title; } if (말 === '내목소리') { answers.voiceUrl = val('df-voiceUrl'); answers.voiceRights = true; } }
+        if (말 !== '없음') { answers.narration = 말; if (말 === '목소리') { const v = 목소리값(); answers.voiceGender = v.성별; answers.voiceTone = v.기분; answers.voiceSpeed = v.속도; if (window.__rwVP && __rwVP.분위기 && __rwVP.분위기.값()) { answers.voiceId = __rwVP.분위기.값(); answers.voiceAge = voiceAgeOf(answers.voiceId); } } if (대본) { answers.scriptId = 대본.id; answers.scriptTitle = 대본.title; } if (말 === '내목소리') { if (올린목소리.length) answers.voiceUploadUrl = 올린목소리[0]; else answers.voiceUrl = val('df-voiceUrl'); answers.voiceRights = true; } }
         if (소리 === '자동' && val('df-soundRequest')) answers.soundRequest = val('df-soundRequest');
         if (val('df-sceneSeconds') && answers.screenMode === '전환') answers.sceneSeconds = val('df-sceneSeconds');
         if (현재구성() === '그림+음성') answers.subtitles = '끄기';
-        if (소리 === '내음악') { answers.musicFolderUrl = 폴더; answers.musicRights = true; }
+        if (소리 === '내음악') { if (올린음악.length) answers.customMusicUrls = 올린음악; else answers.musicFolderUrl = 폴더; answers.musicRights = true; }
         answers.estimatedPrice = longPrice('수면음악', answers.tier, 분, 0, 말 === '목소리') + 사진추가P();
         if (사진고른장수()) answers.photoCount = 사진고른장수() + '장';
         mode = 'topic';

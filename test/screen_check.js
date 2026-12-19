@@ -77,6 +77,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.isDisabled('#df-ck-sub') && !(await p.isChecked('#df-ck-sub')) && /자막은 쓸 수 없어요/.test(await p.innerText('#df-comp-why')), '분위기 구성: 내 목소리를 고르면 자막 비활성 + 이유 한 줄');
     await p.evaluate(() => { const u = document.getElementById('df-voiceUrl'); u.value = 'https://drive.google.com/file/d/1234567890abcdefg/view'; document.getElementById('df-voiceRights').checked = true; const t = document.getElementById('df-topic'); t.value = '비 오는 밤'; t.dispatchEvent(new Event('input', { bubbles: true })); });
     await 다음(); ok(await 보임('df-nar-own-field') && !(await 보임('df-nar-script-field')), '분위기 소리(4단계): 내 목소리 칸 보임, 읽을 대본 칸은 아직 아님');
+    ok(await 보임('df-voice-up') && (await p.$('#df-voice-up .mm-pick')) !== null && /MP3·WAV·M4A/.test(await p.innerText('#df-voice-up .mm-hint')), '분위기 소리(4단계): 내 목소리 "내 컴퓨터에서 올리기" 버튼 + 소리 형식(MP3·WAV·M4A) 안내');
+    await p.evaluate(() => document.querySelector('input[name="df-sound"][value="내음악"]').click()); await p.waitForTimeout(150);
+    ok(await 보임('df-music-up') && (await p.$('#df-music-up .mm-pick')) !== null, '분위기 소리(4단계): 내 음악 "내 컴퓨터에서 올리기" 버튼');
+    await p.evaluate(() => document.querySelector('input[name="df-sound"][value="자동"]').click()); await p.waitForTimeout(150);   // 다음 확인에 영향 없게 되돌린다
     await p.evaluate(() => document.querySelector('.pw-prev').click()); await p.waitForTimeout(450);
     await p.evaluate(() => { document.querySelector('input[name="df-vtype"][value="AI"]').click(); document.getElementById('df-ck-sub').click(); }); await p.waitForTimeout(200);
     await 다음(); await 다음(); ok(await 보임('df-nar-script-field') && !(await 보임('df-nar-own-field')), '분위기 대본(5단계): AI 음성+자막이면 읽을 대본 칸 보임');

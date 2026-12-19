@@ -3,6 +3,7 @@
  "compose",
  "consentVersion",
  "contact",
+ "customMusicUrls",
  "directorNote",
  "driveLink",
  "estimatedPrice",
@@ -62,6 +63,7 @@
  "voiceRights",
  "voiceSpeed",
  "voiceTone",
+ "voiceUploadUrl",
  "voiceUrl",
  "yadamKind"
 ]
