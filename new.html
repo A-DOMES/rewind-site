@@ -1916,6 +1916,12 @@
   .gn-layout .gl-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .gn-layout #df-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gn-layout .lp-card b { white-space: nowrap; font-size: .76rem; }
+  /* 롱폼(가로) 구성 단계: 영상 제작 방식 4개 카드의 그림을 키우고 글자 대비를 높인다(스타일만, 값·데이터 그대로) */
+  .gn-layout:has(#df-layout[data-shape="land"]) #df-motion .lp-card { padding: 14px 6px 12px; gap: 8px; }
+  .gn-layout:has(#df-layout[data-shape="land"]) #df-motion .lp-card svg { width: 64px; height: 114px; }
+  .gn-layout:has(#df-layout[data-shape="land"]) #df-motion .lp-card b { font-size: .88rem; color: var(--ink); }
+  .gn-layout:has(#df-layout[data-shape="land"]) #df-motion .lp-card small { font-size: .74rem; color: var(--ink-dim); }
+  @media (max-width: 400px) { .gn-layout:has(#df-layout[data-shape="land"]) #df-motion .lp-card svg { width: 46px; height: 82px; } }
   .gn-layout .gl-fields { display: grid; gap: 14px; min-width: 0; }
   .gn-layout .gl-pv { display: grid; gap: 8px; justify-items: center; text-align: center; font-size: .76rem; color: var(--ink-dim); }
   .gn-layout .gl-pv[hidden] { display: none; }
