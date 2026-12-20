@@ -1686,10 +1686,33 @@
           [['image', '사진'], ['video', '영상']].forEach(function (x) { var b = el('button', 'cz-chip', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(x[0] === 지금종류)); b.addEventListener('click', function () { 지금종류 = x[0]; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === (x[0] === 'image' ? 0 : 1))); }); }); 종.appendChild(b); });
           var 더 = el('button', 'cz-btn', '가져오기'); 더.type = 'button'; var 알림 = el('p', 'cz-hint cz-wb-msg', ''); 알림.setAttribute('role', 'status');
           주소.addEventListener('input', function () { if (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(주소.value)) { 지금종류 = 'video'; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === 1)); }); } else if (/\.(jpe?g|png|webp|gif|avif)(\?|#|$)/i.test(주소.value)) { 지금종류 = 'image'; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === 0)); }); } });
-          function 넣기() { var 문제 = opt.자료더하기(주소.value, 지금종류); 알림.textContent = 문제 || ''; if (!문제) { 주소.value = ''; 다시읽기(); 폼.hidden = true; 알림.textContent = ''; } }
+          function 넣기() { var 문제 = 창고더하기(주소.value, 지금종류); 알림.textContent = 문제 || ''; if (!문제) { 주소.value = ''; 폼.hidden = true; 알림.textContent = ''; } }   // 가져오기 = 미디어에 모으기만 한다(장면이 되지 않는다)
           더.addEventListener('click', 넣기); 주소.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); 넣기(); } });
           폼.appendChild(주소); 폼.appendChild(종); 폼.appendChild(더);
           작업장.appendChild(폼); 작업장.appendChild(알림);
+          // 가져온 파일: 미디어에 모이는 자료. 가져오기만으로는 장면(타임라인)이 되지 않고, 타일의 「넣기」를 눌렀을 때만 앞 단계 목록에 더해진다(검사·한도는 기존 자료더하기가 그대로 한다)
+          var 창고 = [], 창고판 = el('div', 'cz-wb-pool'), 창고머리 = el('div', 'cz-wb-sub'), 창고격자 = el('div', 'cz-wb-grid cz-wb-poolgrid'); 창고판.hidden = true; 창고격자.setAttribute('role', 'list');
+          창고머리.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'; 창고머리.appendChild(el('span', '', '가져온 파일'));
+          창고판.appendChild(창고머리); 창고판.appendChild(창고격자); 작업장.appendChild(창고판);
+          function 창고더하기(값, 종류) {
+            var u = String(값 || '').trim(); if (!u) return '주소를 넣어 주세요.'; if (!/^https:\/\//i.test(u)) return '주소는 https:// 로 시작해야 해요.'; if (창고.length >= 30) return '가져온 파일이 너무 많아요 (최대 30개).';
+            창고.push({ 주소: u, 종류: 종류 === 'video' ? 'video' : 'image', 이름: u.replace(/[?#].*$/, '').split('/').pop().slice(-24) || u.slice(-24) }); 창고그리기(); return '';
+          }
+          function 창고그리기() {
+            창고격자.textContent = ''; 창고판.hidden = !창고.length;
+            창고.forEach(function (it, i) {
+              var t = el('div', 'cz-wb-t cz-wb-p'); t.setAttribute('role', 'listitem'); t.dataset.p = String(i); t.title = it.이름 + (it.종류 === 'video' ? ' (영상)' : '');
+              if (it.종류 === 'video') {   // 영상은 첫 화면만 보여 준다(재생하지 않는다)
+                var v = el('video', 'cz-wb-pv'); v.muted = true; v.preload = 'metadata'; v.playsInline = true; v.setAttribute('referrerpolicy', 'no-referrer'); v.src = it.주소.replace(/#.*$/, '') + '#t=0.1';
+                v.addEventListener('error', function () { if (v.parentNode) v.parentNode.removeChild(v); var ph = el('span', 'cz-wb-img cz-wb-ph', '영상'); t.insertBefore(ph, t.firstChild); }); t.appendChild(v); t.appendChild(el('i', 'cz-wb-v', '▶'));
+              } else { var im = el('span', 'cz-wb-img'); im.style.backgroundImage = 'url("' + it.주소.replace(/["\\\n]/g, encodeURIComponent) + '")'; t.appendChild(im); }
+              var 엑스 = el('button', 'cz-wb-x', '×'); 엑스.type = 'button'; 엑스.setAttribute('aria-label', '가져온 파일에서 빼기'); 엑스.title = '빼기';
+              엑스.addEventListener('click', function (e) { e.stopPropagation(); 창고.splice(창고.indexOf(it), 1); 창고그리기(); }); t.appendChild(엑스);
+              var 넣 = el('button', 'cz-wb-in', '넣기'); 넣.type = 'button'; 넣.setAttribute('aria-label', '타임라인에 넣기'); 넣.title = '타임라인에 넣기';
+              넣.addEventListener('click', function (e) { e.stopPropagation(); var 문제 = opt.자료더하기(it.주소, it.종류); 알림.textContent = 문제 || ''; if (!문제) 다시읽기(); }); t.appendChild(넣);
+              창고격자.appendChild(t);
+            });
+          }
           // 위쪽 「파일」 메뉴가 부르는 동작: 주소로 가져오기(주소 칸을 열어 줌) · 컴퓨터에서 가져오기
           파일동작.주소 = function (종류) { if (종류 === 'image' || 종류 === 'video') { 지금종류 = 종류; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === (종류 === 'video' ? 1 : 0))); }); } 폼.hidden = false; 주소.focus(); };
           if (typeof opt.컴퓨터올리기 === 'function') 파일동작.컴퓨터 = function (종류) { if (opt.컴퓨터올리기(종류) === false) { 폼.hidden = false; 알림.textContent = '지금은 컴퓨터에서 가져올 수 없어요.'; } };
