@@ -73,6 +73,12 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
+    // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
+    await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await p.waitForTimeout(900);
+    { const 값 = await p.evaluate(() => ({ 칸: (document.getElementById('df-gnLen') || {}).value, 목표: window.__rwGenTargetSec('쇼츠'), 롱폼: window.__rwGenTargetSec('롱폼') }));
+      ok(Number(값.칸) > 0 && 값.목표 === Number(값.칸) && 값.롱폼 === 180, '대본 만들기 목표 길이: 길이 칸을 안 눌러도 칸의 초(기본값)·롱폼 3분이 넘어감 ' + JSON.stringify(값)); }
+    await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await p.waitForTimeout(700);
     const 다음 = async () => { await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450); }, 보임 = id => p.evaluate(i => { const e = document.getElementById(i); return !!(e && e.offsetParent); }, id);

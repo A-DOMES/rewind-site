@@ -4233,6 +4233,7 @@
   const MOTION_CLS = { '이미지 중심': 'mc mc-img', '혼합': 'mc mc-mix', '모두 영상': 'mc mc-all' };
   const MOTION_COLOR = { '이미지 중심': '#4a9be8', '혼합': '#e2a23c', '모두 영상': '#f0694a' };
   function defaultLen(form) { return form === '롱폼' ? 3 : (planMode === 'paid' ? 0.5 : 1); } // 길이를 비워두면 롱폼 3분 / 쇼츠는 정식 모드 30초(2026-12-14 변경)·체험 모드 1분(서버 접수가 길이를 안 받으면 1분으로 만들어서, 체험은 그대로 둔다). 정식은 신청 때 길이를 확정해 보내므로 요금과 영상 길이가 같다
+  window.__rwDefaultLen = defaultLen;   // 대본 만들기로 넘기는 목표 길이(__rwGenTargetSec)가 다른 블록에서 기본 길이를 읽도록 공개
   function computePrice(lengthMin, motion) {
     const len = Math.max(0.25, Number(lengthMin) || 0.75);
     let price = priceBase(len) + len * MOTION_RATE[motionOf(motion)];
@@ -5486,6 +5487,7 @@
   function pdSnapLen(v) { const n = Number(v); if (!Number.isFinite(n) || n <= 0) return PD_LEN_DEFAULT; return Math.min(PD_LEN_MAX, Math.max(PD_LEN_MIN, Math.round(n))); }
   // [한마디 영상] 일반 쇼츠는 '쇼츠_최소초'(기본 5)부터. '한마디_기준초'(기본 20) 이하면 한 문장 영상. 두 값은 사이트 설정(limits)으로 덮어쓴다(applySiteShort). 상품쇼츠는 그대로 30초부터
   function gnSnapLen(v) { const n = Number(v); if (!Number.isFinite(n) || n <= 0) return PD_LEN_DEFAULT; return Math.min(PD_LEN_MAX, Math.max(GN_SHORT_MIN, Math.round(n))); }
+  window.__rwGnSnapLen = gnSnapLen;   // 위와 같은 이유로 공개
   function pdTickLen(v) { const s = pdSnapLen(v), t = Math.round(s / PD_LEN_STEP) * PD_LEN_STEP; return Math.abs(s - t) <= 2 ? t : s; }   // 눈금 가까이에서는 눈금 값으로 붙는다
   const pdEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // [출시 전 점검 ⑥] 약관 제7조가 '주문 화면에서 알린다'고 약속한 취소·환불 안내와 AI 결과 확인 안내(모든 확인 화면 공통)
@@ -7544,7 +7546,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   window.__rwGenLen=genLen;
   window.__rwPlanBrief=function(){var v=function(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''};return{상품:isProd(),주제:v('df-topic'),분위기:v('df-style'),연출요청:v('df-directorNote'),사진수:(window.__rwGenMedia?window.__rwGenMedia():[]).length}};   /* [기획 단계 ③] 대본 작업실 '같이 기획하고 쓰기'가 앞 단계 값을 읽음(같은 출처) */
   /* 대본 만들기를 열 때 넘겨 줄 목표 길이(초). 2단계 길이 칸 값, 비었으면 0(대본 만들기 기본값) */
-  window.__rwGenTargetSec=function(form){if(!isGen())return 0;if(isProd()){var p=document.getElementById('df-prodLen');var ps=p?parseFloat(p.value):0;return ps>0?Math.round(ps):0}var li=document.getElementById('df-videoLength');var m=li?parseFloat(li.value):0;if(!(m>0)){try{var gi=document.getElementById('df-gnLen');if(form!=='롱폼'&&gi&&String(gi.value).trim()!==''&&typeof gnSnapLen==='function')m=gnSnapLen(gi.value)/60;else if(typeof defaultLen==='function')m=defaultLen(form)}catch(e){m=0}}if(!(m>0))return 0;return Math.round(m*60)};   /* [2026-12-15] 쇼츠는 2단계 '초' 칸(기본 30초 표시값)을, 롱폼은 기본 3분을 길이 칸이 비어 있어도 목표로 넘겨 대본 작업실 길이 막대·판정이 늘 나온다 */
+  window.__rwGenTargetSec=function(form){if(!isGen())return 0;if(isProd()){var p=document.getElementById('df-prodLen');var ps=p?parseFloat(p.value):0;return ps>0?Math.round(ps):0}var li=document.getElementById('df-videoLength');var m=li?parseFloat(li.value):0;if(!(m>0)){try{var gi=document.getElementById('df-gnLen');if(form!=='롱폼'&&gi&&String(gi.value).trim()!==''&&typeof window.__rwGnSnapLen==='function')m=window.__rwGnSnapLen(gi.value)/60;else if(typeof window.__rwDefaultLen==='function')m=window.__rwDefaultLen(form)}catch(e){m=0}}if(!(m>0))return 0;return Math.round(m*60)};   /* [2026-12-15] 쇼츠는 2단계 '초' 칸(기본 30초 표시값)을, 롱폼은 기본 3분을 길이 칸이 비어 있어도 목표로 넘겨 대본 작업실 길이 막대·판정이 늘 나온다 */
   window.__rwNarrateOn=function(){var g=window.__rwGenScript;return !!(g&&g.mode==='read'&&g.form==='롱폼'&&isGen())};
   function lockProd(on){   /* 상품쇼츠: 길이 칸(초)을 대본 글자 수에 맞춰 잠근다. 서버도 대본 글자 수로 길이를 다시 정한다 */
     var li=document.getElementById('df-prodLen'),ch=document.getElementById('df-prodLen-chips'),g=window.__rwGenScript;
