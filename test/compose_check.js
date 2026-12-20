@@ -16,6 +16,7 @@ window.__올림 = []; window.__문구 = []; RWCompose.open({ 종류: '쇼츠', �
   구간바꿈: (i, s, e) => { const c = window.cards[i]; if (c && c.영상) { c.시작 = s; c.끝 = e; } },
   자료떼기: i => window.cards.length <= 1 ? null : window.cards.splice(i, 1)[0], 자료붙이기: (c, i) => { window.cards.splice(i, 0, c); },
   자료복사: i => window.cards[i] ? 복(window.cards[i]) : null, 자료복제: (원, j) => { const 틀 = typeof 원 === 'number' ? window.cards[원] : 원; if (!틀) return { 오류: '없음' }; const n = 복(틀); window.cards.splice(j, 0, n); return { 카드: n }; },
+  자료새틀: (주소, 종류) => ({ 카드: { 영상: 종류 === 'video', src: 종류 === 'video' ? '' : 주소, 이름: 주소.slice(-8), 시작: 0, 끝: 종류 === 'video' ? 10 : 0, 재생주소: 종류 === 'video' ? 주소 : '' } }), 자료덮기: (i, 새) => { const 옛 = window.cards[i]; if (!옛 || !새) return null; window.cards[i] = 새; return 옛; },
   타임라인: { 길이초: 30, 사진: window.cards.map(c => c.src), 사진수: 2, 소리: '', 효과음: { auto: true, lead: 0.15, max: 6, vol: 0.6, list: [{ id: 'sfx:w1', kind: 'whoosh', name: 'w' }] } }, 화면목록: [{ 값: '제목고정형' }, { 값: '전체화면형' }], 화면구성: '전체화면형', 문구시간: 'all', 문구: '제목', 샘플: '샘플 문장', 대본: '', onDone() {} });
 </script>`;
 const srv = http.createServer((q, r) => {
@@ -235,6 +236,30 @@ const srv = http.createServer((q, r) => {
       await 타일.nth(0).click(); await p.waitForTimeout(100); ok((await 덮() || {}).고정 === true, '미디어→편집화면: 사진도 누르면 고정');
       await p.locator('.cz-srcx').click(); await 타일.nth(0).hover(); await p.locator('.cz-wb-pool .cz-wb-x').click(); await p.waitForTimeout(100);
       ok(await p.locator('.cz-wb-pool .cz-wb-t').count() === 0 && await 덮() === null, '미디어→편집화면: 다 빼면 정리됨');
+    }
+    {   // 미디어 → 타임라인 끌어 놓기(덮어쓰기): 놓을 자리 표시 · 그 장면만 바뀜 · 장면 수 그대로 · 되돌리기/다시하기
+      const 점 = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+      await p.route('https://example.com/**', r => r.fulfill({ contentType: 'image/gif', body: 점 }));
+      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="image"]').click(); await p.locator('.cz-fm-s', { hasText: '웹 주소' }).click(); await p.waitForTimeout(80); await p.locator('.cz-wb-url').fill('https://example.com/drop.gif'); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(150);
+      await p.mouse.move(2, 2); await p.waitForTimeout(100);
+      const 읽 = () => p.evaluate(() => window.cards.map(c => [c.영상, c.src.slice(-8)]));
+      const 전 = await 읽(), 전클립 = await p.locator('.cz-t-clip').count(), 타일 = p.locator('.cz-wb-pool .cz-wb-t').first();
+      ok(await 타일.getAttribute('draggable') === 'true', '끌어 놓기: 미디어 타일은 끌 수 있음');
+      const 첫 = p.locator('.cz-t-clip').first(), 둘째 = p.locator('.cz-t-clip').nth(1);
+      await 타일.dispatchEvent('dragstart', { dataTransfer: await p.evaluateHandle(() => new DataTransfer()) });
+      const dt = await p.evaluateHandle(() => new DataTransfer());
+      await 둘째.dispatchEvent('dragover', { dataTransfer: dt }); await p.waitForTimeout(50);
+      ok(await p.evaluate(() => [...document.querySelectorAll('.cz-t-clip')].map(c => c.classList.contains('cz-t-drop'))).then(a => a.join()) === 'false,true', '끌어 놓기: 장면 칸 위에 끌면 그 칸에만 놓을 자리 표시');
+      await 둘째.dispatchEvent('drop', { dataTransfer: dt }); await p.waitForTimeout(250);
+      let 후 = await 읽();
+      ok(후.length === 전.length && JSON.stringify(후[0]) === JSON.stringify(전[0]) && 후[1][1] === 'drop.gif' && !후[1][0], '끌어 놓기: 놓은 장면(2번)만 새 그림으로 바뀌고 다른 장면·장면 수는 그대로 ' + JSON.stringify(후));
+      ok(await p.locator('.cz-t-clip').count() === 전클립 && await p.locator('.cz-t-drop').count() === 0, '끌어 놓기: 타임라인 칸 수 그대로 · 표시는 사라짐');
+      await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(200);
+      ok(JSON.stringify(await 읽()) === JSON.stringify(전), '끌어 놓기: 되돌리기로 원래 장면으로 돌아옴');
+      await p.locator('.cz-tl-edit [data-n="다시하기"]').click(); await p.waitForTimeout(200);
+      ok((await 읽())[1][1] === 'drop.gif', '끌어 놓기: 다시하기로 다시 바뀜');
+      await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(150);
+      await p.locator('.cz-wb-pool .cz-wb-t').first().hover(); await p.locator('.cz-wb-pool .cz-wb-x').click(); await p.waitForTimeout(100);
     }
     {   // 제목 문구 직접 고치기: 글자 바꾸기 · 줄바꿈 · 신청 화면에 바로 반영 · 쓸 수 없는 표현 막기 · 처음 모양으로/취소 = 원래 문구
       const 제목탭 = p.locator('.cz-page[data-k="제목"]').first(); await 제목탭.click(); await p.waitForTimeout(200);

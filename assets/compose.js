@@ -274,6 +274,7 @@
     // 미디어(가져온 파일)를 편집 화면에서 보는 덮개: 마우스를 올리면 첫 화면, 누르면 고정되어 여기서 재생한다. 결과 화면에는 복사하지 않는다(결과갱신)
     var 소스뷰 = el('div', 'cz-srcv'); 소스뷰.hidden = true; phone.appendChild(소스뷰);
     var 소스고정 = null, 소스지금 = null, 소스닫힘훅 = function () {};
+    var 끌린창고 = null;   // 미디어 타일을 끌고 있는 동안의 파일(타임라인 장면 칸에 놓으면 그 장면을 바꾼다)
     ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick'].forEach(function (ev) { 소스뷰.addEventListener(ev, function (e) { e.stopPropagation(); }); });   // 편집 화면의 제목·변형 끌기가 덮개 위 조작에 반응하지 않게
     function 소스닫기() {
       var m = 소스뷰.querySelector('.cz-srcm'); if (m && m.pause) { try { m.pause(); m.removeAttribute('src'); m.load(); } catch (x) {} }
@@ -1110,6 +1111,14 @@
       기록하기({ 이름: '삭제', undo: function () { opt.자료붙이기(카드, i); 장면별끼움(i, 항목); 편집끝(i + 1); }, redo: function () { opt.자료떼기(i); 장면별뺌(i); 편집끝(i + 1); } });
       편집끝(i + 1); return '';
     }
+    function 덮어쓰기(i, it) {   // 미디어 타일을 장면 칸에 놓음(다빈치 덮어쓰기): 그 장면의 사진·영상만 바뀐다. 장면 번호·설정·문구·효과음은 그대로라 번호 맞춤이 없다. → '' 또는 안내 글
+      if (잠김('영상')) return '영상 트랙이 잠겨 있어요 · 줄 왼쪽 자물쇠로 풀어요';
+      if (!편집가능() || typeof opt.자료새틀 !== 'function' || typeof opt.자료덮기 !== 'function') return '지금은 놓을 수 없어요';
+      var r = opt.자료새틀(it.주소, it.종류, i); if (!r || !r.카드) return (r && r.오류) || '넣지 못했어요';
+      var 새 = r.카드, 옛 = opt.자료덮기(i, 새); if (!옛 || 옛 === 'busy') { if (새 && 새.parentNode) 새.remove(); return '올리는 중인 장면은 바꿀 수 없어요'; }
+      기록하기({ 이름: '장면 바꾸기', undo: function () { opt.자료덮기(i, 옛); 편집끝(i + 1); }, redo: function () { opt.자료덮기(i, 새); 편집끝(i + 1); } });
+      편집끝(i + 1); return '';
+    }
     function 복제끼우기(원, j, 이름, 고칠일) {   // 원(번호 또는 틀)을 j 자리에 끼우고 기록한다. 고칠일(): 끼운 뒤 더 할 일(구간 나누기). → '' 또는 안내 글
       var 원설정 = typeof 원 === 'number' && 선택.장면별 && 선택.장면별[원 + 1] !== undefined ? JSON.parse(JSON.stringify(선택.장면별[원 + 1])) : undefined;
       var r = opt.자료복제(원, j); if (!r || !r.카드) return (r && r.오류) || '복사하지 못했어요';
@@ -1221,6 +1230,9 @@
       클립목록.forEach(function (c, k) {   // 키보드: 탭으로 닿고 Enter·Space 로 장면 고르기
         c.tabIndex = 0; c.setAttribute('role', 'button'); var 자 = (Array.isArray(opt.자료) ? opt.자료 : [])[k], 구간말 = 자 && 자.영상 && Number(자.끝) > Number(자.시작) ? ' · 영상 ' + (Math.round(Number(자.시작) * 10) / 10) + '–' + (Math.round(Number(자.끝) * 10) / 10) + 's (' + (Math.round((Number(자.끝) - Number(자.시작)) * 10) / 10) + 's)' : ''; var 장시 = 길이 / 수, 원소 = 선택.장면별 && 선택.장면별[k + 1] && 선택.장면별[k + 1].소리, 길면 = 자 && 자.영상 && 원소 !== '원래' && 원소 !== '둘다' && Number(자.끝) - Number(자.시작) > 장시 * 1.1 ? ' · 장면 약 ' + (Math.round(장시 * 10) / 10) + 's 보다 길어서 뒤가 잘릴 수 있어요' : ''; c.title = '장면 ' + (k + 1) + 구간말 + 길면; c.setAttribute('aria-label', '장면 ' + (k + 1) + 구간말 + ' 고르기');
         c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); 소스닫기(); 편집고르기(k + 1); } });
+        c.addEventListener('dragover', function (e) { if (!끌린창고 || !편집가능()) return; e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; 클립목록.forEach(function (x) { x.classList.toggle('cz-t-drop', x === c); }); });   // 놓을 자리 표시: 장면 칸에 테두리
+        c.addEventListener('dragleave', function (e) { if (!c.contains(e.relatedTarget)) c.classList.remove('cz-t-drop'); });
+        c.addEventListener('drop', function (e) { if (!끌린창고) return; e.preventDefault(); var it = 끌린창고; 끌린창고 = null; 클립목록.forEach(function (x) { x.classList.remove('cz-t-drop'); }); 소스닫기(); var 문제 = 덮어쓰기(k, it); 알리기(문제 || '장면 ' + (k + 1) + ' 을(를) 바꿨어요'); });
       });
       var 방식 = 자막방식 || '구절형', 자막칸 = 긴 ? 30 : ({ 구절형: 3, 문장형: 5, 단어형: 1.2 }[방식] || 3), 자막수 = Math.min(긴 && 수 ? 수 * 4 : 80, Math.max(1, Math.floor(길이 / 자막칸)));
       var 문장판 = 대본켜짐(); var 자 = 트랙줄('자막'); if (문장판) 문장조각들(자, null, 길이, 수); else if (v0().자막끄기) 자.appendChild(el('em', 'cz-empty', '자막 끔')); else if (영상종류 === '수면') 자.appendChild(el('em', 'cz-empty', '음악 영상은 자막이 필요할 때만 넣어요')); else for (var j = 0; j < 자막수; j++) 조각(자, 길이 * j / 자막수 + 길이 * 0.004, 길이 * (j + 1) / 자막수 - 길이 * 0.004, 길이, '', 'cz-t-sub');
@@ -1733,6 +1745,9 @@
                 var v = el('video', 'cz-wb-pv'); v.muted = true; v.preload = 'metadata'; v.playsInline = true; v.setAttribute('referrerpolicy', 'no-referrer'); v.src = it.주소.replace(/#.*$/, '') + '#t=0.1';
                 v.addEventListener('error', function () { if (v.parentNode) v.parentNode.removeChild(v); var ph = el('span', 'cz-wb-img cz-wb-ph', '영상'); t.insertBefore(ph, t.firstChild); }); t.appendChild(v); t.appendChild(el('i', 'cz-wb-v', '▶'));
               } else { var im = el('span', 'cz-wb-img'); im.style.backgroundImage = 'url("' + it.주소.replace(/["\\\n]/g, encodeURIComponent) + '")'; t.appendChild(im); }
+              t.draggable = true;   // 타임라인 장면 칸으로 끌어 놓으면 그 장면을 바꾼다
+              t.addEventListener('dragstart', function (e) { 끌린창고 = it; if (!소스고정) 소스닫기(); if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'copy'; try { e.dataTransfer.setData('text/plain', it.이름); } catch (x) {} } t.classList.add('cz-wb-drag'); });
+              t.addEventListener('dragend', function () { 끌린창고 = null; t.classList.remove('cz-wb-drag'); 클립목록.forEach(function (x) { x.classList.remove('cz-t-drop'); }); });
               var 엑스 = el('button', 'cz-wb-x', '×'); 엑스.type = 'button'; 엑스.setAttribute('aria-label', '가져온 파일에서 빼기'); 엑스.title = '빼기';
               엑스.addEventListener('click', function (e) { e.stopPropagation(); if (소스고정 === it || 소스지금 === it) 소스닫기(); 창고.splice(창고.indexOf(it), 1); 창고그리기(); }); t.appendChild(엑스);
               var 넣 = el('button', 'cz-wb-in', '넣기'); 넣.type = 'button'; 넣.setAttribute('aria-label', '타임라인에 넣기'); 넣.title = '타임라인에 넣기';

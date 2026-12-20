@@ -4757,13 +4757,30 @@
       if (틀.dataset.type === 'video' && 쓴카드().filter(c => c.dataset.type === 'video').length >= MEDIA_VIDEO_MAX) return { 오류: '영상은 최대 ' + MEDIA_VIDEO_MAX + '개까지 넣을 수 있어요.' };
       const n = 복제틀(틀); 자료붙이기(n, j); return { 카드: n };
     };
+    const 자료새틀 = (url, 종류, i) => {   // 꾸미기에서 미디어 타일을 장면 칸에 놓을 때: 새 카드를 만들어 채운다(검사는 자료더하기와 같음). 장면 자리에 끼우는 것은 자료덮기
+      const u = pdCleanUrl(url); if (!u) return { 오류: '주소를 넣어 주세요.' };
+      const p = pdUrlProblem(u, 'media'); if (p) return { 오류: p };
+      const 옛 = 자료카드()[i]; if (!옛) return { 오류: '장면을 찾지 못했어요.' }; if (옛.dataset.up === 'busy') return { 오류: '올리는 중인 장면은 바꿀 수 없어요.' };
+      if (종류 === 'video' && 자료카드().filter(c => c.dataset.type === 'video' && c !== 옛).length >= MEDIA_VIDEO_MAX) return { 오류: '영상은 최대 ' + MEDIA_VIDEO_MAX + '개까지 넣을 수 있어요.' };
+      let c = [...자료목록.querySelectorAll('.pimg-card')].find(비었나);
+      if (!c) { const a = 자료목록.querySelector('.pimg-add'); if (a && !a.hidden) a.click(); c = [...자료목록.querySelectorAll('.pimg-card')].find(비었나); }
+      if (!c) return { 오류: '장면이 가득 차서 바꿀 수 없어요. 장면을 하나 지운 뒤 다시 해 주세요.' };
+      const inp = c.querySelector('.pimg-url'); inp.value = u;
+      const tb = c.querySelector(`.pm-type button[data-t="${종류 === 'video' ? 'video' : 'image'}"]`); if (tb) tb.click();
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      return { 카드: c };
+    };
+    const 자료덮기 = (i, 새) => {   // i번째 장면 카드를 새 카드로 바꿔 끼우고 빠진 카드를 돌려준다(되돌리기는 같은 함수로 거꾸로). 장면 번호가 그대로라 장면별 설정·문구는 건드리지 않는다
+      const 옛 = 자료카드()[i]; if (!옛 || !새 || 옛 === 새) return null; if (옛.dataset.up === 'busy') return 'busy';
+      자료목록.insertBefore(새, 옛); 옛.remove(); 목록바뀜(); return 옛;
+    };
     const 목소리바꿈 = (window.__rwVP && __rwVP.쇼츠) ? (id, g) => {   // 영상 꾸미기 → 속성 → 소리에서 고른 목소리·성별을 신청 화면의 목소리 고르기·성별·나이 칸에 그대로 반영(신청 값은 하나)
       const sg = document.getElementById('df-voiceGender'), sa = document.getElementById('df-voiceAge'), v = id && window.RWVoiceCatalog ? RWVoiceCatalog.찾기(id) : null, 성 = v ? v.성별 : (g === '여' ? '여' : '남');
       __rwVP.쇼츠.성별설정(성); __rwVP.쇼츠.값설정(id || '');
       if (sg) sg.value = 성 === '여' ? '여성' : '남성'; if (sa && v) sa.value = voiceAgeOf(id);
     } : undefined;
     const 지금목소리 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값()) || '', 지금성별 = (document.getElementById('df-voiceGender') || {}).value === '여성' ? '여' : '남';
-    RWCompose.open({ 제목방식쓰기: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && !!(window.RWFlags && RWFlags.has('장면별제목')), 제목방식: gnTitleMode, 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 컴퓨터올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '',
+    RWCompose.open({ 제목방식쓰기: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && !!(window.RWFlags && RWFlags.has('장면별제목')), 제목방식: gnTitleMode, 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 컴퓨터올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 자료새틀, 자료덮기, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '',
       문구바꿈: (v) => { const h = document.getElementById('df-hookText'); if (h && h.value !== v) { h.value = v; h.dispatchEvent(new Event('input', { bubbles: true })); } },   /* 꾸미기에서 고친 제목을 신청 화면의 위쪽 문구에 바로 쓴다(취소하면 꾸미기가 원래 값으로 되돌려 다시 부른다) */
       문구검사: (v) => pdHookProblem(v), 값, 자막위치: 거꾸로[지금] || '아래', 대본: 대본전체, 샘플: 대본첫줄 || (document.getElementById('df-hookText')?.value || '').replace(/\|/g, ' '),
       onDone: res => {
