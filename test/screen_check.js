@@ -21,6 +21,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(!(await p.isVisible('#ttlAiRow')), '대본 작업실(쇼츠): 대본이 없으면 AI 후크 추천 줄 숨김');
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(await p.isVisible('#ttlAiRow') && /영상 제목 추천/.test(await p.innerText('#ttlAi')), '대본 작업실(쇼츠): 대본을 쓰면 "AI가 영상 제목 추천" 버튼 보임'); await c.close();
+    // 1-1) [2026-12-20] 영상 편지(분위기 영상) 대본 만들기: 대본 내용·어떤 날·영상 분위기·분위기 직접 입력, 받는/보내는 사람 칸은 없음, 요청문에 반영
+    { const r = await 열기(기본 + 'kind=mood', 1280, 900), q = r.p;
+      await q.click('.paths button[data-p="other"]'); await q.waitForTimeout(300);
+      ok(r.오류.length === 0 && await q.isVisible('#brDesc') && await q.isVisible('#brMoodDir') && (await q.locator('#brTo,#brFrom,#brMsg').count()) === 0 && /어떤 날인가요/.test(await q.innerText('#brief')), '영상 편지: 대본 내용·어떤 날·영상 분위기·분위기 직접 입력 칸만 있고 받는/보내는 사람 칸은 없음 ' + r.오류.join(' | '));
+      await q.fill('#brDesc', '엄마의 환갑 축하 영상'); await q.fill('#brMoodDir', '포근하고 경쾌하게'); await q.click('#brief [data-ch="mood:밝고 경쾌한"]');
+      await q.evaluate(() => { window.__복사 = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__복사 = t; return Promise.resolve(); } }, configurable: true }); }); await q.click('#copyAsk'); await q.waitForTimeout(200);
+      ok(await q.evaluate(() => { const t = window.__복사; return /대본 내용: 엄마의 환갑 축하 영상/.test(t) && /영상 분위기: 밝고 경쾌한 · 포근하고 경쾌하게/.test(t) && !/받는 사람|보내는 사람/.test(t); }), '영상 편지: 요청문에 대본 내용·분위기·직접 입력이 들어가고 받는/보내는 사람은 없음'); await r.c.close(); }
     // 1-2) [2026-11-30] 내 대본도 2단계 길이(30초)와 견줘 알려 준다: 짧으면 "짧아요 · 약 N자 늘리면 맞아요"(막지 않음)
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&sec=30&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요. 먼저 목을 천천히 돌려 줍니다.'); await p.click('#pasteGo'); await p.waitForTimeout(800);

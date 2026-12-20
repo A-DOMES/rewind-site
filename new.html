@@ -6611,7 +6611,7 @@ ${비율칸Html(kind, 상태)}</div>`;
         host.querySelector('#mc-clear').onclick = () => { window.__rwMoodScript = null; drawMoodScript(); applyNar(); if (window.__pwRefresh) window.__pwRefresh(); };
       } else {
         host.className = 'sc-card';
-        host.innerHTML = `<h4>읽을 대본</h4><p class="sc-note">받는 사람에게 전할 글이에요. 대본 만들기에서 쉽게 쓸 수 있어요.</p><button type="button" class="sc-act" id="mc-new">영상 편지 대본 만들기</button>` + (L.length ? `<div class="sh-lib" style="margin-top:10px">${L.slice(0, 5).map((x, i) => `<div class="sh-item"><span>${esc2(x.title)} <small>약 ${Math.round(x.minutes * 60)}초</small></span><button type="button" data-mu="${i}">이 대본 쓰기</button></div>`).join('')}</div>` : '');
+        host.innerHTML = `<h4>읽을 대본</h4><p class="sc-note">영상에서 읽거나 보여 줄 글이에요. 대본 만들기에서 쉽게 쓸 수 있어요.</p><button type="button" class="sc-act" id="mc-new">영상 편지 대본 만들기</button>` + (L.length ? `<div class="sh-lib" style="margin-top:10px">${L.slice(0, 5).map((x, i) => `<div class="sh-item"><span>${esc2(x.title)} <small>약 ${Math.round(x.minutes * 60)}초</small></span><button type="button" data-mu="${i}">이 대본 쓰기</button></div>`).join('')}</div>` : '');
         host.querySelector('#mc-new').onclick = () => window.__rwOpenStudio('long', 'mine', null, 'mood');
         host.querySelectorAll('[data-mu]').forEach(b => { b.onclick = () => { const x = L[+b.dataset.mu]; window.__rwMoodScript = { id: x.id, title: x.title, kind: 'mood', minutes: x.minutes, occ: x.occ || '' }; toneTouched = false; drawMoodScript(); applyNar(); if (window.__pwRefresh) window.__pwRefresh(); }; });
       }
