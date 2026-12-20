@@ -134,13 +134,25 @@
     var pcOn = !!host.pc;
     var ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>';
     // 주소 카드(사진·영상 1)와 같은 명함카드 모양. 안내 글은 접어 두어 화면이 빽빽하지 않게 한다
-    var bar = pcOn ? el('<div class="pimg-card mm-card"><span class="pimg-th">' + ICO + '</span><div class="pimg-body"><div class="pimg-top"><b>내 컴퓨터에서 올리기</b><button type="button" class="mm-pick">사진·영상 고르기</button></div><p class="mm-hint">사진·영상을 여기로 끌어다 놓아도 돼요</p><p class="mm-count" aria-live="polite"></p><input type="file" class="mm-file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" hidden></div></div>') : null;
-    var note = !pcOn ? null : el('<details class="pd-how mm-how"><summary>내 컴퓨터에서 올릴 때 알아 두세요</summary><ul><li>사진은 JPG·PNG·WEBP, 영상은 MP4·MOV·WEBM을 올릴 수 있어요. 영상은 한 개 '+LIMITS.videoMB+'MB까지, 최대 '+LIMITS.videoMax+'개예요.</li><li>영상은 줄이지 않고 그대로 올라가서 시간이 걸릴 수 있어요. 올린 뒤 영상 꾸미기에서 쓸 구간을 정해요.</li><li>올린 사진·영상은 영상 제작에만 쓰고, 제작이 끝나면 지워요.</li><li>올리는 사진·영상은 본인 것이어야 하고, 책임은 올린 분에게 있어요.</li></ul></details>');
+    var bar = pcOn ? el('<div class="pimg-card mm-card"><span class="pimg-th">' + ICO + '</span><div class="pimg-body"><div class="pimg-top"><b>내 컴퓨터에서 올리기</b><button type="button" class="mm-pick">사진·영상 고르기</button></div><p class="mm-hint">사진·영상을 여기로 끌어다 놓아도 돼요 · JPG·PNG·WEBP · MP4·MOV·WEBM</p><p class="mm-count" aria-live="polite"></p><input type="file" class="mm-file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" hidden></div></div>') : null;
+    var note = !pcOn ? null : el('<details class="pd-how mm-how"><summary>내 컴퓨터에서 올릴 때 알아 두세요</summary><ul><li>사진은 <b>JPG·PNG·WEBP</b>, 영상은 <b>MP4·MOV·WEBM</b>을 올릴 수 있어요. 영상은 한 개 <b>'+LIMITS.videoMB+'MB</b>까지, 최대 <b>'+LIMITS.videoMax+'개</b>예요.</li><li>영상은 줄이지 않고 그대로 올라가서 시간이 걸릴 수 있어요. 올린 뒤 영상 꾸미기에서 쓸 구간을 정해요.</li><li>올린 사진·영상은 영상 제작에만 쓰고, 제작이 끝나면 지워요.</li><li>올리는 사진·영상은 본인 것이어야 하고, 책임은 올린 분에게 있어요.</li></ul></details>');
     var msg = !pcOn ? null : el('<p class="mm-msg" role="status"></p>');
     var say = function (t) { if (msg) msg.textContent = t || ''; };
     if (pcOn) {
       list.parentNode.insertBefore(bar, list); list.parentNode.insertBefore(msg, list); list.parentNode.insertBefore(note, list);
       var drive = list.parentNode.querySelector('.pd-how:not(.mm-how)'); if (drive) list.parentNode.insertBefore(drive, list);   // '드라이브로 올리는 방법'은 주소 카드 바로 위로(컴퓨터 올리기 → 주소 순서)
+      // 안내는 사진·영상을 올리거나 주소를 넣은 뒤에만 보인다(처음엔 숨김, 나타날 때 펼친 채로)
+      note.style.display = 'none';
+      var noteTick = 0, noteOn = false;
+      var noteSync = function () {
+        noteTick = 0;
+        var any = Array.prototype.some.call(list.querySelectorAll('.pimg-card'), function (c) { var u = c.querySelector('.pimg-url'); return (u && u.value.trim()) || c.dataset.up === 'busy'; });
+        if (any === noteOn) return; noteOn = any;
+        note.style.display = any ? '' : 'none'; if (any) note.open = true;
+      };
+      var noteAsk = function () { if (!noteTick) noteTick = requestAnimationFrame(noteSync); };
+      new MutationObserver(noteAsk).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-up', 'class'] });
+      ['input', 'change', 'click'].forEach(function (n) { list.addEventListener(n, noteAsk); });
       var file = bar.querySelector('.mm-file'), pick = bar.querySelector('.mm-pick');
       pick.addEventListener('click', function () { file.click(); });
       file.addEventListener('change', function () { take(Array.prototype.slice.call(file.files)); file.value = ''; });
