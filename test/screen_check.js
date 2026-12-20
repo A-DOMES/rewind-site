@@ -18,6 +18,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(오류.length === 0, '대본 작업실(쇼츠): 스크립트 오류 없음 ' + 오류.join(' | '));
     ok(/영상 제목/.test(await p.innerText('.ttl-lb')) && await p.isVisible('#ttlNote'), '대본 작업실(쇼츠): 왼쪽 "영상 제목" + 설명 보임');
     ok(await p.isVisible('#topicIn') && (await p.locator('.paths button').count()) === 3, '대본 작업실(쇼츠): 주제 칸 + 시작 방법 카드 3개');
+    ok(await p.evaluate(() => { const l = document.querySelector('.lp-head').getBoundingClientRect().top, r = document.querySelector('#topicBar').getBoundingClientRect().top; return Math.abs(l - r) <= 2; }), '대본 작업실(쇼츠): 왼쪽 영상 제목 카드와 오른쪽 대본 내용 카드 윗선이 같음');
     ok(!(await p.isVisible('#ttlAiRow')), '대본 작업실(쇼츠): 대본이 없으면 AI 후크 추천 줄 숨김');
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(await p.isVisible('#ttlAiRow') && /영상 제목 추천/.test(await p.innerText('#ttlAi')), '대본 작업실(쇼츠): 대본을 쓰면 "AI가 영상 제목 추천" 버튼 보임'); await c.close();
