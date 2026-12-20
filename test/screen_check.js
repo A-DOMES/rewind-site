@@ -386,8 +386,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
   {
     const 열 = await 열기('new.html', 1280, 900);
     await 열.p.evaluate(f => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen(f); }, decodeURIComponent(쇼츠)); await 열.p.waitForTimeout(700);
-    const r = await 열.p.evaluate(() => { const f = document.querySelector('.gn-len2'); if (!f) return null; const cs = [...f.querySelectorAll(':scope > .len-card')]; const i = document.getElementById('df-gnLen'); return { 카드: cs.length, 아이콘: cs.every(c => c.querySelector('.len-ico svg')), 밖: !!(i && !i.closest('.len-fine')), 추천: /추천/.test((document.getElementById('df-gnLen-chips') || {}).textContent || '') }; });
-    ok(열.오류.length === 0 && r && r.카드 === 3 && r.아이콘 && r.밖 && !r.추천, '일반 쇼츠 길이: 카드 3장·아이콘·직접 입력 분리 ' + JSON.stringify(r));
+    const r = await 열.p.evaluate(() => { const f = document.querySelector('.gn-len2'); if (!f) return null; const cs = [...f.querySelectorAll(':scope > .len-card')]; const i = document.getElementById('df-gnLen'); return { 카드: cs.length, 아이콘: cs.every(c => c.querySelector('.len-ico svg')), 밖: !!(i && !i.closest('.len-fine')), 미디어: !!document.querySelector('.gn-mymedia .len-card .len-ico svg'), 추천: /추천/.test((document.getElementById('df-gnLen-chips') || {}).textContent || '') }; });
+    ok(열.오류.length === 0 && r && r.카드 === 3 && r.아이콘 && r.밖 && r.미디어 && !r.추천, '일반 쇼츠 길이·사진·영상: 카드·아이콘 칸·직접 입력 분리 ' + JSON.stringify(r));
     await 열.c.close();
   }
   // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다
