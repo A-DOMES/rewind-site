@@ -80,7 +80,7 @@ ok(!/df-ol-est|한마디분량|df-oneline-note/.test(nw) && /tb\.id = 'df-ol-tit
 ok(/function 제목카드쓰기\(/.test(nw) && /tb\.hidden = !제목카드쓰기\(\)/.test(nw), '제목 카드: 일반 쇼츠 전체에서 보임(롱폼·상품쇼츠 제외)');
 ok(!/webhook\/hook-suggest|후크추천받기|df-ol-ai|data-cand/.test(nw), '신청 화면: AI 후크 추천 버튼 없음(대본 작업실에서만, 2026-11-29 결정)');
 ok(/id="df-ol-hook"/.test(nw) && /h\.value = e\.target\.value/.test(nw) && /비워 두면 AI가 만들어요/.test(nw), '영상 제목: 직접 쓰기 칸이 위쪽 문구(df-hookText) 한 곳으로 모임, 비우면 AI');
-ok(/class="lbi"[^>]*><svg[\s\S]{0,200}<\/i>주제 /.test(nw) && /<\/i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요/.test(nw) && /무슨 내용으로 만들지 적는 곳이에요/.test(nw), '주제·영상 제목 라벨: 색감 아이콘 + 설명 문구');
+ok(/class="lbi"[^>]*><svg[\s\S]{0,200}<\/i>대본 내용 /.test(nw) && /<\/i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요/.test(nw) && /어떤 이야기로 만들지 핵심 내용을 적어주세요/.test(nw), '대본 내용·영상 제목 라벨: 색감 아이콘 + 설명 문구(2026-12-20 시안)');
 const ws = fs.readFileSync(path.join(R, 'script.html'), 'utf8');
 ok(/id="ttlAi"/.test(ws) && /webhook\/hook-suggest/.test(ws) && /hook:\(hookUsed&&cfg\.kind==='gen'&&cfg\.form==='쇼츠'/.test(ws), '대본 작업실: AI 후크 추천 버튼·후보 선택 줄·확정 때 hook 전달(내 대본 일반 쇼츠만)');
 ok(/id="ttlLbT">대본 제목<\/span><span class="ttl-note" id="ttlNote" hidden>영상 상단에 보이는 제목이에요 \(18자까지\)/.test(ws) && /lt\.textContent=vt\?'영상 제목':'대본 제목'/.test(ws) && /\.ttlai-row\[hidden\],\.ttlpick\[hidden\]\{display:none\}/.test(ws), '대본 작업실: 왼쪽 이름 "영상 제목"+설명(쇼츠 일반만 보임), AI 후크 추천 줄은 hidden 이면 안 보임');
