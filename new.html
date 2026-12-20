@@ -2077,9 +2077,20 @@
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks { height: 40px; margin: 0 8px; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span { font-size: 1rem; font-weight: 600; color: #cfd6f5; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span::before { height: 9px; margin-bottom: 4px; background: #5b6aa8; }
-  /* [11-08] 보통(1.0)과 조금빠름(1.12) 눈금이 가까워 글자가 붙는다 → 조금빠름만 한 줄 아래로(눈금 선을 길게) */
-  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks { height: 62px; }
-  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span[data-v="1.12"]::before { height: 30px; }
+  /* [12-20] 속도 막대: 두꺼운 트랙 + 채워진 부분 + 큰 핸들(값·범위는 그대로). 눈금 글자는 한 줄 */
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 7px; margin: 16px 0 4px; background: linear-gradient(90deg, #ffb347 var(--vp-pct, 37.5%), rgba(255,255,255,.14) var(--vp-pct, 37.5%)); box-shadow: inset 0 1px 3px rgba(0,0,0,.5); }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 4px solid #ffb347; box-shadow: 0 2px 8px rgba(0,0,0,.6); transition: transform .12s; }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range::-moz-range-track { height: 14px; border-radius: 7px; background: rgba(255,255,255,.14); }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range::-moz-range-progress { height: 14px; border-radius: 7px; background: #ffb347; }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid #ffb347; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks { height: 40px; margin: 0 14px; }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-row .vp-ch label { margin: 0; }
+  /* [12-20] 4단계 명함카드(목소리 분위기·배경음악): 아이콘 칸 + 진한 흰색 제목 */
+  #df-fields.pw-on .df-voice .vp-group.vp-cardbox { background: linear-gradient(135deg, rgba(48,58,98,.7), rgba(16,20,44,.92)); border: 1.5px solid rgba(138,99,224,.5); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  #df-fields.pw-on .df-voice .vp-group.vp-cardbox .vp-lab { margin: 0; font-size: 1.05rem; font-weight: 700; color: #fff; }
+  #df-fields.pw-on .vp-pv-txt b .vp-ico { margin-right: 8px; vertical-align: middle; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span.on { color: #ffb347; font-size: 1.08rem; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span.on::before { background: #ffb347; }
   /* 4단계 목소리 분위기: 그림처럼 항상 3열 */

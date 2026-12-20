@@ -50,6 +50,8 @@
     fxColor: '<path d="M5 17 12 5l7 12"/><path d="M8 13h8" stroke-width="3"/>',
     fxGrow: '<path d="M6 18 12 6l6 12M9 14h6"/><path d="M3 9V3h6"/>',
     fxBoth: '<path d="M5 18 12 5l7 13M8.5 14h7"/><circle cx="19" cy="5" r="2"/>',
+    gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/><path d="M12 6v1.5M6.3 8.5l1 1M17.7 8.5l-1 1"/>',
+    headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
     play: 'M8 5v14l11-7z',
     chev: '<path d="m6 9 6 6 6-6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>'
@@ -59,8 +61,10 @@
   function card(name, value, title, desc, icon, checked) {
     return '<label><input type="radio" name="' + name + '" value="' + value + '"' + (checked ? ' checked' : '') + '><span class="ccard"><span class="ci">' + svg(icon) + '</span><b>' + title + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</span></label>';
   }
-  function group(label, name, cards, hint) {
-    return '<div class="df-field vp-group" data-vp="' + name.replace(/^vp-/, '') + '"><label class="vp-lab" id="' + name + '-l">' + label + '</label><div class="df-comp" role="radiogroup" aria-labelledby="' + name + '-l">' + cards + '</div>' + (hint ? '<p class="df-hint">' + hint + '</p>' : '') + '</div>';
+  function group(label, name, cards, hint, icon) {   // icon 이 있으면 명함카드: 아이콘 칸 + 제목
+    var lab = '<label class="vp-lab" id="' + name + '-l">' + label + '</label>';
+    if (icon) lab = '<div class="vp-ch"><span class="vp-ico">' + svg(icon) + '</span>' + lab + '</div>';
+    return '<div class="df-field vp-group' + (icon ? ' vp-cardbox' : '') + '" data-vp="' + name.replace(/^vp-/, '') + '">' + lab + '<div class="df-comp" role="radiogroup" aria-labelledby="' + name + '-l">' + cards + '</div>' + (hint ? '<p class="df-hint">' + hint + '</p>' : '') + '</div>';
   }
 
   var CSS = '' +
@@ -96,6 +100,9 @@
     '.vp-add svg{width:16px;height:16px;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round}' +
     '.vp-ai{margin:0 0 14px;font-size:.82rem;line-height:1.55;color:var(--ink-dim)}' +
     '[data-vp][hidden],.vp-more[hidden],.vp-more.vp-moved{display:none!important}' +
+    '.vp-ch{display:flex;align-items:center;gap:8px;min-width:0}.vp-group>.vp-ch{margin-bottom:10px}' +
+    '.vp-ico{width:28px;height:28px;border-radius:8px;flex:none;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--amber) 18%,transparent)}' +
+    '.vp-ico svg{width:16px;height:16px;fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
     '.vp-pitch-l{display:flex;justify-content:space-between;font-size:.76rem;color:var(--ink-dim);margin:-4px 8px 0}';
 
   function injectCss() {
@@ -117,10 +124,10 @@
       card('vp-tone', '기쁘게', '기쁘게', '밝고 들뜬 느낌', I.smile, d.tone === '기쁘게') +
       card('vp-tone', '따뜻하게', '따뜻하게', '다정하게 말해 줘요', I.sun, d.tone === '따뜻하게') +
       card('vp-tone', '차분하게', '차분하게', '낮고 안정된 느낌', I.leaf, d.tone === '차분하게') +
-      card('vp-tone', '슬프게', '슬프게', '가라앉은 느낌', I.drop, d.tone === '슬프게'));
+      card('vp-tone', '슬프게', '슬프게', '가라앉은 느낌', I.drop, d.tone === '슬프게'), '', I.smile);
     var bgm = group('배경음악', 'vp-bgm',
       card('vp-bgm', '넣기', '넣기', '영상 분위기에 맞는 곡이 깔려요', I.music, true) +
-      card('vp-bgm', '끄기', '넣지 않기', '목소리만 들려줘요', I.capOff, false));
+      card('vp-bgm', '끄기', '넣지 않기', '목소리만 들려줘요', I.capOff, false), '', I.music);
     var pause = group('문장 사이 쉼', 'vp-pause',
       card('vp-pause', '짧게', '짧게', '빠르게 이어져요', I.short, d.pause === '짧게') +
       card('vp-pause', '보통', '보통', '기본 호흡', I.mid, d.pause === '보통') +
@@ -159,7 +166,7 @@
 
     var tickHtml = TICKS.map(function (t) { return '<span data-v="' + t.v + '" style="left:' + ((t.v - SPEED_MIN) / (SPEED_MAX - SPEED_MIN) * 100).toFixed(2) + '%">' + t.short + '</span>'; }).join('');
     return '<section class="df-sec df-voice ' + cls + '" style="--c:#ff9a78"><div class="df-sec-head"><span class="df-sec-ico">' + svg(I.mic) + '</span><div><h3>말 속도와 분위기</h3><p>그대로 두어도 영상에 알맞게 맞춰져 있어요. 바꾸고 싶은 것만 골라 주세요</p></div></div>' +
-      '<div class="df-field vp-speed" data-vp="speed"><div class="vp-row"><label for="vp-speed">말 속도</label><span class="vp-now" id="vp-speed-now" aria-live="polite"></span></div>' +
+      '<div class="df-field vp-speed" data-vp="speed"><div class="vp-row"><span class="vp-ch"><span class="vp-ico">' + svg(I.gauge) + '</span><label for="vp-speed">말 속도</label></span><span class="vp-now" id="vp-speed-now" aria-live="polite"></span></div>' +
       '<input class="vp-range" id="vp-speed" type="range" min="' + SPEED_MIN + '" max="' + SPEED_MAX + '" step="0.01" value="' + d.speed + '"><div class="vp-ticks" aria-hidden="true">' + tickHtml + '</div>' +
       '<p class="df-hint" id="vp-speed-hint"></p></div>' +
       tone + bgm +
@@ -168,7 +175,7 @@
       style + pause + subOn + subPos + subSize + subStyle + subFx + subKey +
       '<div class="df-field" data-vp="dict"><label>발음 사전 <span class="opt">선택 · 최대 ' + DICT_MAX + '개</span></label><p class="df-hint" style="margin:0 0 8px">제품명·영어 이름처럼 잘못 읽는 말을 알려 주세요. 자막에는 원래 글자가 그대로 나와요.</p><div class="vp-dict" id="vp-dict"></div></div>' +
       '</div></details>' +
-      '<div class="vp-play" data-vp="preview"><div class="vp-pv-txt"><b>최종 미리 듣기</b><small>위에서 고른 목소리·속도·분위기와 자세히 설정까지 모두 적용해서, 실제 영상에서 들릴 소리를 미리 들어봐요</small></div><button type="button" class="vp-btn" id="vp-preview" disabled>' + svg(I.play, true) + '미리 듣기</button><span class="vp-note" id="vp-preview-note">미리 듣기는 곧 열려요. 지금은 고른 값대로 만들어요</span></div>' +
+      '<div class="vp-play" data-vp="preview"><div class="vp-pv-txt"><b><span class="vp-ico">' + svg(I.headphones) + '</span>최종 미리 듣기</b><small>위에서 고른 목소리·속도·분위기와 자세히 설정까지 모두 적용해서, 실제 영상에서 들릴 소리를 미리 들어봐요</small></div><button type="button" class="vp-btn" id="vp-preview" disabled>' + svg(I.play, true) + '미리 듣기</button><span class="vp-note" id="vp-preview-note">미리 듣기는 곧 열려요. 지금은 고른 값대로 만들어요</span></div>' +
       '<p class="vp-ai">AI 목소리가 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시 안내를 확인해 주세요.</p></section>';
   }
 
@@ -214,6 +221,7 @@
     if (!$('vp-speed')) return;
     var v = speedValue(), t = nearest(v);
     $('vp-speed-now').textContent = t.name + ' ×' + v.toFixed(2);
+    $('vp-speed').style.setProperty('--vp-pct', ((v - SPEED_MIN) / (SPEED_MAX - SPEED_MIN) * 100).toFixed(2) + '%');   // 채워진 막대 길이
     var pct = Math.round((v - 1) * 100);
     $('vp-speed-hint').textContent = Math.abs(pct) < 2 ? '보통 속도예요' : (pct > 0 ? '보통보다 약 ' + pct + '% 빠르게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 짧아져요') : '보통보다 약 ' + (-pct) + '% 느리게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 길어져요'));
     document.querySelectorAll('.vp-ticks span').forEach(function (s) { s.classList.toggle('on', t.v === parseFloat(s.dataset.v) && Math.abs(v - t.v) < 0.06); });
