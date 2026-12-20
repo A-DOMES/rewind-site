@@ -202,6 +202,40 @@ const srv = http.createServer((q, r) => {
       await p.locator('.cz-wb-pool .cz-wb-t').hover(); await p.locator('.cz-wb-pool .cz-wb-x').click(); await p.waitForTimeout(80);
       ok(await p.locator('.cz-wb-pool .cz-wb-t').count() === 0 && await p.locator('.cz-wb-pool').evaluate(e => e.hidden), '가져온 파일: 빼면 타일이 사라지고 구역도 숨겨짐');
     }
+    {   // 미디어 → 편집 화면: 올리면 첫 화면 · 누르면 고정(영상은 여기서 재생) · 결과 화면에는 안 섞임 · 장면을 고르면 닫힘
+      const 점 = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+      await p.route('https://example.com/**', r => /\.gif/.test(r.request().url()) ? r.fulfill({ contentType: 'image/gif', body: 점 }) : (영상있음 ? r.fulfill({ contentType: 'video/webm', body: fs.readFileSync(영상) }) : r.abort()));
+      const 넣어 = async (주소) => { await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="image"]').click(); await p.locator('.cz-fm-s', { hasText: '웹 주소' }).click(); await p.waitForTimeout(80); await p.locator('.cz-wb-url').fill(주소); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(120); };
+      await 넣어('https://example.com/p.gif'); if (영상있음) await 넣어('https://example.com/q.mp4');
+      const 덮 = () => p.evaluate(() => { const v = document.querySelector('.cz-phone:not(.cz-result) .cz-srcv'); return v && !v.hidden ? { 고정: v.classList.contains('cz-srcfix'), 종류: (v.querySelector('.cz-srcm') || {}).tagName, 조작: !!(v.querySelector('video') || {}).controls, 닫기: !!v.querySelector('.cz-srcx') } : null; });
+      const 타일 = p.locator('.cz-wb-pool .cz-wb-t');
+      await p.mouse.move(2, 2); await p.waitForTimeout(150);   // 가져오기 단추를 누른 자리에 새 타일이 생겼을 수 있어 마우스를 먼저 치운다
+      ok(await 덮() === null, '미디어→편집화면: 처음엔 덮개가 없음(장면 편집 그대로)');
+      await 타일.nth(0).hover(); await p.waitForTimeout(150); let d = await 덮();
+      ok(d && d.종류 === 'IMG' && !d.고정 && !d.닫기, '미디어→편집화면: 사진 위에 마우스를 올리면 편집 화면에 보임(고정 아님)');
+      ok(await p.evaluate(() => document.querySelectorAll('.cz-result .cz-srcv').length) === 0, '미디어→편집화면: 결과 화면에는 덮개가 섞이지 않음');
+      await p.locator('.cz-tl-edit').hover(); await p.waitForTimeout(150);
+      ok(await 덮() === null, '미디어→편집화면: 마우스를 치우면 사라짐');
+      if (영상있음) {
+        await 타일.nth(1).hover(); await p.waitForTimeout(250); d = await 덮();
+        ok(d && d.종류 === 'VIDEO' && !d.고정 && !d.조작, '미디어→편집화면: 영상은 올리면 첫 화면만(재생 조작 없음)');
+        await 타일.nth(1).click(); await p.waitForTimeout(250); d = await 덮();
+        ok(d && d.고정 && d.종류 === 'VIDEO' && d.조작 && d.닫기 && await 타일.nth(1).getAttribute('aria-pressed') === 'true', '미디어→편집화면: 누르면 편집 화면에 고정되고 영상 재생 조작이 생김');
+        await p.evaluate(() => { const v = document.querySelector('.cz-phone:not(.cz-result) .cz-srcv video'); v.muted = true; return v.play(); }); await p.waitForTimeout(500);
+        ok(await p.evaluate(() => { const v = document.querySelector('.cz-phone:not(.cz-result) .cz-srcv video'); return !v.paused && v.currentTime > 0.1; }), '미디어→편집화면: 고정한 영상이 편집 화면에서 재생됨');
+        await 타일.nth(0).hover(); await p.waitForTimeout(150);
+        ok((await 덮()).종류 === 'VIDEO', '미디어→편집화면: 고정해 둔 동안 다른 파일에 올려도 바뀌지 않음');
+        await p.locator('.cz-t-clip').first().click(); await p.waitForTimeout(200);
+        ok(await 덮() === null && await 타일.nth(1).getAttribute('aria-pressed') === null, '미디어→편집화면: 타임라인의 장면을 고르면 덮개가 닫히고 장면 편집으로 돌아감');
+        await 타일.nth(1).click(); await p.waitForTimeout(150); await p.locator('.cz-srcx').click(); await p.waitForTimeout(100);
+        ok(await 덮() === null, '미디어→편집화면: 닫기(×)로 고정을 풀 수 있음');
+        await 타일.nth(1).click(); await p.waitForTimeout(150); await 타일.nth(1).hover(); await p.locator('.cz-wb-pool .cz-wb-t').nth(1).locator('.cz-wb-x').click(); await p.waitForTimeout(100);
+        ok(await 덮() === null && await p.locator('.cz-wb-pool .cz-wb-t').count() === 1, '미디어→편집화면: 고정한 파일을 빼면 덮개도 닫힘');
+      }
+      await 타일.nth(0).click(); await p.waitForTimeout(100); ok((await 덮() || {}).고정 === true, '미디어→편집화면: 사진도 누르면 고정');
+      await p.locator('.cz-srcx').click(); await 타일.nth(0).hover(); await p.locator('.cz-wb-pool .cz-wb-x').click(); await p.waitForTimeout(100);
+      ok(await p.locator('.cz-wb-pool .cz-wb-t').count() === 0 && await 덮() === null, '미디어→편집화면: 다 빼면 정리됨');
+    }
     {   // 제목 문구 직접 고치기: 글자 바꾸기 · 줄바꿈 · 신청 화면에 바로 반영 · 쓸 수 없는 표현 막기 · 처음 모양으로/취소 = 원래 문구
       const 제목탭 = p.locator('.cz-page[data-k="제목"]').first(); await 제목탭.click(); await p.waitForTimeout(200);
       const 칸 = p.locator('.cz-ttl-in'); ok(await 칸.count() === 1 && await 칸.inputValue() === '제목', '제목 문구: 입력 칸이 있고 지금 문구가 들어 있음');
