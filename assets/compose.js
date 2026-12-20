@@ -959,24 +959,33 @@
       }
       if (탭식 && 대본켜짐()) 대본칸그리기(판.소리, 장, 수);
       if (탭식 && 자료) {   // 영상 탭 맨 위: 변형(크기·위치 X·위치 Y·회전). 가운데가 기본, 놓을 때 되돌리기에 남는다
-        var 변칸 = el('div', 'cz-insp-set'); 변칸.appendChild(el('div', 'cz-insp-sh', '변형')); var 변줄들 = [];
-        [['크기', '크기', function (n) { return n < 0 ? 1 + n / 100 : 1 + n / 50; }, function (v) { return v < 1 ? (v - 1) * 100 : (v - 1) * 50; }, function (v) { return Math.round(v * 100) + '%'; }],
-         ['위치 X', '가로', function (n) { return n / 100; }, function (v) { return v * 100; }, function (v) { return String(Math.round(v * 100)); }],
-         ['위치 Y', '세로', function (n) { return n / 100; }, function (v) { return v * 100; }, function (v) { return String(Math.round(v * 100)); }],
-         ['회전', '회전', function (n) { return n * 3.6; }, function (v) { return v / 3.6; }, function (v) { return Math.round(v) + '°'; }],
-         ['자르기 왼쪽', '왼', null], ['자르기 오른쪽', '오', null], ['자르기 위', '위', null], ['자르기 아래', '아래', null]].forEach(function (d) {
-          if (!d[2]) { d[2] = function (n) { return (n + 50) / 100 * 0.45; }; d[3] = function (v) { return v / 0.45 * 100 - 50; }; d[4] = function (v) { return Math.round(v * 100) + '%'; }; }   // 자르기: 왼쪽 끝 = 자르지 않음, 오른쪽 끝 = 45%
-          var 줄 = el('div', 'cz-insp-r cz-insp-in'); 줄.appendChild(el('span', '', d[0]));
-          var 막 = el('input', 'cz-insp-rng'); 막.type = 'range'; 막.min = '-50'; 막.max = '50'; 막.step = '1'; 막.setAttribute('aria-label', d[0] + ' (가운데가 기본)');
-          var 값글 = el('b', 'cz-insp-pc'), 되 = el('button', 'cz-insp-rs', '↺'); 되.type = 'button'; 되.title = '기본값으로';
-          var 지금값 = function () { var v = 변형값(장) || 기본변형(); return v[d[1]]; };
-          var 그리기줄 = function () { var v = 지금값(); 막.value = String(Math.round(Math.max(-50, Math.min(50, d[3](v))))); 값글.textContent = d[4](v); 되.disabled = d[1] === '크기' ? Math.abs(v - 1) < 0.004 : Math.abs(v) < 0.002; }; if (['왼', '오', '위', '아래'].indexOf(d[1]) >= 0) 줄.classList.add('cz-insp-crop');
-          var 시작전 = null;
-          막.addEventListener('input', function () { var v = 변형값(장) || 기본변형(); if (시작전 === null) 시작전 = JSON.stringify(v); v[d[1]] = d[2](Number(막.value)); 변형쓰기(장, v, false); });
-          막.addEventListener('change', function () { var 전 = 시작전 ? JSON.parse(시작전) : null; 시작전 = null; var 뒤 = 변형값(장) || 기본변형(); if (전 && JSON.stringify(전) !== JSON.stringify(뒤)) { 변형쓰기(장, 전, false); 변형쓰기(장, 뒤, true); } });
-          되.addEventListener('click', function () { var v = 변형값(장) || 기본변형(); v[d[1]] = d[1] === '크기' ? 1 : 0; 변형쓰기(장, v, true); });
-          그리기줄(); 변줄들.push(그리기줄); 줄.appendChild(막); 줄.appendChild(값글); 줄.appendChild(되); 변칸.appendChild(줄);
-        });
+        var 변칸 = el('div', 'cz-insp-set'), 변줄들 = [];
+        var 변형아이콘 = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        var 자르기아이콘 = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3v14h14M3 7h14v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        var 자름변환 = [function (n) { return n / 90 * 0.45; }, function (v) { return v / 0.45 * 90; }, function (v) { return Math.round(v * 100) + '%'; }];   // 자르기: 아래 끝 = 자르지 않음, 위 끝 = 45%
+        var 변형묶음 = function (제목, 아이콘, 정의) {   // 제목 줄 + 세로 페이더 4개(제목 설정과 같은 믹서 카드)
+          var 머 = el('div', 'cz-insp-sh cz-insp-sec'); 머.innerHTML = 아이콘; 머.appendChild(el('span', '', 제목)); 변칸.appendChild(머);
+          var 믹 = el('div', 'cz-mix'); 변칸.appendChild(믹);
+          정의.forEach(function (d) {
+            var 칸 = !!d[7], 줄 = el('div', 'cz-row cz-fd' + (칸 ? ' cz-fd-crop' : '')); 줄.appendChild(el('label', '', d[0]));
+            if (d[5]) { 줄.appendChild(el('span', 'cz-fdh cz-fdh-up', d[5])); 줄.appendChild(el('span', 'cz-fdh cz-fdh-dn', d[6])); }
+            var 막 = el('input'); 막.type = 'range'; 막.min = 칸 ? '0' : '-50'; 막.max = 칸 ? '90' : '50'; 막.step = '1'; 막.setAttribute('aria-orientation', 'vertical'); 막.setAttribute('aria-label', d[0] + (칸 ? '' : ' (가운데가 기본)'));
+            var 값글 = el('output', 'cz-val'), 되 = el('button', 'cz-rst', '↺'); 되.type = 'button'; 되.title = '기본값으로'; 되.setAttribute('aria-label', d[0] + ' 처음 값으로 되돌리기');
+            var 지금값 = function () { var v = 변형값(장) || 기본변형(); return v[d[1]]; };
+            var 그리기줄 = function () { var v = 지금값(); 막.value = String(Math.round(Math.max(Number(막.min), Math.min(Number(막.max), d[3](v))))); 값글.textContent = d[4](v); 되.disabled = d[1] === '크기' ? Math.abs(v - 1) < 0.004 : Math.abs(v) < 0.002; if (!칸) 채움(막); };
+            var 시작전 = null;
+            막.addEventListener('input', function () { var v = 변형값(장) || 기본변형(); if (시작전 === null) 시작전 = JSON.stringify(v); v[d[1]] = d[2](Number(막.value)); 변형쓰기(장, v, false); });
+            막.addEventListener('change', function () { var 전 = 시작전 ? JSON.parse(시작전) : null; 시작전 = null; var 뒤 = 변형값(장) || 기본변형(); if (전 && JSON.stringify(전) !== JSON.stringify(뒤)) { 변형쓰기(장, 전, false); 변형쓰기(장, 뒤, true); } });
+            되.addEventListener('click', function () { var v = 변형값(장) || 기본변형(); v[d[1]] = d[1] === '크기' ? 1 : 0; 변형쓰기(장, v, true); });
+            줄.appendChild(막); 줄.appendChild(값글); 줄.appendChild(되); 믹.appendChild(줄); 그리기줄(); 변줄들.push(그리기줄);
+          });
+        };
+        변형묶음('변형', 변형아이콘, [
+          ['크기', '크기', function (n) { return n < 0 ? 1 + n / 100 : 1 + n / 50; }, function (v) { return v < 1 ? (v - 1) * 100 : (v - 1) * 50; }, function (v) { return Math.round(v * 100) + '%'; }, '+', '−'],
+          ['위치 X', '가로', function (n) { return n / 100; }, function (v) { return v * 100; }, function (v) { return String(Math.round(v * 100)); }, '→', '←'],
+          ['위치 Y', '세로', function (n) { return n / 100; }, function (v) { return v * 100; }, function (v) { return String(Math.round(v * 100)); }, '↑', '↓'],
+          ['회전', '회전', function (n) { return n * 3.6; }, function (v) { return v / 3.6; }, function (v) { return Math.round(v) + '°'; }, '↻', '↺']]);
+        변형묶음('자르기', 자르기아이콘, [['왼쪽', '왼'], ['오른쪽', '오'], ['위', '위'], ['아래', '아래']].map(function (c) { return ['자르기 ' + c[0], c[1], 자름변환[0], 자름변환[1], 자름변환[2], '', '', true]; }));
         변형바뀜 = function () { 변줄들.forEach(function (f) { f(); }); };
         판.영상.insertBefore(변칸, 판.영상.firstChild);
       } else 변형바뀜 = null;

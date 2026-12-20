@@ -734,7 +734,13 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-t-sentnone { background: transparent; border: 1px dashed #3f5a50; color: #6c8a7e; }
 .cz-insp-txt { width: 100%; box-sizing: border-box; resize: vertical; background: #0d0e10; color: #f1f2f4; border: 1px solid #3a3d43; border-radius: 4px; padding: 6px 8px; font: inherit; font-size: .82rem; line-height: 1.5; }
 .cz-insp-txt:focus { outline: 1px solid #c9922f; }
-.cz-insp-crop span { color: #b9bcc4; }   /* 자르기 줄 */
+/* 속성 패널 변형·자르기: 제목 설정과 같은 세로 페이더 명함카드 */
+.cz-insp .cz-mix { width: auto; max-width: none; margin: 2px 0 12px; padding: 8px 4px; gap: 4px; justify-content: space-between; }
+.cz-insp .cz-mix::before { display: none; }
+.cz-insp .cz-mix .cz-row { flex: 1 1 0; }
+.cz-insp .cz-mix .cz-fd-crop::after { content: "45\A \A 22\A \A 0"; }   /* 자르기: 아래 끝 0% · 위 끝 45% */
+.cz-insp-sec { display: flex; align-items: center; gap: 8px; padding: 6px 0 4px; color: var(--ink); font-weight: 600; }
+.cz-insp-sec svg { flex: none; color: var(--rz-ac, #f0b040); }
 /* 휴대폰(900px 이하): 속성은 위쪽 '속성' 단추로 아래에서 올라오는 판 */
 .cz-insp-mbtn, .cz-insp-mclose { display: none; }
 @media (max-width: 900px) {

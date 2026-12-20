@@ -34,6 +34,12 @@ const srv = http.createServer((q, r) => {
     await p.goto(base + '/__h'); await p.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await p.waitForTimeout(400);
     ok(오류.length === 0, '꾸미기 창: 열기 오류 없음 ' + 오류.join(' | '));
     ok(await p.evaluate(() => { const e = [...document.querySelectorAll('.cz-phone .cz-sub')]; return e.length >= 2 && e.every(x => x.textContent.trim() && x.getBoundingClientRect().width > 20); }), '미리보기: 편집·결과 화면에 대본(자막)이 그려짐');   // [12-07] cz-sub 클래스를 cz-nc 로 잘못 바꿔 대본이 사라졌던 일의 재발 방지
+    // 속성 패널: 변형·자르기는 제목 설정과 같은 세로 페이더 명함카드(믹서 2묶음 × 4개)
+    await p.locator('.cz-lib .cz-wb-t, .cz-lib [data-i], .cz-lib img').first().click({ timeout: 3000 }).catch(() => {});
+    ok(await p.evaluate(() => { const m = [...document.querySelectorAll('.cz-insp .cz-mix')].filter(x => x.offsetParent); return m.length === 2 && m.every(x => x.children.length === 4 && x.querySelectorAll('input[aria-orientation=vertical]').length === 4); }), '속성: 변형·자르기가 세로 페이더 4개씩 두 묶음');
+    ok(await p.evaluate(() => { const f = document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('input')[0]; const v0 = f.value; f.value = '30'; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); const o = document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('output')[0].textContent; return v0 === '0' && /%$/.test(o) && o !== '100%'; }), '속성: 크기 페이더를 올리면 값 표시가 바뀜');
+    ok(await p.evaluate(() => { const r = document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('.cz-rst')[0]; r.click(); return document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('output')[0].textContent === '100%'; }), '속성: 되돌리기 버튼이 크기를 100%로');
+    ok(await p.evaluate(() => { const f = document.querySelectorAll('.cz-insp .cz-mix')[1].querySelectorAll('input')[0]; return f.min === '0' && f.value === '0'; }), '속성: 자르기 페이더는 아래 끝 = 자르지 않음');
     const 칼 = p.locator('.cz-tl-edit [data-m="칼"]'), 선택 = p.locator('.cz-tl-edit [data-m="선택"]');
     ok(await 선택.getAttribute('aria-pressed') === 'true' && await 칼.getAttribute('aria-pressed') === 'false', '도구: 처음엔 선택 모드');
     await p.keyboard.press('b'); ok(await 칼.getAttribute('aria-pressed') === 'true' && await p.evaluate(() => !!document.querySelector('.cz-tl.cz-knife-on')), '도구: B 키 = 칼 모드');
