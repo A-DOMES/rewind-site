@@ -297,7 +297,8 @@
   #df-fields .mood-h { display: block; margin: 0 0 10px; font-size: 1rem; font-weight: 700; color: var(--ink); }
   #df-fields .mood-wrap .sub-l { margin: 8px 0 8px; font-size: .92rem; color: var(--ink); }
   #df-fields .mood-wrap .sub-l .opt { display: block; margin: 3px 0 0 31px; font-size: .8rem; }
-  #df-fields .lb-note.lb-below { display: block; margin: 3px 0 0 31px; font-size: .8rem; }
+  #df-fields label:has(> .lb-below) { flex-wrap: wrap; }
+  #df-fields .lb-note.lb-below { flex: 0 0 100%; margin: 3px 0 0 31px; font-size: .8rem; }
   .mood-card:hover { border-color: var(--ink-faint); }
   /* 4단계 정리: 분위기 카드는 한 톤(고른 것만 주황), 대본 카드 머리를 다른 카드와 맞춤, 라벨 */
   #df-fields .mood-card::before { background: rgba(160,170,210,.55) !important; }
