@@ -1340,7 +1340,7 @@
   .mm-help-body li b { font-weight: 700; }
   .mm-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 1rem; font-weight: 700; color: var(--ink); }
   .mm-sub svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .gn-mymedia .mm-card .pimg-top > b { display: none; }
+  .gn-mymedia .mm-card { padding: 14px 10px; }
 
   .len-card-h b, .df-sec .len-card-h label { margin: 0; font-size: .95rem; font-weight: 700; color: var(--ink); }
   .len-card-p { margin: 6px 0 10px; font-size: .8rem; color: var(--ink-faint); }
@@ -6073,7 +6073,7 @@
       if (focus) { const inp = last.querySelector('.pimg-url'); if (inp) inp.focus(); }
       return last;
     }
-    if (window.RWMedia) RWMedia.mount(list, { pc: !!(opt && opt.pc), max: () => max, used: () => [...cards()].filter(isUsed).length, addCard: () => addCard(false), emptyCard, changed: sync, token: () => (typeof googleIdToken !== 'undefined' ? googleIdToken : null) });
+    if (window.RWMedia) RWMedia.mount(list, { pc: !!(opt && opt.pc), title: (opt && opt.title) || '', max: () => max, used: () => [...cards()].filter(isUsed).length, addCard: () => addCard(false), emptyCard, changed: sync, token: () => (typeof googleIdToken !== 'undefined' ? googleIdToken : null) });
     function setType(card, t) {
       card.dataset.type = t;
       card.querySelectorAll('.pm-type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
@@ -6118,7 +6118,7 @@
     addCard(false);
   }
   function setupProduct() {
-    bindMediaList(document.getElementById('df-gimgs'), GN_IMG_MAX, { pc: true });   // 일반 쇼츠 '내 사진·영상'(선택)
+    bindMediaList(document.getElementById('df-gimgs'), GN_IMG_MAX, { pc: true, title: '내 미디어 파일' });   // 일반 쇼츠 '내 사진·영상'(선택)
     setupMyMedia();
     const list = document.getElementById('df-pimgs'); if (!list) return;
     bindMediaList(list, PRODUCT_IMG_MAX, { pc: true });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
