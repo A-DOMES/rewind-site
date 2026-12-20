@@ -383,12 +383,16 @@ h4 b{color:var(--amber);margin-left:2px}
 .lb-pill{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border-radius:999px;background:rgba(255,106,61,.12);border:1px solid rgba(255,106,61,.5);color:#ff8f6b;line-height:1.2}
 .lb-pill .hi{background:rgba(255,106,61,.2);color:#ff8f6b}
 .lite .paths{margin-bottom:12px}
+.lite .dz .paths{margin-bottom:12px}
+.lite .dz[data-path=paste] .paste-card{margin-top:0}
 @container (min-width:520px){
   .lite .paths button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;padding:12px 14px}
   .lite .paths .pi{grid-row:1/span 3;margin:0}
   .lite .paths button b,.lite .paths button small,.lite .paths button em{grid-column:2}
   .lite .paths button em{justify-self:start;margin-top:4px}
   .lite .paths button small{padding-left:0}
+  .lite .paths button b{align-self:end}
+  .lite .paths button small,.lite .paths button em{align-self:start}
 }
 .lite .paths button.on{border-color:var(--amber);background:rgba(255,106,61,.08)}
 .lite .paste-card{position:relative;border-color:rgba(255,106,61,.55);box-shadow:0 0 22px rgba(255,106,61,.12)}
