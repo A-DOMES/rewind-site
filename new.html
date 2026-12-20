@@ -2279,16 +2279,16 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261220b"></script>
-<script src="./assets/media-input.js?v=20261220b"></script>
+<script src="./assets/media-input.js?v=20261221a"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
 <script src="./assets/guide.js?v=20261108b"></script>
-<link rel="stylesheet" href="./assets/compose.css?v=20261207i">
+<link rel="stylesheet" href="./assets/compose.css?v=20261221a">
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
-<script src="./assets/compose.js?v=20261207i"></script>
+<script src="./assets/compose.js?v=20261221a"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261207e">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -4729,11 +4729,7 @@
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       return '';
     };
-    const 컴퓨터올리기 = (종류) => {   // 종류 'image'/'video' 면 그 종류 파일만 고르게(꾸미기 「파일 ▸ 사진/영상 ▸ 내 컴퓨터」). 창이 열릴 때의 accept 가 쓰이므로 바로 되돌려도 된다
-      const f = 자료목록 && 자료목록.parentNode.querySelector('.mm-pick'); if (!f || f.disabled) return false;
-      const 입력 = 자료목록.parentNode.querySelector('.mm-file'), 전 = 입력 ? 입력.accept : '';
-      if (입력 && (종류 === 'image' || 종류 === 'video')) 입력.accept = 종류 === 'video' ? 'video/*,.mp4,.mov,.webm,.m4v' : 'image/*,.jpg,.jpeg,.png,.webp,.gif';
-      f.click(); if (입력) 입력.accept = 전; return true; };
+    const 미디어올리기 = f => window.__rwUploadMedia ? window.__rwUploadMedia(f) : Promise.reject(new Error('올리기를 준비하지 못했어요. 화면을 새로 고쳐 주세요.'));   // 꾸미기 「파일 ▸ 내 미디어」: 내 컴퓨터 사진·영상을 올려 미디어에 모은다(장면 목록은 건드리지 않음)
     const 문구장면맞춤 = f => { if (!composeState) return; ['겹침', '효과음추가'].forEach(키 => { if (Array.isArray(composeState[키])) { const 새 = composeState[키].map(b => Object.assign({}, b, { 장면: f(Number(b.장면)) })).filter(b => b.장면 > 0); if (새.length) composeState[키] = 새; else delete composeState[키]; } }); ['블록', '그림'].forEach(키 => (Array.isArray(composeState[키]) ? composeState[키] : []).forEach(b => { if (b && Array.isArray(b.장면)) b.장면 = [...new Set(b.장면.map(n => f(Number(n))).filter(n => n > 0))].sort((x, y) => x - y); })); };   // 저장해 둔 문구·그림의 보이는 장면(카드 번호)
     const 자료옮김 = (a, b) => { const u = 자료카드(), c = u[a]; if (!c) return; if (composeState && composeState.장면별) { const 새 = {}; Object.keys(composeState.장면별).forEach(k => { const n = Number(k) - 1; 새[(n === a ? b : (a < b && n > a && n <= b) ? n - 1 : (a > b && n >= b && n < a) ? n + 1 : n) + 1] = composeState.장면별[k]; }); composeState.장면별 = 새; }   // 저장해 둔 장면 설정도 장면을 따라 간다
       문구장면맞춤(n => { const m = n - 1; return (m === a ? b : (a < b && m > a && m <= b) ? m - 1 : (a > b && m >= b && m < a) ? m + 1 : m) + 1; });
@@ -4780,7 +4776,7 @@
       if (sg) sg.value = 성 === '여' ? '여성' : '남성'; if (sa && v) sa.value = voiceAgeOf(id);
     } : undefined;
     const 지금목소리 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값()) || '', 지금성별 = (document.getElementById('df-voiceGender') || {}).value === '여성' ? '여' : '남';
-    RWCompose.open({ 제목방식쓰기: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && !!(window.RWFlags && RWFlags.has('장면별제목')), 제목방식: gnTitleMode, 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 컴퓨터올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 자료새틀, 자료덮기, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '',
+    RWCompose.open({ 제목방식쓰기: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && !!(window.RWFlags && RWFlags.has('장면별제목')), 제목방식: gnTitleMode, 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 미디어올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 자료새틀, 자료덮기, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '',
       문구바꿈: (v) => { const h = document.getElementById('df-hookText'); if (h && h.value !== v) { h.value = v; h.dispatchEvent(new Event('input', { bubbles: true })); } },   /* 꾸미기에서 고친 제목을 신청 화면의 위쪽 문구에 바로 쓴다(취소하면 꾸미기가 원래 값으로 되돌려 다시 부른다) */
       문구검사: (v) => pdHookProblem(v), 값, 자막위치: 거꾸로[지금] || '아래', 대본: 대본전체, 샘플: 대본첫줄 || (document.getElementById('df-hookText')?.value || '').replace(/\|/g, ' '),
       onDone: res => {
@@ -5796,6 +5792,7 @@
     return readMediaCards('df-gimgs').media.filter(m => m.type !== 'folder').slice(0, 8);
   };
   window.__rwUploadImage = file => (window.RWMedia && RWMedia.uploadOne) ? RWMedia.uploadOne(file, googleIdToken) : Promise.reject(new Error('올리기를 준비하지 못했어요. 화면을 새로 고쳐 주세요.'));   // 영상 꾸미기의 그림 문구
+  window.__rwUploadMedia = file => (window.RWMedia && RWMedia.uploadFile) ? RWMedia.uploadFile(file, googleIdToken) : Promise.reject(new Error('올리기를 준비하지 못했어요. 화면을 새로 고쳐 주세요.'));   // 영상 꾸미기 「파일 ▸ 내 미디어」(사진·영상)
   const 설명보관 = {};
   window.__rwDescribeMedia = async (media) => {
     const urls = media.map(m => (m.type === 'image' ? m.url : ''));

@@ -413,5 +413,14 @@
       return put(document.createElement('div'), items[0], file).then(function () { return items[0].readUrl; });
     });
   }
-  window.RWMedia = { mount: mount, audio: audio, setLimits: setLimits, uploadOne: uploadOne };
+  // 영상 꾸미기 「파일 ▸ 내 미디어」: 사진이면 uploadOne 그대로, 영상이면 원본 그대로 올린다(한도는 LIMITS.videoMB). → Promise<읽기 주소>
+  function uploadFile(file, token) {
+    var vt = file && videoType(file);
+    if (!vt) return uploadOne(file, token);
+    if (file.size > LIMITS.videoMB * 1048576) return Promise.reject(new Error('영상 한 개는 ' + LIMITS.videoMB + 'MB까지 올릴 수 있어요.'));
+    return sign({ token: function () { return token; } }, [{ name: file.name || 'video', size: file.size, type: vt }]).then(function (items) {
+      return put(document.createElement('div'), items[0], file).then(function () { return items[0].readUrl; });
+    });
+  }
+  window.RWMedia = { mount: mount, audio: audio, setLimits: setLimits, uploadOne: uploadOne, uploadFile: uploadFile };
 })();

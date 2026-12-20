@@ -382,28 +382,29 @@
     var 파일동작 = {}, 파일메뉴닫기 = function () {};
     (function () {
       var 틀 = el('div', 'cz-fm-wrap'), 단추 = el('button', 'cz-fm-b', '파일'), 상자 = el('div', 'cz-fm'); 단추.type = 'button'; 단추.setAttribute('aria-haspopup', 'menu'); 단추.setAttribute('aria-expanded', 'false'); 상자.setAttribute('role', 'menu'); 상자.hidden = true;
-      var 항목들 = [], 펼침 = {};
+      var 항목들 = [];
+      var 아이콘 = {   // 항목 앞 아이콘(SVG)
+        미디어: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.2 10.4v4.2l3.6-2.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+        웹: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 12h18M12 3c2.6 2.6 3.6 5.6 3.6 9S14.6 18.4 12 21M12 3C9.4 5.6 8.4 8.6 8.4 12s1 6.4 3.6 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        처음: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4.5v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        저장: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.8l4.6 4.6L19 7.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      };
       function 닫음(포커스) { if (상자.hidden) return; 상자.hidden = true; 단추.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', 밖, true); if (포커스) 단추.focus(); }
       function 밖(e) { if (!틀.contains(e.target)) 닫음(false); }
-      function 열기(포커스종류) {
+      function 열기() {
         상자.textContent = ''; 항목들 = [];
-        var 구성 = [['사진', 'image'], ['영상', 'video'], null, ['처음 모양으로', function () { reset.click(); }], ['적용하기', function () { ok.click(); }, ok.disabled]];
+        // [이름, 아이콘, 동작, 끔, 닫은 뒤 단추로 포커스 돌리기, 추가 클래스]
+        var 구성 = [['내 미디어', 아이콘.미디어, function () { 파일동작.컴퓨터(); }, !파일동작.컴퓨터, true], ['웹 주소', 아이콘.웹, function () { 파일동작.주소(); }, !파일동작.주소, false], null,
+          ['처음 모양으로', 아이콘.처음, function () { reset.click(); }, false, true], ['저장하고 나가기', 아이콘.저장, function () { ok.click(); }, ok.disabled, true, 'cz-fm-save']];
         구성.forEach(function (d) {
           if (!d) { 상자.appendChild(el('hr', 'cz-fm-hr')); return; }
-          if (typeof d[1] === 'string') {   // 사진 ▸ / 영상 ▸ : 누르면(또는 방향키 →) 내 컴퓨터 · 웹 주소가 펼쳐진다
-            var 종류 = d[1], 열림 = !!펼침[종류], 머리 = el('button', 'cz-fm-i cz-fm-g', d[0]); 머리.type = 'button'; 머리.setAttribute('role', 'menuitem'); 머리.setAttribute('aria-haspopup', 'menu'); 머리.setAttribute('aria-expanded', String(열림)); 머리.dataset.g = 종류;
-            머리.addEventListener('click', function () { 펼침[종류] = !펼침[종류]; 열기(종류); }); 상자.appendChild(머리); 항목들.push(머리);
-            if (열림) [['내 컴퓨터', 파일동작.컴퓨터, false], ['웹 주소', 파일동작.주소, true]].forEach(function (s) {
-              var b = el('button', 'cz-fm-i cz-fm-s', s[0]); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !s[1]; b.addEventListener('click', function () { 닫음(!s[2]); s[1](종류); }); 상자.appendChild(b); 항목들.push(b);
-            });
-            return;
-          }
-          var b = el('button', 'cz-fm-i', d[0]); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !d[1] || !!d[2]; b.addEventListener('click', function () { 닫음(true); d[1](); }); 상자.appendChild(b); 항목들.push(b);   // 닫고 나면 포커스를 「파일」 단추로 돌린다(웹 주소 항목만 예외: 주소 입력 칸으로 간다)
+          var b = el('button', 'cz-fm-i' + (d[5] ? ' ' + d[5] : '')); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !!d[3];
+          var ic = el('span', 'cz-fm-ic'); ic.innerHTML = d[1]; b.appendChild(ic); b.appendChild(el('span', 'cz-fm-t', d[0]));
+          b.addEventListener('click', function () { 닫음(d[4]); d[2](); }); 상자.appendChild(b); 항목들.push(b);   // 닫고 나서 동작(적용하기는 창이 닫힘)
         });
-        if (포커스종류) { var 다시 = 상자.querySelector('.cz-fm-g[data-g="' + 포커스종류 + '"]'); if (다시) 다시.focus(); }
         상자.hidden = false; 단추.setAttribute('aria-expanded', 'true'); document.addEventListener('pointerdown', 밖, true);
       }
-      단추.addEventListener('click', function () { if (상자.hidden) { 펼침 = {}; 열기(); var 첫 = 항목들.find(function (b) { return !b.disabled; }); if (첫) 첫.focus(); } else 닫음(true); });
+      단추.addEventListener('click', function () { if (상자.hidden) { 열기(); var 첫 = 항목들.find(function (b) { return !b.disabled; }); if (첫) 첫.focus(); } else 닫음(true); });
       틀.addEventListener('keydown', function (e) {
         if (상자.hidden) return;
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); 닫음(true); return; }
@@ -1796,22 +1797,33 @@
         }
         window.__rwPoolRefresh = 다시읽기; window.__rwPoolNow = 지금읽기;
         if (typeof opt.자료더하기 === 'function') {   // 가져오기: 주소로 사진·영상 넣기 / 컴퓨터에서 올리기. 앞 단계 목록에 똑같이 더해진다
-          var 폼 = el('div', 'cz-wb-add'); 폼.hidden = true; var 주소 = el('input', 'cz-wb-url'); 주소.type = 'url'; 주소.placeholder = 'https://… 사진·영상 주소'; 주소.setAttribute('aria-label', '사진·영상 주소');
+          var 폼 = el('div', 'cz-wb-add'); var 주소 = el('input', 'cz-wb-url'); 주소.type = 'url'; 주소.placeholder = 'https://… 사진·영상 주소'; 주소.setAttribute('aria-label', '사진·영상 주소');
           var 종 = el('span', 'cz-seg2'); 종.setAttribute('role', 'group'); 종.setAttribute('aria-label', '종류'); var 지금종류 = 'image';
           [['image', '사진'], ['video', '영상']].forEach(function (x) { var b = el('button', 'cz-chip', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(x[0] === 지금종류)); b.addEventListener('click', function () { 지금종류 = x[0]; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === (x[0] === 'image' ? 0 : 1))); }); }); 종.appendChild(b); });
           var 더 = el('button', 'cz-btn', '가져오기'); 더.type = 'button'; var 알림 = el('p', 'cz-hint cz-wb-msg', ''); 알림.setAttribute('role', 'status');
           주소.addEventListener('input', function () { if (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(주소.value)) { 지금종류 = 'video'; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === 1)); }); } else if (/\.(jpe?g|png|webp|gif|avif)(\?|#|$)/i.test(주소.value)) { 지금종류 = 'image'; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === 0)); }); } });
-          function 넣기() { var 문제 = 창고더하기(주소.value, 지금종류); 알림.textContent = 문제 || ''; if (!문제) { 주소.value = ''; 폼.hidden = true; 알림.textContent = ''; } }   // 가져오기 = 미디어에 모으기만 한다(장면이 되지 않는다)
+          function 넣기() { var 문제 = 창고더하기(주소.value, 지금종류); 모달알림.textContent = 문제 || ''; if (!문제) { 주소.value = ''; 모달닫기(); } }   // 가져오기 = 미디어에 모으기만 한다(장면이 되지 않는다)
           더.addEventListener('click', 넣기); 주소.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); 넣기(); } });
           폼.appendChild(주소); 폼.appendChild(종); 폼.appendChild(더);
-          작업장.appendChild(폼); 작업장.appendChild(알림);
+          // 「파일 ▸ 웹 주소」: 주소를 넣고 가져오는 작은 창(모달). 가져오기 = 미디어에 모으기만
+          var 모달 = el('div', 'cz-modal'); 모달.hidden = true; 모달.setAttribute('role', 'dialog'); 모달.setAttribute('aria-modal', 'true'); 모달.setAttribute('aria-label', '웹 주소로 가져오기');
+          var 모달카드 = el('div', 'cz-modal-c'), 모달머리 = el('div', 'cz-modal-h'), 모달알림 = el('p', 'cz-hint cz-modal-msg', ''); 모달알림.setAttribute('role', 'status');
+          var 모달아이콘 = el('span', 'cz-modal-ic'); 모달아이콘.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 12h18M12 3c2.6 2.6 3.6 5.6 3.6 9S14.6 18.4 12 21M12 3C9.4 5.6 8.4 8.6 8.4 12s1 6.4 3.6 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+          var 모달엑스 = el('button', 'cz-modal-x', '×'); 모달엑스.type = 'button'; 모달엑스.setAttribute('aria-label', '닫기'); 모달엑스.title = '닫기';
+          모달머리.appendChild(모달아이콘); 모달머리.appendChild(el('h3', '', '웹 주소로 가져오기')); 모달머리.appendChild(모달엑스);
+          모달카드.appendChild(모달머리); 모달카드.appendChild(el('p', 'cz-hint', '사진·영상 주소(https://…)를 넣고 가져오기를 누르면 미디어에 모여요.')); 모달카드.appendChild(폼); 모달카드.appendChild(모달알림); 모달.appendChild(모달카드); ov.appendChild(모달);
+          function 모달열기() { 모달알림.textContent = ''; 모달.hidden = false; 주소.focus(); }
+          function 모달닫기() { 모달.hidden = true; }
+          모달엑스.addEventListener('click', 모달닫기); 모달.addEventListener('click', function (e) { if (e.target === 모달) 모달닫기(); });
+          모달.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); 모달닫기(); } });
+          작업장.appendChild(알림);
           // 가져온 파일: 미디어에 모이는 자료. 가져오기만으로는 장면(타임라인)이 되지 않고, 타일의 「넣기」를 눌렀을 때만 앞 단계 목록에 더해진다(검사·한도는 기존 자료더하기가 그대로 한다)
           var 창고 = [], 창고판 = el('div', 'cz-wb-pool'), 창고머리 = el('div', 'cz-wb-sub'), 창고격자 = el('div', 'cz-wb-grid cz-wb-poolgrid'); 창고판.hidden = true; 창고격자.setAttribute('role', 'list');
           창고머리.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'; 창고머리.appendChild(el('span', '', '가져온 파일'));
           창고판.appendChild(창고머리); 창고판.appendChild(창고격자); 작업장.appendChild(창고판);
-          function 창고더하기(값, 종류) {
+          function 창고더하기(값, 종류, 이름) {
             var u = String(값 || '').trim(); if (!u) return '주소를 넣어 주세요.'; if (!/^https:\/\//i.test(u)) return '주소는 https:// 로 시작해야 해요.'; if (창고.length >= 30) return '가져온 파일이 너무 많아요 (최대 30개).';
-            창고.push({ 주소: u, 종류: 종류 === 'video' ? 'video' : 'image', 이름: u.replace(/[?#].*$/, '').split('/').pop().slice(-24) || u.slice(-24) }); 창고그리기(); return '';
+            창고.push({ 주소: u, 종류: 종류 === 'video' ? 'video' : 'image', 이름: String(이름 || '').slice(-24) || u.replace(/[?#].*$/, '').split('/').pop().slice(-24) || u.slice(-24) }); 창고그리기(); return '';
           }
           소스닫힘훅 = function () { Array.prototype.forEach.call(창고격자.children, function (c) { c.removeAttribute('aria-pressed'); }); };
           function 창고그리기() {
@@ -1836,9 +1848,26 @@
               창고격자.appendChild(t);
             });
           }
-          // 위쪽 「파일」 메뉴가 부르는 동작: 주소로 가져오기(주소 칸을 열어 줌) · 컴퓨터에서 가져오기
-          파일동작.주소 = function (종류) { if (종류 === 'image' || 종류 === 'video') { 지금종류 = 종류; Array.prototype.forEach.call(종.children, function (k, n) { k.setAttribute('aria-pressed', String(n === (종류 === 'video' ? 1 : 0))); }); } 폼.hidden = false; 주소.focus(); };
-          if (typeof opt.컴퓨터올리기 === 'function') 파일동작.컴퓨터 = function (종류) { if (opt.컴퓨터올리기(종류) === false) { 폼.hidden = false; 알림.textContent = '지금은 컴퓨터에서 가져올 수 없어요.'; } };
+          // 위쪽 「파일」 메뉴가 부르는 동작: 웹 주소 = 모달 · 내 미디어 = 내 컴퓨터 파일 고르기(사진·영상 구분 없이, 올려서 미디어에 모은다)
+          파일동작.주소 = 모달열기;
+          if (typeof opt.미디어올리기 === 'function') {
+            var 고르기 = el('input'); 고르기.type = 'file'; 고르기.multiple = true; 고르기.hidden = true; 고르기.setAttribute('aria-hidden', 'true'); 고르기.tabIndex = -1;
+            고르기.accept = 'image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v'; 작업장.appendChild(고르기);
+            고르기.addEventListener('change', function () { var 파일들 = Array.prototype.slice.call(고르기.files || []); 고르기.value = ''; 올리기들(파일들); });
+            파일동작.컴퓨터 = function () { 고르기.click(); };
+            var 올리는중 = false;
+            function 올리기들(파일들) {
+              if (!파일들.length) return; if (올리는중) { 알림.textContent = '올리는 중이에요. 끝나면 다시 골라 주세요.'; return; }
+              올리는중 = true; var 실패 = [], 끝 = 0, 총 = 파일들.length; 알림.textContent = '올리는 중… (0/' + 총 + ')';
+              파일들.reduce(function (pr, f) {
+                return pr.then(function () {
+                  var 종류 = (/^video\//.test(f.type || '') || /\.(mp4|mov|webm|m4v)$/i.test(f.name || '')) ? 'video' : 'image';
+                  return Promise.resolve().then(function () { return opt.미디어올리기(f); }).then(function (주소값) { var 문제 = 창고더하기(주소값, 종류, f.name); if (문제) 실패.push(f.name + ' — ' + 문제); }, function (e) { 실패.push(f.name + ' — ' + ((e && e.message) || '올리지 못했어요.')); })
+                    .then(function () { 끝++; 알림.textContent = '올리는 중… (' + 끝 + '/' + 총 + ')'; });
+                });
+              }, Promise.resolve()).then(function () { 올리는중 = false; 알림.textContent = 실패.length ? 실패.join(' · ') : 총 + '개를 미디어에 가져왔어요.'; });
+            }
+          }
         }
         function 옮기기(a, b, 기록안함) { if (!기록안함 && 잠김('영상')) { 잠긴알림('영상'); return; }
           if (b < 0 || b >= 자료.length || a === b) return; if (!기록안함 && 영상종류 === '쇼츠') 기록하기({ 이름: '순서 바꾸기', undo: function () { 옮기기(b, a, true); }, redo: function () { 옮기기(a, b, true); } });

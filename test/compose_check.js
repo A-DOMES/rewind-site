@@ -12,7 +12,7 @@ const 쪽 = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/
 <script>
 window.cards = [{ 영상: true, src: '', 이름: 'a.mp4', 시작: 0, 끝: 10, 재생주소: '/__clip.webm' }, { 영상: false, src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', 이름: 'b.png', 시작: 0, 끝: 0, 재생주소: '' }];
 const 복 = c => JSON.parse(JSON.stringify(c));
-window.__올림 = []; window.__문구 = []; RWCompose.open({ 종류: '쇼츠', 문구바꿈: v => window.__문구.push(v), 문구검사: v => /금지/.test(v) ? '쓸 수 없는 표현' : '', 컴퓨터올리기: k => { window.__올림.push(k); return true; }, 자료더하기: (u, k) => { (window.__더기록 = window.__더기록 || []).push([u, k]); return ''; }, 자료: window.cards.map(복), 자료읽기: () => window.cards.map(복),
+window.__올림 = []; window.__문구 = []; RWCompose.open({ 종류: '쇼츠', 문구바꿈: v => window.__문구.push(v), 문구검사: v => /금지/.test(v) ? '쓸 수 없는 표현' : '', 미디어올리기: f => { window.__올림.push(f.name); return Promise.resolve('https://example.com/up-' + f.name); }, 자료더하기: (u, k) => { (window.__더기록 = window.__더기록 || []).push([u, k]); return ''; }, 자료: window.cards.map(복), 자료읽기: () => window.cards.map(복),
   구간바꿈: (i, s, e) => { const c = window.cards[i]; if (c && c.영상) { c.시작 = s; c.끝 = e; } },
   자료떼기: i => window.cards.length <= 1 ? null : window.cards.splice(i, 1)[0], 자료붙이기: (c, i) => { window.cards.splice(i, 0, c); },
   자료복사: i => window.cards[i] ? 복(window.cards[i]) : null, 자료복제: (원, j) => { const 틀 = typeof 원 === 'number' ? window.cards[원] : 원; if (!틀) return { 오류: '없음' }; const n = 복(틀); window.cards.splice(j, 0, n); return { 카드: n }; },
@@ -177,24 +177,31 @@ const srv = http.createServer((q, r) => {
       ok(await p.evaluate(() => window.cards.length) === 2, '넣기: 표시가 없으면 아무것도 넣지 않음');
       }
     }
-    {   // 파일 메뉴: 사진 ▸ / 영상 ▸ → 내 컴퓨터 · 웹 주소
+    {   // 파일 메뉴(시안): 내 미디어 · 웹 주소 · 처음 모양으로 · 저장하고 나가기
       await p.locator('.cz-fm-b').click(); await p.waitForTimeout(100);
       const 메뉴 = () => p.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].map(b => b.textContent.trim()));
-      let m = await 메뉴(); ok(m[0] === '사진' && m[1] === '영상' && !m.includes('내 컴퓨터'), '파일 메뉴: 처음엔 사진·영상만 ' + JSON.stringify(m));
-      await p.locator('.cz-fm-g[data-g="image"]').click(); await p.waitForTimeout(80); m = await 메뉴();
-      ok(JSON.stringify(m.slice(0, 4)) === JSON.stringify(['사진', '내 컴퓨터', '웹 주소', '영상']), '파일 메뉴: 사진을 누르면 내 컴퓨터·웹 주소가 펼쳐짐 ' + JSON.stringify(m));
-      await p.locator('.cz-fm-s').first().click(); await p.waitForTimeout(80);
-      ok(JSON.stringify(await p.evaluate(() => window.__올림)) === '["image"]', '파일 메뉴: 사진 ▸ 내 컴퓨터 = 사진 파일만 고르기');
-      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="video"]').click(); await p.locator('.cz-fm-s').first().click(); await p.waitForTimeout(80);
-      ok(JSON.stringify(await p.evaluate(() => window.__올림)) === '["image","video"]', '파일 메뉴: 영상 ▸ 내 컴퓨터 = 영상 파일만 고르기');
-      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="video"]').click(); await p.locator('.cz-fm-s', { hasText: '웹 주소' }).click(); await p.waitForTimeout(100);
-      ok(await p.evaluate(() => { const f = document.querySelector('.cz-wb-add'); return !!f && !f.hidden && document.querySelectorAll('.cz-wb-add .cz-seg2 .cz-chip')[1].getAttribute('aria-pressed') === 'true'; }), '파일 메뉴: 영상 ▸ 웹 주소 = 주소 칸이 열리고 종류가 영상');
+      const m = await 메뉴(); ok(JSON.stringify(m) === '["내 미디어","웹 주소","처음 모양으로","저장하고 나가기"]', '파일 메뉴: 내 미디어 · 웹 주소 · 처음 모양으로 · 저장하고 나가기 ' + JSON.stringify(m));
+      ok(await p.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].every(b => b.querySelector('.cz-fm-ic svg')) && !!document.querySelector('.cz-fm .cz-fm-hr') && !!document.querySelector('.cz-fm .cz-fm-save')), '파일 메뉴: 항목마다 SVG 아이콘 · 구분선 · 저장하고 나가기 강조');
+      const 점 = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.cz-fm-i', { hasText: '내 미디어' }).click()]);
+      ok(fc.isMultiple(), '내 미디어: 파일 선택창이 바로 열리고 여러 개 고를 수 있음');
+      const 전장수 = await p.evaluate(() => document.querySelectorAll('.cz-wb-grid:not(.cz-wb-poolgrid) .cz-wb-t').length);
+      await fc.setFiles([{ name: 'a.gif', mimeType: 'image/gif', buffer: 점 }, { name: 'b.mp4', mimeType: 'video/mp4', buffer: Buffer.from('x') }]); await p.waitForTimeout(400);
+      ok(JSON.stringify(await p.evaluate(() => window.__올림)) === '["a.gif","b.mp4"]', '내 미디어: 고른 파일을 올림(사진·영상 구분 없이)');
+      ok(await p.locator('.cz-wb-pool .cz-wb-t').count() === 2 && await p.evaluate(() => document.querySelectorAll('.cz-wb-grid:not(.cz-wb-poolgrid) .cz-wb-t').length) === 전장수 && ((await p.locator('.cz-wb-pool .cz-wb-t').nth(1).getAttribute('title')) || '').includes('영상'), '내 미디어: 미디어의 「가져온 파일」에만 모임(장면은 안 늘고 영상은 영상으로)');
+      for (let i = 0; i < 2; i++) { await p.locator('.cz-wb-pool .cz-wb-t').first().hover(); await p.locator('.cz-wb-pool .cz-wb-x').first().click(); await p.waitForTimeout(60); }
+      ok(await p.locator('.cz-wb-pool .cz-wb-t').count() === 0, '내 미디어: 빼면 원래대로');
+      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-i', { hasText: '웹 주소' }).click(); await p.waitForTimeout(100);
+      ok(await p.evaluate(() => { const d = document.querySelector('.cz-modal'); return !!d && !d.hidden && d.getAttribute('role') === 'dialog' && document.activeElement === document.querySelector('.cz-wb-url'); }), '웹 주소: 모달이 뜨고 주소 칸에 커서');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+      ok(await p.evaluate(() => document.querySelector('.cz-modal').hidden) && await p.locator('.cz-dlg, .cz-ov').first().isVisible(), '웹 주소: Esc 는 모달만 닫음(꾸미기 창은 그대로)');
+      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-i', { hasText: '웹 주소' }).click(); await p.waitForTimeout(80);
     }
     {   // 가져오기 = 미디어에 모으기만(장면이 되지 않음) · 「넣기」를 눌러야 타임라인(앞 단계 목록)에 더해짐
       const 장수 = () => p.evaluate(() => document.querySelectorAll('.cz-wb-grid:not(.cz-wb-poolgrid) .cz-wb-t').length), 클립수 = () => p.locator('.cz-t-clip').count(), 기록 = () => p.evaluate(() => window.__더기록 || []);
       const 전장 = await 장수(), 전클립 = await 클립수();
       await p.locator('.cz-wb-url').fill('not-a-url'); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(80);
-      ok(await p.locator('.cz-wb-msg').textContent() !== '' && await p.locator('.cz-wb-pool .cz-wb-t').count() === 0, '가져오기: https 가 아닌 주소는 막힘');
+      ok(await p.locator('.cz-modal-msg').textContent() !== '' && await p.locator('.cz-wb-pool .cz-wb-t').count() === 0, '가져오기: https 가 아닌 주소는 막힘');
       await p.locator('.cz-wb-url').fill('https://example.com/a.mp4'); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(120);
       ok(await p.locator('.cz-wb-pool .cz-wb-t').count() === 1 && !(await p.locator('.cz-wb-pool').evaluate(e => e.hidden)), '가져오기: 미디어의 「가져온 파일」에 타일이 생김');
       ok((await 기록()).length === 0 && await 장수() === 전장 && await 클립수() === 전클립, '가져오기: 가져오기만으로는 장면·타임라인이 늘지 않음 · 앞 단계 목록도 그대로');
@@ -206,7 +213,7 @@ const srv = http.createServer((q, r) => {
     {   // 미디어 → 편집 화면: 올리면 첫 화면 · 누르면 고정(영상은 여기서 재생) · 결과 화면에는 안 섞임 · 장면을 고르면 닫힘
       const 점 = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
       await p.route('https://example.com/**', r => /\.gif/.test(r.request().url()) ? r.fulfill({ contentType: 'image/gif', body: 점 }) : (영상있음 ? r.fulfill({ contentType: 'video/webm', body: fs.readFileSync(영상) }) : r.abort()));
-      const 넣어 = async (주소) => { await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="image"]').click(); await p.locator('.cz-fm-s', { hasText: '웹 주소' }).click(); await p.waitForTimeout(80); await p.locator('.cz-wb-url').fill(주소); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(120); };
+      const 넣어 = async (주소) => { await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-i', { hasText: '웹 주소' }).click(); await p.waitForTimeout(80); await p.locator('.cz-wb-url').fill(주소); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(120); };
       await 넣어('https://example.com/p.gif'); if (영상있음) await 넣어('https://example.com/q.mp4');
       const 덮 = () => p.evaluate(() => { const v = document.querySelector('.cz-phone:not(.cz-result) .cz-srcv'); return v && !v.hidden ? { 고정: v.classList.contains('cz-srcfix'), 종류: (v.querySelector('.cz-srcm') || {}).tagName, 조작: !!(v.querySelector('video') || {}).controls, 닫기: !!v.querySelector('.cz-srcx') } : null; });
       const 타일 = p.locator('.cz-wb-pool .cz-wb-t');
@@ -240,7 +247,7 @@ const srv = http.createServer((q, r) => {
     {   // 미디어 → 타임라인 끌어 놓기(덮어쓰기): 놓을 자리 표시 · 그 장면만 바뀜 · 장면 수 그대로 · 되돌리기/다시하기
       const 점 = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
       await p.route('https://example.com/**', r => r.fulfill({ contentType: 'image/gif', body: 점 }));
-      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-g[data-g="image"]').click(); await p.locator('.cz-fm-s', { hasText: '웹 주소' }).click(); await p.waitForTimeout(80); await p.locator('.cz-wb-url').fill('https://example.com/drop.gif'); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(150);
+      await p.locator('.cz-fm-b').click(); await p.locator('.cz-fm-i', { hasText: '웹 주소' }).click(); await p.waitForTimeout(80); await p.locator('.cz-wb-url').fill('https://example.com/drop.gif'); await p.locator('.cz-wb-add .cz-btn').click(); await p.waitForTimeout(150);
       await p.mouse.move(2, 2); await p.waitForTimeout(100);
       const 읽 = () => p.evaluate(() => window.cards.map(c => [c.영상, c.src.slice(-8)]));
       const 전 = await 읽(), 전클립 = await p.locator('.cz-t-clip').count(), 타일 = p.locator('.cz-wb-pool .cz-wb-t').first();

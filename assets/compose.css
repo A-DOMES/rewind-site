@@ -576,20 +576,31 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 /* 파일 메뉴(위 왼쪽) */
 .cz-head { position: relative; }
 .cz-fm-wrap { position: relative; margin-right: 12px; }
-.cz-fm-b { min-height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink, #ddd); font: inherit; font-size: .9rem; cursor: pointer; }
+.cz-fm-b { min-height: 40px; padding: 0 16px; border: 1px solid var(--rz-ln); border-radius: 8px; background: #111113; color: var(--ink, #ddd); font: inherit; font-size: .98rem; cursor: pointer; }
 .cz-fm-b::after { content: ' ▾'; font-size: .7em; opacity: .7; }
 .cz-fm-b:hover, .cz-fm-b[aria-expanded="true"] { background: #1a1a1e; border-color: var(--rz-ln); }
-.cz-fm { position: absolute; z-index: 30; left: 0; top: calc(100% + 4px); min-width: 250px; padding: 4px; background: #0b0b0d; border: 1px solid #2a2a30; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+.cz-fm { position: absolute; z-index: 30; left: 0; top: calc(100% + 6px); min-width: 290px; padding: 8px; background: #0f0f11; border: 1px solid #2a2a30; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.65); }
 .cz-fm[hidden] { display: none; }
-.cz-fm-i { display: block; width: 100%; text-align: left; min-height: 34px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; font-size: .88rem; cursor: pointer; }
+.cz-fm-i { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; min-height: 48px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 1rem; cursor: pointer; }
 .cz-fm-i:hover:not(:disabled), .cz-fm-i:focus-visible { background: #1f1f25; outline: none; }
 .cz-fm-i:focus-visible { box-shadow: inset 0 0 0 1px var(--rz-ac); }
 .cz-fm-i:disabled { opacity: .4; cursor: default; }
-.cz-fm-g::after { content: ' ▸'; float: right; opacity: .7; }
-.cz-fm-g[aria-expanded="true"]::after { content: ' ▾'; }
-.cz-fm-s { padding-left: 28px; }
-.cz-fm-hr { margin: 4px 6px; border: 0; border-top: 1px solid #2a2a30; }
-.cz-wb-add[hidden] { display: none; }
+.cz-fm-hr { margin: 8px 6px; border: 0; border-top: 1px solid #2a2a30; }
+.cz-fm-ic { display: inline-flex; flex: none; width: 22px; justify-content: center; color: #9a9aa6; }
+.cz-fm-i:hover:not(:disabled) .cz-fm-ic, .cz-fm-i:focus-visible .cz-fm-ic { color: var(--ink, #ddd); }
+.cz-fm-save, .cz-fm-save .cz-fm-ic { color: var(--rz-ac); }
+/* 파일 ▸ 웹 주소 모달 */
+.cz-modal { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.66); }
+.cz-modal[hidden] { display: none; }
+.cz-modal-c { width: min(520px, 100%); padding: 18px 20px 20px; background: #0f0f11; border: 1px solid #2a2a30; border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.7); }
+.cz-modal-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cz-modal-h h3 { flex: 1; margin: 0; font-size: 1.05rem; }
+.cz-modal-ic { display: inline-flex; color: var(--rz-ac); }
+.cz-modal-x { min-width: 36px; min-height: 36px; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.cz-modal-x:hover { background: #1f1f25; }
+.cz-modal .cz-wb-add { margin-top: 12px; padding-top: 0; border-top: 0; }
+.cz-modal .cz-wb-add .cz-chip, .cz-modal .cz-wb-add .cz-btn { min-height: 40px; padding: 0 14px; font-size: .9rem; }
+.cz-modal-msg { min-height: 1.2em; margin: 8px 0 0; }
 .cz-head { justify-content: flex-start; }
 .cz-head > .cz-fm-wrap + div { margin-right: auto; }
 @media (max-width: 900px) { .cz-head-acts .cz-btn:not(.cz-main) { display: none; } .cz-fm-wrap { margin-right: 6px; } }   /* 좁은 화면: 처음 모양으로는 파일 메뉴에 있다 */
