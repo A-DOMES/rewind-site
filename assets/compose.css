@@ -964,3 +964,15 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-srcx:hover, .cz-srcx:focus-visible { background: #b3261e; }
 .cz-srcerr { margin: 0; color: #ddd; }
 .cz-wb-p { cursor: pointer; }
+
+/* 장면 겹침(V2) */
+.cz-t-ov { background: #1f3b57; border: 1px solid #4aa3ff; cursor: grab; min-width: 8px; touch-action: none; }
+.cz-t-ov:hover, .cz-t-ov:focus-visible { background: #2c5580; border-color: #8cc4ff; z-index: 2; }
+.cz-t-ov.cz-t-sel { border-color: #f0c850; box-shadow: inset 0 -2px 0 #f0c850; }
+.cz-lane.cz-t-drop { outline: 2px dashed #4aa3ff; outline-offset: -2px; }
+.cz-ovp { position: absolute; transform: translate(-50%, -50%); height: auto; max-width: none; object-fit: contain; pointer-events: none; }
+.cz-ovp-sel { outline: 1px dashed rgba(240, 200, 80, .9); }
+.cz-ov-bar { display: flex; gap: 12px; align-items: center; padding: 4px 10px 4px 86px; }
+.cz-ov-adj { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 0; color: #c9c9c9; }
+.cz-ov-adj input[type=range] { flex: 1; min-width: 60px; }
+.cz-ov-ic { display: inline-flex; flex: none; }

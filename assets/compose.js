@@ -190,6 +190,7 @@
     else if (선택.자막거리 !== undefined || 선택.자막가로 !== undefined) 조각.push('자막 자리 바꿈');
     if (선택.블록 && 선택.블록.length) 조각.push('문구 ' + 선택.블록.length + '개');
     if (선택.그림 && 선택.그림.length) 조각.push('그림 ' + 선택.그림.length + '개');
+    if (선택.겹침 && 선택.겹침.length) 조각.push('겹침 ' + 선택.겹침.length + '개');
     if (선택.장면별 && Object.keys(선택.장면별).length) 조각.push('장면 설정 ' + Object.keys(선택.장면별).length + '개');
     return 조각.length ? 조각.join(' · ') : '기본 모양 (바꾸지 않았어요)';
   }
@@ -231,6 +232,7 @@
       [].forEach.call(c.querySelectorAll('[data-scenes]'), function (n) { n.classList.remove('cz-off'); n.style.display = n.dataset.scenes.split(',').map(Number).indexOf(재생장) >= 0 ? '' : 'none'; });   // 장면을 정한 문구·그림은 재생 중인 장면에만
       if (영상종류 !== '쇼츠') return;
       var 수n = Math.max(1, 클립목록.length || 1);
+      [].forEach.call(c.querySelectorAll('.cz-ovp'), function (n) { var 안 = 머리비 * 수n - (재생장 - 1); if (n.style.display !== 'none' && (안 < Number(n.dataset.s) - 1e-6 || 안 > Number(n.dataset.e) + 1e-6)) n.style.display = 'none'; });   // 겹침은 그 장면 안의 시간 창에서만 보인다(서버와 같은 비율)
       if (재생장 === 편집장 && !재생중) return;
       var g = 그림틀(재생장), cb = c.querySelector('.cz-bg'), cc = c.querySelector('.cz-ctr');
       if (g && cb) { cb.style.background = g.틀; if (g.있음) cb.removeAttribute('data-ph'); else cb.setAttribute('data-ph', ((Array.isArray(opt.자료) ? opt.자료 : [])[재생장 - 1] || {}).영상 ? '영상 장면' : '사진 장면'); }
@@ -1090,10 +1092,11 @@
     function 되돌리기() { var c = 되돌림통.pop(); if (!c) { 알리기('되돌릴 것이 없어요'); return; } c.undo(); 다시통.push(c); 알리기('되돌렸어요 · ' + c.이름); 도구갱신(); }
     function 다시하기() { var c = 다시통.pop(); if (!c) { 알리기('다시 할 것이 없어요'); return; } c.redo(); 되돌림통.push(c); 알리기('다시 했어요 · ' + c.이름); 도구갱신(); }
     function 효과음장면옮김(f) { ['블록', '그림'].forEach(function (키) { (선택[키] || []).forEach(function (b) { if (Array.isArray(b.장면)) b.장면 = b.장면.map(function (n) { return f(Number(n)); }).filter(function (n, k, a) { return n > 0 && a.indexOf(n) === k; }).sort(function (a, b2) { return a - b2; }); }); });   // 장면을 정한 문구도 장면 순서를 따라간다(지운 장면만 남으면 빈 목록 = 어디에도 안 보임)
+      if (Array.isArray(선택.겹침)) { var 겹새 = 선택.겹침.map(function (x) { return Object.assign({}, x, { 장면: f(Number(x.장면)) }); }).filter(function (x) { return x.장면 > 0; }); if (겹새.length) 선택.겹침 = 겹새; else delete 선택.겹침; 고른겹침 = -1; }   // 겹침(V2)도 장면 번호를 따라간다
       if (!Array.isArray(선택.효과음추가)) return; var 새 = 선택.효과음추가.map(function (x) { return Object.assign({}, x, { 장면: f(Number(x.장면)) }); }).filter(function (x) { return x.장면 > 0; }); if (새.length) 선택.효과음추가 = 새; else delete 선택.효과음추가; }   // 넣은 효과음의 장면 번호도 카드 번호에 맞춘다
     function 장면별옮김(f) { 효과음장면옮김(f); if (!선택.장면별) return; var 새 = {}; Object.keys(선택.장면별).forEach(function (k) { var n = f(Number(k)); if (n > 0) 새[n] = 선택.장면별[k]; }); if (Object.keys(새).length) 선택.장면별 = 새; else delete 선택.장면별; }   // f(번호) → 새 번호(0이면 버림). 창 안의 장면 설정을 카드 번호에 맞춘다(저장해 둔 것은 호스트가 같은 규칙으로 맞춘다)
-    function 장면별끼움(j, 항목) { var 효 = 항목 && 항목.__묶음 ? 항목.효과 : null, 문 = 항목 && 항목.__묶음 ? 항목.문구 : null; if (항목 && 항목.__묶음) 항목 = 항목.장면별; 장면별옮김(function (n) { return n >= j + 1 ? n + 1 : n; }); if (항목 !== undefined) { 선택.장면별 = 선택.장면별 || {}; 선택.장면별[j + 1] = 항목; } if (효 && 효.length) 선택.효과음추가 = (선택.효과음추가 || []).concat(효.map(function (x) { return Object.assign({}, x, { 장면: j + 1 }); })); if (문) 문.forEach(function (b) { if (Array.isArray(b.장면) && b.장면.indexOf(j + 1) < 0) b.장면 = b.장면.concat([j + 1]).sort(function (x, y) { return x - y; }); }); }   // j번째 자리에 새 장면
-    function 장면별뺌(j) { var 문 = (선택.블록 || []).concat(선택.그림 || []).filter(function (b) { return b && Array.isArray(b.장면) && b.장면.indexOf(j + 1) >= 0; }), 항 = 선택.장면별 ? 선택.장면별[j + 1] : undefined, 효 = (Array.isArray(선택.효과음추가) ? 선택.효과음추가 : []).filter(function (x) { return Number(x.장면) === j + 1; }).map(function (x) { return Object.assign({}, x); }); 장면별옮김(function (n) { return n === j + 1 ? 0 : n > j + 1 ? n - 1 : n; }); return 효.length || 문.length ? { __묶음: true, 장면별: 항, 효과: 효, 문구: 문 } : 항; }   // 빠진 장면의 넣은 효과음도 함께 돌려준다(되돌리기용)   // j번째 장면이 빠짐(그 설정을 돌려준다)
+    function 장면별끼움(j, 항목) { var 겹 = 항목 && 항목.__묶음 ? 항목.겹침 : null, 효 = 항목 && 항목.__묶음 ? 항목.효과 : null, 문 = 항목 && 항목.__묶음 ? 항목.문구 : null; if (항목 && 항목.__묶음) 항목 = 항목.장면별; 장면별옮김(function (n) { return n >= j + 1 ? n + 1 : n; }); if (항목 !== undefined) { 선택.장면별 = 선택.장면별 || {}; 선택.장면별[j + 1] = 항목; } if (겹 && 겹.length) 선택.겹침 = (선택.겹침 || []).concat(겹.map(function (x) { return Object.assign({}, x, { 장면: j + 1 }); })); if (효 && 효.length) 선택.효과음추가 = (선택.효과음추가 || []).concat(효.map(function (x) { return Object.assign({}, x, { 장면: j + 1 }); })); if (문) 문.forEach(function (b) { if (Array.isArray(b.장면) && b.장면.indexOf(j + 1) < 0) b.장면 = b.장면.concat([j + 1]).sort(function (x, y) { return x - y; }); }); }   // j번째 자리에 새 장면
+    function 장면별뺌(j) { var 문 = (선택.블록 || []).concat(선택.그림 || []).filter(function (b) { return b && Array.isArray(b.장면) && b.장면.indexOf(j + 1) >= 0; }), 항 = 선택.장면별 ? 선택.장면별[j + 1] : undefined, 효 = (Array.isArray(선택.효과음추가) ? 선택.효과음추가 : []).filter(function (x) { return Number(x.장면) === j + 1; }).map(function (x) { return Object.assign({}, x); }), 겹 = (Array.isArray(선택.겹침) ? 선택.겹침 : []).filter(function (x) { return Number(x.장면) === j + 1; }).map(function (x) { return Object.assign({}, x); }); 장면별옮김(function (n) { return n === j + 1 ? 0 : n > j + 1 ? n - 1 : n; }); return 효.length || 문.length || 겹.length ? { __묶음: true, 장면별: 항, 효과: 효, 문구: 문, 겹침: 겹 } : 항; }   // 빠진 장면의 넣은 효과음도 함께 돌려준다(되돌리기용)   // j번째 장면이 빠짐(그 설정을 돌려준다)
     function 편집끝(장) { if (장) 편집장 = 장; 지난장 = 0; if (window.__rwPoolNow) window.__rwPoolNow(true); 갱신(); 도구갱신(); }
     function 구간기록(i, 옛s, 옛e, 새s, 새e) {   // 쓸 구간을 바꾼 기록. 슬라이더를 끄는 동안(0.9초 안)은 하나로 묶는다
       if (!편집가능() || (옛s === 새s && 옛e === 새e)) return;
@@ -1110,6 +1113,83 @@
       var 항목 = 장면별뺌(i);
       기록하기({ 이름: '삭제', undo: function () { opt.자료붙이기(카드, i); 장면별끼움(i, 항목); 편집끝(i + 1); }, redo: function () { opt.자료떼기(i); 장면별뺌(i); 편집끝(i + 1); } });
       편집끝(i + 1); return '';
+    }
+    // ── 장면 겹침(V2): 선택.겹침 = [{ 장면(1~), src(https), 종류('image'|'video'), 줄(2~5), 시작비·끝비(그 장면 안 0~1), 크기(0.1~1 가로폭 비), 가로·세로(-0.5~0.5, 가운데에서 + 오른쪽·위), 투명도 }] 장면당 4·전체 40개.
+    //    시간(초)이 아니라 '장면 + 장면 안 비율'로 두어, 장면 길이(나레이션이 정함)가 바뀌어도 어긋나지 않는다. 서버가 같은 값으로 입힌다(render.js 겹침입히기).
+    var 고른겹침 = -1, 겹침바 = null;
+    function 겹침목록() { var a = Array.isArray(선택.겹침) ? 선택.겹침 : []; return JSON.parse(JSON.stringify(a.filter(function (x) { return x && /^https:\/\//.test(String(x.src || '')) && x.장면 >= 1 && x.끝비 > x.시작비; }))); }
+    function 겹침바꾸기(새, 이름, 고를) {
+      var 전 = 겹침목록(), 뒤 = JSON.parse(JSON.stringify(새)), 넣기 = function (v, k) { if (v.length) 선택.겹침 = JSON.parse(JSON.stringify(v)); else delete 선택.겹침; 고른겹침 = k; 타임라인그리기(); 겹침미리보기(); };
+      넣기(뒤, 고를); 기록하기({ 이름: 이름, undo: function () { 넣기(전, -1); }, redo: function () { 넣기(뒤, 고를); } });
+    }
+    function 겹침넣기(f, it) {   // f = 타임라인 가로 위치(0~1). 놓은 자리의 장면에, 놓은 자리부터 장면 끝까지
+      if (잠김('겹침')) { 잠긴알림('겹침'); return; } if (!편집가능() || 영상종류 !== '쇼츠') { 알리기('지금은 겹쳐 놓을 수 없어요'); return; }
+      var 목록 = 겹침목록(), 수 = Math.max(1, 클립목록.length || 1), 장 = Math.min(수, Math.floor(Math.min(0.9999, Math.max(0, f)) * 수) + 1), 비 = Math.min(0.8, Math.max(0, Math.round((f * 수 - (장 - 1)) * 100) / 100));
+      if (!/^https:\/\/[^\s]{4,480}$/.test(String(it && it.주소 || ''))) { 알리기('겹쳐 놓을 수 없는 주소예요 · 공백 없는 https 주소(480자 이하)만 돼요'); return; }
+      if (목록.length >= 40) { 알리기('겹침은 40개까지 넣을 수 있어요'); return; } if (목록.filter(function (x) { return x.장면 === 장; }).length >= 4) { 알리기('한 장면에는 겹침을 4개까지 넣을 수 있어요'); return; }
+      목록.push({ 장면: 장, src: String(it.주소), 종류: it.종류 === 'video' ? 'video' : 'image', 줄: 2, 시작비: 비, 끝비: 1, 크기: 0.32, 가로: 0, 세로: 0, 투명도: 1 });
+      겹침바꾸기(목록, '겹침 넣기', 목록.length - 1); 편집고르기(장); 알리기('V2 에 겹쳐 놓았어요 · 끌어서 옮기고 양끝으로 길이를 조절해요');
+    }
+    function 겹침지우기(k) { if (잠김('겹침')) { 잠긴알림('겹침'); return; } var 목록 = 겹침목록(); if (!목록[k]) return; 목록.splice(k, 1); 겹침바꾸기(목록, '겹침 지우기', -1); 알리기('겹침을 지웠어요 · 되돌리기로 살릴 수 있어요'); }
+    function 겹침고르기(k) { 고른겹침 = k; var x = 겹침목록()[k]; if (x) 편집고르기(x.장면); 타임라인그리기(); 겹침미리보기(); var q = tl.querySelector('.cz-t-ov[data-k="' + k + '"]'); if (q) try { q.focus({ preventScroll: true }); } catch (z) {} }   // 다시 그려도 포커스를 돌려 Delete 가 이 겹침에 닿게
+    function 겹침그리기(칸, 길이, 수) {   // V2 줄 안의 조각들 + 놓기 받기 + 고른 것의 크기·위치 조절
+      var 목록 = 겹침목록(), 장폭 = 길이 / 수;
+      if (!목록.length) 칸.appendChild(el('em', 'cz-empty', '미디어 타일을 여기로 끌어 놓으면 영상 위에 겹쳐요'));
+      목록.forEach(function (x, k) {
+        var q = 조각(칸, 장폭 * (x.장면 - 1 + x.시작비), 장폭 * (x.장면 - 1 + x.끝비), 길이, x.종류 === 'video' ? '영상' : '사진', 'cz-t-ov' + (k === 고른겹침 ? ' cz-t-sel' : '')); q.dataset.k = String(k); q.tabIndex = 0; q.setAttribute('role', 'button'); q.title = '겹침 ' + (k + 1) + ' · 장면 ' + x.장면;
+        ['시작', '끝'].forEach(function (m) { var 손 = el('b', 'cz-t-edge'); 손.dataset.k = m; 손.title = '끌어서 ' + m + ' 조절'; q.appendChild(손); });
+        if (k === 고른겹침) { var 지움 = el('button', 'cz-t-del', '✕'); 지움.type = 'button'; 지움.title = '겹침 지우기 (Delete)'; 지움.setAttribute('aria-label', '겹침 지우기'); 지움.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); 지움.addEventListener('click', function (e) { e.stopPropagation(); 겹침지우기(k); }); q.appendChild(지움); }
+        q.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); 겹침지우기(k); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); 겹침고르기(k); } });
+        q.addEventListener('pointerdown', function (e) {
+          if (e.button !== 0 || e.target.closest('.cz-t-del')) return; e.stopPropagation(); if (잠김('겹침')) { 겹침고르기(k); return; }
+          var 모서리 = e.target.closest('.cz-t-edge'), 눈 = 칸.getBoundingClientRect(); 겹침바 = { k: k, 모서리: 모서리 ? 모서리.dataset.k : '', 눈: 눈, 옛: JSON.parse(JSON.stringify(목록)), 시작x: e.clientX, 움직임: false, 폭비: x.끝비 - x.시작비, 수: 수, 오프: (e.clientX - 눈.left) / Math.max(1, 눈.width) - 장폭 * (x.장면 - 1 + x.시작비) / 길이 };
+          try { q.setPointerCapture(e.pointerId); } catch (z) {} 고른겹침 = k; [].forEach.call(칸.querySelectorAll('.cz-t-ov'), function (n) { n.classList.toggle('cz-t-sel', n === q); });
+        });
+        q.addEventListener('pointermove', function (e) {
+          if (!겹침바 || 겹침바.k !== k) return; if (Math.abs(e.clientX - 겹침바.시작x) > 3) 겹침바.움직임 = true; if (!겹침바.움직임) return;
+          var b = 겹침바, f = Math.min(1, Math.max(0, (e.clientX - b.눈.left) / Math.max(1, b.눈.width))), o = b.옛[k], 장 = Math.min(b.수, Math.floor(Math.min(0.9999, f) * b.수) + 1), 비 = Math.min(1, Math.max(0, f * b.수 - (장 - 1)));
+          if (b.모서리 === '시작') { var 시 = Math.min(o.끝비 - 0.05, Math.max(0, f * b.수 - (o.장면 - 1))); q.style.left = (장폭 * (o.장면 - 1 + 시) / 길이 * 100) + '%'; q.style.width = (장폭 * (o.끝비 - 시) / 길이 * 100) + '%'; b.값 = { 장면: o.장면, 시작비: 시, 끝비: o.끝비 }; }
+          else if (b.모서리 === '끝') { var 끝 = Math.max(o.시작비 + 0.05, Math.min(1, f * b.수 - (o.장면 - 1))); q.style.width = (장폭 * (끝 - o.시작비) / 길이 * 100) + '%'; b.값 = { 장면: o.장면, 시작비: o.시작비, 끝비: 끝 }; }
+          else { var fm = Math.min(1, Math.max(0, f - b.오프)), 장m = Math.min(b.수, Math.floor(Math.min(0.9999, fm) * b.수) + 1), 시2 = Math.min(1 - b.폭비, Math.max(0, fm * b.수 - (장m - 1))); q.style.left = (장폭 * (장m - 1 + 시2) / 길이 * 100) + '%'; b.값 = { 장면: 장m, 시작비: 시2, 끝비: 시2 + b.폭비 }; }
+        });
+        var 끝내기 = function (e) {
+          var b = 겹침바; if (!b || b.k !== k) return; 겹침바 = null; try { q.releasePointerCapture(e.pointerId); } catch (z) {}
+          if (!b.움직임 || !b.값) { 겹침고르기(k); return; }
+          var 새 = b.옛.map(function (n, i) { return i === k ? Object.assign({}, n, { 장면: b.값.장면, 시작비: Math.round(b.값.시작비 * 100) / 100, 끝비: Math.round(b.값.끝비 * 100) / 100 }) : n; });
+          if (새[k].장면 !== b.옛[k].장면 && 새.filter(function (n) { return n.장면 === 새[k].장면; }).length > 4) { 알리기('한 장면에는 겹침을 4개까지 넣을 수 있어요'); 타임라인그리기(); return; }
+          겹침바꾸기(새, '겹침 옮기기', k); 편집고르기(새[k].장면);
+        };
+        q.addEventListener('pointerup', 끝내기); q.addEventListener('pointercancel', function () { 겹침바 = null; 타임라인그리기(); });
+      });
+      칸.addEventListener('dragover', function (e) { if (!끌린창고 || 잠김('겹침')) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; 칸.classList.add('cz-t-drop'); });
+      칸.addEventListener('dragleave', function () { 칸.classList.remove('cz-t-drop'); });
+      칸.addEventListener('drop', function (e) { 칸.classList.remove('cz-t-drop'); if (!끌린창고) return; e.preventDefault(); var r = 칸.getBoundingClientRect(), it = 끌린창고; 끌린창고 = null; 겹침넣기((e.clientX - r.left) / Math.max(1, r.width), it); });
+    }
+    function 겹침조절줄(판) {   // 고른 겹침의 크기·가로·세로(가운데 = 처음 값, 왼쪽 − · 오른쪽 +)
+      var k = 고른겹침, x = 겹침목록()[k]; 판.textContent = ''; if (!x) return;
+      var 표 = [['크기', '<rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 10l4-4m0 0h-3m3 0v3" fill="none" stroke="currentColor" stroke-width="2"/>', function (v) { return Math.min(1, Math.max(0.1, 0.1 * Math.pow(10, (v + 100) / 200))); }, function (y) { return Math.round(Math.log10(Math.max(0.1, y) / 0.1) * 200 - 100); }, 'v'],
+        ['가로', '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/>', function (v) { return v / 200; }, function (y) { return Math.round(y * 200); }, 'h'],
+        ['세로', '<path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/>', function (v) { return v / 200; }, function (y) { return Math.round(y * 200); }, 'w']];
+      표.forEach(function (r, i) {
+        var 칸 = el('label', 'cz-ov-adj');칸.title = r[0]; var ic = el('span', 'cz-ov-ic'); ic.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' + r[1] + '</svg>'; 칸.appendChild(ic);
+        var inp = el('input'); inp.type = 'range'; inp.min = '-100'; inp.max = '100'; inp.step = '1'; inp.value = String(r[3]([x.크기, x.가로 || 0, x.세로 || 0][i])); inp.setAttribute('aria-label', r[0]); 칸.appendChild(inp);
+        var 전 = null; inp.addEventListener('input', function () { var 목 = 겹침목록(); if (!목[k]) return; if (전 === null) 전 = JSON.parse(JSON.stringify(목)); 목[k][r[0]] = Math.round(r[2](Number(inp.value)) * 1000) / 1000; 선택.겹침 = 목; var 요소 = phone.querySelector('.cz-ovp[data-k="' + k + '"]'); if (요소) { 겹침모양(요소, 목[k]); 결과갱신(); } else 겹침미리보기(); });   // 끄는 동안은 모양만 바꾼다(그림을 다시 받지 않는다)
+        inp.addEventListener('change', function () { if (전 === null) return; var 뒤 = 겹침목록(), 옛 = 전; 전 = null; 기록하기({ 이름: '겹침 ' + r[0], undo: function () { 선택.겹침 = JSON.parse(JSON.stringify(옛)); 겹침미리보기(); 타임라인그리기(); }, redo: function () { 선택.겹침 = JSON.parse(JSON.stringify(뒤)); 겹침미리보기(); 타임라인그리기(); } }); });
+        판.appendChild(칸);
+      });
+    }
+    function 겹침모양(m, x) { m.style.width = (x.크기 * 100) + '%'; m.style.left = (50 + (x.가로 || 0) * 100) + '%'; m.style.top = (50 - (x.세로 || 0) * 100) + '%'; m.style.opacity = String(x.투명도 === undefined ? 1 : x.투명도); }
+    function 겹침미리보기() {   // 편집 화면에 고른 장면의 겹침을 얹는다(결과 화면은 이 요소를 복제해 재생 위치 장면·시간 창에 맞춘다)
+      if (typeof phone === 'undefined') return;
+      [].forEach.call(phone.querySelectorAll('.cz-ovp'), function (n) { n.remove(); });
+      if (영상종류 !== '쇼츠') { 결과갱신(); return; }
+      겹침목록().map(function (x, k) { return { x: x, k: k }; }).sort(function (a, b) { return (a.x.줄 || 2) - (b.x.줄 || 2) || a.k - b.k; }).forEach(function (r) {
+        var x = r.x, k = r.k, m = x.종류 === 'video' ? el('video', 'cz-ovp') : el('img', 'cz-ovp'); if (x.종류 === 'video') { m.muted = true; m.preload = 'metadata'; m.playsInline = true; } m.setAttribute('referrerpolicy', 'no-referrer'); m.src = x.src; m.alt = '';
+        m.dataset.k = String(k); m.dataset.scenes = String(x.장면); m.dataset.s = String(x.시작비); m.dataset.e = String(x.끝비); m.classList.toggle('cz-ovp-sel', k === 고른겹침);
+        겹침모양(m, x);
+        m.style.display = x.장면 === 편집장 ? '' : 'none'; phone.insertBefore(m, ttl.parentNode === phone ? ttl : null);   // 제목·자막·문구보다 아래(서버도 자막을 겹침 위에 입힌다)
+      });
+      결과갱신();
     }
     function 덮어쓰기(i, it) {   // 미디어 타일을 장면 칸에 놓음(다빈치 덮어쓰기): 그 장면의 사진·영상만 바뀐다. 장면 번호·설정·문구·효과음은 그대로라 번호 맞춤이 없다. → '' 또는 안내 글
       if (잠김('영상')) return '영상 트랙이 잠겨 있어요 · 줄 왼쪽 자물쇠로 풀어요';
@@ -1166,13 +1246,13 @@
         var 초 = 머리비 * 길이, 장 = Math.min(수, Math.floor(머리비 * 수) + 1);
         뷰시각.textContent = ' · ' + 시간글(초) + (영상종류 === '쇼츠' ? ' · 장면 ' + 장 : ''); 재생시간.textContent = 시간글(초) + ' / ' + 시간글(길이);
         클립목록.forEach(function (c, n) { c.classList.toggle('cz-t-cur', n === 장 - 1); });
-        장면바뀜(장);
+        장면바뀜(장); if (Array.isArray(선택.겹침) && 선택.겹침.length) 결과갱신();   // 겹침은 장면 안 시간 창이 있어 재생선이 움직일 때마다 맞춘다
       };
       위치옮김 = 두는곳;
       편집고르기 = function (n) {   // 고른 장면: 편집 화면과 속성이 따라온다(재생 위치는 그대로)
         n = Math.min(수, Math.max(1, Math.round(n) || 1)); 편집장 = n;
         클립목록.forEach(function (c, k) { c.classList.toggle('cz-t-sel', k === n - 1); }); 효과조각.forEach(function (q) { q.classList.toggle('cz-t-sel', q.dataset.a !== undefined ? q.dataset.a === String(고른넣은) : Number(q.dataset.n) === n); });
-        속성그리기(n, 수, 길이); 편집장면적용(n, 수); 결과갱신();
+        속성그리기(n, 수, 길이); 편집장면적용(n, 수); 겹침미리보기();
         편집정보.textContent = ''; if (영상종류 === '쇼츠') { [['장면', n + ' / ' + 수], ['시작', 분초(길이 * (n - 1) / 수)], ['끝', 분초(길이 * n / 수)], ['길이', (길이 / 수).toFixed(1) + 's']].forEach(function (d) { var r = el('div'); r.appendChild(el('span', '', d[0])); r.appendChild(el('b', '', d[1])); 편집정보.appendChild(r); }); }
       };
       var 이동중 = false, 슬롯 = 0, 표시선 = el('i', 'cz-t-drop'); 표시선.hidden = true;
@@ -1227,6 +1307,7 @@
       클립목록 = []; for (var i = 0; i < 수; i++) { var 새조각 = 조각(영, 길이 * i / 수, 길이 * (i + 1) / 수, 길이, 썸[i] ? '' : String(i + 1), 'cz-t-clip', /^(blob:|https:\/\/|data:image\/)/.test(썸[i] || '') ? 썸[i] : ''), 영상자료 = 편집가능() ? (Array.isArray(opt.자료) ? opt.자료 : [])[i] : null;
         if (영상자료 && 영상자료.영상) ['시작', '끝'].forEach(function (k) { var 손 = el('b', 'cz-t-edge'); 손.dataset.k = k; 손.title = '끌어서 쓸 구간의 ' + k + ' 조절'; 새조각.appendChild(손); });
         클립목록.push(새조각); }
+      if (영상종류 === '쇼츠' && 편집가능()) { var 겹레인 = 트랙줄('겹침'), 겹줄 = 겹레인.parentNode; tl.insertBefore(겹줄, 영.parentNode); 겹침그리기(겹레인, 길이, 수); if (고른겹침 >= 0 && 겹침목록()[고른겹침]) { var 조절 = el('div', 'cz-ov-bar'); 겹침조절줄(조절); tl.insertBefore(조절, 영.parentNode); } 겹침미리보기(); }   // V2: 영상 줄 바로 위
       클립목록.forEach(function (c, k) {   // 키보드: 탭으로 닿고 Enter·Space 로 장면 고르기
         c.tabIndex = 0; c.setAttribute('role', 'button'); var 자 = (Array.isArray(opt.자료) ? opt.자료 : [])[k], 구간말 = 자 && 자.영상 && Number(자.끝) > Number(자.시작) ? ' · 영상 ' + (Math.round(Number(자.시작) * 10) / 10) + '–' + (Math.round(Number(자.끝) * 10) / 10) + 's (' + (Math.round((Number(자.끝) - Number(자.시작)) * 10) / 10) + 's)' : ''; var 장시 = 길이 / 수, 원소 = 선택.장면별 && 선택.장면별[k + 1] && 선택.장면별[k + 1].소리, 길면 = 자 && 자.영상 && 원소 !== '원래' && 원소 !== '둘다' && Number(자.끝) - Number(자.시작) > 장시 * 1.1 ? ' · 장면 약 ' + (Math.round(장시 * 10) / 10) + 's 보다 길어서 뒤가 잘릴 수 있어요' : ''; c.title = '장면 ' + (k + 1) + 구간말 + 길면; c.setAttribute('aria-label', '장면 ' + (k + 1) + 구간말 + ' 고르기');
         c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); 소스닫기(); 편집고르기(k + 1); } });

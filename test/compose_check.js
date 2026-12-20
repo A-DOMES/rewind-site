@@ -259,6 +259,27 @@ const srv = http.createServer((q, r) => {
       await p.locator('.cz-tl-edit [data-n="다시하기"]').click(); await p.waitForTimeout(200);
       ok((await 읽())[1][1] === 'drop.gif', '끌어 놓기: 다시하기로 다시 바뀜');
       await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(150);
+      {   // 겹침(V2): 줄 있음 · 타일을 V2 에 놓으면 그 장면에 · 편집 화면에 얹힘 · 크기 조절 · 지우기/되돌리기
+        const 레인 = p.locator('.cz-lane:has(.cz-empty:text("겹쳐"))'); ok(await 레인.count() === 1, '겹침: V2 줄이 영상 줄 위에 있음');
+        ok(await p.evaluate(() => { const r = [...document.querySelectorAll('.cz-trk')].map(t => (t.querySelector('.cz-trk-n') || {}).textContent || ''); return r.findIndex(x => x.includes('겹침')) < r.findIndex(x => x.includes('영상')) && r.findIndex(x => x.includes('겹침')) >= 0; }), '겹침: V2 줄이 영상 줄보다 위');
+        await p.locator('.cz-wb-pool .cz-wb-t').first().dispatchEvent('dragstart', { dataTransfer: await p.evaluateHandle(() => new DataTransfer()) });
+        const dt2 = await p.evaluateHandle(() => new DataTransfer()), 상자 = await 레인.boundingBox();
+        await 레인.dispatchEvent('dragover', { dataTransfer: dt2, clientX: 상자.x + 상자.width * 0.55, clientY: 상자.y + 5 }); await 레인.dispatchEvent('drop', { dataTransfer: dt2, clientX: 상자.x + 상자.width * 0.55, clientY: 상자.y + 5 }); await p.waitForTimeout(250);
+        ok(await p.locator('.cz-t-ov').count() === 1, '겹침: V2 에 놓으면 조각 1개');
+        ok(await p.evaluate(() => { const m = document.querySelector('.cz-phone .cz-ovp'); return !!m && m.getAttribute('src') === 'https://example.com/drop.gif'; }), '겹침: 편집 화면에 겹침 그림이 얹힘');
+        ok(await p.locator('.cz-ov-adj input').count() === 3, '겹침: 고르면 크기·가로·세로 조절줄');
+        const 폭전 = await p.evaluate(() => document.querySelector('.cz-phone .cz-ovp').style.width);
+        await p.locator('.cz-ov-adj input').first().evaluate(e => { e.value = '100'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(150);
+        ok(await p.evaluate(() => document.querySelector('.cz-phone .cz-ovp').style.width) === '100%' && 폭전 !== '100%', '겹침: 크기 슬라이더를 오른쪽 끝으로 하면 가로폭 100%');
+        await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(150);
+        ok(await p.evaluate(() => document.querySelector('.cz-phone .cz-ovp').style.width) === 폭전, '겹침: 크기 되돌리기');
+        await p.locator('.cz-t-ov .cz-t-del').click(); await p.waitForTimeout(150);
+        ok(await p.locator('.cz-t-ov').count() === 0 && await p.locator('.cz-phone .cz-ovp').count() === 0, '겹침: 지우면 조각·그림 모두 사라짐');
+        await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(150);
+        ok(await p.locator('.cz-t-ov').count() === 1, '겹침: 지우기 되돌리기로 다시 생김');
+        await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(100); await p.locator('.cz-tl-edit [data-n="되돌리기"]').click(); await p.waitForTimeout(100);
+        ok(await p.locator('.cz-t-ov').count() === 0, '겹침: 처음으로 되돌리면 없음');
+      }
       await p.locator('.cz-wb-pool .cz-wb-t').first().hover(); await p.locator('.cz-wb-pool .cz-wb-x').click(); await p.waitForTimeout(100);
     }
     {   // 제목 문구 직접 고치기: 글자 바꾸기 · 줄바꿈 · 신청 화면에 바로 반영 · 쓸 수 없는 표현 막기 · 처음 모양으로/취소 = 원래 문구
