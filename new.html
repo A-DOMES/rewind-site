@@ -5368,6 +5368,8 @@ ${비율칸Html(kind, 상태)}</div>`;
       <div class="df-field df-blk" data-pw="2"><div class="df-h">${ico('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span>자료 폴더</span></div>
         <label style="font-weight:400">구글 드라이브 폴더 링크 <em class="req">*</em></label><input type="url" id="df-driveLink" placeholder="https://drive.google.com/drive/folders/...">
         <div class="df-guide"><b>폴더 공유 방법</b><ol><li>구글 드라이브에서 폴더를 만들고 쓸 사진·영상을 넣어요.</li><li>폴더에서 마우스 오른쪽 버튼 → <b>공유</b>를 눌러요.</li><li><b>일반 액세스</b>를 <b>링크가 있는 모든 사용자</b>, 역할을 <b>뷰어</b>로 바꿔요.</li><li><b>링크 복사</b>를 눌러 위 칸에 붙여넣어요.</li></ol></div></div>
+      <div class="df-field df-blk" data-pw="2"><div class="df-h">${ico('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>')}<span>영상 모양</span></div>
+        <div class="df-types gn-two" id="df-mdForms" role="radiogroup" aria-label="영상 모양"><label><input type="radio" name="df-mdForm" value="쇼츠" checked><span class="tcard"><i class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></i><span class="tt"><b>쇼츠</b><small>세로 9:16</small></span></span></label><label><input type="radio" name="df-mdForm" value="롱폼"><span class="tcard"><i class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="2.5"/><path d="M18 12h.01"/></svg></i><span class="tt"><b>롱폼</b><small>가로 16:9</small></span></span></label></div></div>
       <p class="df-hint" data-pw="3">내 자료 영상은 구성을 따로 정하지 않아요. AI가 자료를 보고 알맞게 만들어요. 다음 단계로 넘어가 주세요.</p>
       <div class="df-field df-blk" data-pw="4"><div class="df-h">${ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}<span>목소리</span></div>
         <div class="df-grid2"><div class="df-field"><label>목소리</label><select id="df-mdVoiceGender"><option value="">자동</option><option value="여성">여성</option><option value="남성">남성</option></select></div><div class="df-field"><label>목소리 연령대</label><select id="df-mdVoiceAge">${ageOptions()}</select></div></div>
@@ -6875,6 +6877,9 @@ ${비율칸Html(kind, 상태)}</div>`;
         if (val('df-mediaNote')) answers.mediaNote = val('df-mediaNote');
         if (val('df-mdVoiceGender')) answers.voiceGender = val('df-mdVoiceGender');
         if (val('df-mdVoiceAge')) answers.voiceAge = val('df-mdVoiceAge');
+        answers.form = (document.querySelector('input[name="df-mdForm"]:checked') || {}).value === '롱폼' ? '롱폼' : '쇼츠';   // 접수 v3.116 이 Form·Ratio 로 적는다
+        if (answers.form === '롱폼') answers.videoLength = String(defaultLen('롱폼'));   // 서버 요금 길이(롱폼 3분)와 화면 요금을 같게 — 쇼츠는 예전 그대로 보내지 않는다
+        formPin = { form: answers.form, videoLength: answers.videoLength || '' };   // 챗봇이 돌려줘도 입력 화면 값을 따른다
       } else if (현재종류() === '야담') {
         if (window.__pwOn && window.__pwOn()) { const yr = readYadam(); if (yr.err) { window.__pwGo(yr.part === 'content' ? 3 : 1); pdShowErr(yr.err, yr.el); return; } }   // 단계 화면에서는 막힌 칸이 있는 단계로 돌아가 알려 준다
         const sr = (window.__rwScript && window.__rwScript.src === 'ready') ? window.__rwScript : null;

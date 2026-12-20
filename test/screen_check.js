@@ -326,6 +326,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(오류.length === 0 && 막대, '내 자료: 종류 카드를 고르면 7단계 막대가 보임 ' + 오류.join(' | '));
     await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
     ok(await 칸('df-driveLink') && !(await 칸('df-mediaNote')), '내 자료: 2단계에는 드라이브 폴더 링크 칸만 보임');
+    ok(await p.evaluate(() => { const r = document.querySelector('input[name="df-mdForm"][value="롱폼"]'); return !!r && r.offsetParent !== null && !!document.querySelector('input[name="df-mdForm"][value="쇼츠"]:checked'); }), '내 자료: 2단계에 쇼츠(기본)·롱폼 선택 카드가 보임');
     await p.fill('#df-driveLink', 'abc'); await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
     ok(await 칸('df-driveLink'), '내 자료: 폴더 링크가 아니면 다음 단계로 넘어가지 않음');
     await c.close();
