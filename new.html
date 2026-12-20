@@ -2227,7 +2227,7 @@
   }
 </style>
 <script src="./theme.js"></script>
-<script src="./assets/voice-panel.js?v=20261123"></script>
+<script src="./assets/voice-panel.js?v=20261220b"></script>
 <script src="./assets/media-input.js?v=20261220b"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
@@ -3946,6 +3946,7 @@
         payload.peopleInMedia = mediaExtra.people === true; if (mediaExtra.music) payload.musicInMedia = true;
         if (mediaExtra.people) payload.peopleConsent = true;
       }
+      if (answers.bgm === '끔' || (!answers.driveLink && window.RWVoice && RWVoice.bgmOff && RWVoice.bgmOff())) payload.bgm = '끔';   // 배경음악 '넣지 않기'를 고른 때만 보낸다(기본은 넣음 = 보내지 않음). 쇼츠·상품쇼츠는 소리 카드, 내 자료는 자기 칸에서
       if (answers.voice && typeof answers.voice === 'object') payload.voice = answers.voice;   // [v3.26] 목소리·자막 설정 (상품쇼츠·쇼츠·야담·분위기 영상 공통)
       if (answers.target) payload.target = answers.target;
       if (answers.tempo) payload.tempo = answers.tempo;
@@ -5395,6 +5396,8 @@
       <div class="df-field df-blk" data-pw="4"><div class="df-h">${ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}<span>목소리</span></div>
         <div class="df-grid2"><div class="df-field"><label>목소리</label><select id="df-mdVoiceGender"><option value="">자동</option><option value="여성">여성</option><option value="남성">남성</option></select></div><div class="df-field"><label>목소리 연령대</label><select id="df-mdVoiceAge">${ageOptions()}</select></div></div>
         <p class="df-hint">비워 두면 내용에 맞게 골라 드려요</p></div>
+      <div class="df-field df-blk" data-pw="4"><div class="df-h">${ico('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>')}<span>배경음악</span></div>
+        <div class="df-comp" role="radiogroup" aria-label="배경음악" id="df-md-bgm"><label><input type="radio" name="df-md-bgm" value="넣기" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>넣기</b><small>영상 분위기에 맞는 곡이 깔려요</small></span></label><label><input type="radio" name="df-md-bgm" value="끄기"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>목소리만 들려줘요</small></span></label></div><p class="df-hint">내 음악을 따로 넣었다면 그 음악이 먼저 쓰여요</p></div>
       <div class="df-field df-blk" data-pw="5"><div class="df-h">${ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/>')}<span>이야기·분위기</span></div>
         <label style="font-weight:400">어떤 이야기·분위기로 만들지 <span class="opt">선택 · 500자</span></label><textarea id="df-mediaNote" maxlength="500"></textarea></div>
       <p class="df-hint" data-pw="6">내 자료 영상은 꾸미기를 따로 정하지 않아요. 다음 단계로 넘어가 주세요.</p></section>`;
@@ -6899,6 +6902,7 @@
         if (val('df-mediaNote')) answers.mediaNote = val('df-mediaNote');
         if (val('df-mdVoiceGender')) answers.voiceGender = val('df-mdVoiceGender');
         if (val('df-mdVoiceAge')) answers.voiceAge = val('df-mdVoiceAge');
+        if ((document.querySelector('input[name="df-md-bgm"]:checked') || {}).value === '끄기') answers.bgm = '끔';
         answers.form = (document.querySelector('input[name="df-mdForm"]:checked') || {}).value === '롱폼' ? '롱폼' : '쇼츠';   // 접수 v3.116 이 Form·Ratio 로 적는다
         if (answers.form === '롱폼') answers.videoLength = String(defaultLen('롱폼'));   // 서버 요금 길이(롱폼 3분)와 화면 요금을 같게 — 쇼츠는 예전 그대로 보내지 않는다
         formPin = { form: answers.form, videoLength: answers.videoLength || '' };   // 챗봇이 돌려줘도 입력 화면 값을 따른다

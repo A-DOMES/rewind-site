@@ -17,7 +17,7 @@
   //  쇼츠: JSON2Video 가 쉼·자막 크기·끊기·켜고 끄기를 지원하지 않고, 자막 위치는 기존 칸이 있다
   //  야담: 자막을 끄는 기능이 없다 / 분위기 영상: 기분·읽는 속도·자막 구성(그림+음성)은 기존 칸이 이미 있다
   var SUB_ALL = ['subOn', 'subPos', 'subSize', 'subStyle', 'subFx', 'subKey'];   // 자막 설정은 모든 종류에서 '영상 꾸미기' 창 안에서 한다(미리보기를 보며 고르도록). 여기서는 목소리 설정만
-  var KIND_HIDE = { '상품쇼츠': SUB_ALL.slice(), '쇼츠': ['pause'].concat(SUB_ALL), '야담': SUB_ALL.slice(), '수면음악': ['speed', 'tone'].concat(SUB_ALL) };
+  var KIND_HIDE = { '상품쇼츠': SUB_ALL.slice(), '쇼츠': ['pause'].concat(SUB_ALL), '야담': ['bgm'].concat(SUB_ALL), '수면음악': ['bgm', 'speed', 'tone'].concat(SUB_ALL) };   // 배경음악 선택(bgm)은 쇼츠·상품쇼츠만: 야담·분위기 영상은 소리 층·음악 칸이 따로 있다
   // 야담·수면음악 렌더링은 자막 방식·강조와 '아주 크게'를 아직 넘기지 않는다(화면 비율에 맞게 자동). 넘기게 되면 위 목록과 여기서 뺀다
   var KIND_NO_XL = ['야담', '수면음악'];
   var SPEED_MIN = 0.7, SPEED_MAX = 1.5;
@@ -26,6 +26,7 @@
   var DICT_MAX = 20;
 
   var I = {
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5S16 14 16 14M9 9.5h.01M15 9.5h.01"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
@@ -117,6 +118,9 @@
       card('vp-tone', '따뜻하게', '따뜻하게', '다정하게 말해 줘요', I.sun, d.tone === '따뜻하게') +
       card('vp-tone', '차분하게', '차분하게', '낮고 안정된 느낌', I.leaf, d.tone === '차분하게') +
       card('vp-tone', '슬프게', '슬프게', '가라앉은 느낌', I.drop, d.tone === '슬프게'));
+    var bgm = group('배경음악', 'vp-bgm',
+      card('vp-bgm', '넣기', '넣기', '영상 분위기에 맞는 곡이 깔려요', I.music, true) +
+      card('vp-bgm', '끄기', '넣지 않기', '목소리만 들려줘요', I.capOff, false));
     var pause = group('문장 사이 쉼', 'vp-pause',
       card('vp-pause', '짧게', '짧게', '빠르게 이어져요', I.short, d.pause === '짧게') +
       card('vp-pause', '보통', '보통', '기본 호흡', I.mid, d.pause === '보통') +
@@ -158,7 +162,7 @@
       '<div class="df-field vp-speed" data-vp="speed"><div class="vp-row"><label for="vp-speed">말 속도</label><span class="vp-now" id="vp-speed-now" aria-live="polite"></span></div>' +
       '<input class="vp-range" id="vp-speed" type="range" min="' + SPEED_MIN + '" max="' + SPEED_MAX + '" step="0.01" value="' + d.speed + '"><div class="vp-ticks" aria-hidden="true">' + tickHtml + '</div>' +
       '<p class="df-hint" id="vp-speed-hint"></p></div>' +
-      tone +
+      tone + bgm +
       '<details class="vp-more" id="vp-more"><summary><span>자세히 · 음높이, 쉼, 발음 사전</span><span class="vp-sum" id="vp-sum"></span><span class="vp-chev">' + svg(I.chev) + '</span></summary><div class="vp-body">' +
       '<div class="df-field vp-speed" data-vp="pitch"><div class="vp-row"><label for="vp-pitch">음높이</label><span class="vp-now" id="vp-pitch-now"></span></div><input class="vp-range" id="vp-pitch" type="range" min="' + PITCH_MIN + '" max="' + PITCH_MAX + '" step="1" value="0"><div class="vp-pitch-l" aria-hidden="true"><span>낮게</span><span>기본</span><span>높게</span></div></div>' +
       style + pause + subOn + subPos + subSize + subStyle + subFx + subKey +
@@ -330,6 +334,8 @@
     return Object.keys(v).length ? v : null;
   }
   // 자막 위치는 기존 접수 항목(captionPos: 하단·가운데·상단)으로 보낸다. 자막을 끄면 보낼 것이 없다
+  // 배경음악: '넣지 않기'를 고르고 그 칸이 보이는 종류(쇼츠·상품쇼츠)일 때만 true. 기본(넣기)이면 아무것도 보내지 않아 지금 동작 그대로다
+  function bgmOff() { var sec = $('vp-speed') && $('vp-speed').closest('.df-voicesec'); return vis('bgm') && !(sec && sec.classList.contains('df-hide')) && checked('vp-bgm') === '끄기'; }   // 카드가 숨겨진 화면(분위기 영상 등)에서는 예전에 고른 값이 새지 않게 구역의 숨김도 본다
   function captionPos() { return !vis('subPos') || !sends('subPos') || (vis('subOn') && checked('vp-subOn') === '끄기') ? '' : (checked('vp-subPos') || ''); }
 
   // 영상 종류가 바뀌면 보이는 항목과 처음 값을 맞춘다. 사용자가 이미 건드렸다면 값은 그대로 두고 보이는 항목만 바꾼다
@@ -392,7 +398,7 @@
 
   window.RWVoice = {
     setKind: setKind, setHost: setHost,
-    sectionHtml: sectionHtml, init: init, setExtra: setExtra, getExtra: getExtra, detach: detach, attach: attach, value: value, summary: summary, captionPos: captionPos,
+    sectionHtml: sectionHtml, init: init, setExtra: setExtra, getExtra: getExtra, detach: detach, attach: attach, value: value, summary: summary, captionPos: captionPos, bgmOff: bgmOff,
     defaults: def, previewReady: true
   };
 })();

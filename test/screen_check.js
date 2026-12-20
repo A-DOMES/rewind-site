@@ -358,6 +358,22 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(야담.보임 && 야담.가로켜짐 && 야담.가로끔 && 야담.세로끔, '야담: 2단계 영상 모양 카드는 가로가 켜진 채 비활성');
     await c.close();
   }
+  // [2026-12-20] 배경음악 선택: 기본은 '넣기'(보내는 값 없음). 쇼츠·상품쇼츠에서 '넣지 않기'를 고르면 bgmOff, 야담·분위기 영상에서는 칸이 숨어 항상 꺼짐 아님. 내 자료는 자기 칸이 있다
+  {
+    const { c, p, 오류 } = await 열기('new.html', 1280, 900);
+    await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await p.waitForTimeout(700);
+    const 결과 = await p.evaluate(() => {
+      const 값 = (k) => { RWVoice.setKind(k); return RWVoice.bgmOff(); };
+      const 처음 = [값('쇼츠'), 값('상품쇼츠')];
+      document.querySelector('input[name="vp-bgm"][value="끄기"]').checked = true;
+      const 끔 = [값('쇼츠'), 값('상품쇼츠')], 숨김 = [값('야담'), 값('수면음악')];
+      const 칸숨음 = (() => { RWVoice.setKind('야담'); const e = document.querySelector('[data-vp="bgm"]'); return !!e && e.hidden; })();
+      const 구역숨김 = (() => { RWVoice.setKind('쇼츠'); const sec = document.querySelector('.df-voicesec'); const 전 = RWVoice.bgmOff(); sec.classList.add('df-hide'); const 후 = RWVoice.bgmOff(); sec.classList.remove('df-hide'); return 전 === true && 후 === false; })();
+      return { 처음, 끔, 숨김, 칸숨음, 구역숨김, 내자료칸: !!document.querySelector('input[name="df-md-bgm"][value="끄기"]') && document.querySelector('input[name="df-md-bgm"][value="넣기"]').checked };
+    });
+    ok(오류.length === 0 && 결과.처음.every(v => v === false) && 결과.끔.every(v => v === true) && 결과.숨김.every(v => v === false) && 결과.칸숨음 && 결과.구역숨김 && 결과.내자료칸, '배경음악 선택: 기본 넣기 · 쇼츠·상품쇼츠에서 끄기 · 야담·분위기 영상은 숨김 · 내 자료 칸 ' + JSON.stringify(결과) + 오류.join('|'));
+    await c.close();
+  }
   // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다
   {
     const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
