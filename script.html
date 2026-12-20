@@ -410,6 +410,14 @@ h4 b{color:var(--amber);margin-left:2px}
 .approve:not(:disabled)::after{content:"";position:absolute;right:18px;top:50%;width:20px;height:20px;transform:translateY(-50%);background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z'/><path d='M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z'/></svg>") no-repeat center/contain}
 .lp-scroll .tip,.tip#shortTip{background:rgba(245,166,35,.08);border-color:rgba(245,166,35,.45)}
 .tip#shortTip .hi{color:#f5a623}
+/* [2026-12-20] 시안 카드 바탕: 카드마다 옅은 그라데이션(화면 배경은 순검정 그대로) · 입력 영역은 주황빛 바깥 카드 · 길이 카드는 맞으면 초록빛 */
+.lp .lp-head,.lp .tool-card,.lp .lp-sum,.lite .topicbar,.lite .dz .paste-card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),var(--raised)}
+.lite .paths button{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01)),var(--bg)}
+.lite .paths button.on{background:linear-gradient(135deg,rgba(255,106,61,.2),rgba(255,106,61,.05)),var(--bg);box-shadow:inset 0 0 22px rgba(255,106,61,.12)}
+.lite .dz[data-path=paste] .paste-wrap{padding:14px;border:1px solid rgba(255,106,61,.5);border-radius:18px;background:linear-gradient(180deg,rgba(255,106,61,.12),rgba(255,106,61,.03));box-shadow:0 0 24px rgba(255,106,61,.12)}
+.lite .dz[data-path=paste] .paste-wrap .sec-h{margin:0 0 10px;padding:0 2px}
+.lite .dz[data-path=paste] .paste-wrap .paste-card{border-color:var(--line2);box-shadow:none}
+.lp .lp-sum:has(.verdict.ok){background:linear-gradient(180deg,rgba(61,220,132,.12),rgba(61,220,132,.02)),var(--raised);border-color:rgba(61,220,132,.4)}
 .lite .dz[data-path=ai] .paste-card{display:none}   /* AI로 쓰기 탭에서는 붙여넣기 칸이 없으므로 빈 카드도 숨긴다 */
 /* 협업 대본 쓰기: 질문마다 카드 한 장 · 선택지는 눌러지는 칩 */
 .pl-q{counter-increment:plq;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600}
@@ -785,12 +793,12 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
                         <p class="guardnote" id="guardNote" hidden>건강식품·화장품·의료·의약품 관련 대본은 치료·예방·효능을 단정하는 표현을 쓸 수 없어요. 확정하기 전에 이 표현이 있는지 확인해요. 영상 내용의 책임은 올리는 분께 있어요.</p><div class="topicbar" id="topicBar" hidden><label for="topicIn">대본 내용 <small id="topicSm"></small></label><input type="text" id="topicIn" maxlength="120" autocomplete="off"><div class="scrcard" id="scrCard" hidden></div></div><div class="sec-h" id="pathH">대본 작성 방식 선택</div><div class="paths" role="tablist"><button type="button" data-p="paste" class="on"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><b>붙여넣기 · 파일</b><small id="pSub1">이미 쓴 대본이 있어요</small></button><button type="button" data-p="ai" id="aiTab"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>AI로 쓰기</b><small id="pSub2">여기서 바로 Claude가 대본을 써 드려요</small><em id="aiTabNote" hidden>로그인 후</em></button><button type="button" data-p="other"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><b>다른 AI로 쓰기</b><small>요청문을 복사해 내가 쓰는 AI에 붙여넣어요</small></button></div>
             <div class="aisoon" id="aiSoon"></div>
             <div class="askai"><div id="briefHead"></div><div class="brief" id="brief"></div><div class="reqs copyreqs"><button type="button" id="copyAsk" class="main">대본 요청문 복사 (대본만)</button><button type="button" id="copyAskFull" class="main">대본+인트로 요청문 복사</button></div><div class="steps" id="askSteps"></div><div class="aigo" id="aiGo"><label class="aiintro" id="aiIntroWrap"><input type="checkbox" id="aiIntro" checked> 인트로도 함께 만들기</label><div class="opt-card" id="aiMetaCard"><label class="aimetaw" id="aiMetaWrap" style="display:none"><input type="checkbox" id="aiMeta" checked> 유튜브 설명·태그도 함께 만들기</label><p class="aimeta-note" id="aiMetaNote" hidden>영상을 올릴 때 쓰는 설명란 글과 태그를 대본과 같이 써 드려요. 추가 포인트는 없어요. 끄면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 만든 뒤에는 제목 아래 '유튜브 설명·태그'에서 고칠 수 있어요.</p></div><div class="aimode" id="aiMode" hidden role="radiogroup" aria-label="쓰는 방식"><button type="button" role="radio" data-m="quick" aria-checked="true"><b>자동 AI 쓰기</b><small>앞에서 적은 주제로 AI가 바로 써요</small></button><button type="button" role="radio" data-m="plan" aria-checked="false"><b>협업 대본 쓰기</b><small>AI와 기획서를 함께 정한 뒤 써요</small></button></div><div class="aiplan-sum" id="aiPlanSum" hidden></div><div class="aiest" id="aiEst"></div><div class="reqs"><button type="button" id="aiRun" class="main">대본 만들기</button></div><div class="aiprog" id="aiProg" hidden></div></div></div>
-            <div class="sec-h sec-h-paste" id="pasteH">대본 작성 &amp; 가져오기</div>
+            <div class="paste-wrap"><div class="sec-h sec-h-paste" id="pasteH">대본 작성 &amp; 가져오기</div>
             <div class="paste-card"><h3 id="dzH">대본을 붙여넣거나 파일을 끌어다 놓으세요</h3>
             <p id="dzP">다른 AI로 쓴 글, 시나리오, 자막 파일도 괜찮아요.<br>대본 형식은 자동으로 맞춰 드려요.</p>
             <textarea id="pasteBox" placeholder="여기에 붙여넣기 (Ctrl+V)" aria-label="대본 붙여넣기"></textarea>
             <div class="btns"><button class="btn gold" id="pasteGo">이 글로 시작</button><button class="btn" id="pickFile">파일 선택</button><button class="btn" id="startTyping">직접 쓰기</button></div>
-            <div class="ex2" id="ex2"></div></div>
+            <div class="ex2" id="ex2"></div></div></div>
           </div>
         </div>
       </div>
