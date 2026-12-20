@@ -374,6 +374,14 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(오류.length === 0 && 결과.처음.every(v => v === false) && 결과.끔.every(v => v === true) && 결과.숨김.every(v => v === false) && 결과.칸숨음 && 결과.구역숨김 && 결과.내자료칸, '배경음악 선택: 기본 넣기 · 쇼츠·상품쇼츠에서 끄기 · 야담·분위기 영상은 숨김 · 내 자료 칸 ' + JSON.stringify(결과) + 오류.join('|'));
     await c.close();
   }
+  // [2026-12-20] 야담 대본 화면(새로 만들기 안, lite)에는 '+ 챕터 추가'와 '+ 인트로 붙이기'가 보이고, 쇼츠에는 둘 다 없다
+  {
+    const 보임 = p => p.evaluate(() => { const v = id => { const e = document.getElementById(id); if (!e) return false; const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.width > 0; }; return { 챕터: v('add'), 인트로: v('addIntro') }; });
+    const 야담열 = await 열기(기본 + 'kind=yadam', 1280, 900), 쇼츠열 = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900);
+    const a = await 보임(야담열.p), b = await 보임(쇼츠열.p);
+    ok(야담열.오류.length === 0 && a.챕터 && a.인트로 && !b.챕터 && !b.인트로, '야담 대본 화면: 챕터 추가·인트로 붙이기 보임 / 쇼츠 화면: 둘 다 숨김 ' + JSON.stringify([a, b]));
+    await 야담열.c.close(); await 쇼츠열.c.close();
+  }
   // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다
   {
     const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
