@@ -1613,7 +1613,7 @@ function ttlPickRender(){
 }
 /* ---------- AI 후크 추천: 대본 본문을 읽고 위쪽 제목 후보 3개 (새 워크플로 후크_추천, 내 대본·일반 쇼츠만) ---------- */
 function ttlAiBody(){return ch.filter(function(c){return !c.off}).map(function(c){return c.text}).join(' ').replace(/\s+/g,' ').trim()}
-function ttlAiRefresh(){var vt=cfg.kind==='gen'&&cfg.form==='쇼츠',nt=$('ttlNote'),lt=$('ttlLbT'),ti=$('ttl');if(nt)nt.hidden=!vt;if(lt)lt.textContent=vt?'영상 제목':'대본 제목';if(ti){ti.placeholder=vt?'영상 제목을 입력하세요':'대본 제목을 입력하세요';ti.setAttribute('aria-label',vt?'영상 제목':'대본 제목')}   /* 영상 맨 위에 찍히는 제목(후크)은 쇼츠 일반뿐 — 롱폼·야담·영상 편지는 대본의 이름 */var row=$('ttlAiRow');if(!row)return;var on=cfg.kind==='gen'&&cfg.form==='쇼츠'&&cfg.mode!=='review'&&ttlAiBody().length>=10;row.hidden=!on}
+function ttlAiRefresh(){var vt=cfg.kind==='gen'&&cfg.form==='쇼츠',nt=$('ttlNote'),lt=$('ttlLbT'),ti=$('ttl');if(nt)nt.hidden=!vt;if(lt)lt.textContent=vt?'영상 제목':'대본 제목';if(ti){ti.placeholder=vt?'영상 제목을 입력하세요':'대본 제목을 입력하세요';ti.setAttribute('aria-label',vt?'영상 제목':'대본 제목')}   /* 영상 맨 위에 찍히는 제목(후크)은 쇼츠 일반뿐 — 롱폼·야담·분위기 영상은 대본의 이름 */var row=$('ttlAiRow');if(!row)return;var on=cfg.kind==='gen'&&cfg.form==='쇼츠'&&cfg.mode!=='review'&&ttlAiBody().length>=10;row.hidden=!on}
 var ttlAiBusy=false,ttlAiSeen=[];
 async function ttlAiAsk(){
   var btn=$('ttlAi'),msg=$('ttlAiMsg');if(ttlAiBusy||!btn)return;
@@ -1875,7 +1875,7 @@ function renderBrief(){
       '<div class="f"><label>길이</label>'+stp('sec',B.sec,'초','약 '+Math.round(B.sec*6)+'자')+'</div>';
     $('briefHead').innerHTML='<span class="bh-o">칸을 채우고(몰라도 돼요) 요청문을 복사해 쓰시는 AI에 보내세요.</span><span class="bh-a">칸을 채우면(몰라도 돼요) 그대로 영상 글을 써 드려요. 비워 두면 AI가 알아서 골라요.</span>';
     $('askSteps').innerHTML='<b>1</b> 요청문을 복사해 AI에 붙여넣어요. 길이는 따로 적지 않아도 돼요.<br><b>2</b> AI가 써 준 글을 <b>붙여넣기·파일</b> 탭의 칸에 붙여넣어요.<br><b>3</b> 읽기 좋게 자동으로 정리되고, 확정하면 보관함에 저장돼요.';
-    $('copyAsk').textContent='영상 편지 요청문 복사';
+    $('copyAsk').textContent='분위기 영상 요청문 복사';
   }else if(cfg.kind==='gen'){
     var lg=cfg.form==='롱폼';
     var nr=lg&&B.vf==='낭독형';
@@ -1901,13 +1901,13 @@ function renderBrief(){
 function setupKind(){
   resetBrief();if(cfg.kind==='gen'&&cfg.sec){if(cfg.form==='롱폼'){var mm=cfg.sec/60,LL=[2,3,5,7,10];B.min=LL.reduce(function(a,b){return Math.abs(b-mm)<Math.abs(a-mm)?b:a})}else B.sec=Math.min(180,Math.max(15,cfg.sec))}if(cfg.topic)B.topic=cfg.topic;topicBarRefresh();
   var mood=cfg.kind==='mood';
-  $('dzH').textContent=mood?'영상 편지 글을 붙여넣거나 파일을 끌어다 놓으세요':'대본을 붙여넣거나 파일을 끌어다 놓으세요';
+  $('dzH').textContent=mood?'분위기 영상 대본을 붙여넣거나 파일을 끌어다 놓으세요':'대본을 붙여넣거나 파일을 끌어다 놓으세요';
   $('dzP').innerHTML=mood?'직접 쓴 글도, 다른 AI가 써 준 글도 괜찮아요.<br>읽기 좋게 자동으로 정리해 드려요.':'다른 AI로 쓴 글, 시나리오, 자막 파일도 괜찮아요.<br>대본 형식은 자동으로 맞춰 드려요.';
-  $('aiSoon').innerHTML=mood?'<b>AI로 쓰기는 로그인한 뒤 쓸 수 있어요.</b><br>직접 설정하기 화면에서 로그인하면 대본 내용만 적어도 영상 편지 글을 대신 써 드려요. 지금은 <b>다른 AI로 쓰기</b>나 <b>붙여넣기·파일</b>을 이용해 주세요.':'<b>AI로 쓰기는 로그인한 뒤 쓸 수 있어요.</b><br>직접 설정하기 화면에서 로그인하면 주제만 말해도 대본을 써 주고, 대본에 어울리는 인트로도 자동으로 붙여 드려요. 지금은 <b>다른 AI로 쓰기</b>나 <b>붙여넣기·파일</b>을 이용해 주세요.';
+  $('aiSoon').innerHTML=mood?'<b>AI로 쓰기는 로그인한 뒤 쓸 수 있어요.</b><br>직접 설정하기 화면에서 로그인하면 대본 내용만 적어도 분위기 영상 대본을 대신 써 드려요. 지금은 <b>다른 AI로 쓰기</b>나 <b>붙여넣기·파일</b>을 이용해 주세요.':'<b>AI로 쓰기는 로그인한 뒤 쓸 수 있어요.</b><br>직접 설정하기 화면에서 로그인하면 주제만 말해도 대본을 써 주고, 대본에 어울리는 인트로도 자동으로 붙여 드려요. 지금은 <b>다른 AI로 쓰기</b>나 <b>붙여넣기·파일</b>을 이용해 주세요.';
   $('pSub1').textContent=mood?'이미 쓴 글이 있어요':'이미 쓴 대본이 있어요';
-  $('pSub2').textContent=mood?'여기서 바로 Claude가 영상 편지 글을 써 드려요':'여기서 바로 Claude가 대본을 써 드려요';
+  $('pSub2').textContent=mood?'여기서 바로 Claude가 분위기 영상 대본을 써 드려요':'여기서 바로 Claude가 대본을 써 드려요';
   aiRefresh();
-  $('shortTipTx').textContent=mood?'영상 편지는 한 편으로 이어져요. 문단은 빈 줄로 나눠요.':'숏폼은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.';
+  $('shortTipTx').textContent=mood?'분위기 영상은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.':'숏폼은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.';
   $('dz').dataset.path='paste';
   document.querySelectorAll('.paths button').forEach(function(x){x.classList.toggle('on',x.dataset.p==='paste')});
   renderBrief()

@@ -338,6 +338,26 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await 칸('df-driveLink'), '내 자료: 폴더 링크가 아니면 다음 단계로 넘어가지 않음');
     await c.close();
   }
+  // [2026-12-20] 분위기 영상·야담도 2단계에 '영상 모양' 카드: 분위기 영상은 가로(기본)·세로를 고르고, 야담은 가로가 켜진 채 비활성. 꾸미기 입구의 비율 칸은 없음
+  {
+    let c, p, 오류;
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
+    await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await p.waitForTimeout(700);
+    const 모양 = async (종류, 이름) => {
+      await p.evaluate(v => { const r = document.querySelector('input[name="df-type"][value="' + v + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, 종류); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
+      return p.evaluate(n => { const 가로 = document.querySelector('input[name="' + n + '"][value="가로"]'), 세로 = document.querySelector('input[name="' + n + '"][value="세로"]'); return { 보임: !!(가로 && 세로 && 가로.offsetParent && 세로.offsetParent), 가로켜짐: !!(가로 && 가로.checked), 가로끔: !!(가로 && 가로.disabled), 세로끔: !!(세로 && 세로.disabled) }; }, 이름);
+    };
+    const 분위기 = await 모양('수면음악', 'df-sl-shape');
+    ok(오류.length === 0 && 분위기.보임 && 분위기.가로켜짐 && !분위기.가로끔 && !분위기.세로끔, '분위기 영상: 2단계 영상 모양 카드(가로 기본·세로 선택 가능) ' + 오류.join(' | '));
+    await p.evaluate(() => document.querySelector('input[name="df-sl-shape"][value="세로"]').click()); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => document.querySelector('input[name="df-sl-shape"][value="세로"]').checked), '분위기 영상: 세로 카드를 누르면 선택됨');
+    ok(await p.evaluate(() => !document.querySelector('#sl-compose-open').closest('.df-field').querySelector('.cz-ratio')), '분위기 영상: 꾸미기 입구에 화면 비율 칸이 따로 없음');
+    await p.evaluate(() => { while (document.querySelector('.pw-pos') && !/^1\b/.test((document.querySelector('.pw-pos') || {}).textContent.trim())) { const b = document.querySelector('.pw-back'); if (!b) break; b.click(); } }); await p.waitForTimeout(300);
+    const 야담 = await 모양('야담', 'df-yd-shape');
+    ok(야담.보임 && 야담.가로켜짐 && 야담.가로끔 && 야담.세로끔, '야담: 2단계 영상 모양 카드는 가로가 켜진 채 비활성');
+    await c.close();
+  }
   // [2026-12-07] 최종 확인에서 '다시 만들기'를 누른 뒤: 새 장면 구성이 오기 전에는 승인 버튼이 잠기고, 내용이 바뀌면 풀려서 승인할 수 있다
   {
     const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
