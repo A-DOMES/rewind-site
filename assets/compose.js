@@ -891,25 +891,25 @@
         if (영 && !탭식) Array.prototype.slice.call(몸.querySelectorAll('.cz-insp-img, .cz-insp-name')).forEach(function (x) { x.remove(); });   // 재생기가 있으면 자리 표시 그림은 뺀다
       }
       if (영상종류 === '쇼츠') {   // 장면별 설정: 움직임(사진 장면만)·음량. 기본값이면 지워서 건드리지 않은 것으로 둔다
-        var 칸 = el('div', 'cz-insp-set'); 칸.appendChild(el('div', 'cz-insp-sh', '움직임')); var 칸2 = el('div', 'cz-insp-set'); 칸2.appendChild(el('div', 'cz-insp-sh', '장면 음량'));
+        var 칸 = el('div', 'cz-insp-set'), 머리 = el('div', 'cz-insp-sh cz-insp-sec'); 머리.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; 머리.appendChild(el('span', '', '움직임 및 장면')); 칸.appendChild(머리); var 칸2 = el('div', 'cz-insp-set'); 칸2.appendChild(el('div', 'cz-insp-sh', '장면 음량'));
         var 지금 = function () { return (선택.장면별 && 선택.장면별[장]) || {}; };
         var 쓰기 = function (키, 값) { var 모두 = Object.assign({}, 선택.장면별 || {}), 이것 = Object.assign({}, 모두[장] || {}); if (값 === undefined) delete 이것[키]; else 이것[키] = 값; if (Object.keys(이것).length) 모두[장] = 이것; else delete 모두[장]; if (Object.keys(모두).length) 선택.장면별 = 모두; else delete 선택.장면별; };
         var 움직임들 = ['줌인', '줌아웃', '왼쪽', '오른쪽', '위', '아래', '없음'];
         var 되돌림 = function (할일, 켜짐) { var b = el('button', 'cz-insp-rs', '↺'); b.type = 'button'; b.title = '기본값으로'; b.disabled = !켜짐(); b.addEventListener('click', 할일); return b; };
         if (!(자료 && 자료.영상)) {
-          var 줄1 = el('div', 'cz-insp-r cz-insp-in'); 줄1.appendChild(el('span', '', '움직임'));
+          var 카드들 = el('div', 'cz-insp-cards'), 줄1 = el('div', 'cz-insp-card'), 몸1 = el('div', 'cz-insp-card-b'); 줄1.appendChild(el('span', 'cz-insp-card-t', '움직임')); 줄1.appendChild(몸1);
           var 고름1 = el('select', 'cz-insp-sel'); 고름1.setAttribute('aria-label', '움직임');
           var 기본옵션 = el('option', '', '자동'); 기본옵션.value = ''; 고름1.appendChild(기본옵션);
           움직임들.forEach(function (m) { var o = el('option', '', m); o.value = m; 고름1.appendChild(o); });
           고름1.value = 지금().움직임 || '';
           var 되1 = 되돌림(function () { 쓰기('움직임', undefined); 고름1.value = ''; 되1.disabled = true; }, function () { return !!지금().움직임; });
           고름1.addEventListener('change', function () { 쓰기('움직임', 고름1.value || undefined); 되1.disabled = !고름1.value; });
-          줄1.appendChild(고름1); 줄1.appendChild(되1); 칸.appendChild(줄1);
-          var 길줄 = el('div', 'cz-insp-r cz-insp-in'); 길줄.appendChild(el('span', '', '장면 길이'));   // 사진 장면을 최소 몇 초 보여 줄지(말이 더 길면 말 길이). 렌더: scene.최소길이
+          몸1.appendChild(고름1); 몸1.appendChild(되1); 카드들.appendChild(줄1);
+          var 길줄 = el('div', 'cz-insp-card'), 몸2 = el('div', 'cz-insp-card-b'); 길줄.appendChild(el('span', 'cz-insp-card-t', '장면 길이')); 길줄.appendChild(몸2);   // 사진 장면을 최소 몇 초 보여 줄지(말이 더 길면 말 길이). 렌더: scene.최소길이
           var 길고름 = el('select', 'cz-insp-sel'); 길고름.setAttribute('aria-label', '장면 길이'); [['', '자동 (말 길이)'], ['3', '3초 이상'], ['5', '5초 이상'], ['7', '7초 이상'], ['10', '10초 이상'], ['15', '15초 이상']].forEach(function (o) { var e3 = el('option', '', o[1]); e3.value = o[0]; 길고름.appendChild(e3); });
           길고름.value = 지금().길이 ? String(지금().길이) : '';
           길고름.addEventListener('change', function () { var 전 = 지금().길이, 뒤 = 길고름.value ? Number(길고름.value) : undefined, 장0 = 장; var 넣기 = function (v) { var 모두 = Object.assign({}, 선택.장면별 || {}), 이것 = Object.assign({}, 모두[장0] || {}); if (v === undefined) delete 이것.길이; else 이것.길이 = v; if (Object.keys(이것).length) 모두[장0] = 이것; else delete 모두[장0]; if (Object.keys(모두).length) 선택.장면별 = 모두; else delete 선택.장면별; 속성키 = ''; 타임라인그리기(); }; 넣기(뒤); 기록하기({ 이름: '장면 길이', undo: function () { 넣기(전); }, redo: function () { 넣기(뒤); } }); });
-          길줄.appendChild(길고름); 칸.appendChild(길줄); 판.영상.insertBefore(칸, 판.영상.firstChild);
+          몸2.appendChild(길고름); 카드들.appendChild(길줄); 칸.appendChild(카드들); 판.영상.insertBefore(칸, 판.영상.firstChild);
         }
         var 줄2 = el('div', 'cz-insp-r cz-insp-in'); 줄2.appendChild(el('span', '', '음량'));
         var 막대 = el('input', 'cz-insp-rng'); 막대.type = 'range'; 막대.min = '-50'; 막대.max = '50'; 막대.step = '1'; 막대.setAttribute('aria-label', '음량');   // 가운데 = 기본(100%), 왼쪽 = 작게(0~100%), 오른쪽 = 크게(~150%)

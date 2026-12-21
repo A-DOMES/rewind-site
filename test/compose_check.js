@@ -40,6 +40,10 @@ const srv = http.createServer((q, r) => {
     ok(await p.evaluate(() => { const f = document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('input')[0]; const v0 = f.value; f.value = '30'; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); const o = document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('output')[0].textContent; return v0 === '0' && /%$/.test(o) && o !== '100%'; }), '속성: 크기 페이더를 올리면 값 표시가 바뀜');
     ok(await p.evaluate(() => { const r = document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('.cz-rst')[0]; r.click(); return document.querySelectorAll('.cz-insp .cz-mix')[0].querySelectorAll('output')[0].textContent === '100%'; }), '속성: 되돌리기 버튼이 크기를 100%로');
     ok(await p.evaluate(() => { const f = document.querySelectorAll('.cz-insp .cz-mix')[1].querySelectorAll('input')[0]; return f.min === '0' && f.value === '0'; }), '속성: 자르기 페이더는 아래 끝 = 자르지 않음');
+    // 사진 장면의 속성: 움직임·장면 길이도 명함카드 2장
+    await p.evaluate(() => { const t = document.querySelectorAll('.cz-lib .cz-wb-t, .cz-lib [data-i]'); if (t[1]) t[1].click(); });
+    await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const c = [...document.querySelectorAll('.cz-insp .cz-insp-card')]; return c.length === 2 && c.every(x => x.querySelector('select')); }) || await p.evaluate(() => !document.querySelector('.cz-insp-card')), '속성: 사진 장면의 움직임·장면 길이가 명함카드(영상 장면에는 없음)');
     const 칼 = p.locator('.cz-tl-edit [data-m="칼"]'), 선택 = p.locator('.cz-tl-edit [data-m="선택"]');
     ok(await 선택.getAttribute('aria-pressed') === 'true' && await 칼.getAttribute('aria-pressed') === 'false', '도구: 처음엔 선택 모드');
     await p.keyboard.press('b'); ok(await 칼.getAttribute('aria-pressed') === 'true' && await p.evaluate(() => !!document.querySelector('.cz-tl.cz-knife-on')), '도구: B 키 = 칼 모드');

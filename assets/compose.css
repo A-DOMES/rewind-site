@@ -739,6 +739,12 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-insp .cz-mix::before { display: none; }
 .cz-insp .cz-mix .cz-row { flex: 1 1 0; }
 .cz-insp .cz-mix .cz-fd-crop::after { content: "45\A \A 22\A \A 0"; }   /* 자르기: 아래 끝 0% · 위 끝 45% */
+.cz-insp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.cz-insp-card { display: flex; flex-direction: column; min-width: 0; background: #17181b; border: 1px solid #2a2c31; border-radius: 8px; overflow: hidden; transition: border-color .12s; }
+.cz-insp-card:hover { border-color: #6a5426; }
+.cz-insp-card-t { padding: 5px 6px; text-align: center; font-size: .72rem; color: #d4d6db; background: rgba(255,255,255,.04); border-bottom: 1px solid #2a2c31; }
+.cz-insp-card-b { display: flex; align-items: center; gap: 4px; padding: 6px; }
+.cz-insp-card-b .cz-insp-sel { flex: 1; max-width: none; min-width: 0; }
 .cz-insp-sec { display: flex; align-items: center; gap: 8px; padding: 6px 0 4px; color: var(--ink); font-weight: 600; }
 .cz-insp-sec svg { flex: none; color: var(--rz-ac, #f0b040); }
 /* 휴대폰(900px 이하): 속성은 위쪽 '속성' 단추로 아래에서 올라오는 판 */
