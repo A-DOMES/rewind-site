@@ -54,6 +54,7 @@
     headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
     play: 'M8 5v14l11-7z',
     chev: '<path d="m6 9 6 6 6-6"/>',
+    tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
     plus: '<path d="M12 5v14M5 12h14"/>'
   };
   function svg(p, fill) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (fill ? ' style="fill:currentColor;stroke:none"' : '') + '>' + (fill ? '<path d="' + p + '"/>' : p) + '</svg>'; }
@@ -85,6 +86,8 @@
     '.vp-more>summary{list-style:none;min-height:48px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:.95rem;font-weight:600;color:var(--ink);border-radius:12px}' +
     '.vp-more>summary::-webkit-details-marker{display:none}' +
     '.vp-more>summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}' +
+    '.vp-more>summary .vp-mi{flex:none;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--bg2,rgba(255,255,255,.06));color:var(--ink-dim)}.vp-more>summary .vp-mi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.vp-more>summary .vp-mt{flex:1;min-width:0;margin-left:2px}' +
     '.vp-more>summary .vp-sum{font-size:.82rem;font-weight:400;color:var(--ink-dim);text-align:right;min-width:0}' +
     '.vp-more>summary .vp-chev{flex:none;width:18px;height:18px;transition:transform .15s}.vp-more[open]>summary .vp-chev{transform:rotate(180deg)}' +
     '.vp-more>summary .vp-chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
@@ -170,7 +173,7 @@
       '<input class="vp-range" id="vp-speed" type="range" min="' + SPEED_MIN + '" max="' + SPEED_MAX + '" step="0.01" value="' + d.speed + '"><div class="vp-ticks" aria-hidden="true">' + tickHtml + '</div>' +
       '<p class="df-hint" id="vp-speed-hint"></p></div>' +
       tone + bgm +
-      '<details class="vp-more" id="vp-more"><summary><span>자세히 · 음높이, 쉼, 발음 사전</span><span class="vp-sum" id="vp-sum"></span><span class="vp-chev">' + svg(I.chev) + '</span></summary><div class="vp-body">' +
+      '<details class="vp-more" id="vp-more"><summary><span class="vp-mi">' + svg(I.tune) + '</span><span class="vp-mt">자세히 · 음높이, 쉼, 발음 사전</span><span class="vp-sum" id="vp-sum"></span><span class="vp-chev">' + svg(I.chev) + '</span></summary><div class="vp-body">' +
       '<div class="df-field vp-speed" data-vp="pitch"><div class="vp-row"><label for="vp-pitch">음높이</label><span class="vp-now" id="vp-pitch-now"></span></div><input class="vp-range" id="vp-pitch" type="range" min="' + PITCH_MIN + '" max="' + PITCH_MAX + '" step="1" value="0"><div class="vp-pitch-l" aria-hidden="true"><span>낮게</span><span>기본</span><span>높게</span></div></div>' +
       style + pause + subOn + subPos + subSize + subStyle + subFx + subKey +
       '<div class="df-field" data-vp="dict"><label>발음 사전 <span class="opt">선택 · 최대 ' + DICT_MAX + '개</span></label><p class="df-hint" style="margin:0 0 8px">제품명·영어 이름처럼 잘못 읽는 말을 알려 주세요. 자막에는 원래 글자가 그대로 나와요.</p><div class="vp-dict" id="vp-dict"></div></div>' +
