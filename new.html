@@ -2312,7 +2312,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261221f"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261221g">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261221h">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -5664,15 +5664,18 @@
         <p class="df-hint" id="df-seller-note"></p></div>
     </section>
     <section class="df-sec df-prod pd-media df-hide" style="--c:#ff8f6b">${head('사진·영상과 길이', '제품 사진과 영상을 넣으면 순서대로 장면이 돼요')}
-      <div class="df-field"><label>사진·영상 <em class="req">*</em> <span class="opt">최대 ${PRODUCT_IMG_MAX}개</span></label>
+      <div class="df-field pd-card pd-req pd-photos"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3z M7 9.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z M17 12l-4-4-6 7"/></svg>사진·영상 <em class="req">*</em> <span class="opt">최대 ${PRODUCT_IMG_MAX}개</span></label>
         <p class="df-hint">사진·영상 파일 주소나 구글 드라이브 링크를 붙여넣어요. 올린 순서대로 장면이 나뉘어요.</p><p class="df-hint pd-no">유튜브·인스타그램·쇼핑몰 상품 페이지 주소는 쓸 수 없어요.</p>
-        <details class="pd-how"><summary><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 100-14 7 7 0 000 14z M10 9v4.5 M10 6.6h.01"/></svg>구글 드라이브로 올리는 방법</summary><ol><li>구글 드라이브에 사진·영상을 올려요.</li><li>파일이나 폴더를 오른쪽 클릭하고 <b>공유</b>를 눌러요.</li><li>일반 액세스를 <b>링크가 있는 모든 사용자</b>(뷰어)로 바꿔요.</li><li><b>링크 복사</b>를 눌러요.</li><li>여기에 붙여넣어요. <b>폴더 링크</b>를 넣으면 안의 사진·영상이 <b>이름순</b>으로 한 번에 들어가요. (순서를 정하려면 파일 이름 앞에 01_, 02_ 를 붙여요)</li></ol></details>
+        <div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>내 컴퓨터에서 올리기</div>
+        <div class="pd-how mm-drive"><div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>구글 드라이브로 올리기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-pmm-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-pmm-drive" hidden><ol><li>구글 드라이브에 사진·영상을 올려요.</li><li>파일이나 폴더를 오른쪽 클릭하고 <b>공유</b>를 눌러요.</li><li>일반 액세스를 <b>링크가 있는 모든 사용자</b>(뷰어)로 바꿔요.</li><li><b>링크 복사</b>를 눌러요.</li><li>여기에 붙여넣어요. <b>폴더 링크</b>를 넣으면 안의 사진·영상이 <b>이름순</b>으로 한 번에 들어가요. (순서를 정하려면 파일 이름 앞에 01_, 02_ 를 붙여요)</li></ol></div></div>
         <div class="pimg-list" id="df-pimgs"></div></div>
-      <div class="df-field pd-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 100-14 7 7 0 000 14z M10 6v4.2l2.8 1.8"/></svg>자주 쓰는 길이 <span class="len-now" id="df-prodLen-now"></span><span class="opt">30초~3분 · 요금이 달라져요</span></label>
+      <div class="pd-card pd-len">
+      <div class="df-field"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 100-14 7 7 0 000 14z M10 6v4.2l2.8 1.8"/></svg>영상 길이 <span class="len-now" id="df-prodLen-now"></span><span class="opt">30초~3분 · 요금이 달라져요</span></label>
         <div class="len-chips" id="df-prodLen-chips"></div></div>
-      <div class="df-field len-fine pd-card"><div class="len-fine-h"><b><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14 M3 14h14 M7 3.5v5 M13 11.5v5"/></svg>길이 세밀하게</b><div class="rwctl-switch" role="group" aria-label="값 조절 모양"><button type="button" data-k="bar" aria-pressed="true">막대</button><button type="button" data-k="dial" aria-pressed="false">다이얼</button></div></div><div class="rwctl-wrap"><div class="rwctl" id="df-prodLen-ctl"></div></div>
+      <div class="df-field len-fine"><div class="len-fine-h"><b><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14 M3 14h14 M7 3.5v5 M13 11.5v5"/></svg>길이 세밀하게</b><div class="rwctl-switch" role="group" aria-label="값 조절 모양"><button type="button" data-k="bar" aria-pressed="true">막대</button><button type="button" data-k="dial" aria-pressed="false">다이얼</button></div></div><div class="rwctl-wrap"><div class="rwctl" id="df-prodLen-ctl"></div></div>
         <div class="pd-lenin"><label for="df-prodLen"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v9H3z M6 9h.01 M9 9h.01 M12 9h.01 M7 12h6"/></svg>직접 입력</label><input type="number" id="df-prodLen" min="30" max="180" step="1" inputmode="numeric" aria-label="영상 길이(초)" value="60"><span>초</span><small>30~180초 · 1초 단위</small></div>
         <small class="pd-lenread" id="df-prodLen-read" aria-live="polite"></small></div>
+      </div>
       <div class="df-field df-hide" id="pd-motion-field"><label id="pd-motion-l">영상 제작 방식 <span class="opt">요금이 달라져요</span></label>
         ${pdMotionHtml()}
         <p class="df-hint" id="pd-motion-note" aria-live="polite"></p></div>
@@ -6182,7 +6185,8 @@
     bindMediaList(document.getElementById('df-gimgs'), GN_IMG_MAX, { pc: true, title: '내 미디어 파일' });   // 일반 쇼츠 '내 사진·영상'(선택)
     setupMyMedia();
     const list = document.getElementById('df-pimgs'); if (!list) return;
-    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
+    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '파일 올리기' });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
+    document.querySelector('#df-fields .pd-media').addEventListener('click', e => { const hb = e.target.closest('.mm-help'); if (!hb) return; const hp = document.getElementById(hb.getAttribute('aria-controls')); if (!hp) return; const on = hp.hidden; hp.hidden = !on; hb.setAttribute('aria-expanded', String(on)); });   // 드라이브 「자세히 보기」 접힘↔펼침
     // 영상 길이: 칩 3개 + 직접 입력. 값은 숨은 길이 칸(df-videoLength, 분)에도 넣어 요금 계산을 그대로 쓴다
     const lenIn = document.getElementById('df-prodLen'), lenChips = document.getElementById('df-prodLen-chips'), lenRead = document.getElementById('df-prodLen-read');
     function drawLen(note) {

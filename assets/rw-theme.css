@@ -731,3 +731,9 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) :is(.pd-content,.pd-media
 html:root[data-theme] body :is(#df-fields#df-fields,*) :is(.pd-content,.pd-media) .pd-src .tcard{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center;text-align:left}
 html:root[data-theme] body :is(#df-fields#df-fields,*) :is(.pd-content,.pd-media) .pd-src .tcard .pd-li{grid-row:1 / span 2;margin:0}
 }
+/* 3단계 사진·영상·길이 카드 간격과 길이 한 장 카드 */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-card{margin:20px 0}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .mm-sub{margin:18px 0 8px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .df-field{margin:0;padding:0;border:0;background:none;border-radius:0}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .len-fine{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .pd-lenin{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
