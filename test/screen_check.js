@@ -410,8 +410,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     const 상품찾기 = await 열.p.evaluate(async () => {   // 가짜 서버 응답으로: 링크를 넣으면 2단계 상품 카드(닫기) + 3단계 사진 카드가 자동으로 나오고, 누르면 목록에 들어가고 다시 누르면 빠짐
       const link = document.getElementById('df-prodLink'), grid = document.getElementById('df-fl-grid'), view = document.getElementById('df-prodView'), msg = document.getElementById('df-fl-msg'), retry = document.getElementById('df-fl-retry');
       if (!link || !grid || !view || !retry || document.getElementById('df-fl-go')) return null;
-      const realFetch = window.fetch; let 모드 = 'ok', 부름 = 0;
-      window.fetch = (u, o) => { if (String(u).indexOf('/product_images') < 0) return realFetch(u, o); 부름++; return Promise.resolve({ json: () => Promise.resolve(모드 === 'ok' ? { ok: true, name: '시험 세탁기', images: ['https://img.example.com/1.jpg', 'https://img.example.com/2.jpg', 'https://img.example.com/3.jpg'] } : { ok: false, reason: 'blocked' }) }); };
+      const realFetch = window.fetch; let 모드 = 'ok', 부름 = 0; const 읽은주소 = [];
+      window.fetch = (u, o) => { if (String(u).indexOf('/product_images') < 0) return realFetch(u, o); 부름++; try { 읽은주소.push(JSON.parse(o.body).url); } catch (e) {} return Promise.resolve({ json: () => Promise.resolve(모드 === 'ok' ? { ok: true, name: '시험 세탁기', images: ['https://img.example.com/1.jpg', 'https://img.example.com/2.jpg', 'https://img.example.com/3.jpg'] } : { ok: false, reason: 'blocked' }) }); };
       const b64 = o => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');   // 가짜 로그인(서명은 확인하지 않는 시험용 토큰)
       try { localStorage.setItem('rw_consent', JSON.stringify({ t: 'v2026-10', p: 'v2026-10' })); } catch (e) {}
       await window.handleGoogleSignIn({ credential: b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x' }); await new Promise(r => setTimeout(r, 1200));
@@ -424,12 +424,14 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       박스[0].checked = false; 박스[0].dispatchEvent(new Event('change', { bubbles: true })); await 대기(300);
       const 뺌 = 입력().join('|') === 'https://img.example.com/3.jpg';
       view.querySelector('.pd-found-x').click(); const 닫힘 = view.classList.contains('df-hide');
+      const info = document.getElementById('df-prodInfoUrl'), 도움 = document.getElementById('df-copyhelp'); info.value = 'https://shop.example.com/info/9'; info.dispatchEvent(new Event('change', { bubbles: true })); await 대기(400);
+      const 정보주소 = 읽은주소[읽은주소.length - 1] === 'https://shop.example.com/info/9' && !!도움 && /링크 주소/.test(도움.textContent) && /상품정보/.test(도움.textContent); info.value = '';
       모드 = 'blocked'; link.value = 'https://shop.example.com/p/2'; link.dispatchEvent(new Event('change', { bubbles: true })); await 대기(400);
       const 막힘 = /막고 있어요/.test(msg.textContent) && grid.classList.contains('df-hide') && !retry.classList.contains('df-hide');
       모드 = 'ok'; retry.click(); await 대기(400);
       const 다시 = grid.querySelectorAll('input').length === 3 && retry.classList.contains('df-hide');
       window.fetch = realFetch;
-      return [!!카드, !!격자, 넣음, 뺌, 닫힘, 막힘, 다시];
+      return [!!카드, !!격자, 넣음, 뺌, 닫힘, 정보주소, 막힘, 다시];
     });
     ok(상품찾기 && 상품찾기.every(v => v === true), '상품쇼츠: 2단계 링크를 넣으면 상품 카드(닫기 ×) + 3단계 사진 카드가 자동으로 나옴 · 누르면 목록에 넣고 다시 누르면 뺌 · 막힌 쇼핑몰은 안내 + 다시 찾기 ' + JSON.stringify(상품찾기));
     ok(안내전 === 'none' && 안내후 && 안내후[0] === '' && 안내후[1] === true && 안내후[2] === 'none', '내 사진·영상 안내: 올리기 전엔 숨김 · 주소를 넣으면 펼쳐 보임 · 비우면 다시 숨김 ' + JSON.stringify([안내전, 안내후]));
