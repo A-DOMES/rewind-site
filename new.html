@@ -6222,7 +6222,7 @@
     bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '내 미디어', helpId: 'df-pmm-pc', paste: true });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
     // 상품 링크 → 상품 이름·사진 자동 찾기 (서버 POST /product_images). 2단계에 링크를 넣으면 2단계에는 상품 카드, 3단계에는 사진 카드가 자동으로 나온다. 같은 주소는 한 번만 찾는다
     const PD_FIND_API = 'https://a-domes--rewind-render-upload-api.modal.run/product_images';
-    const PD_FIND_MSG = { bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', not_product: '쿠팡 파트너스 관리 화면 주소예요. 파트너스에서 만든 상품 링크(link.coupang.com/…)나 상품 페이지 주소를 넣어 주세요.', blocked: '이 쇼핑몰은 사진을 자동으로 가져올 수 없어요. 상품 사진을 3단계 「내 미디어」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 「다시 찾기」를 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 상품 사진을 3단계 「내 미디어」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 「다시 찾기」를 눌러 주세요.' };
+    const PD_FIND_MSG = { listing: '이 주소는 상품 한 개의 페이지가 아니라 목록(카테고리) 페이지로 연결돼요. 쇼핑몰에서 상품을 직접 열어 그 페이지의 주소를 넣어 주세요.', bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', not_product: '쿠팡 파트너스 관리 화면 주소예요. 파트너스에서 만든 상품 링크(link.coupang.com/…)나 상품 페이지 주소를 넣어 주세요.', blocked: '이 쇼핑몰은 사진을 자동으로 가져올 수 없어요. 상품 사진을 3단계 「내 미디어」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 「다시 찾기」를 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 상품 사진을 3단계 「내 미디어」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 「다시 찾기」를 눌러 주세요.' };
     const PD_FL_IDLE = '2단계에 구매 링크를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.';
     const pdFound = { url: '', res: null, busy: null };
     function pdFind(url) {
@@ -6284,6 +6284,7 @@
     }
     function onSrcChange() {
       const u = srcUrl();
+      if (flGrid) flGrid.querySelectorAll('input:checked').forEach(cb => dropUrl(cb.value));   // 이전 링크에서 체크해 둔 사진은 목록에서 뺀다(내가 직접 넣은 사진은 그대로)
       if (!u || pdUrlProblem(u, 'link')) { showView(null); flIdle(); return; }
       findNow(u);
     }
