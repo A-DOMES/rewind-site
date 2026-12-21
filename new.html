@@ -1427,6 +1427,8 @@
   #df-fields.pw-on .df-sec-head h3::before { content: attr(data-n); }
   .pw-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 18px; flex-wrap: wrap; }
   .pw-nav .pw-err { flex: 1 1 100%; order: -1; margin: 0; font-size: .9rem; min-height: 1.2em; }
+  .pw-nav .pw-err:not(:empty) { display: flex; align-items: center; gap: 8px; }
+  .pw-nav .pw-err svg { flex: 0 0 20px; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .pw-nav .pw-sp { flex: 1; }
   .pw-review .pw-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .pw-review .pw-row:last-of-type { border-bottom: 0; }
@@ -6340,8 +6342,8 @@
     const readerOf = () => MD() ? readMedia() : MO() ? readMood() : YD() ? readYadam() : GN() ? readGeneral() : readProduct({ mutate: false });
     const showErr = (m, focusEl) => {
       const box = nav.querySelector('.pw-err');
-      box.textContent = '';
-      if (m) setTimeout(() => { box.textContent = m; }, 30);   // 같은 문구를 다시 눌러도 스크린리더가 다시 읽도록 한 번 비운다
+      box.textContent = ''; box.dataset.msg = '';
+      if (m) setTimeout(() => { box.dataset.msg = m; box.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v5 M10 13.6h.01"/></svg><span><b>안내 문구</b> : ' + pdEsc(m) + '</span>'; }, 30);   // 같은 문구를 다시 눌러도 스크린리더가 다시 읽도록 한 번 비운다
       if (m && focusEl) pdShowErr(m, focusEl);   // 문제가 있는 칸 바로 아래에도 같은 설명을 보인다 (폰에서 화면 밖으로 밀리지 않게)
       else pdShowErr('');
     };
@@ -6629,7 +6631,8 @@
     review.addEventListener('click', e => { const b = e.target.closest('.pw-fix'); if (b) go(parseInt(b.dataset.go, 10), true); });
     let raf = 0;
     // 입력하면 막힘 안내를 지우고 남은 항목을 다시 센다. 칸을 벗어날 때(change)는 안내를 지우지 않는다 ("다음"을 누르는 순간과 겹쳐 안내가 사라지는 일을 막는다)
-    const soon = clear => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!on()) return; if (clear) showErr(''); drawNoSound(); drawHint(); if (step === LAST) buildReview(); }); };
+    const soon = clear => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!on()) return; if (clear) showErr(''); else { const bx = nav.querySelector('.pw-err'), cm = bx && bx.dataset.msg; if (cm && !readerOf().probs.some(x => x.msg === cm)) showErr(''); }   // 안내한 문제가 이미 풀렸으면(붙여넣기·목록 선택처럼 입력 이벤트가 없는 경우도) 안내를 지운다
+       drawNoSound(); drawHint(); if (step === LAST) buildReview(); }); };
     fields.addEventListener('input', () => soon(true));
     fields.addEventListener('change', () => soon(false));
     window.__pwRefresh = render;
