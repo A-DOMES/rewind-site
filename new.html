@@ -2301,7 +2301,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261220b"></script>
-<script src="./assets/media-input.js?v=20261221a"></script>
+<script src="./assets/media-input.js?v=20261221b"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -5551,7 +5551,7 @@
         if (!id || !/^[A-Za-z0-9_-]{10,}$/.test(id)) return '구글 드라이브 파일 링크 형식이 올바르지 않아요.';
         return '';
       }
-      if (PD_SHOP_PAGE.test(h)) return '쇼핑몰 상품 페이지 주소는 쓸 수 없어요. 사진·영상 파일 자체의 주소를 넣어 주세요.';
+      if (PD_SHOP_PAGE.test(h)) return '쇼핑몰 상품 페이지 주소는 쓸 수 없어요. 상품 사진을 오른쪽 클릭하고 "이미지 주소 복사"를 눌러 그 주소를 넣어 주세요.';
     }
     return '';
   }
@@ -5670,7 +5670,7 @@
     <section class="df-sec df-prod pd-media df-hide" style="--c:#ff8f6b">${head('사진·영상과 길이', '제품 사진과 영상을 넣으면 순서대로 장면이 돼요')}
       <div class="df-field pd-card pd-req pd-photos"><label class="pd-hd"><span class="pd-hico pd-hico-b"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3z M7 9.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z M17 12l-4-4-6 7"/></svg></span><b>사진·영상</b> <em class="req">*</em> <span class="opt">최대 ${PRODUCT_IMG_MAX}개</span></label>
         <p class="df-hint">사진·영상 파일 주소나 구글 드라이브 링크를 붙여넣어요. 올린 순서대로 장면이 나뉘어요.</p><p class="df-hint pd-no">유튜브·인스타그램·쇼핑몰 상품 페이지 주소는 쓸 수 없어요.</p>
-        <div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>내 컴퓨터에서 올리기</div>
+        <div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>내 컴퓨터에서 올리기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-pmm-pc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-pmm-pc" hidden></div>
         <div class="pd-how mm-drive"><div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>웹 주소로 넣기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-pmm-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-pmm-drive" hidden><b>어떤 주소를 쓸 수 있나요</b><ul><li>인터넷에 올라 있는 사진·영상 <b>파일 주소</b>(.jpg·.png·.mp4 등)를 붙여넣어요.</li><li>웹에서 사진을 오른쪽 클릭하고 <b>이미지 주소 복사</b>를 누른 뒤 여기에 붙여넣으면 돼요.</li><li>구글 드라이브에 올려 둔 사진·영상도 <b>공유 링크</b>로 넣을 수 있어요. 폴더 링크를 넣으면 안의 사진·영상이 이름순으로 한 번에 들어가요.</li></ul><b>쓸 수 없는 주소</b><ul><li>유튜브·인스타그램·쇼핑몰 <b>상품 페이지 주소</b>는 쓸 수 없어요. 파일 자체의 주소가 필요해요.</li></ul><b>알아 두세요</b><ul><li>올린 순서대로 장면이 나뉘어요.</li><li>주소로 넣은 파일은 서버에 저장하지 않고, 영상을 만드는 동안만 불러와요.</li><li>공급처나 제휴 판매자가 준 사진·영상도 쓸 수 있어요. 사용 허락 범위를 꼭 확인해 주세요.</li></ul><b>구글 드라이브 공유 방법</b><ol><li>구글 드라이브에 사진·영상을 올려요.</li><li>파일이나 폴더를 오른쪽 클릭하고 <b>공유</b>를 눌러요.</li><li>일반 액세스를 <b>링크가 있는 모든 사용자</b>(뷰어)로 바꿔요.</li><li><b>링크 복사</b>를 눌러요.</li><li>여기에 붙여넣어요. <b>폴더 링크</b>를 넣으면 안의 사진·영상이 <b>이름순</b>으로 한 번에 들어가요. (순서를 정하려면 파일 이름 앞에 01_, 02_ 를 붙여요)</li></ol></div></div>
         <div class="pimg-list" id="df-pimgs"></div></div>
       <div class="pd-card pd-lencard">
@@ -6141,7 +6141,7 @@
       if (focus) { const inp = last.querySelector('.pimg-url'); if (inp) inp.focus(); }
       return last;
     }
-    if (window.RWMedia) RWMedia.mount(list, { pc: !!(opt && opt.pc), title: (opt && opt.title) || '', max: () => max, used: () => [...cards()].filter(isUsed).length, addCard: () => addCard(false), emptyCard, changed: sync, token: () => (typeof googleIdToken !== 'undefined' ? googleIdToken : null) });
+    if (window.RWMedia) RWMedia.mount(list, { pc: !!(opt && opt.pc), title: (opt && opt.title) || '', helpId: (opt && opt.helpId) || '', max: () => max, used: () => [...cards()].filter(isUsed).length, addCard: () => addCard(false), emptyCard, changed: sync, token: () => (typeof googleIdToken !== 'undefined' ? googleIdToken : null) });
     function setType(card, t) {
       card.dataset.type = t;
       card.querySelectorAll('.pm-type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
@@ -6189,7 +6189,7 @@
     bindMediaList(document.getElementById('df-gimgs'), GN_IMG_MAX, { pc: true, title: '내 미디어 파일' });   // 일반 쇼츠 '내 사진·영상'(선택)
     setupMyMedia();
     const list = document.getElementById('df-pimgs'); if (!list) return;
-    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '파일 올리기' });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
+    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '파일 올리기', helpId: 'df-pmm-pc' });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
     document.querySelector('#df-fields .pd-media').addEventListener('click', e => { const hb = e.target.closest('.mm-help'); if (!hb) return; const hp = document.getElementById(hb.getAttribute('aria-controls')); if (!hp) return; const on = hp.hidden; hp.hidden = !on; hb.setAttribute('aria-expanded', String(on)); });   // 드라이브 「자세히 보기」 접힘↔펼침
     // 영상 길이: 칩 3개 + 직접 입력. 값은 숨은 길이 칸(df-videoLength, 분)에도 넣어 요금 계산을 그대로 쓴다
     const lenIn = document.getElementById('df-prodLen'), lenChips = document.getElementById('df-prodLen-chips'), lenRead = document.getElementById('df-prodLen-read');
