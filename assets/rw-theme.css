@@ -748,3 +748,4 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .len-now
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .pd-hd .opt{flex-basis:100%;margin-top:2px}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .len-chips{margin-top:18px}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd b{white-space:nowrap}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-card .pimg-top b{font-size:1.1rem;font-weight:700;color:var(--ink)}
