@@ -407,6 +407,28 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(방법 && 방법.every(v => v === true), '내 사진·영상: 제목 줄 오른쪽 「자세히 보기」 버튼이 접힘↔펼침 · 「내 컴퓨터에서 올리기」 제목 · 「구글 드라이브로 올리기」 제목+오른쪽 자세히 보기 ' + JSON.stringify(방법));
     const 상품안내 = await 열.p.evaluate(() => { const b = document.querySelector('#df-fields .pd-media .mm-help[aria-controls="df-pmm-pc"]'), h = document.getElementById('df-pmm-pc'); if (!b || !h) return null; const 처음 = h.hidden, 글 = /MB/.test(h.textContent) && /본인 것/.test(h.textContent), 아래안내 = !document.querySelector('#df-fields .pd-media .mm-how'); b.click(); const 연 = !h.hidden && b.getAttribute('aria-expanded') === 'true'; b.click(); return [처음, 글, 아래안내, 연, h.hidden]; });
     ok(상품안내 && 상품안내[0] === true && 상품안내[1] && 상품안내[2] && 상품안내[3] && 상품안내[4] === true, '상품쇼츠 사진·영상: 「내 컴퓨터에서 올릴 때 알아 두세요」 안내는 제목 줄 「자세히 보기」를 눌러야 나타남(아래에 따로 펼쳐지지 않음) ' + JSON.stringify(상품안내));
+    const 상품찾기 = await 열.p.evaluate(async () => {   // 가짜 서버 응답으로: 2단계 상품 카드 · 3단계 사진 고르기 → 목록에 넣기 · 못 찾을 때 안내
+      const link = document.getElementById('df-prodLink'), go = document.getElementById('df-fl-go'), grid = document.getElementById('df-fl-grid'), put = document.getElementById('df-fl-put'), view = document.getElementById('df-prodView');
+      if (!link || !go || !grid || !put || !view) return null;
+      const realFetch = window.fetch; let 모드 = 'ok', 부름 = 0;
+      window.fetch = (u, o) => { if (String(u).indexOf('/product_images') < 0) return realFetch(u, o); 부름++; return Promise.resolve({ json: () => Promise.resolve(모드 === 'ok' ? { ok: true, name: '시험 보온병', images: ['https://img.example.com/1.jpg', 'https://img.example.com/2.jpg', 'https://img.example.com/3.jpg'] } : { ok: false, reason: 'blocked' }) }); };
+      const b64 = o => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');   // 가짜 로그인(서명은 확인하지 않는 시험용 토큰)
+      try { localStorage.setItem('rw_consent', JSON.stringify({ t: 'v2026-10', p: 'v2026-10' })); } catch (e) {}
+      await window.handleGoogleSignIn({ credential: b64({ alg: 'none' }) + '.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'a@x.com', name: 't' }) + '.x' }); await new Promise(r => setTimeout(r, 1200));
+      const 대기 = ms => new Promise(r => setTimeout(r, ms)), 입력 = () => [...document.querySelectorAll('#df-pimgs .pimg-url')].map(i => i.value).filter(Boolean);
+      link.value = 'https://shop.example.com/p/1'; link.dispatchEvent(new Event('change', { bubbles: true })); await 대기(300);
+      const 카드 = !view.classList.contains('df-hide') && /시험 보온병/.test(view.textContent) && view.querySelector('img') && view.querySelector('img').src.indexOf('1.jpg') > 0;
+      go.click(); await 대기(300);
+      const 격자 = grid.querySelectorAll('input').length === 3 && !grid.classList.contains('df-hide') && !put.classList.contains('df-hide'), 한번만 = 부름 === 1;
+      if (grid.querySelectorAll('input').length < 3) return ['격자없음', !!카드, document.getElementById('df-fl-msg').textContent, 부름, typeof window.handleGoogleSignIn];
+      grid.querySelectorAll('input')[0].checked = true; grid.querySelectorAll('input')[2].checked = true; put.click(); await 대기(300);
+      const 넣음 = 입력().join('|') === 'https://img.example.com/1.jpg|https://img.example.com/3.jpg';
+      모드 = 'blocked'; link.value = 'https://shop.example.com/p/2'; link.dispatchEvent(new Event('change', { bubbles: true })); await 대기(200); go.click(); await 대기(300);
+      const 막힘 = /막고 있어요/.test(document.getElementById('df-fl-msg').textContent) && grid.classList.contains('df-hide');
+      window.fetch = realFetch;
+      return [!!카드, !!격자, 한번만, 넣음, 막힘];
+    });
+    ok(상품찾기 && 상품찾기.every(v => v === true), '상품쇼츠: 2단계 상품 카드(이름·대표 사진) · 3단계 「상품 링크에서 가져오기」로 고른 사진이 목록에 들어감 · 같은 주소는 한 번만 찾음 · 막힌 쇼핑몰은 안내 ' + JSON.stringify(상품찾기));
     ok(안내전 === 'none' && 안내후 && 안내후[0] === '' && 안내후[1] === true && 안내후[2] === 'none', '내 사진·영상 안내: 올리기 전엔 숨김 · 주소를 넣으면 펼쳐 보임 · 비우면 다시 숨김 ' + JSON.stringify([안내전, 안내후]));
     ok(열.오류.length === 0 && r && r.카드 === 3 && r.아이콘 && r.밖 && r.미디어 && !r.추천, '일반 쇼츠 길이·사진·영상: 카드·아이콘 칸·직접 입력 분리 ' + JSON.stringify(r));
     await 열.c.close();
