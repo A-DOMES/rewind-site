@@ -2308,7 +2308,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261221c"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261221a">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261221c">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -5642,19 +5642,19 @@
     const seller = (v, t, s) => `<label><input type="radio" name="df-seller" value="${v}"><span class="tcard"><b>${t}</b><small>${s}</small></span></label>`;
     const head = (t, p) => `<div class="df-sec-head"><span class="df-sec-ico">${PROD_ICO}</span><div><h3>${t}</h3><p>${p}</p></div></div>`;
     return `<section class="df-sec df-prod pd-content df-hide" style="--c:#ff8f6b">${head('어떤 제품인가요?', '제품 이름과 내용을 알려 주세요')}
-      <div class="df-field"><label>제품 이름 <em class="req">*</em> <span class="opt">100자</span></label><input type="text" id="df-prodName" maxlength="100" placeholder="예: 보온 텀블러 500ml"></div>
+      <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>제품 이름 <em class="req">*</em> <span class="opt">100자</span></label><input type="text" id="df-prodName" maxlength="100" placeholder="예: 보온 텀블러 500ml"></div>
       <div class="pd-kindnote df-hide" id="df-kindnote" role="alert"><p><b>'<span id="df-kind-word"></span>'</b> 같은 건강식품·화장품은<br>직접 쓴 대본으로 만들어요.</p><button type="button" class="pd-kindgo" id="df-kind-go">대본 쓰러 가기</button><button type="button" class="pd-kindlink" id="df-kind-ok">단어만 비슷한 일반 제품이에요</button><span class="pd-kindokline">일반 제품으로 진행해요 ✓</span></div>
-      <div class="df-field"><label>제품 내용 <em class="req">*</em> <span class="opt">대본에 쓸 자료예요 · 하나를 골라 주세요</span></label>
+      <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5z M12 2.5v3h3 M7.5 9h5 M7.5 12h5"/></svg>제품 내용 <em class="req">*</em> <span class="opt">대본에 쓸 자료예요 · 하나를 골라 주세요</span></label>
         <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="제품 내용 넣는 방법">
-          <label><input type="radio" name="df-src" value="write"><span class="tcard"><b>직접 쓰기</b><small>설명·후기 붙여넣기 · 가장 정확</small></span></label>
-          <label><input type="radio" name="df-src" value="link"><span class="tcard"><b>링크로 읽기</b><small>상품 페이지를 읽어요</small></span></label>
-          <label><input type="radio" name="df-src" value="name"><span class="tcard"><b>이름만으로</b><small>인터넷 검색 · 정확도 낮음</small></span></label>
+          <label><input type="radio" name="df-src" value="write"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L13.5 3.5a1.8 1.8 0 012.5 2.5L6.5 15.5 3 17z"/></svg><b>직접 쓰기</b><small>설명·후기 붙여넣기 · 가장 정확</small></span></label>
+          <label><input type="radio" name="df-src" value="link"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg><b>링크로 읽기</b><small>상품 페이지를 읽어요</small></span></label>
+          <label><input type="radio" name="df-src" value="name"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15a6 6 0 100-12 6 6 0 000 12z M13.5 13.5L17 17"/></svg><b>이름만으로</b><small>인터넷 검색 · 정확도 낮음</small></span></label>
         </div>
         <div class="pd-srcbox df-hide" id="df-src-write"><textarea id="df-prodInfo" maxlength="3000" placeholder="상품 설명이나 실제 후기를 붙여넣어 주세요 (3000자까지)"></textarea>
           <div class="pd-note"><b>후기를 붙여넣으면 좋은 이유</b><br>· 실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요<br>· 광고 같지 않고 "나도 그래" 하는 공감이 생겨요<br>· 후기는 그대로 옮기지 않고 요지만 풀어서 써요<br><br>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</div></div>
         <p class="df-hint df-hide" id="df-src-link-note">아래 제품 링크를 꼭 넣어 주세요. 상품 페이지에 있는 설명을 읽어서 써요.</p>
         <p class="df-hint df-hide" id="df-src-name-note">제품 이름으로 인터넷을 검색해 자료를 모아요. 이름이 흔하지 않으면 다른 제품 정보가 섞일 수 있어서, 가능하면 "직접 쓰기"나 "링크로 읽기"를 권해요.</p></div>
-      <div class="df-field"><label>제품 링크 <em class="req df-hide" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">선택 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."></div>
+      <div class="df-field pd-card" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>제품 링크 <em class="req df-hide" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">선택 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."></div>
       <div class="df-field df-hide" id="df-seller-wrap"><label>판매 유형 <em class="req">*</em></label>
         <div class="df-chipset pd-seller" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}${seller('none', '소개만', '수수료 없이 링크만 알려요')}</div>
         <p class="df-hint" id="df-seller-note"></p></div>
@@ -6229,6 +6229,7 @@
         q('df-src-link-note').classList.toggle('df-hide', s !== 'link');
         q('df-src-name-note').classList.toggle('df-hide', s !== 'name');
         q('df-prodLink-req').classList.toggle('df-hide', s !== 'link');
+        q('df-prodLink-card').classList.toggle('pd-req', s === 'link');
         q('df-prodLink-opt').textContent = s === 'link' ? '필수 · 영상 설명란과 고정 댓글에도 들어가요' : '선택 · 영상 설명란과 고정 댓글에 들어가요';
         if (s === 'write') q('df-prodInfo').focus();
         if (s === 'link') q('df-prodLink').focus();
