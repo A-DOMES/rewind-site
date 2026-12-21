@@ -263,12 +263,18 @@
   .pd-more > summary::-webkit-details-marker { display: none; }
   .pd-more > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
   .pd-more[open] > summary::after { transform: rotate(-135deg); }
-  .pd-why { margin-top: 8px; }
-  .pd-why summary { gap: 8px; font-size: .95rem; font-weight: 600; color: var(--ink); }
-  .pd-why summary svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--c, var(--gold)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .pd-why ul { list-style: none; padding: 0; margin: 6px 0 8px; font-size: .95rem; color: var(--ink); }
+  .pd-why { margin-top: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--amber) 28%, transparent); background: color-mix(in srgb, var(--amber) 8%, var(--bg)); }
+  .pd-why summary { display: block; cursor: pointer; list-style: none; }
+  .pd-why summary::-webkit-details-marker { display: none; }
+  .pd-why-t { display: flex; align-items: center; gap: 8px; font-size: 1rem; color: var(--ink); }
+  .pd-why-t b { flex: 1; font-weight: 700; }
+  .pd-why-t svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--amber); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-why-ch { transition: transform .15s; }
+  .pd-why[open] .pd-why-ch { transform: rotate(180deg); }
+  .pd-why-n { display: block; margin-top: 6px; font-size: .9rem; line-height: 1.6; color: var(--ink-dim); }
+  .pd-why ul { list-style: none; padding: 0; margin: 10px 0 8px; font-size: .95rem; color: var(--ink); }
   .pd-why li { display: flex; gap: 8px; align-items: flex-start; }
-  .pd-why li svg { width: 16px; height: 16px; flex: none; margin-top: 5px; fill: none; stroke: var(--c, var(--gold)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-why li svg { width: 16px; height: 16px; flex: none; margin-top: 5px; fill: none; stroke: var(--amber); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .pd-why p { margin: 0; font-size: .85rem; color: var(--ink-dim); line-height: 1.6; }
   .pd-kindnote { margin: -4px 0 16px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--gold, #c68a12); border-radius: 8px; background: var(--bg-raised); }
   .pd-kindnote p { margin: 0 0 12px; font-size: .95rem; line-height: 1.6; color: var(--ink); }
@@ -5655,8 +5661,8 @@
           <label><input type="radio" name="df-src" value="link" checked><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg><b>링크로 읽기</b><small>구매 링크의 상품 페이지를 읽어요</small></span></label>
         </div>
         <div class="pd-srcbox" id="df-src-write"><textarea id="df-prodInfo" maxlength="3000" placeholder="상품 설명이나 실제 후기를 붙여넣어 주세요 (10자 이상 · 3000자까지)"></textarea>
-          <details class="pd-how pd-why"><summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 15.5h5 M8 18h4 M10 2.5a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z"/></svg>후기를 붙여넣으면 좋은 이유</summary><ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>광고 같지 않고 "나도 그래" 하는 공감이 생겨요</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>후기는 그대로 옮기지 않고 요지만 풀어서 써요</li></ul><p>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</p></details></div>
-        <p class="df-hint" id="df-src-link-note">비워 두면 구매 링크의 상품 페이지에서 설명을 읽어 써요. 읽지 못하면 제품 이름으로 인터넷을 검색해 자료를 모아요.</p></div>
+          <details class="pd-why"><summary><span class="pd-why-t"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 15.5h5 M8 18h4 M10 2.5a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z"/></svg><b>후기를 붙여넣으면 좋은 이유</b><svg class="pd-why-ch" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span><span class="pd-why-n" id="df-src-link-note">비워 두면 구매 링크의 상품 페이지에서 설명을 읽어 써요. 읽지 못하면 제품 이름으로 인터넷을 검색해 자료를 모아요.</span></summary><ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>광고 같지 않고 "나도 그래" 하는 공감이 생겨요</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>후기는 그대로 옮기지 않고 요지만 풀어서 써요</li></ul><p>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</p></details></div>
+        </div>
       </div>
       <div class="df-field pd-card pd-req df-hide" id="df-seller-wrap"><label class="pd-gt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>판매 유형 <em class="req">*</em></label>
         <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}</div>
