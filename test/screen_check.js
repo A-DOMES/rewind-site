@@ -398,7 +398,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(상자 && 상자[0] === '내 미디어 파일' && 상자[1] && parseFloat(상자[2]) >= 14, '내 컴퓨터에서 올리기 상자: 왼쪽 제목 「내 미디어 파일」 · 「사진·영상 고르기」 오른쪽 · 위아래 여유 14px 이상 ' + JSON.stringify(상자));
     const 소리카드 = await 열.p.evaluate(() => ({ g: document.querySelectorAll('.vp-group.vp-cardbox .vp-ch .vp-ico svg').length, s: !!document.querySelector('.vp-speed[data-vp="speed"] .vp-ico svg'), v: !!document.querySelector('.vp-pv-txt .vp-ico svg'), pct: (document.getElementById('vp-speed') || {style:{}}).style.getPropertyValue('--vp-pct'), min: (document.getElementById('vp-speed') || {}).min, max: (document.getElementById('vp-speed') || {}).max, step: (document.getElementById('vp-speed') || {}).step }));
     ok(소리카드.g >= 2 && 소리카드.s && 소리카드.v, '4단계 소리: 말 속도·목소리 분위기·배경음악·최종 미리 듣기 앞에 SVG 아이콘, 분위기·배경음악은 명함카드 ' + JSON.stringify(소리카드));
-    ok(소리카드.min === '0.7' && 소리카드.max === '1.5' && 소리카드.step === '0.01', '4단계 말 속도 막대: 범위 0.7~1.5 · 단계 0.01 그대로(미세조정 유지)');
+    ok(소리카드.min === '0' && 소리카드.max === '1000' && 소리카드.step === '1', '4단계 말 속도 막대: 가운데(500) = 보통 ×1, 속도 범위 0.7~1.5 그대로(미세조정 유지)');
     const 분위기 = await 열.p.evaluate(() => { const w = document.querySelector('.mood-wrap'); return w ? { m: !!w.querySelector('#df-mood'), t: !!w.querySelector('#df-style'), i: w.querySelectorAll('.lbi svg').length } : null; });
     ok(분위기 && 분위기.m && 분위기.t && 분위기.i >= 2, '5단계 대본: 영상 분위기·분위기 직접 입력이 명함카드 하나, 각각 SVG 아이콘 ' + JSON.stringify(분위기));
     const 안내전 = await 열.p.evaluate(() => { const n = document.querySelector('.gn-mymedia .mm-how:not(.pd-more)'); return n ? n.style.display : null; });

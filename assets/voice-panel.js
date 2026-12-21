@@ -22,6 +22,9 @@
   var KIND_NO_XL = ['야담', '수면음악'];
   var SPEED_MIN = 0.7, SPEED_MAX = 1.5;
   var TICKS = [{ v: 0.85, short: '느림', name: '느리게' }, { v: 1.0, short: '보통', name: '보통' }, { v: 1.12, short: '조금빠름', name: '조금 빠르게' }, { v: 1.3, short: '빠름', name: '빠르게' }];
+  // 말 속도 막대: 가운데(500) = 보통 ×1, 왼쪽 = 느리게(0.7까지), 오른쪽 = 빠르게(1.5까지). 값의 범위는 그대로
+  function posToSpeed(p) { p = Math.min(1000, Math.max(0, p)); return p <= 500 ? SPEED_MIN + (1 - SPEED_MIN) * p / 500 : 1 + (SPEED_MAX - 1) * (p - 500) / 500; }
+  function speedToPos(v) { v = Math.min(SPEED_MAX, Math.max(SPEED_MIN, v)); return Math.round(v <= 1 ? (v - SPEED_MIN) / (1 - SPEED_MIN) * 500 : 500 + (v - 1) / (SPEED_MAX - 1) * 500); }
   var PITCH_MIN = -6, PITCH_MAX = 6;
   var DICT_MAX = 20;
 
@@ -79,6 +82,7 @@
     '.vp-ticks{position:relative;height:28px;margin:-6px 8px 0}' +
     '.vp-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:.88rem;color:var(--ink-dim);white-space:nowrap;text-align:center}' +
     '.vp-ticks span::before{content:"";display:block;width:2px;height:6px;margin:0 auto 2px;background:var(--line-strong,var(--line));border-radius:1px}' +
+    '.vp-ticks span em{display:block;font-style:normal;font-size:.8em;opacity:.8}.vp-ticks span.rec em::after{content:" 추천";color:var(--amber)}' +
     '.vp-ticks span.on{color:var(--ink);font-weight:700}.vp-ticks span.on::before{background:var(--amber)}' +
     '.vp-play{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}' +
     '.vp-btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--amber);color:var(--on-amber);font:inherit;font-size:.95rem;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer}' +
@@ -170,10 +174,10 @@
       card('vp-style', '부드럽게', '부드럽게 올리기', '', I.smile, false) +
       card('vp-style', '여운', '여운 남기기', '', I.long, false), '효과는 미리 듣고 정해 주세요.') : '';
 
-    var tickHtml = TICKS.map(function (t) { return '<span data-v="' + t.v + '" style="left:' + ((t.v - SPEED_MIN) / (SPEED_MAX - SPEED_MIN) * 100).toFixed(2) + '%">' + t.short + '</span>'; }).join('');
+    var tickHtml = TICKS.map(function (t) { return '<span data-v="' + t.v + '" style="left:' + (speedToPos(t.v) / 10).toFixed(2) + '%">' + t.short + '<em>×' + t.v + '</em></span>'; }).join('');
     return '<section class="df-sec df-voice ' + cls + '" style="--c:#ff9a78"><div class="df-sec-head"><span class="df-sec-ico">' + svg(I.mic) + '</span><div><h3>말 속도와 분위기</h3><p>그대로 두어도 영상에 알맞게 맞춰져 있어요. 바꾸고 싶은 것만 골라 주세요</p></div></div>' +
       '<div class="df-field vp-speed vp-cardbox" data-vp="speed"><div class="vp-row"><span class="vp-ch"><span class="vp-ico">' + svg(I.gauge) + '</span><label class="vp-lab" for="vp-speed">말 속도</label></span><span class="vp-now" id="vp-speed-now" aria-live="polite"></span></div>' +
-      '<input class="vp-range" id="vp-speed" type="range" min="' + SPEED_MIN + '" max="' + SPEED_MAX + '" step="0.01" value="' + d.speed + '"><div class="vp-ticks" aria-hidden="true">' + tickHtml + '</div>' +
+      '<input class="vp-range" id="vp-speed" type="range" min="0" max="1000" step="1" value="' + speedToPos(d.speed) + '"><div class="vp-ticks" aria-hidden="true">' + tickHtml + '</div>' +
       '<p class="df-hint" id="vp-speed-hint"></p></div>' +
       tone + bgm +
       '<details class="vp-more" id="vp-more"><summary><span class="vp-mi">' + svg(I.tune) + '</span><span class="vp-mt">자세히 · 음높이, 쉼, 발음 사전</span><span class="vp-sum" id="vp-sum"></span><span class="vp-chev">' + svg(I.chev) + '</span></summary><div class="vp-body">' +
@@ -192,7 +196,8 @@
   function sends(n) { return kindCur === '상품쇼츠' || !!touched[n]; }   // 상품쇼츠는 화면의 값을 모두 보내고, 다른 종류는 직접 건드린 것만 보낸다
   function nearest(v) { var best = TICKS[0]; TICKS.forEach(function (t) { if (Math.abs(t.v - v) < Math.abs(best.v - v)) best = t; }); return best; }
 
-  function speedValue() { var n = parseFloat($('vp-speed') && $('vp-speed').value); return isFinite(n) ? Math.min(SPEED_MAX, Math.max(SPEED_MIN, n)) : 1.0; }
+  function speedValue() { var n = parseFloat($('vp-speed') && $('vp-speed').value); return isFinite(n) ? Math.round(posToSpeed(n) * 100) / 100 : 1.0; }
+  function setSpeed(v) { $('vp-speed').value = String(speedToPos(v)); }
   function pitchValue() { var n = parseInt($('vp-pitch') && $('vp-pitch').value, 10); return isFinite(n) ? Math.min(PITCH_MAX, Math.max(PITCH_MIN, n)) : 0; }
 
   function dictPairs() {
@@ -227,10 +232,10 @@
     if (!$('vp-speed')) return;
     var v = speedValue(), t = nearest(v);
     $('vp-speed-now').textContent = t.name + ' ×' + v.toFixed(2);
-    $('vp-speed').style.setProperty('--vp-pct', ((v - SPEED_MIN) / (SPEED_MAX - SPEED_MIN) * 100).toFixed(2) + '%');   // 채워진 막대 길이
+    $('vp-speed').style.setProperty('--vp-pct', (speedToPos(v) / 10).toFixed(2) + '%');   // 채워진 막대 길이
     var pct = Math.round((v - 1) * 100);
     $('vp-speed-hint').textContent = Math.abs(pct) < 2 ? '보통 속도예요' : (pct > 0 ? '보통보다 약 ' + pct + '% 빠르게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 짧아져요') : '보통보다 약 ' + (-pct) + '% 느리게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 길어져요'));
-    document.querySelectorAll('#vp-speed ~ .vp-ticks span').forEach(function (s) { s.classList.toggle('on', t.v === parseFloat(s.dataset.v) && Math.abs(v - t.v) < 0.06); });
+    document.querySelectorAll('#vp-speed ~ .vp-ticks span').forEach(function (s) { s.classList.toggle('on', t.v === parseFloat(s.dataset.v) && Math.abs(v - t.v) < 0.06); s.classList.toggle('rec', def(kindCur).speed !== 1 && Math.abs(def(kindCur).speed - parseFloat(s.dataset.v)) < 0.005); });
     var p = pitchValue(); $('vp-pitch-now').textContent = p === 0 ? '기본' : (p > 0 ? '+' + p : String(p));
     var pc = (0 - PITCH_MIN) / (PITCH_MAX - PITCH_MIN) * 100, pp = (p - PITCH_MIN) / (PITCH_MAX - PITCH_MIN) * 100;   // 가운데(기본)에서 고른 쪽으로 채운다
     $('vp-pitch').style.setProperty('--vp-a', Math.min(pc, pp).toFixed(2) + '%'); $('vp-pitch').style.setProperty('--vp-b', Math.max(pc, pp).toFixed(2) + '%');
@@ -319,8 +324,8 @@
     });
     var sp = $('vp-speed');
     sp.addEventListener('input', function () {          // 눈금 가까이에서는 눈금 값으로 붙는다
-      var v = parseFloat(sp.value), t = nearest(v);
-      if (Math.abs(v - t.v) <= 0.025) sp.value = String(t.v);
+      var v = speedValue(), t = nearest(v);
+      if (Math.abs(v - t.v) <= 0.025) setSpeed(t.v);
       touched.speed = touchedAny = true;
       refresh();
     });
@@ -366,7 +371,7 @@
     if (more) { var anyIn = ['pitch', 'pause', 'subOn', 'subPos', 'subSize', 'subStyle', 'subFx', 'subKey', 'dict'].some(function (n) { return vis(n); }); more.hidden = !anyIn; }
     if ($('vp-speed')) {
       var d = def(kindCur);
-      if (!touched.speed) $('vp-speed').value = String(d.speed);
+      if (!touched.speed) setSpeed(d.speed);
       if (!touched.pitch) $('vp-pitch').value = '0';
       // 직접 건드리지 않은 항목만 이 종류의 처음 값으로 되돌린다 (건드린 것은 그대로)
       [['tone', d.tone], ['pause', d.pause], ['subSize', d.subSize], ['subStyle', d.subStyle], ['subFx', d.subFx], ['subKey', d.subKey], ['subPos', d.subPos]].forEach(function (g) {
