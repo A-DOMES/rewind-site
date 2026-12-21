@@ -9,7 +9,7 @@
 
   // 종류별 처음 값. 빈 칸이면 서버가 기본값을 쓰므로, 상품쇼츠 말고는 지금 동작과 같다
   var KIND_DEFAULT = {
-    '상품쇼츠': { speed: 1.12, tone: '보통', pause: '짧게', subSize: '보통', subStyle: '구절형', subFx: '끔', subKey: '끔', subPos: '하단' },
+    '상품쇼츠': { speed: 1.3, tone: '보통', pause: '짧게', subSize: '보통', subStyle: '구절형', subFx: '끔', subKey: '끔', subPos: '하단' },
     // 그 밖의 종류: 아무것도 고르지 않은 상태가 처음 값이다(= 영상에 맞게 자동). 직접 건드린 것만 접수로 보낸다
     '_': { speed: 1.0, tone: '', pause: '', subSize: '', subStyle: '', subFx: '', subKey: '', subPos: '' }
   };
@@ -21,10 +21,12 @@
   // 야담·수면음악 렌더링은 자막 방식·강조와 '아주 크게'를 아직 넘기지 않는다(화면 비율에 맞게 자동). 넘기게 되면 위 목록과 여기서 뺀다
   var KIND_NO_XL = ['야담', '수면음악'];
   var SPEED_MIN = 0.7, SPEED_MAX = 1.5;
-  var TICKS = [{ v: 0.85, short: '느림', name: '느리게' }, { v: 1.0, short: '보통', name: '보통' }, { v: 1.12, short: '조금빠름', name: '조금 빠르게' }, { v: 1.3, short: '빠름', name: '빠르게' }];
+  var YT_SPEED = 1.3;   // 「유튜브용」 기준 위치(쇼핑 쇼츠에 많이 쓰는 빠르기). 시험 영상을 듣고 이 값만 바꾸면 된다
+  var TICKS = [{ v: 0.85, short: '느림', name: '느리게' }, { v: 1.0, short: '보통', name: '보통' }, { v: 1.12, short: '조금빠름', name: '조금 빠르게' }, { v: 1.3, short: '유튜브용', name: '빠르게' }, { v: 1.5, short: '매우빠름', name: '매우 빠르게' }];
   // 말 속도 막대: 가운데(500) = 보통 ×1, 왼쪽 = 느리게(0.7까지), 오른쪽 = 빠르게(1.5까지). 값의 범위는 그대로
   function posToSpeed(p) { p = Math.min(1000, Math.max(0, p)); return p <= 500 ? SPEED_MIN + (1 - SPEED_MIN) * p / 500 : 1 + (SPEED_MAX - 1) * (p - 500) / 500; }
   function speedToPos(v) { v = Math.min(SPEED_MAX, Math.max(SPEED_MIN, v)); return Math.round(v <= 1 ? (v - SPEED_MIN) / (1 - SPEED_MIN) * 500 : 500 + (v - 1) / (SPEED_MAX - 1) * 500); }
+  window.__rwSpeedPos = { toSpeed: function (p) { return Math.round(posToSpeed(p) * 100) / 100; }, toPos: speedToPos };   // 사이트 다른 곳(참고 영상 값 채우기)이 막대 위치 ↔ 속도를 바꿀 때 쓴다
   var PITCH_MIN = -6, PITCH_MAX = 6;
   var DICT_MAX = 20;
 
@@ -82,7 +84,7 @@
     '.vp-ticks{position:relative;height:28px;margin:-6px 8px 0}' +
     '.vp-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:.88rem;color:var(--ink-dim);white-space:nowrap;text-align:center}' +
     '.vp-ticks span::before{content:"";display:block;width:2px;height:6px;margin:0 auto 2px;background:var(--line-strong,var(--line));border-radius:1px}' +
-    '.vp-ticks span em{display:block;font-style:normal;font-size:.8em;opacity:.8}.vp-ticks span.rec em::after{content:" 추천";color:var(--amber)}' +
+    '.vp-ticks span em{display:block;font-style:normal;font-size:.8em;opacity:.8}.vp-ticks span.yt{color:var(--amber);font-weight:700}.vp-ticks span.yt::before{background:var(--amber);height:12px}#vp-speed ~ .vp-ticks span:last-child{transform:translateX(-80%)}' +
     '.vp-ticks span.on{color:var(--ink);font-weight:700}.vp-ticks span.on::before{background:var(--amber)}' +
     '.vp-play{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}' +
     '.vp-btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--amber);color:var(--on-amber);font:inherit;font-size:.95rem;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer}' +
@@ -235,7 +237,7 @@
     $('vp-speed').style.setProperty('--vp-pct', (speedToPos(v) / 10).toFixed(2) + '%');   // 채워진 막대 길이
     var pct = Math.round((v - 1) * 100);
     $('vp-speed-hint').textContent = Math.abs(pct) < 2 ? '보통 속도예요' : (pct > 0 ? '보통보다 약 ' + pct + '% 빠르게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 짧아져요') : '보통보다 약 ' + (-pct) + '% 느리게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 길어져요'));
-    document.querySelectorAll('#vp-speed ~ .vp-ticks span').forEach(function (s) { s.classList.toggle('on', t.v === parseFloat(s.dataset.v) && Math.abs(v - t.v) < 0.06); s.classList.toggle('rec', def(kindCur).speed !== 1 && Math.abs(def(kindCur).speed - parseFloat(s.dataset.v)) < 0.005); });
+    document.querySelectorAll('#vp-speed ~ .vp-ticks span').forEach(function (s) { s.classList.toggle('on', t.v === parseFloat(s.dataset.v) && Math.abs(v - t.v) < 0.06); s.classList.toggle('yt', parseFloat(s.dataset.v) === YT_SPEED); });
     var p = pitchValue(); $('vp-pitch-now').textContent = p === 0 ? '기본' : (p > 0 ? '+' + p : String(p));
     var pc = (0 - PITCH_MIN) / (PITCH_MAX - PITCH_MIN) * 100, pp = (p - PITCH_MIN) / (PITCH_MAX - PITCH_MIN) * 100;   // 가운데(기본)에서 고른 쪽으로 채운다
     $('vp-pitch').style.setProperty('--vp-a', Math.min(pc, pp).toFixed(2) + '%'); $('vp-pitch').style.setProperty('--vp-b', Math.max(pc, pp).toFixed(2) + '%');

@@ -1443,6 +1443,7 @@
   .df-lab-row label { margin: 0; }
   .df-lab-row .gn-swapbtn { margin-left: 0; flex: none; }
   .gn-swapbtn:hover, .gn-swapbtn:focus-visible { border-color: var(--amber); }
+  html:root[data-theme] #df-fields .gn-swapbtn { color: var(--ink, #fff) !important; }   /* 붉은 글자는 오류처럼 보인다 → 중립 색 */
   /* 분위기·야담 단계 화면: 한 카드 안의 블록을 단계별로 보이게 한다 (data-pw = 보이는 단계 번호). 단계 화면이 꺼져 있으면 아래 규칙은 적용되지 않아 예전 화면 그대로다 */
   #df-fields.pw-on .df-sleep > [data-pw], #df-fields.pw-on .df-yadam > [data-pw] { display: none; }
   #df-fields.pw-on[data-pwstep="2"] .df-sleep > [data-pw="2"], #df-fields.pw-on[data-pwstep="2"] .df-yadam > [data-pw="2"],
@@ -2168,6 +2169,8 @@
   /* 보통(1.0)과 조금빠름(1.12)은 가까워 좁은 화면에서 글자가 붙는다 → 조금빠름만 한 줄 아래로(눈금 선을 길게) */
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks { height: 62px; margin: 0 14px; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span[data-v="1.12"]::before { height: 30px; }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span.yt { color: #ffb347; }
+  #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span.yt::before { background: #ffb347; height: 30px; }   /* 「유튜브용」 기준 표시 */
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-row .vp-ch label { margin: 0; }
   /* [12-20] 4단계 명함카드(목소리 분위기·배경음악): 아이콘 칸 + 진한 흰색 제목 */
   #df-fields.pw-on .df-voice .vp-group.vp-cardbox, #df-fields.pw-on .df-voice .vp-cardbox[data-vp="pitch"], #df-fields.pw-on .df-voice .vp-cardbox[data-vp="speed"], #df-fields.pw-on .df-voice .vp-cardbox[data-vp="dict"] { background: linear-gradient(135deg, rgba(48,58,98,.35), rgba(16,20,44,.46)); border: 1.5px solid rgba(138,99,224,.5); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
@@ -2348,7 +2351,7 @@
   }
 </style>
 <script src="./theme.js"></script>
-<script src="./assets/voice-panel.js?v=20261221e"></script>
+<script src="./assets/voice-panel.js?v=20261221f"></script>
 <script src="./assets/media-input.js?v=20261221c"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
@@ -6777,7 +6780,7 @@
       if (box && ff) {
         let sec = document.getElementById('pd-mood-sec');
         if (!sec) { sec = document.createElement('section'); sec.id = 'pd-mood-sec'; sec.className = 'df-sec pd-moodsec df-hide'; sec.style.setProperty('--c', '#e2a23c'); sec.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></span><div><h3>무엇을 만들까요</h3><p>제품 내용으로 AI가 대본을 써요 · 제목과 분위기를 정해 주세요</p></div></div>'
-          + '<div class="df-field"><div class="pd-sum"><i class="lbi" style="--c:#fb923c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></i><span class="pd-sum-t" id="pd-sum-t"></span><button type="button" class="gn-swapbtn" id="pd-sum-fix">2단계에서 고치기</button></div></div>'
+          + '<div class="df-field"><div class="pd-sum"><i class="lbi" style="--c:#fb923c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></i><span class="pd-sum-t" id="pd-sum-t"></span><button type="button" class="gn-swapbtn" id="pd-sum-fix">편집</button></div></div>'
           + '<div class="df-field"><div class="ol-t-card"><span class="ol-t-lab"><i class="lbi" style="--c:#5b8cff" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5"/></svg></i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요</span></span><div class="ol-t-seg" role="group" aria-label="영상 제목"><button type="button" data-v="hide"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph full" aria-hidden="true"><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>숨기기</b><small>문장만</small></button><button type="button" data-v="show"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph" aria-hidden="true"><span class="ol-ph-tb">제목</span><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>보이기</b><small>맨 위 제목</small></button></div><div class="ol-t-edit"><div class="ol-t-row"><input type="text" id="pd-t-hook" maxlength="18" placeholder="비워 두면 AI가 만들어요" aria-label="영상 맨 위 제목"><button type="button" class="gn-swapbtn" id="pd-t-br">줄바꿈 넣기</button></div><p class="df-hint ol-t-msg" id="pd-t-msg" role="status"></p></div><p class="df-hint" id="pd-t-note">영상 맨 위에 나와요. 비워 두면 영상을 만들 때 AI가 자동으로 만들어요. 영상 꾸미기에서도 바꿀 수 있어요.</p></div></div>';
         const th = sec.querySelector('#pd-t-hook'), hk = () => document.getElementById('df-hookText'), msg = sec.querySelector('#pd-t-msg');
         th.addEventListener('input', () => { const h = hk(); if (!h) return; h.value = th.value; h.dispatchEvent(new Event('input', { bubbles: true })); msg.textContent = pdHookProblem(th.value); });   // 7단계 꾸미기의 제목칸(df-hookText)과 같은 값
@@ -7861,11 +7864,12 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 (function () {
   const 상품쇼츠 = () => document.querySelector('input[name="df-type"]:checked')?.value === '상품쇼츠';
   const 종류 = () => document.querySelector('input[name="df-type"]:checked')?.value || '일반';
-  const 이름 = () => 상품쇼츠() ? { layout: 'df-layout', cap: 'vp-subPos', 기본속도: 1.12, 기본자막: '하단', 기본구성: '자동' } : (종류() === '야담' || 종류() === '수면음악') ? { layout: '', cap: '', 기본속도: 1, 기본자막: '', 기본구성: '', 종류: 종류() } : { layout: 'df-layout', cap: 'df-captionPos', 기본속도: 1, 기본자막: '자동', 기본구성: '자동' };   // 야담·분위기는 가로라 화면 구성·자막 위치 칸이 없다(자막 자리는 꾸미기 안)
+  const 이름 = () => 상품쇼츠() ? { layout: 'df-layout', cap: 'vp-subPos', 기본속도: 1.3, 기본자막: '하단', 기본구성: '자동' } : (종류() === '야담' || 종류() === '수면음악') ? { layout: '', cap: '', 기본속도: 1, 기본자막: '', 기본구성: '', 종류: 종류() } : { layout: 'df-layout', cap: 'df-captionPos', 기본속도: 1, 기본자막: '자동', 기본구성: '자동' };   // 야담·분위기는 가로라 화면 구성·자막 위치 칸이 없다(자막 자리는 꾸미기 안)
   let 넣음 = {};   // 우리가 넣은 값 { layout, captionPos, speed, voiceGender }
   const radio = (name) => document.querySelector('input[name="' + name + '"]:checked');
   const 정하기 = (name, value) => { const r = document.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (!r || r.disabled) return false; r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); return true; };
   const 말속도 = () => document.getElementById('vp-speed');
+  const 속도읽기 = sp => Math.round(window.__rwSpeedPos.toSpeed(parseFloat(sp.value)) * 100) / 100, 속도쓰기 = v => String(window.__rwSpeedPos.toPos(v));   // 말 속도 막대는 가운데가 보통이라 막대 값은 위치(0~1000) — 속도로 바꿔 비교한다
   const 성별칸 = () => document.getElementById('df-voiceGender');
   const 속도말 = v => (v < 1 ? '말 천천히' : '말 빠르게');
   function 안내(목록, 대상, 클래스) {
@@ -7881,7 +7885,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     const 쓴 = 넣음.이름 || 이름();
     if (넣음.layout && 쓴.layout && radio(쓴.layout)?.value === 넣음.layout) 정하기(쓴.layout, 쓴.기본구성);
     if (넣음.captionPos && 쓴.cap && radio(쓴.cap)?.value === 넣음.captionPos) 정하기(쓴.cap, 쓴.기본자막);
-    const sp = 말속도(); if (넣음.speed && sp && Math.abs(parseFloat(sp.value) - 넣음.speed) < 0.001) { sp.value = String(쓴.기본속도); sp.dispatchEvent(new Event('input', { bubbles: true })); }
+    const sp = 말속도(); if (넣음.speed && sp && Math.abs(속도읽기(sp) - 넣음.speed) < 0.001) { sp.value = 속도쓰기(쓴.기본속도); sp.dispatchEvent(new Event('input', { bubbles: true })); }
     { const 야 = !!넣음.야담, sg = 야 ? document.getElementById('df-yvoice') : 성별칸(), 고 = window.__rwVP && (야 ? __rwVP.야담 : __rwVP.쇼츠); if (넣음.voiceGender && sg && sg.value === 넣음.voiceGender) { sg.value = 야 ? '남성' : ''; if (고) { 고.값설정(''); if (야) 고.성별설정('남'); } } }
     넣음 = {};
   }
@@ -7894,7 +7898,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
       if (쓰는.layout && !롱폼 && ['제목고정형', '가운데영상형', '전체화면형'].includes(fill.layout) && (radio(쓰는.layout)?.value || '자동') === '자동' && 정하기(쓰는.layout, fill.layout)) { 넣음.layout = fill.layout; 라벨.push('화면 구성 ' + fill.layout); }
       if (쓰는.cap && ['상단', '가운데', '하단'].includes(fill.captionPos) && (radio(쓰는.cap)?.value || 쓰는.기본자막) === 쓰는.기본자막 && fill.captionPos !== 쓰는.기본자막 && 정하기(쓰는.cap, fill.captionPos)) { 넣음.captionPos = fill.captionPos; 라벨.push('자막 ' + fill.captionPos); }
       const sp = 말속도(), v = Number(fill.speed);
-      if (sp && 쓰는.종류 !== '수면음악' && v >= 0.7 && v <= 1.5 && Math.abs(parseFloat(sp.value) - 쓰는.기본속도) < 0.001) { sp.value = String(v); sp.dispatchEvent(new Event('input', { bubbles: true })); 넣음.speed = v; 라벨.push(속도말(v)); }
+      if (sp && 쓰는.종류 !== '수면음악' && v >= 0.7 && v <= 1.5 && Math.abs(속도읽기(sp) - 쓰는.기본속도) < 0.001) { sp.value = 속도쓰기(v); sp.dispatchEvent(new Event('input', { bubbles: true })); 넣음.speed = v; 라벨.push(속도말(v)); }
       const 야담 = 쓰는.종류 === '야담', sg = 야담 ? document.getElementById('df-yvoice') : 성별칸(), 고르개 = window.__rwVP && (야담 ? __rwVP.야담 : __rwVP.쇼츠);
       if (쓰는.종류 !== '수면음악' && sg && 고르개 && (fill.voiceGender === '남성' || fill.voiceGender === '여성') && (야담 ? sg.value === '남성' : !sg.value) && 고르개.값() === '') {   // 야담의 기본은 남성이라, 남성이 그대로일 때만 바꾼다
         sg.value = fill.voiceGender; 고르개.성별설정(fill.voiceGender === '여성' ? '여' : '남'); 넣음.voiceGender = fill.voiceGender; 넣음.야담 = 야담; 라벨.push(fill.voiceGender + ' 목소리');
