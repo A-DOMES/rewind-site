@@ -5550,7 +5550,8 @@
   const pdEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // [출시 전 점검 ⑥] 약관 제7조가 '주문 화면에서 알린다'고 약속한 취소·환불 안내와 AI 결과 확인 안내(모든 확인 화면 공통)
   const 신청안내HTML = '<p class="pw-note">포인트는 신청할 때 쓰여요. 제작이 시작되기 전(내 프로젝트의 확인 단계)에 취소하면 이미 만든 그림·목소리 준비 비용을 뺀 포인트를 돌려드리고, 제작이 시작되면 취소할 수 없어요. 저희 쪽 문제로 만들지 못하면 전액 자동으로 돌려드려요. AI가 만든 결과라 손·얼굴·글자가 어색할 수 있으니 확인 단계에서 꼭 살펴봐 주세요.</p>';
-  const PD_SELLER_LABEL = { own: '내 제품', affiliate: '대가 있음', none: '소개만' };
+  const PD_SELLER_LABEL = { own: '내 제품', affiliate: '대가 있음', none: '소개만' };   // 신청 데이터에 들어가는 글자(바꾸지 않는다)
+  const PD_SELLER_SHOW = { own: '내 제품 홍보', affiliate: '제휴·협찬 홍보', none: '소개만' };   // 화면에 보이는 이름
   // 주소 한 개를 접수 서버와 같은 규칙으로 미리 검사한다. 문제가 있으면 고객에게 보일 문장을, 괜찮으면 ''를 돌려준다.
   function pdUrlProblem(raw, kind) {   // kind: 'media' | 'link'
     const t = String(raw || '').trim();
@@ -5686,8 +5687,8 @@
           <details class="pd-why"><summary><span class="pd-why-t"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 15.5h5 M8 18h4 M10 2.5a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z"/></svg><b>후기를 붙여넣으면 좋은 이유</b><svg class="pd-why-ch" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span><span class="pd-why-n" id="df-src-link-note">비워 두면 구매 링크의 상품 페이지에서 설명을 읽어 써요. 읽지 못하면 제품 이름으로 인터넷을 검색해 자료를 모아요.</span></summary><ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>광고 같지 않고 "나도 그래" 하는 공감이 생겨요</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>후기는 그대로 옮기지 않고 요지만 풀어서 써요</li></ul><p>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</p></details></div>
         </div>
       </div>
-      <div class="df-field pd-card pd-req df-hide" id="df-seller-wrap"><label class="pd-gt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>판매 유형 <em class="req">*</em></label>
-        <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}</div>
+      <div class="df-field pd-card pd-req df-hide" id="df-seller-wrap"><label class="pd-gt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>판매 유형 <em class="req">*</em> <span class="lb-note">둘 중 하나 선택</span></label>
+        <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품 홍보', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '제휴·협찬 홍보', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}</div>
         <p class="df-hint" id="df-seller-note"></p></div>
     </section>
     <section class="df-sec df-prod pd-media df-hide" style="--c:#ff8f6b">${head('사진·영상과 길이', '제품 사진과 영상을 넣으면 순서대로 장면이 돼요')}
@@ -5993,10 +5994,10 @@
       if (p) add('content', '제품 링크', '제품 링크: ' + p, g('df-prodLink'));
       else {
         const sel = document.querySelector('input[name="df-seller"]:checked');
-        if (!sel) add('content', '판매 유형', '판매 유형(내 제품 / 대가 있음)을 골라 주세요.', document.querySelector('input[name="df-seller"]'));
+        if (!sel) add('content', '판매 유형', '판매 유형(내 제품 홍보 / 제휴·협찬 홍보)을 골라 주세요.', document.querySelector('input[name="df-seller"]'));
         else {
           seller = sel.value;
-          if (seller === 'own' && pdLooksAffiliate(link)) add('content', '판매 유형', '제휴(수수료) 링크로 보여요. 내 제품이라면 내 사이트·판매 페이지 주소를 넣어 주세요. 다른 회사 제품이면 "대가 있음"을 골라 주세요.', document.querySelector('input[name="df-seller"]'));
+          if (seller === 'own' && pdLooksAffiliate(link)) add('content', '판매 유형', '제휴(수수료) 링크로 보여요. 내 제품이라면 내 사이트·판매 페이지 주소를 넣어 주세요. 다른 회사 제품이면 "제휴·협찬 홍보"를 골라 주세요.', document.querySelector('input[name="df-seller"]'));
         }
       }
     }
@@ -6573,7 +6574,7 @@
       const 세부 = [vv.pitch ? '음높이 ' + (vv.pitch > 0 ? '+' : '') + vv.pitch : '', vv.pause ? '쉼 ' + vv.pause : '', vv.pronounce && vv.pronounce.length ? '발음 사전 ' + vv.pronounce.length + '개' : ''].filter(Boolean).join(' · ') || '기본';
       const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
       const 설명 = pdSrcLabel(d);
-      const 링크 = d.link ? (PD_SELLER_LABEL[d.seller] + ' · ' + d.link.slice(0, 50)) : '없음';
+      const 링크 = d.link ? (PD_SELLER_SHOW[d.seller] + ' · ' + d.link.slice(0, 50)) : '없음';
       const 광고 = (d.seller === 'affiliate' || (d.link && pdLooksAffiliate(d.link))) ? ' 대가가 있는 영상이라 제목 앞 "(광고)", 영상 안 "유료 광고 포함", 설명란 맨 앞·고정 댓글 안내가 들어가요. 유튜브에 올릴 때 "유료 프로모션 포함"도 체크해 주세요.' : (d.link ? ' 링크는 설명란과 고정 댓글에 들어가요.' : '');
       const 미리 = pdPvSvg({ layout: d.layout, hook: d.hook, hookShow: d.hookShow, pos: d.captionPos || '하단', size: vv.subtitleSize || '크게', sub: vv.subtitleStyle || '구절형', off: !!vv.subtitleOff });
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 돌아가세요. 고른 내용은 그대로 남아 있어요</p></div></div>` +
@@ -6655,7 +6656,7 @@
       if (linp) linp.addEventListener('input', () => {
         const u = linp.value.trim();
         if (u && !/^https?:\/\/\S+$/i.test(u)) setHelp(lhelp, '주소가 http:// 또는 https:// 로 시작해야 해요.', 'is-warn');
-        else if (u && pdLooksAffiliate(u)) setHelp(lhelp, '제휴 링크로 보여요. "대가 있음"을 골라 주세요.', '');
+        else if (u && pdLooksAffiliate(u)) setHelp(lhelp, '제휴 링크로 보여요. "제휴·협찬 홍보"를 골라 주세요.', '');
         else setHelp(lhelp, HELP_LINK);
         const sw = document.getElementById('gn-seller-wrap'); if (sw) sw.classList.toggle('df-hide', !(u && /^https?:\/\/\S+$/i.test(u)));
         if (u && pdLooksAffiliate(u)) { const a = document.querySelector('input[name="gn-seller"][value="affiliate"]'), c = document.querySelector('input[name="gn-seller"]:checked'); if (a && !c) a.checked = true; }
