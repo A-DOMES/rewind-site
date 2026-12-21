@@ -6756,6 +6756,8 @@
     document.querySelectorAll('#df-fields .df-mymedia').forEach(el => el.classList.toggle('df-hide', 종류 !== '내자료'));
     const topic = document.getElementById('df-topic');
     if (topic) topic.placeholder = 종류 === '수면음악' ? '예: 비 오는 밤 작은 오두막의 빗소리 · 공부할 때 듣는 조용한 카페' : 종류 === '야담' ? '예: 욕심 많은 부자가 도깨비와 내기를 하는 이야기' : 종류 === '상품쇼츠' ? '예: 접이식 미니 선풍기 소개 · 가볍고 조용해서 출퇴근길에 쓰기 좋아요' : '짧은 예: 아침에 하면 좋은 스트레칭 3가지\n긴 예: 바쁜 아침 5분으로 하루 종일 몸이 가벼워지는 초보자용 스트레칭 루틴';
+    const dn = document.getElementById('df-directorNote');   // 꼭 넣고 싶은 연출 예시: 상품쇼츠는 제품 소개에 맞는 예, 나머지는 처음 문구 그대로
+    if (dn) { if (dn.dataset.ph0 === undefined) dn.dataset.ph0 = dn.placeholder; dn.placeholder = 종류 === '상품쇼츠' ? '예: 첫 장면은 제품 전체를 천천히 돌려 보여 주기 · 중간에 사용하는 모습 클로즈업 · 마지막은 제품과 함께 구매 링크 안내' : dn.dataset.ph0; }
     const note = document.getElementById('df-lt-note');
     if (note) note.textContent = planMode !== 'paid' ? '체험판은 3분 길이로 만들어요.' : '시간과 분을 따로 넣어요. 30분부터 8시간까지 만들 수 있어요.';
     const yn = document.getElementById('df-yd-note');
