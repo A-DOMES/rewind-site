@@ -643,7 +643,7 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-st.done:hover{filter:
 html:root[data-theme] #df-fields#df-fields.pw-on .df-sec-head h3[data-n]::before{background:var(--stc,#ff5a3c)!important;color:#fff!important}
 /* 확인 목록: 줄마다 단계 색 점, 고치기에 올리면 단계 색 테두리 */
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-row .pw-k{display:inline-flex;align-items:center;gap:8px}
-html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-row .pw-k::before{content:"";flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--sc,#8a8a94);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc,#8a8a94) 22%,transparent)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-row .pw-k .pw-ki{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--sc,#8a8a94);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-row .pw-fix:hover{border-color:var(--sc)!important;color:var(--sc)!important}
 /* 2단계 사진|영상: 흰 테두리 대신 연한 색 채우기(사진 파랑·영상 보라 = 제작 방식 색) */
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pm-type button[aria-pressed="true"][data-t="image"]{background:rgba(91,157,255,.24)!important;border-color:rgba(91,157,255,.6)!important;color:#d6e6ff!important}
