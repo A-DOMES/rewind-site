@@ -424,10 +424,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       박스[0].checked = false; 박스[0].dispatchEvent(new Event('change', { bubbles: true })); await 대기(300);
       const 뺌 = 입력().join('|') === 'https://img.example.com/3.jpg';
       view.querySelector('.pd-found-x').click(); const 닫힘 = view.classList.contains('df-hide');
-      const info = document.getElementById('df-prodInfoUrl'), 도움 = document.getElementById('df-copyhelp'); info.value = 'https://shop.example.com/info/9'; info.dispatchEvent(new Event('change', { bubbles: true })); await 대기(400);
-      const 정보주소 = 읽은주소[읽은주소.length - 1] === 'https://shop.example.com/info/9' && !!도움 && /링크 주소/.test(도움.textContent) && /상품정보/.test(도움.textContent); info.value = '';
+      const 도움 = document.getElementById('df-copyhelp'), 카드칸 = document.getElementById('df-prodLink-card'), 별 = document.getElementById('df-prodLink-req'), 방법 = [...document.querySelectorAll('input[name="df-src"]')].map(i => i.value).join(',');
+      const 정보부분 = [!document.getElementById('df-prodInfoUrl'), !!도움, /링크 주소/.test(도움.textContent), /Ctrl\+V/.test(도움.textContent), !!카드칸, !카드칸.classList.contains('df-hide'), !!별, !별.classList.contains('df-hide'), 방법 === 'write,link', document.querySelector('input[name="df-src"][value="link"]').checked, /Ctrl\+V/.test((document.querySelector('#df-fields .pd-media .mm-card .mm-hint') || {}).textContent || '')].map(Boolean), 정보주소 = 정보부분.every(Boolean) || JSON.stringify(정보부분);
       모드 = 'blocked'; link.value = 'https://shop.example.com/p/2'; link.dispatchEvent(new Event('change', { bubbles: true })); await 대기(400);
-      const 막힘 = /막고 있어요/.test(msg.textContent) && grid.classList.contains('df-hide') && !retry.classList.contains('df-hide');
+      const 막힘 = /자동으로 가져올 수 없어요/.test(msg.textContent) && /Ctrl\+V/.test(msg.textContent) && grid.classList.contains('df-hide') && !retry.classList.contains('df-hide');
       모드 = 'ok'; retry.click(); await 대기(400);
       const 다시 = grid.querySelectorAll('input').length === 3 && retry.classList.contains('df-hide');
       window.fetch = realFetch;

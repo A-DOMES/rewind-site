@@ -134,7 +134,7 @@
     var pcOn = !!host.pc;
     var ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>';
     // 주소 카드(사진·영상 1)와 같은 명함카드 모양. 안내 글은 접어 두어 화면이 빽빽하지 않게 한다
-    var bar = pcOn ? el('<div class="pimg-card mm-card"><span class="pimg-th">' + ICO + '</span><div class="pimg-body"><div class="pimg-top"><b>' + (host.title || '내 컴퓨터에서 올리기') + '</b><button type="button" class="mm-pick">사진·영상 고르기</button></div><p class="mm-hint">사진·영상을 여기로 끌어다 놓아도 돼요 · JPG·PNG·WEBP · MP4·MOV·WEBM</p><p class="mm-count" aria-live="polite"></p><input type="file" class="mm-file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" hidden></div></div>') : null;
+    var bar = pcOn ? el('<div class="pimg-card mm-card"><span class="pimg-th">' + ICO + '</span><div class="pimg-body"><div class="pimg-top"><b>' + (host.title || '내 컴퓨터에서 올리기') + '</b><button type="button" class="mm-pick">사진·영상 고르기</button></div><p class="mm-hint">사진·영상을 여기로 끌어다 놓아도 돼요' + (host.paste ? ' · 복사한 사진은 Ctrl+V' : '') + ' · JPG·PNG·WEBP · MP4·MOV·WEBM</p><p class="mm-count" aria-live="polite"></p><input type="file" class="mm-file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" hidden></div></div>') : null;
     var noteUl = '<ul><li>사진은 <b>JPG·PNG·WEBP</b>, 영상은 <b>MP4·MOV·WEBM</b>을 올릴 수 있어요. 영상은 한 개 <b>'+LIMITS.videoMB+'MB</b>까지, 최대 <b>'+LIMITS.videoMax+'개</b>예요.</li><li>영상은 줄이지 않고 그대로 올라가서 시간이 걸릴 수 있어요. 올린 뒤 영상 꾸미기에서 쓸 구간을 정해요.</li><li>올린 사진·영상은 영상 제작에만 쓰고, 제작이 끝나면 지워요.</li><li>올리는 사진·영상은 본인 것이어야 하고, 책임은 올린 분에게 있어요.</li></ul>';
     // host.helpId 가 있으면 안내를 밑에 펼치지 않고, 그 칸(제목 줄 「자세히 보기」 버튼이 여는 칸)에 넣는다(상품쇼츠)
     var note = (!pcOn || host.helpId) ? null : el('<details class="pd-how mm-how"><summary>내 컴퓨터에서 올릴 때 알아 두세요</summary>' + noteUl + '</details>');
@@ -164,6 +164,14 @@
       ['dragenter', 'dragover'].forEach(function (n) { bar.addEventListener(n, function (e) { e.preventDefault(); bar.classList.add('mm-over'); }); });
       ['dragleave', 'drop'].forEach(function (n) { bar.addEventListener(n, function (e) { e.preventDefault(); bar.classList.remove('mm-over'); }); });
       bar.addEventListener('drop', function (e) { take(Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || [])); });
+      if (host.paste) {   // 사진을 복사해 Ctrl+V 로 붙여넣기 (글자 칸에 붙여넣을 때와, 올리기 칸이 안 보일 때는 건드리지 않는다)
+        document.addEventListener('paste', function (e) {
+          if (!bar.offsetParent) return;
+          var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || (t && t.isContentEditable)) return;
+          var fs = Array.prototype.slice.call((e.clipboardData && e.clipboardData.files) || []).filter(function (f) { return /^image\//.test(f.type); });
+          if (!fs.length) return; e.preventDefault(); take(fs);
+        });
+      }
     }
 
     function seen() {   // 이미 올렸거나 올리는 중인 파일 (같은 파일을 두 번 넣지 않는다)

@@ -2318,7 +2318,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261220b"></script>
-<script src="./assets/media-input.js?v=20261221b"></script>
+<script src="./assets/media-input.js?v=20261221c"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -5671,30 +5671,25 @@
       <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5z M12 2.5v3h3 M7.5 9h5 M7.5 12h5"/></svg>제품 내용 <em class="req">*</em> <span class="opt">대본에 쓸 자료예요 · 하나를 골라 주세요</span></label>
         <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="제품 내용 넣는 방법">
           <label><input type="radio" name="df-src" value="write"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L13.5 3.5a1.8 1.8 0 012.5 2.5L6.5 15.5 3 17z"/></svg><b>직접 쓰기</b><small>설명·후기 붙여넣기 · 가장 정확</small></span></label>
-          <label><input type="radio" name="df-src" value="link"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg><b>링크로 읽기</b><small>상품 페이지를 읽어요</small></span></label>
-          <label><input type="radio" name="df-src" value="name"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15a6 6 0 100-12 6 6 0 000 12z M13.5 13.5L17 17"/></svg><b>이름만으로</b><small>인터넷 검색 · 정확도 낮음</small></span></label>
+          <label><input type="radio" name="df-src" value="link" checked><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg><b>링크로 읽기</b><small>구매 링크의 상품 페이지를 읽어요</small></span></label>
         </div>
         <div class="pd-srcbox df-hide" id="df-src-write"><textarea id="df-prodInfo" maxlength="3000" placeholder="상품 설명이나 실제 후기를 붙여넣어 주세요 (3000자까지)"></textarea>
           <div class="pd-note"><b>후기를 붙여넣으면 좋은 이유</b><br>· 실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요<br>· 광고 같지 않고 "나도 그래" 하는 공감이 생겨요<br>· 후기는 그대로 옮기지 않고 요지만 풀어서 써요<br><br>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</div></div>
-        <p class="df-hint df-hide" id="df-src-link-note">아래 제품 링크를 꼭 넣어 주세요. 상품 페이지에 있는 설명을 읽어서 써요.</p>
-        <p class="df-hint df-hide" id="df-src-name-note">제품 이름으로 인터넷을 검색해 자료를 모아요. 이름이 흔하지 않으면 다른 제품 정보가 섞일 수 있어서, 가능하면 "직접 쓰기"나 "링크로 읽기"를 권해요.</p></div>
-      <div class="df-field pd-card df-hide" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req df-hide" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">선택 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint">고객이 눌러서 사는 주소예요. 쿠팡 파트너스의 「링크 주소」를 넣어 주세요.</p>
-        <label class="pd-gt" for="df-prodInfoUrl"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="8" cy="9" r="1.4"/><path d="M17 13l-4-4-7 7"/></svg>상품 정보 주소 <span class="opt">선택 · 사진·설명을 읽어 올 상품 페이지</span></label>
-        <input type="url" id="df-prodInfoUrl" placeholder="https://...">
-        <p class="df-hint">비워 두면 위 구매 링크로 읽어 봐요. 쿠팡은 파트너스의 「상품정보」 주소를 넣어 주세요.</p>
+        <p class="df-hint" id="df-src-link-note">구매 링크의 상품 페이지에서 설명을 읽어 써요. 읽지 못하면 제품 이름으로 인터넷을 검색해 자료를 모아요.</p></div>
+      <div class="df-field pd-card pd-req" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint">고객이 눌러서 사는 상품 페이지 주소예요. 사진과 설명도 여기서 읽어 와요. 쿠팡은 파트너스의 「링크 주소」를 넣어 주세요.</p>
         <details class="pd-how" id="df-copyhelp"><summary><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg>어디서 복사하나요? · 쿠팡 파트너스</summary>
-          <ul><li><b>링크 주소</b> → 위 「구매 링크」 칸에 넣어요.</li><li><b>상품정보</b> → 「상품 정보 주소」 칸에 넣어요.</li><li><b>HTML</b> → 쓰지 않아요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 복사해 두 칸 중 하나에 넣어요.</li></ul></details>
+          <ul><li><b>링크 주소</b> → 위 「구매 링크」 칸에 넣어요.</li><li><b>HTML</b> → 쓰지 않아요.</li><li><b>상품 사진</b> → 쿠팡은 자동으로 가져올 수 없어요. 상품 페이지의 사진을 3단계 「파일 올리기」에 끌어다 놓거나, 사진을 복사해 Ctrl+V 로 붙여넣어 주세요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 「구매 링크」에 넣어요.</li></ul></details>
         <div class="pd-found df-hide" id="df-prodView"></div></div>
       </div>
       <div class="df-field pd-card pd-req df-hide" id="df-seller-wrap"><label class="pd-gt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>판매 유형 <em class="req">*</em></label>
-        <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}${seller('none', '소개만', '수수료 없이 링크만 알려요')}</div>
+        <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}</div>
         <p class="df-hint" id="df-seller-note"></p></div>
     </section>
     <section class="df-sec df-prod pd-media df-hide" style="--c:#ff8f6b">${head('사진·영상과 길이', '제품 사진과 영상을 넣으면 순서대로 장면이 돼요')}
       <div class="df-field pd-card pd-req pd-photos"><label class="pd-hd"><span class="pd-hico pd-hico-b"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3z M7 9.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z M17 12l-4-4-6 7"/></svg></span><b>사진·영상</b> <em class="req">*</em> <span class="opt">최대 ${PRODUCT_IMG_MAX}개</span></label>
         <p class="df-hint">사진·영상 파일 주소나 구글 드라이브 링크를 붙여넣어요. 올린 순서대로 장면이 나뉘어요.</p><p class="df-hint pd-no">유튜브·인스타그램 주소는 쓸 수 없어요. 쇼핑몰 상품 페이지는 아래 「상품 링크에서 가져오기」를 써 주세요.</p>
         <div class="pd-fl"><div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-5-5-8 8"/></svg>상품 링크에서 가져오기</div>
-                    <p class="df-hint" id="df-fl-msg" role="status">2단계에 구매 링크나 상품 정보 주소를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.</p>
+                    <p class="df-hint" id="df-fl-msg" role="status">2단계에 구매 링크를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.</p>
           <div class="pd-fl-grid df-hide" id="df-fl-grid"></div>
           <button type="button" class="btn-gold-sm pd-fl-go df-hide" id="df-fl-retry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>다시 찾기</button></div>
         <div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>내 컴퓨터에서 올리기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-pmm-pc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-pmm-pc" hidden></div>
@@ -5976,17 +5971,17 @@
     const srcSel = document.querySelector('input[name="df-src"]:checked');
     const src = srcSel ? srcSel.value : '';
     if (gsr) { /* 내 대본: 제품 내용은 필수가 아니다 */ }
-    else if (!srcSel) add('content', '제품 내용', '제품 내용을 어떻게 넣을지 골라 주세요. (직접 쓰기 / 링크로 읽기 / 이름만으로)', document.querySelector('input[name="df-src"]'));
-    else if (src === 'write' && v('df-prodInfo').length < 10) add('content', '제품 내용', '설명이나 후기를 적어 주세요. 없으면 "링크로 읽기"나 "이름만으로"를 골라 주세요.', g('df-prodInfo'));
+    else if (!srcSel) add('content', '제품 내용', '제품 내용을 어떻게 넣을지 골라 주세요. (직접 쓰기 / 링크로 읽기)', document.querySelector('input[name="df-src"]'));
+    else if (src === 'write' && v('df-prodInfo').length < 10) add('content', '제품 내용', '설명이나 후기를 적어 주세요. 없으면 "링크로 읽기"를 골라 주세요.', g('df-prodInfo'));
     const link = pdCleanUrl(v('df-prodLink')); if (mutate && link && g('df-prodLink').value.trim() !== link) g('df-prodLink').value = link;
     let seller = '';
-    if (src === 'link' && !link && !gsr) add('content', '제품 링크', '"링크로 읽기"를 고르셨어요. 제품 링크를 넣어 주세요.', g('df-prodLink'));
+    if (!link) add('content', '구매 링크', '구매 링크를 넣어 주세요. 고객이 눌러서 사는 상품 페이지 주소예요.', g('df-prodLink'));
     if (link) {
       const p = pdUrlProblem(link, 'link');
       if (p) add('content', '제품 링크', '제품 링크: ' + p, g('df-prodLink'));
       else {
         const sel = document.querySelector('input[name="df-seller"]:checked');
-        if (!sel) add('content', '판매 유형', '판매 유형(내 제품 / 제휴 링크 / 소개만)을 골라 주세요.', document.querySelector('input[name="df-seller"]'));
+        if (!sel) add('content', '판매 유형', '판매 유형(내 제품 / 대가 있음)을 골라 주세요.', document.querySelector('input[name="df-seller"]'));
         else {
           seller = sel.value;
           if (seller === 'own' && pdLooksAffiliate(link)) add('content', '판매 유형', '제휴(수수료) 링크로 보여요. 내 제품이라면 내 사이트·판매 페이지 주소를 넣어 주세요. 다른 회사 제품이면 "대가 있음"을 골라 주세요.', document.querySelector('input[name="df-seller"]'));
@@ -6061,7 +6056,7 @@
     if (window.__rwGenMin) answers.videoLength = String((window.__rwGenLen || window.__rwGenMin)(x, { narrate: answers.narrate === true, paid: planMode === 'paid', speed: answers.voice && answers.voice.speed, voice: { id: answers.voiceId || '', gender: answers.voiceGender || '' } }));   // [2026-11-30] 서버로 가는 목소리(answers)로 길이를 정한다 — 챗봇이 돌려준 값이 화면 선택과 달라도 가격이 어긋나지 않게
     delete answers.videoType; delete answers.tier;
   }
-  function pdSrcLabel(d) { return d.src === 'write' ? '직접 씀 (' + d.info.length + '자)' : d.src === 'link' ? '링크의 상품 페이지를 읽어요' : '이름만으로 검색 (정확도가 낮을 수 있어요)'; }
+  function pdSrcLabel(d) { return d.src === 'write' ? '직접 씀 (' + d.info.length + '자)' : '링크의 상품 페이지를 읽어요 (못 읽으면 이름으로 검색)'; }
   function pdLenLabel(sec) { return sec < 60 ? sec + '초' : (sec % 60 ? Math.floor(sec / 60) + '분 ' + (sec % 60) + '초' : (sec / 60) + '분'); }
   function pdIsDriveFolder(v) { return /^https:\/\/(drive|docs)\.google\.com\/(drive\/(u\/\d+\/)?)?folders\/[A-Za-z0-9_-]{10,}/i.test(String(v || '').trim()); }
   function pdMediaSummary(d) {
@@ -6168,7 +6163,7 @@
       if (focus) { const inp = last.querySelector('.pimg-url'); if (inp) inp.focus(); }
       return last;
     }
-    if (window.RWMedia) RWMedia.mount(list, { pc: !!(opt && opt.pc), title: (opt && opt.title) || '', helpId: (opt && opt.helpId) || '', max: () => max, used: () => [...cards()].filter(isUsed).length, addCard: () => addCard(false), emptyCard, changed: sync, token: () => (typeof googleIdToken !== 'undefined' ? googleIdToken : null) });
+    if (window.RWMedia) RWMedia.mount(list, { pc: !!(opt && opt.pc), title: (opt && opt.title) || '', helpId: (opt && opt.helpId) || '', paste: !!(opt && opt.paste), max: () => max, used: () => [...cards()].filter(isUsed).length, addCard: () => addCard(false), emptyCard, changed: sync, token: () => (typeof googleIdToken !== 'undefined' ? googleIdToken : null) });
     function setType(card, t) {
       card.dataset.type = t;
       card.querySelectorAll('.pm-type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
@@ -6216,11 +6211,11 @@
     bindMediaList(document.getElementById('df-gimgs'), GN_IMG_MAX, { pc: true, title: '내 미디어 파일' });   // 일반 쇼츠 '내 사진·영상'(선택)
     setupMyMedia();
     const list = document.getElementById('df-pimgs'); if (!list) return;
-    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '파일 올리기', helpId: 'df-pmm-pc' });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
+    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '파일 올리기', helpId: 'df-pmm-pc', paste: true });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
     // 상품 링크 → 상품 이름·사진 자동 찾기 (서버 POST /product_images). 2단계에 링크를 넣으면 2단계에는 상품 카드, 3단계에는 사진 카드가 자동으로 나온다. 같은 주소는 한 번만 찾는다
     const PD_FIND_API = 'https://a-domes--rewind-render-upload-api.modal.run/product_images';
-    const PD_FIND_MSG = { bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', not_product: '쿠팡 파트너스 관리 화면 주소예요. 파트너스에서 만든 상품 링크(link.coupang.com/…)나 상품 페이지 주소를 넣어 주세요.', blocked: '이 쇼핑몰이 자동으로 읽는 것을 막고 있어요. 상품 사진을 오른쪽 클릭해 "이미지 주소 복사"한 주소를 아래 「웹 주소로 넣기」에 넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 「다시 찾기」를 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 사진을 오른쪽 클릭해 "이미지 주소 복사"한 주소를 아래 「웹 주소로 넣기」에 넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 「다시 찾기」를 눌러 주세요.' };
-    const PD_FL_IDLE = '2단계에 구매 링크나 상품 정보 주소를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.';
+    const PD_FIND_MSG = { bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', not_product: '쿠팡 파트너스 관리 화면 주소예요. 파트너스에서 만든 상품 링크(link.coupang.com/…)나 상품 페이지 주소를 넣어 주세요.', blocked: '이 쇼핑몰은 사진을 자동으로 가져올 수 없어요. 상품 사진을 아래 「파일 올리기」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 「다시 찾기」를 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 상품 사진을 아래 「파일 올리기」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 「다시 찾기」를 눌러 주세요.' };
+    const PD_FL_IDLE = '2단계에 구매 링크를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.';
     const pdFound = { url: '', res: null, busy: null };
     function pdFind(url) {
       if (pdFound.url === url && pdFound.res) return Promise.resolve(pdFound.res);
@@ -6236,8 +6231,8 @@
         }).catch(() => { pdFound.url = ''; return { ok: false, msg: PD_FIND_MSG.error }; }).finally(() => { clearTimeout(tm); pdFound.busy = null; });
       return pdFound.busy;
     }
-    const linkIn = document.getElementById('df-prodLink'), infoIn = document.getElementById('df-prodInfoUrl'), view = document.getElementById('df-prodView');
-    const srcUrl = () => pdCleanUrl(infoIn && infoIn.value.trim() ? infoIn.value : (linkIn ? linkIn.value : ''));   // 사진을 읽을 주소: 상품 정보 주소가 있으면 그것, 없으면 구매 링크 (사진 찾기에만 쓰고 신청 데이터에는 넣지 않는다)
+    const linkIn = document.getElementById('df-prodLink'), view = document.getElementById('df-prodView');
+    const srcUrl = () => pdCleanUrl(linkIn ? linkIn.value : '');   // 사진을 읽을 주소 = 구매 링크 (사진 찾기에만 쓰고 신청 데이터에는 넣지 않는다)
     const flMsg = document.getElementById('df-fl-msg'), flGrid = document.getElementById('df-fl-grid'), flRetry = document.getElementById('df-fl-retry');
     function showView(res) {
       if (!view) return;
@@ -6264,7 +6259,6 @@
       findNow(u);
     }
     if (linkIn) linkIn.addEventListener('change', onSrcChange);
-    if (infoIn) infoIn.addEventListener('change', onSrcChange);
     if (flRetry) flRetry.addEventListener('click', () => { const u = srcUrl(); if (u && !pdUrlProblem(u, 'link')) findNow(u); else flIdle(); });
     const cardOf = u => [...list.querySelectorAll('.pimg-card')].find(x => x.querySelector('.pimg-url').value.trim() === u);
     function putUrl(u) {
@@ -6332,13 +6326,7 @@
         const s = e.target.value, q = id => document.getElementById(id);
         q('df-src-write').classList.toggle('df-hide', s !== 'write');
         q('df-src-link-note').classList.toggle('df-hide', s !== 'link');
-        q('df-src-name-note').classList.toggle('df-hide', s !== 'name');
-        q('df-prodLink-req').classList.toggle('df-hide', s !== 'link');
-        q('df-prodLink-card').classList.remove('df-hide');   // 제품 내용 방법을 고르면 링크 칸이 나타난다
-        q('df-prodLink-card').classList.toggle('pd-req', s === 'link');
-        q('df-prodLink-opt').textContent = s === 'link' ? '필수 · 영상 설명란과 고정 댓글에도 들어가요' : '선택 · 영상 설명란과 고정 댓글에 들어가요';
         if (s === 'write') q('df-prodInfo').focus();
-        if (s === 'link') q('df-prodLink').focus();
       }
       if (e.target.name === 'df-seller') { const w = document.getElementById('df-seller-wrap'); if (w) { w.dataset.auto = ''; } }
       if (e.target.name === 'df-people') document.getElementById('df-prodConsent-wrap').classList.toggle('df-hide', e.target.value !== 'yes');
