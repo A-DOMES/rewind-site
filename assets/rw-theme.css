@@ -734,9 +734,9 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) :is(.pd-content,.pd-media
 /* 3단계 사진·영상·길이 카드 간격과 길이 한 장 카드 */
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-card{margin:20px 0}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .mm-sub{margin:18px 0 8px}
-html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .df-field{margin:0;padding:0;border:0;background:none;border-radius:0}
-html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .len-fine{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .pd-lenin{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .df-field{margin:0;padding:0;border:0;background:none;border-radius:0}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .len-fine{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .pd-lenin{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 /* 3단계 머리글: 아이콘 상자 + 큰 제목 */
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media label.pd-hd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:1.25rem;font-weight:700;color:var(--ink)}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd b{font-size:1.25rem;font-weight:700;color:var(--ink)}
@@ -745,8 +745,8 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .pd-hico
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .pd-hico-b svg{stroke:#a5b4fc}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .opt{font-size:.95rem;font-weight:400;color:var(--ink-dim)}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .len-now{margin-left:auto}
-html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .pd-hd .opt{flex-basis:100%;margin-top:2px}
-html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .len-chips{margin-top:18px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .pd-hd .opt{flex-basis:100%;margin-top:2px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .len-chips{margin-top:18px}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd b{white-space:nowrap}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-card .pimg-top b{font-size:1.1rem;font-weight:700;color:var(--ink)}
 /* 2단계: 제품 한 장 카드 + 판매 유형 카드 */
@@ -757,3 +757,11 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-group .pd
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-group>.pd-card:not(:first-child){margin-top:18px!important;padding-top:18px!important;border-top:1px solid var(--line)!important}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-card>label.pd-gt{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 0 12px}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-card>label.pd-gt .pd-li{width:24px;height:24px;flex:0 0 24px}
+/* 길이 카드: 막대·눈금 폭 맞춤, 안내 줄 아이콘, 주소 추가 버튼 */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .pd-hd .opt{display:flex;align-items:center;gap:8px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .pd-hd .opt .pd-li{flex:0 0 18px;margin:0;color:#fb923c}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .rwctl-ticks{position:relative;display:block;height:1.4em;margin-top:6px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .rwctl-ticks span{position:absolute;top:0;left:calc(29px + var(--p) * (100% - 58px));transform:translateX(-50%);white-space:nowrap}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add{background:rgba(255,255,255,.06);border:1px dashed rgba(251,146,60,.65);color:#fb923c}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add i{color:#fb923c}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add:hover,html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add:focus-visible{background:rgba(167,139,250,.16);border-color:#a78bfa;color:var(--ink)}

@@ -2312,7 +2312,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261221f"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261221k">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261221l">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -5673,8 +5673,8 @@
         <div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>내 컴퓨터에서 올리기</div>
         <div class="pd-how mm-drive"><div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>구글 드라이브로 올리기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-pmm-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-pmm-drive" hidden><ol><li>구글 드라이브에 사진·영상을 올려요.</li><li>파일이나 폴더를 오른쪽 클릭하고 <b>공유</b>를 눌러요.</li><li>일반 액세스를 <b>링크가 있는 모든 사용자</b>(뷰어)로 바꿔요.</li><li><b>링크 복사</b>를 눌러요.</li><li>여기에 붙여넣어요. <b>폴더 링크</b>를 넣으면 안의 사진·영상이 <b>이름순</b>으로 한 번에 들어가요. (순서를 정하려면 파일 이름 앞에 01_, 02_ 를 붙여요)</li></ol></div></div>
         <div class="pimg-list" id="df-pimgs"></div></div>
-      <div class="pd-card pd-len">
-      <div class="df-field"><label class="pd-hd"><span class="pd-hico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 100-14 7 7 0 000 14z M10 6v4.2l2.8 1.8"/></svg></span><b>영상 길이</b><span class="len-now" id="df-prodLen-now"></span><span class="opt">30초~3분 · 요금이 달라져요</span></label>
+      <div class="pd-card pd-lencard">
+      <div class="df-field"><label class="pd-hd"><span class="pd-hico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 100-14 7 7 0 000 14z M10 6v4.2l2.8 1.8"/></svg></span><b>영상 길이</b><span class="len-now" id="df-prodLen-now"></span><span class="opt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>30초~3분 · 요금이 달라져요</span></label>
         <div class="len-chips" id="df-prodLen-chips"></div></div>
       <div class="df-field len-fine"><div class="len-fine-h"><b><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14 M3 14h14 M7 3.5v5 M13 11.5v5"/></svg>길이 세밀하게</b><div class="rwctl-switch" role="group" aria-label="값 조절 모양"><button type="button" data-k="bar" aria-pressed="true">막대</button><button type="button" data-k="dial" aria-pressed="false">다이얼</button></div></div><div class="rwctl-wrap"><div class="rwctl" id="df-prodLen-ctl"></div></div>
         <div class="pd-lenin"><label for="df-prodLen"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v9H3z M6 9h.01 M9 9h.01 M12 9h.01 M7 12h6"/></svg>직접 입력</label><input type="number" id="df-prodLen" min="30" max="180" step="1" inputmode="numeric" aria-label="영상 길이(초)" value="60"><span>초</span><small>30~180초 · 1초 단위</small></div>
@@ -6058,7 +6058,7 @@
     function build() {
       if (kind === 'bar') {
         box.className = 'rwctl rwctl-barform';
-        box.innerHTML = '<div class="rwctl-top"><output aria-hidden="true"></output></div><input type="range" min="' + MIN + '" max="' + MAX + '" step="1" aria-label="영상 길이(초)"><div class="rwctl-ticks" aria-hidden="true"><span>30초</span><span>1분</span><span>1분 30초</span><span>2분</span><span>2분 30초</span><span>3분</span></div>';
+        box.innerHTML = '<div class="rwctl-top"><output aria-hidden="true"></output></div><input type="range" min="' + MIN + '" max="' + MAX + '" step="1" aria-label="영상 길이(초)"><div class="rwctl-ticks" aria-hidden="true"><span style="--p:0.0">30초</span><span style="--p:0.2">1분</span><span style="--p:0.4">1분 30초</span><span style="--p:0.6">2분</span><span style="--p:0.8">2분 30초</span><span style="--p:1.0">3분</span></div>';
         nodes = { out: box.querySelector('output'), rng: box.querySelector('input') };
         let drag = false; nodes.rng.addEventListener('pointerdown', () => { drag = true; }); ['pointerup', 'pointercancel', 'blur'].forEach(ev => nodes.rng.addEventListener(ev, () => { drag = false; }));
         nodes.rng.addEventListener('input', () => { set(drag ? pdTickLen(nodes.rng.value) : nodes.rng.value); nodes.rng.value = cur(); });   // 손으로 끌 때만 15초 눈금에 붙는다 (키보드는 1초씩)
