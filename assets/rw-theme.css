@@ -366,7 +366,7 @@ html:root[data-theme="dark"] .pw-nav .pw-prev,html:root[data-theme="dark"] .df-p
 html:root[data-theme="dark"] .pw-st.cur::before{background:var(--pick)!important;box-shadow:none!important}
 html:root[data-theme="dark"] .lp-opt:hover .lp-card{border-color:#80808a!important}
 html:root[data-theme="dark"] .lp-opt:not(.mc) input:checked + .lp-card{border:1.5px solid var(--pick)!important;background:#16161a!important;box-shadow:none!important}
-html:root[data-theme="dark"] #df-fields .vp-speed,html:root[data-theme="dark"] #df-fields .vp-more,html:root[data-theme="dark"] #df-fields .vp-play,html:root[data-theme="dark"] #df-fields .vp-note,html:root[data-theme="dark"] #df-fields .vp-chip:not([aria-pressed="true"]){background:var(--bg-raised)!important;background-image:none!important;border-color:var(--line)!important;box-shadow:none!important}
+html:root[data-theme="dark"] #df-fields .vp-speed:not([data-vp="pitch"]),html:root[data-theme="dark"] #df-fields .vp-more,html:root[data-theme="dark"] #df-fields .vp-play,html:root[data-theme="dark"] #df-fields .vp-note,html:root[data-theme="dark"] #df-fields .vp-chip:not([aria-pressed="true"]){background:var(--bg-raised)!important;background-image:none!important;border-color:var(--line)!important;box-shadow:none!important}
 html:root[data-theme="dark"] #df-fields .vp-chip:not([aria-pressed="true"]),html:root[data-theme="dark"] #df-fields .vp-chip:not([aria-pressed="true"]) small,html:root[data-theme="dark"] #df-fields .vp-note{color:#c8c8d0!important}
 html:root[data-theme="dark"] #df-fields .vp-chip:not([aria-pressed="true"]):hover{border-color:#80808a!important}
 html:root[data-theme="dark"] #df-fields .vp-play{color:#f5f5f7!important}
