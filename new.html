@@ -2165,8 +2165,8 @@
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span[data-v="1.12"]::before { height: 30px; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-row .vp-ch label { margin: 0; }
   /* [12-20] 4단계 명함카드(목소리 분위기·배경음악): 아이콘 칸 + 진한 흰색 제목 */
-  #df-fields.pw-on .df-voice .vp-group.vp-cardbox { background: linear-gradient(135deg, rgba(48,58,98,.7), rgba(16,20,44,.92)); border: 1.5px solid rgba(138,99,224,.5); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
-  #df-fields.pw-on .df-voice .vp-group.vp-cardbox .vp-lab { margin: 0; font-size: 1.05rem; font-weight: 700; color: #fff; }
+  #df-fields.pw-on .df-voice .vp-group.vp-cardbox, #df-fields.pw-on .df-voice .vp-cardbox[data-vp="pitch"], #df-fields.pw-on .df-voice .vp-cardbox[data-vp="dict"] { background: linear-gradient(135deg, rgba(48,58,98,.7), rgba(16,20,44,.92)); border: 1.5px solid rgba(138,99,224,.5); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  #df-fields.pw-on .df-voice .vp-group.vp-cardbox .vp-lab, #df-fields.pw-on .df-voice .vp-cardbox[data-vp="pitch"] .vp-lab, #df-fields.pw-on .df-voice .vp-cardbox[data-vp="dict"] .vp-lab { margin: 0; font-size: 1.05rem; font-weight: 700; color: #fff; }
   #df-fields.pw-on .vp-pv-txt b .vp-ico { margin-right: 8px; vertical-align: middle; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span.on { color: #ffb347; font-size: 1.08rem; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span.on::before { background: #ffb347; }
@@ -2343,7 +2343,7 @@
   }
 </style>
 <script src="./theme.js"></script>
-<script src="./assets/voice-panel.js?v=20261221a"></script>
+<script src="./assets/voice-panel.js?v=20261221b"></script>
 <script src="./assets/media-input.js?v=20261221c"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
