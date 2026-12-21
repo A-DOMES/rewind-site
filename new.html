@@ -245,6 +245,9 @@
   .pd-len { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--ink-dim); font-size: .88rem; flex-wrap: wrap; }
   .pd-len input { width: 84px; min-height: 40px; }
   .pd-len small { color: var(--ink-faint); }
+  .pd-lhead { display: flex; align-items: center; gap: 8px; }
+  .pd-lhead label { flex: 1; min-width: 0; }
+  .pd-linkstat { margin-top: 6px; }
   .pd-how { margin-top: 6px; font-size: .82rem; color: var(--ink-dim); }
   .pd-how summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--ink-dim); }
   #df-fields .pd-more { margin: 2px 0 8px; border: 0; background: none; padding: 0; }
@@ -5633,9 +5636,9 @@
       <div class="pd-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6z M3.5 6L10 9.5 16.5 6 M10 9.5v8"/></svg><b>제품</b></div>
       <div class="pd-group pd-card pd-req">
       <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>제품 이름 <em class="req">*</em> <span class="opt">100자</span></label><input type="text" id="df-prodName" maxlength="100" placeholder="예: 보온 텀블러 500ml"></div>
-      <div class="df-field pd-card pd-req" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint">고객이 눌러서 사는 상품 페이지 주소예요. 사진과 설명도 여기서 읽어 와요. 쿠팡은 파트너스의 「링크 주소」를 넣어 주세요.</p>
-        <details class="pd-how" id="df-copyhelp"><summary><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg>어디서 복사하나요? · 쿠팡 파트너스</summary>
-          <ul><li><b>링크 주소</b> → 위 「구매 링크」 칸에 넣어요.</li><li><b>HTML</b> → 쓰지 않아요.</li><li><b>상품 사진</b> → 쿠팡은 자동으로 가져올 수 없어요. 상품 페이지의 사진을 3단계 「파일 올리기」에 끌어다 놓거나, 사진을 복사해 Ctrl+V 로 붙여넣어 주세요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 「구매 링크」에 넣어요.</li></ul></details>
+      <div class="df-field pd-card pd-req" id="df-prodLink-card"><div class="pd-lhead"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label><button type="button" class="mm-help" id="df-copyhelp-btn" aria-expanded="false" aria-controls="df-copyhelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>주의사항</button></div><div class="mm-help-body" id="df-copyhelp" hidden><ul><li><b>링크 주소</b>만 넣어요. HTML은 쓰지 않아요.</li><li><b>쿠팡</b>은 상품 사진을 자동으로 가져올 수 없어요. 상품 페이지의 사진을 3단계 「내 미디어」에 끌어다 놓거나, 사진을 복사해 Ctrl+V 로 붙여넣어 주세요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 넣어요.</li></ul></div>
+        <input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint pd-linkstat df-hide" id="df-link-stat" role="status"></p><button type="button" class="btn-gold-sm pd-fl-go df-hide" id="df-link-retry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>다시 읽기</button>
+        <p class="df-hint">고객이 눌러서 사는 상품 페이지 주소예요. 사진과 설명도 여기서 읽어 와요. 쿠팡은 파트너스의 「링크 주소」를 넣어 주세요.</p>
         <div class="pd-found df-hide" id="df-prodView"></div></div>
       <div class="pd-kindnote df-hide" id="df-kindnote" role="alert"><p><b>'<span id="df-kind-word"></span>'</b> 같은 건강식품·화장품은<br>직접 쓴 대본으로 만들어요.</p><button type="button" class="pd-kindgo" id="df-kind-go">대본 쓰러 가기</button><button type="button" class="pd-kindlink" id="df-kind-ok">단어만 비슷한 일반 제품이에요</button><span class="pd-kindokline">일반 제품으로 진행해요 ✓</span></div>
       <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5z M12 2.5v3h3 M7.5 9h5 M7.5 12h5"/></svg>제품 내용 <em class="req">*</em> <span class="opt">대본에 쓸 자료예요 · 하나를 골라 주세요</span></label>
@@ -6177,10 +6180,10 @@
     bindMediaList(document.getElementById('df-gimgs'), GN_IMG_MAX, { pc: true, title: '내 미디어 파일' });   // 일반 쇼츠 '내 사진·영상'(선택)
     setupMyMedia();
     const list = document.getElementById('df-pimgs'); if (!list) return;
-    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '파일 올리기', helpId: 'df-pmm-pc', paste: true });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
+    bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '내 미디어', helpId: 'df-pmm-pc', paste: true });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
     // 상품 링크 → 상품 이름·사진 자동 찾기 (서버 POST /product_images). 2단계에 링크를 넣으면 2단계에는 상품 카드, 3단계에는 사진 카드가 자동으로 나온다. 같은 주소는 한 번만 찾는다
     const PD_FIND_API = 'https://a-domes--rewind-render-upload-api.modal.run/product_images';
-    const PD_FIND_MSG = { bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', not_product: '쿠팡 파트너스 관리 화면 주소예요. 파트너스에서 만든 상품 링크(link.coupang.com/…)나 상품 페이지 주소를 넣어 주세요.', blocked: '이 쇼핑몰은 사진을 자동으로 가져올 수 없어요. 상품 사진을 아래 「파일 올리기」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 「다시 찾기」를 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 상품 사진을 아래 「파일 올리기」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 「다시 찾기」를 눌러 주세요.' };
+    const PD_FIND_MSG = { bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', not_product: '쿠팡 파트너스 관리 화면 주소예요. 파트너스에서 만든 상품 링크(link.coupang.com/…)나 상품 페이지 주소를 넣어 주세요.', blocked: '이 쇼핑몰은 사진을 자동으로 가져올 수 없어요. 상품 사진을 3단계 「내 미디어」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 「다시 찾기」를 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 상품 사진을 3단계 「내 미디어」에 끌어다 놓거나 복사해서 Ctrl+V 로 붙여넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 「다시 찾기」를 눌러 주세요.' };
     const PD_FL_IDLE = '2단계에 구매 링크를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.';
     const pdFound = { url: '', res: null, busy: null };
     function pdFind(url) {
@@ -6200,6 +6203,11 @@
     const linkIn = document.getElementById('df-prodLink'), view = document.getElementById('df-prodView');
     const srcUrl = () => pdCleanUrl(linkIn ? linkIn.value : '');   // 사진을 읽을 주소 = 구매 링크 (사진 찾기에만 쓰고 신청 데이터에는 넣지 않는다)
     const flMsg = document.getElementById('df-fl-msg'), flGrid = document.getElementById('df-fl-grid'), flRetry = document.getElementById('df-fl-retry');
+    // 2단계 링크 칸 아래 상태: 읽는 중 / 못 읽음(+다시 읽기). 읽으면 상품 카드가 대신 보인다
+    const lkStat = document.getElementById('df-link-stat'), lkRetry = document.getElementById('df-link-retry');
+    function setStat(msg, retry) { if (!lkStat) return; lkStat.textContent = msg || ''; lkStat.classList.toggle('df-hide', !msg); lkStat.classList.toggle('pd-fl-warn', !!retry); if (lkRetry) lkRetry.classList.toggle('df-hide', !retry); }
+    const lkHelp = document.getElementById('df-copyhelp-btn');
+    if (lkHelp) lkHelp.addEventListener('click', () => { const b = document.getElementById('df-copyhelp'), on = b.hidden; b.hidden = !on; lkHelp.setAttribute('aria-expanded', String(on)); });
     function showView(res) {
       if (!view) return;
       if (!res || !res.ok) { view.classList.add('df-hide'); view.innerHTML = ''; return; }
@@ -6207,17 +6215,18 @@
       view.classList.remove('df-hide');
     }
     if (view) view.addEventListener('click', e => { if (e.target.closest('.pd-found-x')) { view.classList.add('df-hide'); view.innerHTML = ''; } });   // 상품 카드 닫기
-    function flIdle(msg, retry) { flGrid.innerHTML = ''; flGrid.classList.add('df-hide'); flMsg.textContent = msg || PD_FL_IDLE; flMsg.classList.toggle('pd-fl-warn', !!msg); flRetry.classList.toggle('df-hide', !retry); }
+    function flIdle(msg, retry) { flGrid.innerHTML = ''; flGrid.classList.add('df-hide'); flMsg.textContent = msg || PD_FL_IDLE; if (!msg) setStat(''); flMsg.classList.toggle('pd-fl-warn', !!msg); flRetry.classList.toggle('df-hide', !retry); }
     function findNow(u) {
-      flGrid.classList.add('df-hide'); flRetry.classList.add('df-hide'); flMsg.classList.remove('pd-fl-warn'); flMsg.textContent = '상품 사진을 찾는 중이에요…';
+      flGrid.classList.add('df-hide'); flRetry.classList.add('df-hide'); flMsg.classList.remove('pd-fl-warn'); flMsg.textContent = '상품 사진을 찾는 중이에요…'; setStat('상품 페이지를 읽는 중이에요…');
       return pdFind(u).then(r => {
         if (srcUrl() !== u) return;   // 그 사이 링크를 바꿨으면 이 결과는 버린다
-        if (!r.ok) { showView(null); flIdle(r.msg, true); return; }
+        if (!r.ok) { showView(null); flIdle(r.msg, true); setStat(r.msg, true); return; }
+        setStat('');
         showView(r);
         flGrid.innerHTML = r.images.map(x => '<label><input type="checkbox" value="' + pdEsc(x) + '"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + pdEsc(x) + '"></label>').join('');
         flGrid.classList.remove('df-hide'); flRetry.classList.add('df-hide');
         flMsg.classList.remove('pd-fl-warn');
-        flMsg.textContent = '사진 ' + r.images.length + '장을 찾았어요. 쓸 사진을 눌러 고르세요. 고른 사진은 아래 목록에 들어가요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
+        flMsg.textContent = '사진 ' + r.images.length + '장을 찾았어요. 영상에 쓸 사진에 체크하세요. 체크한 사진은 아래 목록에 들어가요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
         autoPick(u, r.images.length);
       });
     }
@@ -6230,7 +6239,7 @@
         if (--left > 0 || srcUrl() !== u) return;
         const ok = imgs.filter(im => im.naturalWidth >= 300 && im.naturalHeight >= 300 && Math.max(im.naturalWidth, im.naturalHeight) / Math.min(im.naturalWidth, im.naturalHeight) <= 2.5);
         ok.slice(0, AUTO_PICK).forEach(im => { const cb = im.parentNode.querySelector('input'); if (cb && putUrl(cb.value)) { cb.checked = true; picked++; } });
-        if (picked) flMsg.textContent = '사진 ' + total + '장을 찾았어요. 알맞아 보이는 ' + picked + '장을 자동으로 골라 뒀어요. 필요 없는 사진은 눌러서 빼 주세요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
+        if (picked) flMsg.textContent = '사진 ' + total + '장을 찾았어요. 알맞아 보이는 ' + picked + '장에 미리 체크해 뒀어요. 영상에 쓸 사진에 체크하세요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
       };
       imgs.forEach(im => { if (im.complete) done(); else { im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); } });
     }
@@ -6240,6 +6249,7 @@
       findNow(u);
     }
     if (linkIn) linkIn.addEventListener('change', onSrcChange);
+    if (lkRetry) lkRetry.addEventListener('click', () => { const u = srcUrl(); if (u && !pdUrlProblem(u, 'link')) findNow(u); else flIdle(); });
     if (flRetry) flRetry.addEventListener('click', () => { const u = srcUrl(); if (u && !pdUrlProblem(u, 'link')) findNow(u); else flIdle(); });
     const cardOf = u => [...list.querySelectorAll('.pimg-card')].find(x => x.querySelector('.pimg-url').value.trim() === u);
     function putUrl(u) {

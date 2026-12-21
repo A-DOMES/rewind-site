@@ -427,11 +427,12 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 도움 = document.getElementById('df-copyhelp'), 카드칸 = document.getElementById('df-prodLink-card'), 별 = document.getElementById('df-prodLink-req'), 방법 = [...document.querySelectorAll('input[name="df-src"]')].map(i => i.value).join(',');
       const 정보부분 = [!document.getElementById('df-prodInfoUrl'), !!도움, /링크 주소/.test(도움.textContent), /Ctrl\+V/.test(도움.textContent), !!카드칸, !카드칸.classList.contains('df-hide'), !!별, !별.classList.contains('df-hide'), 방법 === 'write,link', document.querySelector('input[name="df-src"][value="link"]').checked, /Ctrl\+V/.test((document.querySelector('#df-fields .pd-media .mm-card .mm-hint') || {}).textContent || '')].map(Boolean), 정보주소 = 정보부분.every(Boolean) || JSON.stringify(정보부분);
       모드 = 'blocked'; link.value = 'https://shop.example.com/p/2'; link.dispatchEvent(new Event('change', { bubbles: true })); await 대기(400);
-      const 막힘 = /자동으로 가져올 수 없어요/.test(msg.textContent) && /Ctrl\+V/.test(msg.textContent) && grid.classList.contains('df-hide') && !retry.classList.contains('df-hide');
+      const 막힘 = /자동으로 가져올 수 없어요/.test(msg.textContent) && /Ctrl\+V/.test(msg.textContent) && grid.classList.contains('df-hide') && !retry.classList.contains('df-hide'); const 상태 = document.getElementById('df-link-stat'), 다시읽기 = document.getElementById('df-link-retry'); const 상태보임 = !!상태 && !상태.classList.contains('df-hide') && /자동으로 가져올 수 없어요/.test(상태.textContent) && !!다시읽기 && !다시읽기.classList.contains('df-hide'); const 버튼 = document.getElementById('df-copyhelp-btn'), 본문 = document.getElementById('df-copyhelp'); const 처음숨김 = !!버튼 && 본문.hidden; if (버튼) 버튼.click(); const 열림 = !!버튼 && !본문.hidden && 버튼.getAttribute('aria-expanded') === 'true' && /내 미디어/.test(본문.textContent); if (버튼) 버튼.click();
       모드 = 'ok'; retry.click(); await 대기(400);
-      const 다시 = grid.querySelectorAll('input').length === 3 && retry.classList.contains('df-hide');
+      const 다시 = grid.querySelectorAll('input').length === 3 && retry.classList.contains('df-hide') && document.getElementById('df-link-stat').classList.contains('df-hide');
+      const 주의 = 상태보임 && 처음숨김 && 열림;
       window.fetch = realFetch;
-      return [!!카드, !!격자, 넣음, 뺌, 닫힘, 정보주소, 막힘, 다시];
+      return [!!카드, !!격자, 넣음, 뺌, 닫힘, 정보주소, 막힘, 다시, 주의];
     });
     const 배치 = await 열.p.evaluate(() => { const n = document.getElementById('df-prodName'), l = document.getElementById('df-prodLink-card'); if (!n || !l) return null; const nf = n.closest('.df-field'); let x = nf.nextElementSibling; while (x && x.id === 'df-kindnote') x = x.nextElementSibling; return [x === l, !document.getElementById('pd-ref-cands')]; });
     ok(배치 && 배치[0] === true && 배치[1] === true, '상품쇼츠 2단계: 구매 링크 칸이 제품 이름 바로 아래 · 「같은 상품 인기 영상」 박스 없음 ' + JSON.stringify(배치));
