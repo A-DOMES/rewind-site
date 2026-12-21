@@ -6451,7 +6451,7 @@
     }
     const secsLong = () => [[typeSec(), refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? ((document.getElementById('df-nar-script-field') || {}).classList && !document.getElementById('df-nar-script-field').classList.contains('df-hide') ? q('.df-sleep') : null) : q('.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secsMd = () => [[typeSec(), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
-    const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content'), q('.df-extra')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree')]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
+    const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content'), q('.df-extra')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree')]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
     const partsOf = () => MD() ? PARTS_MD : MO() ? PARTS_MO : YD() ? PARTS_YD : GN() ? PARTS_GN : PARTS_PD;
     const readerOf = () => MD() ? readMedia() : MO() ? readMood() : YD() ? readYadam() : GN() ? readGeneral() : readProduct({ mutate: false });
@@ -6770,6 +6770,15 @@
       if (상품 && !window.__wasProd) { window.__prevLen = li ? li.value : ''; if (window.__pdSyncLen) window.__pdSyncLen(); }
       else if (!상품 && window.__wasProd && li) { li.value = window.__prevLen || ''; li.dispatchEvent(new Event('input', { bubbles: true })); }
       window.__wasProd = 상품; }
+    { const fld = document.querySelector('#df-fields .mood-wrap'), box = fld && fld.closest('.df-field'), ff = document.getElementById('df-fields');   // 영상 분위기 칸은 하나뿐이라 상품쇼츠에서는 대본 단계의 따로 둔 카드로 옮겨 쓴다(일반 쇼츠와 같은 칸·같은 값)
+      if (box && ff) {
+        let sec = document.getElementById('pd-mood-sec');
+        if (!sec) { sec = document.createElement('section'); sec.id = 'pd-mood-sec'; sec.className = 'df-sec pd-moodsec df-hide'; sec.style.setProperty('--c', '#e2a23c'); sec.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5S16 14 16 14M9 9.5h.01M15 9.5h.01"/></svg></span><div><h3>영상 분위기</h3><p>고르면 AI가 대본과 장면에 이 느낌을 입혀요 · 비워 두면 AI가 맞춰요</p></div></div>'; }
+        const card = document.getElementById('df-gen-script-card'); if (card) ff.insertBefore(sec, card); else if (!sec.parentNode) ff.appendChild(sec);
+        if (상품) { if (box.parentNode !== sec) { if (!window.__moodHome) window.__moodHome = { p: box.parentNode, n: box.nextSibling }; sec.appendChild(box); } }
+        else if (box.parentNode === sec && window.__moodHome) window.__moodHome.p.insertBefore(box, window.__moodHome.n);
+        sec.classList.toggle('df-hide', !상품);
+      } }
     if (window.__rwLayoutRedraw) window.__rwLayoutRedraw();
     목소리카드보이기();
     if (window.RWVoice) RWVoice.attach();   // 상품쇼츠는 접힌 "자세히"를 꾸미기 단계로 옮겨 펼쳐 보인다
@@ -7209,6 +7218,7 @@
           answers = { topic: d.name, form: '쇼츠', productShort: true, productMediaCount: pdMediaSummary(d), productImageUrl: d.media[0].url, productLink: d.link || '없음' }; stampPending = true;
           if (d.link) answers.productSeller = PD_SELLER_LABEL[d.seller];
           answers.productInfoLen = pdSrcLabel(d);
+          if (val('df-style')) answers.style = val('df-style');   // 대본 단계의 영상 분위기(일반 쇼츠와 같은 칸)
           if (d.script) { answers.genScriptId = d.script.id; answers.scriptTitle = d.script.title; }   // 내 대본: 접수 서버가 제품 내용 대신 이 대본을 쓴다
           answers.videoLength = String(Math.round(d.sec / 60 * 1000) / 1000);   // 분 (15초 단위)
           if (window.RWVoice && RWVoice.value()) { answers.voice = RWVoice.value(); answers.voiceSummary = RWVoice.summary(); }   // 목소리·자막 카드 값 (접수 v3.26 body.voice)
