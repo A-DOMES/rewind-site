@@ -291,6 +291,9 @@
   .df-chipset.pd-two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 320px; }
   .df-chipset.pd-seller .tcard { text-align: left; padding: 12px; height: 100%; }
   @media (max-width: 560px) { .df-chipset.pd-seller { grid-template-columns: minmax(0, 1fr); } }
+  /* 판매 유형(필수): 고르기 전엔 노란 점선(아직 안 고름), 고르면 반투명 초록(골랐음) */
+  html:root[data-theme][data-theme] body #df-fields#df-fields.pw-on .df-chipset.pd-seller:not(:has(input:checked)) .tcard { border: 1.5px dashed #f2c94c !important; }
+  html:root[data-theme][data-theme] body #df-fields#df-fields.pw-on .df-chipset.pd-seller input:checked + .tcard { background: rgba(52,199,89,.26) !important; border-color: #34c759 !important; box-shadow: 0 0 0 1px #34c759 !important; }
   .pimg-add { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 76px; border: 1px dashed var(--line); border-radius: 12px; background: transparent; color: var(--ink-dim); font-size: .88rem; font-weight: 600; cursor: pointer; font-family: inherit; }
   .pimg-add:hover, .pimg-add:focus-visible { border-color: var(--amber); color: var(--ink); }
   .pimg-add[hidden] { display: none; }
