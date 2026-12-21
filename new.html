@@ -2818,7 +2818,7 @@
       const a = 값('남성'), b = 값('여성'); return a === b ? null : { 낮 : Math.min(a, b), 높 : Math.max(a, b) };
     } catch (e) { return null; } })();
     // [2026-12-14] 제작 방식(구성 단계)을 고르기 전에는 한 가지 금액(자동=혼합 기준)을 크게 보이지 않고, 방식별 범위와 막대만 안내한다. 고른 뒤에는 '사용 예정 포인트 : 약 N P'(만드는 동안 달라질 수 있음)
-    if (!상품 && dfMode !== 'media' && !(window.__rwNarrateOn && window.__rwNarrateOn()) && !motionPicked) {
+    if (!상품 && dfMode !== 'media' && !(window.__rwNarrateOn && window.__rwNarrateOn()) && !motionPicked && !(window.__pwMotionSeen && window.__pwMotionSeen())) {
       const 낮 = computePrice(len, '이미지 중심'), 높 = computePrice(len, '모두 영상');
       const 안내막대 = '<div class="mb-chart">' + MOTION_LIST.map(m => { const v = computePrice(len, m); return `<div class="mb-row ${MOTION_CLS[m]}"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`; }).join('') + '</div>';
       priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val rng">${pt(낮)}~${pt(높)}</b></div><p>${lenLabel(len)} 영상 기준 · 길이와 제작 방식에 따라 달라져요 · 장면 수는 요금과 무관</p>${안내막대}`;
@@ -6581,6 +6581,7 @@
       const cur = secs()[step].filter(Boolean).find(e => e.offsetParent !== null && e.querySelector('h3')), h = cur && cur.querySelector('h3');
       if (focus && h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
       bar.scrollIntoView({ block: 'start' });
+      updatePrice();   // 구성 단계를 지나면 제작 방식 '자동'의 실제 금액으로, 앞 단계로 돌아오면 범위로
       if (n > from) { bar.classList.remove('pw-adv'); void bar.offsetWidth; bar.classList.add('pw-adv'); setTimeout(() => bar.classList.remove('pw-adv'), 600); }   // 필름이 한 칸 감기는 움직임(움직임 줄이기 설정이면 CSS가 끈다)
     }
     nav.querySelector('.pw-next').addEventListener('click', () => {
@@ -6601,6 +6602,7 @@
     fields.addEventListener('input', () => soon(true));
     fields.addEventListener('change', () => soon(false));
     window.__pwRefresh = render;
+    window.__pwMotionSeen = () => on() && step >= 구성번호();   // 제작 방식(구성) 단계에 들어온 뒤인가 — 가격 카드가 범위 대신 자동의 실제 값을 보이게
     window.__pwOn = on;
     window.__pwLast = () => LAST;
     window.__pwGo = (n, focus) => go(n === 'L' ? 구성번호() : (n >= 구성번호() ? n + 1 : n), focus);   // 밖에서 부르는 곳은 예전 단계 번호(구성 단계가 없던 때)를 쓴다 → 새 번호로 바꿔 준다
