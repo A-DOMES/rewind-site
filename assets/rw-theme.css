@@ -737,3 +737,14 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .mm-sub{margin:
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .df-field{margin:0;padding:0;border:0;background:none;border-radius:0}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .len-fine{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .pd-lenin{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+/* 3단계 머리글: 아이콘 상자 + 큰 제목 */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media label.pd-hd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:1.25rem;font-weight:700;color:var(--ink)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd b{font-size:1.25rem;font-weight:700;color:var(--ink)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .pd-hico{width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.07)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .pd-hico svg{width:26px;height:26px;fill:none;stroke:#fb923c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .pd-hico-b svg{stroke:#a5b4fc}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .opt{font-size:.95rem;font-weight:400;color:var(--ink-dim)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd .len-now{margin-left:auto}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .pd-hd .opt{flex-basis:100%;margin-top:2px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .len-chips{margin-top:18px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd b{white-space:nowrap}
