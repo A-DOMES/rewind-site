@@ -198,6 +198,9 @@
   .pd-found img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; background: #000; }
   .pd-found b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pd-found span { font-size: 12px; color: var(--ink-dim); }
+  .pd-found-x { margin-left: auto; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink-dim); cursor: pointer; display: grid; place-items: center; }
+  .pd-found-x:hover { border-color: var(--gold); color: var(--ink); }
+  .pd-found-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .pd-fl { margin: 8px 0; }
   .pd-fl-go { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; }
   .pd-fl-go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -5685,11 +5688,9 @@
       <div class="df-field pd-card pd-req pd-photos"><label class="pd-hd"><span class="pd-hico pd-hico-b"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3z M7 9.2a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z M17 12l-4-4-6 7"/></svg></span><b>사진·영상</b> <em class="req">*</em> <span class="opt">최대 ${PRODUCT_IMG_MAX}개</span></label>
         <p class="df-hint">사진·영상 파일 주소나 구글 드라이브 링크를 붙여넣어요. 올린 순서대로 장면이 나뉘어요.</p><p class="df-hint pd-no">유튜브·인스타그램 주소는 쓸 수 없어요. 쇼핑몰 상품 페이지는 아래 「상품 링크에서 가져오기」를 써 주세요.</p>
         <div class="pd-fl"><div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-5-5-8 8"/></svg>상품 링크에서 가져오기</div>
-          <p class="df-hint">2단계에 넣은 상품 링크의 사진을 찾아서 보여 드려요. 쓸 사진을 골라 넣으세요.</p>
-          <button type="button" class="btn-gold-sm pd-fl-go" id="df-fl-go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>상품 사진 찾기</button>
-          <p class="df-hint" id="df-fl-msg" role="status"></p>
+                    <p class="df-hint" id="df-fl-msg" role="status">2단계에 상품 링크를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.</p>
           <div class="pd-fl-grid df-hide" id="df-fl-grid"></div>
-          <button type="button" class="btn-gold-sm pd-fl-go df-hide" id="df-fl-put"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>고른 사진 넣기</button></div>
+          <button type="button" class="btn-gold-sm pd-fl-go df-hide" id="df-fl-retry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>다시 찾기</button></div>
         <div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>내 컴퓨터에서 올리기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-pmm-pc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-pmm-pc" hidden></div>
         <div class="pd-how mm-drive"><div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>웹 주소로 넣기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-pmm-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-pmm-drive" hidden><b>어떤 주소를 쓸 수 있나요</b><ul><li>인터넷에 올라 있는 사진·영상 <b>파일 주소</b>(.jpg·.png·.mp4 등)를 붙여넣어요.</li><li>웹에서 사진을 오른쪽 클릭하고 <b>이미지 주소 복사</b>를 누른 뒤 여기에 붙여넣으면 돼요.</li><li>구글 드라이브에 올려 둔 사진·영상도 <b>공유 링크</b>로 넣을 수 있어요. 폴더 링크를 넣으면 안의 사진·영상이 이름순으로 한 번에 들어가요.</li></ul><b>쓸 수 없는 주소</b><ul><li>유튜브·인스타그램·쇼핑몰 <b>상품 페이지 주소</b>는 쓸 수 없어요. 파일 자체의 주소가 필요해요.</li></ul><b>알아 두세요</b><ul><li>올린 순서대로 장면이 나뉘어요.</li><li>주소로 넣은 파일은 서버에 저장하지 않고, 영상을 만드는 동안만 불러와요.</li><li>공급처나 제휴 판매자가 준 사진·영상도 쓸 수 있어요. 사용 허락 범위를 꼭 확인해 주세요.</li></ul><b>구글 드라이브 공유 방법</b><ol><li>구글 드라이브에 사진·영상을 올려요.</li><li>파일이나 폴더를 오른쪽 클릭하고 <b>공유</b>를 눌러요.</li><li>일반 액세스를 <b>링크가 있는 모든 사용자</b>(뷰어)로 바꿔요.</li><li><b>링크 복사</b>를 눌러요.</li><li>여기에 붙여넣어요. <b>폴더 링크</b>를 넣으면 안의 사진·영상이 <b>이름순</b>으로 한 번에 들어가요. (순서를 정하려면 파일 이름 앞에 01_, 02_ 를 붙여요)</li></ol></div></div>
         <div class="pimg-list" id="df-pimgs"></div></div>
@@ -6210,60 +6211,68 @@
     setupMyMedia();
     const list = document.getElementById('df-pimgs'); if (!list) return;
     bindMediaList(list, PRODUCT_IMG_MAX, { pc: true, title: '파일 올리기', helpId: 'df-pmm-pc' });   // 상품쇼츠: 컴퓨터에서 올리기 + 끌어서 순서 바꾸기
-    // 상품 링크 → 상품 이름·사진 찾기 (서버 POST /product_images). 2단계에는 상품 카드, 3단계에는 사진 고르기. 같은 주소는 한 번만 찾는다
+    // 상품 링크 → 상품 이름·사진 자동 찾기 (서버 POST /product_images). 2단계에 링크를 넣으면 2단계에는 상품 카드, 3단계에는 사진 카드가 자동으로 나온다. 같은 주소는 한 번만 찾는다
     const PD_FIND_API = 'https://a-domes--rewind-render-upload-api.modal.run/product_images';
-    const PD_FIND_MSG = { bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', blocked: '이 쇼핑몰이 자동으로 읽는 것을 막고 있어요. 상품 사진을 오른쪽 클릭해 "이미지 주소 복사"한 주소를 아래 「웹 주소로 넣기」에 넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 잠시 뒤 다시 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 사진을 오른쪽 클릭해 "이미지 주소 복사"한 주소를 아래 「웹 주소로 넣기」에 넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.' };
+    const PD_FIND_MSG = { bad_url: '이 주소는 읽을 수 없어요. 주소창의 주소를 그대로 붙여 넣어 주세요.', not_product: '쿠팡 파트너스 관리 화면 주소예요. 파트너스에서 만든 상품 링크(link.coupang.com/…)나 상품 페이지 주소를 넣어 주세요.', blocked: '이 쇼핑몰이 자동으로 읽는 것을 막고 있어요. 상품 사진을 오른쪽 클릭해 "이미지 주소 복사"한 주소를 아래 「웹 주소로 넣기」에 넣어 주세요.', timeout: '쇼핑몰 응답이 늦어요. 「다시 찾기」를 눌러 주세요.', not_html: '상품 페이지가 아닌 주소예요.', none: '이 페이지에서 상품 사진을 찾지 못했어요. 사진을 오른쪽 클릭해 "이미지 주소 복사"한 주소를 아래 「웹 주소로 넣기」에 넣어 주세요.', error: '상품 페이지를 읽지 못했어요. 「다시 찾기」를 눌러 주세요.' };
+    const PD_FL_IDLE = '2단계에 상품 링크를 넣으면 그 상품의 사진을 찾아 여기에 보여 드려요.';
     const pdFound = { url: '', res: null, busy: null };
     function pdFind(url) {
       if (pdFound.url === url && pdFound.res) return Promise.resolve(pdFound.res);
       if (pdFound.url === url && pdFound.busy) return pdFound.busy;
-      if (!googleIdToken) return Promise.resolve({ ok: false, msg: '로그인이 필요해요. 로그인한 뒤 다시 눌러 주세요.' });
+      if (!googleIdToken) return Promise.resolve({ ok: false, msg: '로그인이 필요해요. 로그인한 뒤 「다시 찾기」를 눌러 주세요.' });
       pdFound.url = url; pdFound.res = null;
       const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 25000) : 0;
       pdFound.busy = fetch(PD_FIND_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac ? ac.signal : undefined, body: JSON.stringify({ idToken: googleIdToken, url }) })
         .then(r => r.json().catch(() => ({}))).then(j => {
           const res = j && j.ok ? j : { ok: false, msg: j && j.오류 ? j.오류 : PD_FIND_MSG[(j || {}).reason] || PD_FIND_MSG.error };
-          if (res.ok) pdFound.res = res; else pdFound.url = '';   // 못 찾았으면 다음에 다시 눌러 볼 수 있게 비운다
+          if (res.ok) pdFound.res = res; else pdFound.url = '';   // 못 찾았으면 다음에 다시 찾아 볼 수 있게 비운다
           return res;
         }).catch(() => { pdFound.url = ''; return { ok: false, msg: PD_FIND_MSG.error }; }).finally(() => { clearTimeout(tm); pdFound.busy = null; });
       return pdFound.busy;
     }
     const linkIn = document.getElementById('df-prodLink'), view = document.getElementById('df-prodView');
+    const flMsg = document.getElementById('df-fl-msg'), flGrid = document.getElementById('df-fl-grid'), flRetry = document.getElementById('df-fl-retry');
     function showView(res) {
       if (!view) return;
       if (!res || !res.ok) { view.classList.add('df-hide'); view.innerHTML = ''; return; }
-      view.innerHTML = '<img alt="" referrerpolicy="no-referrer" src="' + pdEsc(res.images[0]) + '"><div><b>' + pdEsc(res.name || '상품') + '</b><span>상품 사진 ' + res.images.length + '장을 찾았어요 · 3단계에서 고를 수 있어요</span></div>';
+      view.innerHTML = '<img alt="" referrerpolicy="no-referrer" src="' + pdEsc(res.images[0]) + '"><div><b>' + pdEsc(res.name || '상품') + '</b><span>상품 사진 ' + res.images.length + '장을 찾았어요 · 3단계에서 고를 수 있어요</span></div><button type="button" class="pd-found-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
       view.classList.remove('df-hide');
+    }
+    if (view) view.addEventListener('click', e => { if (e.target.closest('.pd-found-x')) { view.classList.add('df-hide'); view.innerHTML = ''; } });   // 상품 카드 닫기
+    function flIdle(msg, retry) { flGrid.innerHTML = ''; flGrid.classList.add('df-hide'); flMsg.textContent = msg || PD_FL_IDLE; flRetry.classList.toggle('df-hide', !retry); }
+    function findNow(u) {
+      flGrid.classList.add('df-hide'); flRetry.classList.add('df-hide'); flMsg.textContent = '상품 사진을 찾는 중이에요…';
+      return pdFind(u).then(r => {
+        if (pdCleanUrl(linkIn.value) !== u) return;   // 그 사이 링크를 바꿨으면 이 결과는 버린다
+        if (!r.ok) { showView(null); flIdle(r.msg, true); return; }
+        showView(r);
+        flGrid.innerHTML = r.images.map(x => '<label><input type="checkbox" value="' + pdEsc(x) + '"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + pdEsc(x) + '"></label>').join('');
+        flGrid.classList.remove('df-hide'); flRetry.classList.add('df-hide');
+        flMsg.textContent = '사진 ' + r.images.length + '장을 찾았어요. 쓸 사진을 눌러 고르세요. 고른 사진은 아래 목록에 들어가요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
+      });
     }
     if (linkIn) linkIn.addEventListener('change', () => {
       const u = pdCleanUrl(linkIn.value);
-      if (!u || pdUrlProblem(u, 'link')) { showView(null); return; }
-      if (googleIdToken) pdFind(u).then(r => { if (pdCleanUrl(linkIn.value) === u) showView(r); });   // 못 읽어도 2단계는 조용히 넘어간다(3단계 버튼에서 이유를 알려 줌)
+      if (!u || pdUrlProblem(u, 'link')) { showView(null); flIdle(); return; }
+      findNow(u);
     });
-    const flGo = document.getElementById('df-fl-go'), flMsg = document.getElementById('df-fl-msg'), flGrid = document.getElementById('df-fl-grid'), flPut = document.getElementById('df-fl-put');
+    if (flRetry) flRetry.addEventListener('click', () => { const u = pdCleanUrl(linkIn ? linkIn.value : ''); if (u && !pdUrlProblem(u, 'link')) findNow(u); else flIdle(); });
+    const cardOf = u => [...list.querySelectorAll('.pimg-card')].find(x => x.querySelector('.pimg-url').value.trim() === u);
     function putUrl(u) {
+      if (cardOf(u)) return true;
       let c = [...list.querySelectorAll('.pimg-card')].find(x => !x.querySelector('.pimg-url').value.trim() && !x.dataset.src && !x.dataset.up);
       if (!c) { const a = list.querySelector('.pimg-add'); if (!a || a.hidden) return false; a.click(); const all = list.querySelectorAll('.pimg-card'); c = all[all.length - 1]; }
       const i = c.querySelector('.pimg-url'); i.value = u; i.dispatchEvent(new Event('input', { bubbles: true })); return true;
     }
-    if (flGo) flGo.addEventListener('click', () => {
-      const u = pdCleanUrl(linkIn ? linkIn.value : '');
-      if (!u) { flMsg.textContent = '2단계에서 상품 링크를 먼저 넣어 주세요.'; return; }
-      const bad = pdUrlProblem(u, 'link'); if (bad) { flMsg.textContent = bad; return; }
-      flMsg.textContent = '상품 사진을 찾는 중이에요…'; flGo.disabled = true; flGrid.classList.add('df-hide'); flPut.classList.add('df-hide');
-      pdFind(u).then(r => {
-        flGo.disabled = false;
-        if (!r.ok) { flMsg.textContent = r.msg; return; }
-        showView(r);
-        flMsg.textContent = '사진 ' + r.images.length + '장을 찾았어요. 쓸 사진을 골라 주세요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
-        flGrid.innerHTML = r.images.map(x => '<label><input type="checkbox" value="' + pdEsc(x) + '"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + pdEsc(x) + '"></label>').join('');
-        flGrid.classList.remove('df-hide'); flPut.classList.remove('df-hide');
-      });
-    });
-    if (flPut) flPut.addEventListener('click', () => {
-      const picks = [...flGrid.querySelectorAll('input:checked')]; let n = 0, full = 0;
-      picks.forEach(p => { if (putUrl(p.value)) { n++; p.checked = false; } else full++; });
-      flMsg.textContent = n ? n + '장을 넣었어요.' + (full ? ' 최대 ' + PRODUCT_IMG_MAX + '개까지라 ' + full + '장은 넣지 못했어요.' : '') : (picks.length ? '더 넣을 자리가 없어요(최대 ' + PRODUCT_IMG_MAX + '개).' : '넣을 사진을 먼저 골라 주세요.');
+    function dropUrl(u) {
+      const c = cardOf(u); if (!c) return;
+      const del = c.querySelector('.pimg-del');
+      if (del && !del.hidden) del.click(); else { const i = c.querySelector('.pimg-url'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+    if (flGrid) flGrid.addEventListener('change', e => {   // 사진을 누르면 목록에 넣고, 다시 누르면 뺀다
+      const cb = e.target.closest('input'); if (!cb) return;
+      if (cb.checked) { if (!putUrl(cb.value)) { cb.checked = false; flMsg.textContent = '더 넣을 자리가 없어요(최대 ' + PRODUCT_IMG_MAX + '개).'; } }
+      else dropUrl(cb.value);
     });
     document.querySelector('#df-fields .pd-media').addEventListener('click', e => { const hb = e.target.closest('.mm-help'); if (!hb) return; const hp = document.getElementById(hb.getAttribute('aria-controls')); if (!hp) return; const on = hp.hidden; hp.hidden = !on; hb.setAttribute('aria-expanded', String(on)); });   // 드라이브 「자세히 보기」 접힘↔펼침
     // 영상 길이: 칩 3개 + 직접 입력. 값은 숨은 길이 칸(df-videoLength, 분)에도 넣어 요금 계산을 그대로 쓴다
