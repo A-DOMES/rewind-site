@@ -749,3 +749,11 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .pd-hd 
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-len .len-chips{margin-top:18px}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-hd b{white-space:nowrap}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-card .pimg-top b{font-size:1.1rem;font-weight:700;color:var(--ink)}
+/* 2단계: 제품 한 장 카드 + 판매 유형 카드 */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-gh{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-gh svg{width:26px;height:26px;flex:none;fill:none;stroke:#fb923c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-gh b{font-size:1.25rem;font-weight:700;color:var(--ink)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-group .pd-card{border:0!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-group>.pd-card:not(:first-child){margin-top:18px!important;padding-top:18px!important;border-top:1px solid var(--line)!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-card>label.pd-gt{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 0 12px}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-content .pd-card>label.pd-gt .pd-li{width:24px;height:24px;flex:0 0 24px}
