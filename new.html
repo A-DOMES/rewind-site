@@ -5661,7 +5661,7 @@
           <div class="pd-note"><b>후기를 붙여넣으면 좋은 이유</b><br>· 실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요<br>· 광고 같지 않고 "나도 그래" 하는 공감이 생겨요<br>· 후기는 그대로 옮기지 않고 요지만 풀어서 써요<br><br>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</div></div>
         <p class="df-hint df-hide" id="df-src-link-note">아래 제품 링크를 꼭 넣어 주세요. 상품 페이지에 있는 설명을 읽어서 써요.</p>
         <p class="df-hint df-hide" id="df-src-name-note">제품 이름으로 인터넷을 검색해 자료를 모아요. 이름이 흔하지 않으면 다른 제품 정보가 섞일 수 있어서, 가능하면 "직접 쓰기"나 "링크로 읽기"를 권해요.</p></div>
-      <div class="df-field pd-card" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>제품 링크 <em class="req df-hide" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">선택 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."></div>
+      <div class="df-field pd-card df-hide" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>제품 링크 <em class="req df-hide" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">선택 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."></div>
       </div>
       <div class="df-field pd-card pd-req df-hide" id="df-seller-wrap"><label class="pd-gt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>판매 유형 <em class="req">*</em></label>
         <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}${seller('none', '소개만', '수수료 없이 링크만 알려요')}</div>
@@ -6241,6 +6241,7 @@
         q('df-src-link-note').classList.toggle('df-hide', s !== 'link');
         q('df-src-name-note').classList.toggle('df-hide', s !== 'name');
         q('df-prodLink-req').classList.toggle('df-hide', s !== 'link');
+        q('df-prodLink-card').classList.remove('df-hide');   // 제품 내용 방법을 고르면 링크 칸이 나타난다
         q('df-prodLink-card').classList.toggle('pd-req', s === 'link');
         q('df-prodLink-opt').textContent = s === 'link' ? '필수 · 영상 설명란과 고정 댓글에도 들어가요' : '선택 · 영상 설명란과 고정 댓글에 들어가요';
         if (s === 'write') q('df-prodInfo').focus();
