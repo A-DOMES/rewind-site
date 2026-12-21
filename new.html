@@ -6280,7 +6280,7 @@
         if (--left > 0 || srcUrl() !== u) return;
         const ok = imgs.filter(im => im.naturalWidth >= 300 && im.naturalHeight >= 300 && Math.max(im.naturalWidth, im.naturalHeight) / Math.min(im.naturalWidth, im.naturalHeight) <= 2.5);
         ok.slice(0, AUTO_PICK).forEach(im => { const cb = im.parentNode.querySelector('input'); if (cb && putUrl(cb.value)) { cb.checked = true; picked++; } });
-        if (picked) flMsg.textContent = '사진 ' + total + '장을 찾았어요. 알맞아 보이는 ' + picked + '장에 미리 체크해 뒀어요. 영상에 쓸 사진에 체크하세요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
+        if (picked) { const nv = flGrid.querySelectorAll('.pd-fl-vid').length; flMsg.textContent = '사진 ' + total + '장' + (nv ? '과 영상 ' + nv + '개' : '') + '을 찾았어요. 알맞아 보이는 ' + picked + '장에 미리 체크해 뒀어요. 영상에 쓸 ' + (nv ? '것' : '사진') + '에 체크하세요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.'; }
       };
       imgs.forEach(im => { if (im.complete) done(); else { im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); } });
     }
