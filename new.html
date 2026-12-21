@@ -2154,6 +2154,12 @@
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range::-moz-range-progress { height: 14px; border-radius: 7px; background: #ffb347; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid #ffb347; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-range:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  #df-fields.pw-on .vp-speed[data-vp="pitch"] .vp-range { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 7px; margin: 16px 0 4px; background: linear-gradient(90deg, rgba(255,255,255,.14) var(--vp-a, 50%), #ffb347 var(--vp-a, 50%), #ffb347 var(--vp-b, 50%), rgba(255,255,255,.14) var(--vp-b, 50%)); box-shadow: inset 0 1px 3px rgba(0,0,0,.5); }   /* 음높이: 말 속도와 같은 막대 · 가운데(기본)에서 고른 쪽으로 채움 */
+  #df-fields.pw-on .vp-speed[data-vp="pitch"] .vp-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 4px solid #ffb347; box-shadow: 0 2px 8px rgba(0,0,0,.6); transition: transform .12s; }
+  #df-fields.pw-on .vp-speed[data-vp="pitch"] .vp-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  #df-fields.pw-on .vp-speed[data-vp="pitch"] .vp-range::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, rgba(255,255,255,.14) var(--vp-a, 50%), #ffb347 var(--vp-a, 50%), #ffb347 var(--vp-b, 50%), rgba(255,255,255,.14) var(--vp-b, 50%)); }
+  #df-fields.pw-on .vp-speed[data-vp="pitch"] .vp-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid #ffb347; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  #df-fields.pw-on .vp-speed[data-vp="pitch"] .vp-range:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   /* 보통(1.0)과 조금빠름(1.12)은 가까워 좁은 화면에서 글자가 붙는다 → 조금빠름만 한 줄 아래로(눈금 선을 길게) */
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks { height: 62px; margin: 0 14px; }
   #df-fields.pw-on .vp-speed[data-vp="speed"] .vp-ticks span[data-v="1.12"]::before { height: 30px; }

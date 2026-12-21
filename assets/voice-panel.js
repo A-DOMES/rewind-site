@@ -54,6 +54,9 @@
     headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
     play: 'M8 5v14l11-7z',
     chev: '<path d="m6 9 6 6 6-6"/>',
+    pitch: '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',
+    pauseG: '<path d="M9 5v14M15 5v14"/>',
+    dict: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
     tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
     plus: '<path d="M12 5v14M5 12h14"/>'
   };
@@ -73,8 +76,8 @@
     '.vp-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}' +
     '.vp-now{font-weight:700;color:var(--amber);font-size:1rem;font-variant-numeric:tabular-nums}' +
     '.vp-range{width:100%;height:44px;margin:0;accent-color:var(--amber);cursor:pointer}' +
-    '.vp-ticks{position:relative;height:22px;margin:-6px 8px 0}' +
-    '.vp-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:.76rem;color:var(--ink-dim);white-space:nowrap;text-align:center}' +
+    '.vp-ticks{position:relative;height:28px;margin:-6px 8px 0}' +
+    '.vp-ticks span{position:absolute;top:0;transform:translateX(-50%);font-size:.88rem;color:var(--ink-dim);white-space:nowrap;text-align:center}' +
     '.vp-ticks span::before{content:"";display:block;width:2px;height:6px;margin:0 auto 2px;background:var(--line-strong,var(--line));border-radius:1px}' +
     '.vp-ticks span.on{color:var(--ink);font-weight:700}.vp-ticks span.on::before{background:var(--amber)}' +
     '.vp-play{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}' +
@@ -134,7 +137,7 @@
     var pause = group('문장 사이 쉼', 'vp-pause',
       card('vp-pause', '짧게', '짧게', '빠르게 이어져요', I.short, d.pause === '짧게') +
       card('vp-pause', '보통', '보통', '기본 호흡', I.mid, d.pause === '보통') +
-      card('vp-pause', '길게', '길게', '여유 있게 쉬어요', I.long, d.pause === '길게'));
+      card('vp-pause', '길게', '길게', '여유 있게 쉬어요', I.long, d.pause === '길게'), '', I.pauseG);
     var subOn = group('자막', 'vp-subOn',
       card('vp-subOn', '켜기', '자막 켜기', '말과 함께 글자가 나와요', I.capOn, true) +
       card('vp-subOn', '끄기', '자막 끄기', '목소리만 들려줘요', I.capOff, false));
@@ -174,9 +177,9 @@
       '<p class="df-hint" id="vp-speed-hint"></p></div>' +
       tone + bgm +
       '<details class="vp-more" id="vp-more"><summary><span class="vp-mi">' + svg(I.tune) + '</span><span class="vp-mt">자세히 · 음높이, 쉼, 발음 사전</span><span class="vp-sum" id="vp-sum"></span><span class="vp-chev">' + svg(I.chev) + '</span></summary><div class="vp-body">' +
-      '<div class="df-field vp-speed" data-vp="pitch"><div class="vp-row"><label for="vp-pitch">음높이</label><span class="vp-now" id="vp-pitch-now"></span></div><input class="vp-range" id="vp-pitch" type="range" min="' + PITCH_MIN + '" max="' + PITCH_MAX + '" step="1" value="0"><div class="vp-pitch-l" aria-hidden="true"><span>낮게</span><span>기본</span><span>높게</span></div></div>' +
+      '<div class="df-field vp-speed" data-vp="pitch"><div class="vp-row"><span class="vp-ch"><span class="vp-ico">' + svg(I.pitch) + '</span><label for="vp-pitch">음높이</label></span><span class="vp-now" id="vp-pitch-now"></span></div><input class="vp-range" id="vp-pitch" type="range" min="' + PITCH_MIN + '" max="' + PITCH_MAX + '" step="1" value="0"><div class="vp-ticks vp-pticks" aria-hidden="true"><span style="left:0%" data-p="' + PITCH_MIN + '">낮게</span><span style="left:50%" data-p="0">기본</span><span style="left:100%" data-p="' + PITCH_MAX + '">높게</span></div></div>' +
       style + pause + subOn + subPos + subSize + subStyle + subFx + subKey +
-      '<div class="df-field" data-vp="dict"><label>발음 사전 <span class="opt">선택 · 최대 ' + DICT_MAX + '개</span></label><p class="df-hint" style="margin:0 0 8px">제품명·영어 이름처럼 잘못 읽는 말을 알려 주세요. 자막에는 원래 글자가 그대로 나와요.</p><div class="vp-dict" id="vp-dict"></div></div>' +
+      '<div class="df-field" data-vp="dict"><label class="vp-ch"><span class="vp-ico">' + svg(I.dict) + '</span><span>발음 사전 <span class="opt">선택 · 최대 ' + DICT_MAX + '개</span></span></label><p class="df-hint" style="margin:0 0 8px">제품명·영어 이름처럼 잘못 읽는 말을 알려 주세요. 자막에는 원래 글자가 그대로 나와요.</p><div class="vp-dict" id="vp-dict"></div></div>' +
       '</div></details>' +
       '<div class="vp-play" data-vp="preview"><div class="vp-pv-txt"><b><span class="vp-ico">' + svg(I.headphones) + '</span>최종 미리 듣기</b><small>위에서 고른 목소리·속도·분위기와 자세히 설정까지 모두 적용해서, 실제 영상에서 들릴 소리를 미리 들어봐요</small></div><button type="button" class="vp-btn" id="vp-preview" disabled>' + svg(I.play, true) + '미리 듣기</button><span class="vp-note" id="vp-preview-note">미리 듣기는 곧 열려요. 지금은 고른 값대로 만들어요</span></div>' +
       '<p class="vp-ai">AI 목소리가 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시 안내를 확인해 주세요.</p></section>';
@@ -227,8 +230,11 @@
     $('vp-speed').style.setProperty('--vp-pct', ((v - SPEED_MIN) / (SPEED_MAX - SPEED_MIN) * 100).toFixed(2) + '%');   // 채워진 막대 길이
     var pct = Math.round((v - 1) * 100);
     $('vp-speed-hint').textContent = Math.abs(pct) < 2 ? '보통 속도예요' : (pct > 0 ? '보통보다 약 ' + pct + '% 빠르게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 짧아져요') : '보통보다 약 ' + (-pct) + '% 느리게 말해요. ' + (kindCur === '야담' ? '영상 길이는 그대로 맞춰 써요' : '같은 대본이면 영상이 그만큼 길어져요'));
-    document.querySelectorAll('.vp-ticks span').forEach(function (s) { s.classList.toggle('on', t.v === parseFloat(s.dataset.v) && Math.abs(v - t.v) < 0.06); });
+    document.querySelectorAll('#vp-speed ~ .vp-ticks span').forEach(function (s) { s.classList.toggle('on', t.v === parseFloat(s.dataset.v) && Math.abs(v - t.v) < 0.06); });
     var p = pitchValue(); $('vp-pitch-now').textContent = p === 0 ? '기본' : (p > 0 ? '+' + p : String(p));
+    var pc = (0 - PITCH_MIN) / (PITCH_MAX - PITCH_MIN) * 100, pp = (p - PITCH_MIN) / (PITCH_MAX - PITCH_MIN) * 100;   // 가운데(기본)에서 고른 쪽으로 채운다
+    $('vp-pitch').style.setProperty('--vp-a', Math.min(pc, pp).toFixed(2) + '%'); $('vp-pitch').style.setProperty('--vp-b', Math.max(pc, pp).toFixed(2) + '%');
+    document.querySelectorAll('.vp-pticks span').forEach(function (s) { s.classList.toggle('on', parseInt(s.dataset.p, 10) === p); });
     if ($('vp-sum')) $('vp-sum').textContent = summary();
     var off = vis('subOn') && checked('vp-subOn') === '끄기';
     ['vp-subPos', 'vp-subSize', 'vp-subStyle', 'vp-subFx', 'vp-subKey'].forEach(function (n) { document.querySelectorAll('input[name="' + n + '"]').forEach(function (i) { i.disabled = off; }); var g = document.getElementById(n + '-l'); if (g && g.parentNode) g.parentNode.style.opacity = off ? '.45' : ''; });
