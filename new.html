@@ -245,9 +245,8 @@
   .pd-len { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--ink-dim); font-size: .88rem; flex-wrap: wrap; }
   .pd-len input { width: 84px; min-height: 40px; }
   .pd-len small { color: var(--ink-faint); }
-  .pd-lhead { display: flex; align-items: center; gap: 8px; }
-  .pd-lhead label { flex: 1; min-width: 0; }
   .pd-linkstat { margin-top: 6px; }
+  .pd-linkstat:not(.pd-fl-warn) { color: var(--gold); font-size: 1rem; font-weight: 600; }
   .pd-how { margin-top: 6px; font-size: .82rem; color: var(--ink-dim); }
   .pd-how summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--ink-dim); }
   #df-fields .pd-more { margin: 2px 0 8px; border: 0; background: none; padding: 0; }
@@ -5633,22 +5632,22 @@
     const seller = (v, t, s) => `<label><input type="radio" name="df-seller" value="${v}"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="${SELLER_ICO[v]}"/></svg><b>${t}</b><small>${s}</small></span></label>`;
     const head = (t, p) => `<div class="df-sec-head"><span class="df-sec-ico">${PROD_ICO}</span><div><h3>${t}</h3><p>${p}</p></div></div>`;
     return `<section class="df-sec df-prod pd-content df-hide" style="--c:#ff8f6b">${head('어떤 제품인가요?', '제품 이름과 내용을 알려 주세요')}
-      <div class="pd-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6z M3.5 6L10 9.5 16.5 6 M10 9.5v8"/></svg><b>제품</b></div>
+      <div class="pd-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6z M3.5 6L10 9.5 16.5 6 M10 9.5v8"/></svg><b>제품</b><button type="button" class="mm-help" id="df-copyhelp-btn" aria-expanded="false" aria-controls="df-copyhelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>주의사항</button></div>
+      <div class="mm-help-body" id="df-copyhelp" hidden><ul><li><b>링크 주소</b>만 넣어요. HTML은 쓰지 않아요.</li><li><b>쿠팡</b>은 상품 사진을 자동으로 가져올 수 없어요. 상품 페이지의 사진을 3단계 「내 미디어」에 끌어다 놓거나, 사진을 복사해 Ctrl+V 로 붙여넣어 주세요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 넣어요.</li></ul></div>
       <div class="pd-group pd-card pd-req">
       <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>제품 이름 <em class="req">*</em> <span class="opt">100자</span></label><input type="text" id="df-prodName" maxlength="100" placeholder="예: 보온 텀블러 500ml"></div>
-      <div class="df-field pd-card pd-req" id="df-prodLink-card"><div class="pd-lhead"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label><button type="button" class="mm-help" id="df-copyhelp-btn" aria-expanded="false" aria-controls="df-copyhelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>주의사항</button></div><div class="mm-help-body" id="df-copyhelp" hidden><ul><li><b>링크 주소</b>만 넣어요. HTML은 쓰지 않아요.</li><li><b>쿠팡</b>은 상품 사진을 자동으로 가져올 수 없어요. 상품 페이지의 사진을 3단계 「내 미디어」에 끌어다 놓거나, 사진을 복사해 Ctrl+V 로 붙여넣어 주세요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 넣어요.</li></ul></div>
+      <div class="df-field pd-card pd-req" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label>
         <input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint pd-linkstat df-hide" id="df-link-stat" role="status"></p><button type="button" class="btn-gold-sm pd-fl-go df-hide" id="df-link-retry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>다시 읽기</button>
         <p class="df-hint">고객이 눌러서 사는 상품 페이지 주소예요. 사진과 설명도 여기서 읽어 와요. 쿠팡은 파트너스의 「링크 주소」를 넣어 주세요.</p>
         <div class="pd-found df-hide" id="df-prodView"></div></div>
       <div class="pd-kindnote df-hide" id="df-kindnote" role="alert"><p><b>'<span id="df-kind-word"></span>'</b> 같은 건강식품·화장품은<br>직접 쓴 대본으로 만들어요.</p><button type="button" class="pd-kindgo" id="df-kind-go">대본 쓰러 가기</button><button type="button" class="pd-kindlink" id="df-kind-ok">단어만 비슷한 일반 제품이에요</button><span class="pd-kindokline">일반 제품으로 진행해요 ✓</span></div>
-      <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5z M12 2.5v3h3 M7.5 9h5 M7.5 12h5"/></svg>제품 내용 <em class="req">*</em> <span class="opt">대본에 쓸 자료예요 · 하나를 골라 주세요</span></label>
-        <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="제품 내용 넣는 방법">
-          <label><input type="radio" name="df-src" value="write"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L13.5 3.5a1.8 1.8 0 012.5 2.5L6.5 15.5 3 17z"/></svg><b>직접 쓰기</b><small>설명·후기 붙여넣기 · 가장 정확</small></span></label>
+      <div class="df-field pd-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5z M12 2.5v3h3 M7.5 9h5 M7.5 12h5"/></svg>제품 내용 <span class="opt">선택 · 직접 쓴 설명·후기가 있으면 가장 정확해요</span></label>
+        <div hidden><label><input type="radio" name="df-src" value="write"><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L13.5 3.5a1.8 1.8 0 012.5 2.5L6.5 15.5 3 17z"/></svg><b>직접 쓰기</b><small>설명·후기 붙여넣기 · 가장 정확</small></span></label>
           <label><input type="radio" name="df-src" value="link" checked><span class="tcard"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg><b>링크로 읽기</b><small>구매 링크의 상품 페이지를 읽어요</small></span></label>
         </div>
-        <div class="pd-srcbox df-hide" id="df-src-write"><textarea id="df-prodInfo" maxlength="3000" placeholder="상품 설명이나 실제 후기를 붙여넣어 주세요 (3000자까지)"></textarea>
+        <div class="pd-srcbox" id="df-src-write"><textarea id="df-prodInfo" maxlength="3000" placeholder="상품 설명이나 실제 후기를 붙여넣어 주세요 (10자 이상 · 3000자까지)"></textarea>
           <div class="pd-note"><b>후기를 붙여넣으면 좋은 이유</b><br>· 실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요<br>· 광고 같지 않고 "나도 그래" 하는 공감이 생겨요<br>· 후기는 그대로 옮기지 않고 요지만 풀어서 써요<br><br>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</div></div>
-        <p class="df-hint" id="df-src-link-note">구매 링크의 상품 페이지에서 설명을 읽어 써요. 읽지 못하면 제품 이름으로 인터넷을 검색해 자료를 모아요.</p></div>
+        <p class="df-hint" id="df-src-link-note">비워 두면 구매 링크의 상품 페이지에서 설명을 읽어 써요. 읽지 못하면 제품 이름으로 인터넷을 검색해 자료를 모아요.</p></div>
       </div>
       <div class="df-field pd-card pd-req df-hide" id="df-seller-wrap"><label class="pd-gt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>판매 유형 <em class="req">*</em></label>
         <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}</div>
@@ -5900,6 +5899,13 @@
   }
   document.addEventListener('input', e => { const id = e.target && e.target.id; if (id === 'df-prodName' || id === 'df-prodInfo') { kindNoticeUpdate(); pdAiSchedule(); } });
   document.addEventListener('change', e => { if (e.target && e.target.name === 'df-src') { kindNoticeUpdate(); pdAiSchedule(); } });
+  // 제품 내용 칸에 10자 이상 쓰면 「직접 쓰기」, 비우면 「링크로 읽기」로 값을 맞춘다(신청 값 df-src 는 예전과 같다). 다른 입력 처리보다 먼저 돌도록 capture
+  document.addEventListener('input', e => {
+    if (!e.target || e.target.id !== 'df-prodInfo') return;
+    const w = e.target.value.trim().length >= 10, r = document.querySelector('input[name="df-src"][value="' + (w ? 'write' : 'link') + '"]');
+    if (r) r.checked = true;
+    const n = document.getElementById('df-src-link-note'); if (n) n.classList.toggle('df-hide', w);
+  }, true);
   document.addEventListener('click', e => {
     const id = e.target && e.target.id;
     if (id !== 'df-kind-ok' && id !== 'df-kind-go') return;
