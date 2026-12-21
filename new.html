@@ -245,6 +245,10 @@
   .pd-len { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--ink-dim); font-size: .88rem; flex-wrap: wrap; }
   .pd-len input { width: 84px; min-height: 40px; }
   .pd-len small { color: var(--ink-faint); }
+  .pd-linkbar { position: relative; height: 4px; margin-top: 8px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 18%, transparent); overflow: hidden; }
+  .pd-linkbar i { position: absolute; top: 0; bottom: 0; width: 35%; border-radius: 999px; background: var(--gold); animation: pd-linkbar-run 1.2s ease-in-out infinite; }
+  @keyframes pd-linkbar-run { 0% { left: -35%; } 100% { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .pd-linkbar i { animation: none; left: 0; width: 100%; opacity: .6; } }
   .pd-linkstat { margin-top: 6px; }
   .pd-linkstat:not(.pd-fl-warn) { color: var(--gold); font-size: 1rem; font-weight: 600; }
   .pd-how { margin-top: 6px; font-size: .82rem; color: var(--ink-dim); }
@@ -5642,7 +5646,7 @@
       <div class="pd-group pd-card pd-req">
       <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>제품 이름 <em class="req">*</em> <span class="opt">100자</span></label><input type="text" id="df-prodName" maxlength="100" placeholder="예: 보온 텀블러 500ml"></div>
       <div class="df-field pd-card pd-req" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label>
-        <input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint pd-linkstat df-hide" id="df-link-stat" role="status"></p><button type="button" class="btn-gold-sm pd-fl-go df-hide" id="df-link-retry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>다시 읽기</button>
+        <input type="url" id="df-prodLink" placeholder="https://..."><div class="pd-linkbar df-hide" id="df-link-bar" role="progressbar" aria-label="상품 페이지를 읽는 중" aria-busy="true"><i></i></div><p class="df-hint pd-linkstat df-hide" id="df-link-stat" role="status"></p><button type="button" class="btn-gold-sm pd-fl-go df-hide" id="df-link-retry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>다시 읽기</button>
         <p class="df-hint">고객이 눌러서 사는 상품 페이지 주소예요. 사진과 설명도 여기서 읽어 와요. 쿠팡은 파트너스의 「링크 주소」를 넣어 주세요.</p>
         <div class="pd-found df-hide" id="df-prodView"></div></div>
       <div class="pd-kindnote df-hide" id="df-kindnote" role="alert"><p><b>'<span id="df-kind-word"></span>'</b> 같은 건강식품·화장품은<br>직접 쓴 대본으로 만들어요.</p><button type="button" class="pd-kindgo" id="df-kind-go">대본 쓰러 가기</button><button type="button" class="pd-kindlink" id="df-kind-ok">단어만 비슷한 일반 제품이에요</button><span class="pd-kindokline">일반 제품으로 진행해요 ✓</span></div>
@@ -6216,7 +6220,7 @@
     const flMsg = document.getElementById('df-fl-msg'), flGrid = document.getElementById('df-fl-grid'), flRetry = document.getElementById('df-fl-retry');
     // 2단계 링크 칸 아래 상태: 읽는 중 / 못 읽음(+다시 읽기). 읽으면 상품 카드가 대신 보인다
     const lkStat = document.getElementById('df-link-stat'), lkRetry = document.getElementById('df-link-retry');
-    function setStat(msg, retry) { if (!lkStat) return; lkStat.textContent = msg || ''; lkStat.classList.toggle('df-hide', !msg); lkStat.classList.toggle('pd-fl-warn', !!retry); if (lkRetry) lkRetry.classList.toggle('df-hide', !retry); }
+    function setStat(msg, retry) { if (!lkStat) return; const bar = document.getElementById('df-link-bar'); if (bar) bar.classList.toggle('df-hide', !msg || !!retry); lkStat.textContent = msg || ''; lkStat.classList.toggle('df-hide', !msg); lkStat.classList.toggle('pd-fl-warn', !!retry); if (lkRetry) lkRetry.classList.toggle('df-hide', !retry); }
     const lkHelp = document.getElementById('df-copyhelp-btn');
     if (lkHelp) lkHelp.addEventListener('click', () => { const b = document.getElementById('df-copyhelp'), on = b.hidden; b.hidden = !on; lkHelp.setAttribute('aria-expanded', String(on)); });
     function showView(res) {
