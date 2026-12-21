@@ -204,6 +204,7 @@
   .pd-fl { margin: 8px 0; }
   .pd-fl-go { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; }
   .pd-fl-go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-fl-warn { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--gold); color: var(--ink); line-height: 1.5; }
   .pd-fl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 8px 0; }
   .pd-fl-grid label { position: relative; display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 1; background: #000; }
   .pd-fl-grid label:hover { border-color: var(--gold); }
@@ -5211,41 +5212,6 @@
     document.querySelectorAll('.cz-ratio .len-chip[data-ratio]').forEach(b => { const k = b.closest('.cz-ratio').dataset.kind; if (k !== kind) return; const 세로 = !!(composeKind === k && composeState && composeState.화면비 === '세로'), on = b.dataset.ratio === (세로 ? '세로' : '가로'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     return 라벨;
   };
-  /* [참고 영상] 상품쇼츠: 제품 이름을 적으면 같은 상품의 인기 영상(해외)을 이름 칸 바로 아래에 추천한다. 고르면 1단계의 참고 영상 칸에 넣고 분석을 시작한다.
-     · 정식 회원·기능 공개(참고영상)일 때만, 참고 영상을 아직 넣지 않았을 때만 찾는다(이미 넣은 것을 덮지 않는다). 이름을 멈추고 1.2초 뒤에 한 번만 부른다 */
-  { let 타이머 = 0, 마지막 = '';
-    const 칸 = () => document.getElementById('pd-ref-cands');
-    const 그리기 = (목록, 이름) => {
-      const f = document.getElementById('df-prodName'), 필드 = f && f.closest('.df-field'); if (!필드) return;
-      let c = 칸(); if (!목록 || !목록.length) { if (c) c.remove(); return; }
-      if (!c) { c = document.createElement('div'); c.id = 'pd-ref-cands'; c.className = 'pd-refc'; 필드.insertAdjacentElement('afterend', c); }
-      c.textContent = '';
-      const h = document.createElement('p'); h.className = 'pd-refc-h'; h.textContent = '같은 상품의 인기 영상이 있어요. 하나 고르면 참고 영상으로 넣고 연출을 살펴봐요(연출만 참고, 영상·문구·색은 새로).'; c.appendChild(h);
-      const 줄 = document.createElement('div'); 줄.className = 'pd-refc-row'; c.appendChild(줄);
-      목록.slice(0, 4).forEach(v => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'pd-refc-v';
-        const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/mqdefault.jpg'; b.appendChild(im);
-        const t = document.createElement('span'); t.textContent = String(v.tr || v.t || '').slice(0, 40) + (v.v ? ' · 조회 ' + (v.v >= 1e4 ? Math.round(v.v / 1e4) + '만' : v.v) : ''); b.appendChild(t);
-        b.addEventListener('click', () => {
-          const r = window.RWReference && RWReference.startWith('https://www.youtube.com/watch?v=' + v.id);
-          h.textContent = r === true ? '참고 영상으로 넣었어요. 1단계의 참고 영상 칸에서 분석 결과를 볼 수 있어요.' : r === 'busy' ? '이미 다른 참고 영상을 분석하고 있어요. 1단계에서 "다른 영상으로 바꾸기"를 누른 뒤 골라 주세요.' : '참고 영상 칸을 쓸 수 없어요. 1단계에서 참고 영상 주소를 직접 넣어 주세요.';
-          c.querySelectorAll('.pd-refc-v').forEach(x => x.classList.toggle('on', x === b));
-        });
-        줄.appendChild(b);
-      });
-    };
-    document.addEventListener('input', e => {
-      if (!e.target || e.target.id !== 'df-prodName') return;
-      clearTimeout(타이머);
-      타이머 = setTimeout(async () => {
-        const 이름 = e.target.value.trim(), st = window.RWReference && RWReference.state ? RWReference.state() : null;
-        if (이름.length < 2 || planMode !== 'paid' || !(window.RWFlags && RWFlags.has('참고영상')) || !st || !st.visible || st.phase !== 'idle') { 마지막 = ''; 그리기(null); return; }   // 지금 쓸 수 없으면 예전 후보도 지운다
-        if (이름 === 마지막) return;
-        마지막 = 이름; const 목록 = await window.__rwGuideApi.같은상품(이름);
-        if (마지막 !== 이름) return; if (!목록) 마지막 = ''; 그리기(목록, 이름);   // 실패(null)면 같은 이름으로 다시 시도할 수 있게
-      }, 1200);
-    });
-  }
   window.__rwGoYadam = function () { dfPreType = '야담'; showDirectForm(); };
   window.__rwGoGen = function (form) { dfPreType = '일반'; dfPreForm = form === '롱폼' ? '롱폼' : '쇼츠'; showDirectForm(); setTimeout(() => { if (window.__pwGo && window.__pwOn && window.__pwOn()) window.__pwGo(3, true); }, 80); };   // 쇼츠·롱폼 대본으로 바로 만들기 (대본 단계로)
   let dfPreForm = null;
@@ -5667,6 +5633,10 @@
       <div class="pd-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6z M3.5 6L10 9.5 16.5 6 M10 9.5v8"/></svg><b>제품</b></div>
       <div class="pd-group pd-card pd-req">
       <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>제품 이름 <em class="req">*</em> <span class="opt">100자</span></label><input type="text" id="df-prodName" maxlength="100" placeholder="예: 보온 텀블러 500ml"></div>
+      <div class="df-field pd-card pd-req" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint">고객이 눌러서 사는 상품 페이지 주소예요. 사진과 설명도 여기서 읽어 와요. 쿠팡은 파트너스의 「링크 주소」를 넣어 주세요.</p>
+        <details class="pd-how" id="df-copyhelp"><summary><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg>어디서 복사하나요? · 쿠팡 파트너스</summary>
+          <ul><li><b>링크 주소</b> → 위 「구매 링크」 칸에 넣어요.</li><li><b>HTML</b> → 쓰지 않아요.</li><li><b>상품 사진</b> → 쿠팡은 자동으로 가져올 수 없어요. 상품 페이지의 사진을 3단계 「파일 올리기」에 끌어다 놓거나, 사진을 복사해 Ctrl+V 로 붙여넣어 주세요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 「구매 링크」에 넣어요.</li></ul></details>
+        <div class="pd-found df-hide" id="df-prodView"></div></div>
       <div class="pd-kindnote df-hide" id="df-kindnote" role="alert"><p><b>'<span id="df-kind-word"></span>'</b> 같은 건강식품·화장품은<br>직접 쓴 대본으로 만들어요.</p><button type="button" class="pd-kindgo" id="df-kind-go">대본 쓰러 가기</button><button type="button" class="pd-kindlink" id="df-kind-ok">단어만 비슷한 일반 제품이에요</button><span class="pd-kindokline">일반 제품으로 진행해요 ✓</span></div>
       <div class="df-field pd-card pd-req"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5z M12 2.5v3h3 M7.5 9h5 M7.5 12h5"/></svg>제품 내용 <em class="req">*</em> <span class="opt">대본에 쓸 자료예요 · 하나를 골라 주세요</span></label>
         <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="제품 내용 넣는 방법">
@@ -5676,10 +5646,6 @@
         <div class="pd-srcbox df-hide" id="df-src-write"><textarea id="df-prodInfo" maxlength="3000" placeholder="상품 설명이나 실제 후기를 붙여넣어 주세요 (3000자까지)"></textarea>
           <div class="pd-note"><b>후기를 붙여넣으면 좋은 이유</b><br>· 실제 사용한 사람의 이야기가 들어가 영상이 더 믿음직해져요<br>· 광고 같지 않고 "나도 그래" 하는 공감이 생겨요<br>· 후기는 그대로 옮기지 않고 요지만 풀어서 써요<br><br>후기가 없으면 제품 설명만 넣어도 돼요. 실제 후기만 붙여넣어 주세요. 붙여넣은 글에 없는 후기·수치·가격은 영상에 넣지 않아요.</div></div>
         <p class="df-hint" id="df-src-link-note">구매 링크의 상품 페이지에서 설명을 읽어 써요. 읽지 못하면 제품 이름으로 인터넷을 검색해 자료를 모아요.</p></div>
-      <div class="df-field pd-card pd-req" id="df-prodLink-card"><label><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-.9.9 M11.5 8.5a3 3 0 00-4.2 0L4.7 11.1a3 3 0 004.2 4.2l.9-.9"/></svg>구매 링크 <em class="req" id="df-prodLink-req">*</em> <span class="opt" id="df-prodLink-opt">필수 · 영상 설명란과 고정 댓글에 들어가요</span></label><input type="url" id="df-prodLink" placeholder="https://..."><p class="df-hint">고객이 눌러서 사는 상품 페이지 주소예요. 사진과 설명도 여기서 읽어 와요. 쿠팡은 파트너스의 「링크 주소」를 넣어 주세요.</p>
-        <details class="pd-how" id="df-copyhelp"><summary><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg>어디서 복사하나요? · 쿠팡 파트너스</summary>
-          <ul><li><b>링크 주소</b> → 위 「구매 링크」 칸에 넣어요.</li><li><b>HTML</b> → 쓰지 않아요.</li><li><b>상품 사진</b> → 쿠팡은 자동으로 가져올 수 없어요. 상품 페이지의 사진을 3단계 「파일 올리기」에 끌어다 놓거나, 사진을 복사해 Ctrl+V 로 붙여넣어 주세요.</li><li>다른 쇼핑몰은 상품 페이지 주소창의 주소를 그대로 「구매 링크」에 넣어요.</li></ul></details>
-        <div class="pd-found df-hide" id="df-prodView"></div></div>
       </div>
       <div class="df-field pd-card pd-req df-hide" id="df-seller-wrap"><label class="pd-gt"><svg class="pd-li" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6.5L17 10.5 10.5 17 3 9.5V3z M6.8 6.8h.01"/></svg>판매 유형 <em class="req">*</em></label>
         <div class="df-chipset pd-seller pd-src" role="radiogroup" aria-label="판매 유형">${seller('own', '내 제품', '내가 만들었거나 직접 파는 제품')}${seller('affiliate', '대가 있음', '수수료·협찬·무료 제공 · 제목과 영상에 광고 표시가 들어가요')}</div>
@@ -6241,17 +6207,32 @@
       view.classList.remove('df-hide');
     }
     if (view) view.addEventListener('click', e => { if (e.target.closest('.pd-found-x')) { view.classList.add('df-hide'); view.innerHTML = ''; } });   // 상품 카드 닫기
-    function flIdle(msg, retry) { flGrid.innerHTML = ''; flGrid.classList.add('df-hide'); flMsg.textContent = msg || PD_FL_IDLE; flRetry.classList.toggle('df-hide', !retry); }
+    function flIdle(msg, retry) { flGrid.innerHTML = ''; flGrid.classList.add('df-hide'); flMsg.textContent = msg || PD_FL_IDLE; flMsg.classList.toggle('pd-fl-warn', !!msg); flRetry.classList.toggle('df-hide', !retry); }
     function findNow(u) {
-      flGrid.classList.add('df-hide'); flRetry.classList.add('df-hide'); flMsg.textContent = '상품 사진을 찾는 중이에요…';
+      flGrid.classList.add('df-hide'); flRetry.classList.add('df-hide'); flMsg.classList.remove('pd-fl-warn'); flMsg.textContent = '상품 사진을 찾는 중이에요…';
       return pdFind(u).then(r => {
         if (srcUrl() !== u) return;   // 그 사이 링크를 바꿨으면 이 결과는 버린다
         if (!r.ok) { showView(null); flIdle(r.msg, true); return; }
         showView(r);
         flGrid.innerHTML = r.images.map(x => '<label><input type="checkbox" value="' + pdEsc(x) + '"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + pdEsc(x) + '"></label>').join('');
         flGrid.classList.remove('df-hide'); flRetry.classList.add('df-hide');
+        flMsg.classList.remove('pd-fl-warn');
         flMsg.textContent = '사진 ' + r.images.length + '장을 찾았어요. 쓸 사진을 눌러 고르세요. 고른 사진은 아래 목록에 들어가요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
+        autoPick(u, r.images.length);
       });
+    }
+    // 고르지 않으면 알맞은 사진을 자동으로: 사진이 다 불러와지면 작거나 너무 길쭉한 것은 빼고 앞쪽 몇 장을 미리 골라 둔다(눌러서 뺄 수 있다)
+    const AUTO_PICK = 6;
+    function autoPick(u, total) {
+      if ([...list.querySelectorAll('.pimg-url')].some(i => i.value.trim())) return;   // 이미 넣은 사진이 있으면 건드리지 않는다
+      const imgs = [...flGrid.querySelectorAll('img')]; let left = imgs.length, picked = 0;
+      const done = () => {
+        if (--left > 0 || srcUrl() !== u) return;
+        const ok = imgs.filter(im => im.naturalWidth >= 300 && im.naturalHeight >= 300 && Math.max(im.naturalWidth, im.naturalHeight) / Math.min(im.naturalWidth, im.naturalHeight) <= 2.5);
+        ok.slice(0, AUTO_PICK).forEach(im => { const cb = im.parentNode.querySelector('input'); if (cb && putUrl(cb.value)) { cb.checked = true; picked++; } });
+        if (picked) flMsg.textContent = '사진 ' + total + '장을 찾았어요. 알맞아 보이는 ' + picked + '장을 자동으로 골라 뒀어요. 필요 없는 사진은 눌러서 빼 주세요. 사진을 쓸 권리는 아래 확인란에서 확인해 주세요.';
+      };
+      imgs.forEach(im => { if (im.complete) done(); else { im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); } });
     }
     function onSrcChange() {
       const u = srcUrl();

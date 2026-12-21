@@ -433,6 +433,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       window.fetch = realFetch;
       return [!!카드, !!격자, 넣음, 뺌, 닫힘, 정보주소, 막힘, 다시];
     });
+    const 배치 = await 열.p.evaluate(() => { const n = document.getElementById('df-prodName'), l = document.getElementById('df-prodLink-card'); if (!n || !l) return null; const nf = n.closest('.df-field'); let x = nf.nextElementSibling; while (x && x.id === 'df-kindnote') x = x.nextElementSibling; return [x === l, !document.getElementById('pd-ref-cands')]; });
+    ok(배치 && 배치[0] === true && 배치[1] === true, '상품쇼츠 2단계: 구매 링크 칸이 제품 이름 바로 아래 · 「같은 상품 인기 영상」 박스 없음 ' + JSON.stringify(배치));
     ok(상품찾기 && 상품찾기.every(v => v === true), '상품쇼츠: 2단계 링크를 넣으면 상품 카드(닫기 ×) + 3단계 사진 카드가 자동으로 나옴 · 누르면 목록에 넣고 다시 누르면 뺌 · 막힌 쇼핑몰은 안내 + 다시 찾기 ' + JSON.stringify(상품찾기));
     ok(안내전 === 'none' && 안내후 && 안내후[0] === '' && 안내후[1] === true && 안내후[2] === 'none', '내 사진·영상 안내: 올리기 전엔 숨김 · 주소를 넣으면 펼쳐 보임 · 비우면 다시 숨김 ' + JSON.stringify([안내전, 안내후]));
     ok(열.오류.length === 0 && r && r.카드 === 3 && r.아이콘 && r.밖 && r.미디어 && !r.추천, '일반 쇼츠 길이·사진·영상: 카드·아이콘 칸·직접 입력 분리 ' + JSON.stringify(r));
