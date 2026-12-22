@@ -769,3 +769,25 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add:hover
 /* [12-22] 상품쇼츠 확인 단계: 꼭 확인 = 노란 테두리, 빈 안내 카드는 숨김 */
 html:root[data-theme] body :is(#df-fields#df-fields,*) .df-sec.pd-agree.pw-cur{border:1.5px solid #fbbf24!important}
 #df-fields .df-sec.pw-tail:empty{display:none!important}
+/* [12-22] 분위기 영상 2단계: 선택 카드 폭 맞춤 · 아이콘 · 길이 막대 · 사진 장수 한 줄 */
+#df-fields :is(#df-use-field,#df-pc-field,[data-pw="2"]) .df-chipset:has(input[name="df-purpose"],input[name="df-smode"],input[name="df-pc"]) label{display:flex!important;margin:0!important;min-width:0}
+#df-fields .df-chipset:has(input[name="df-purpose"],input[name="df-smode"],input[name="df-pc"]) .tcard{width:100%!important;height:100%;box-sizing:border-box}
+#df-fields .mi{display:flex;justify-content:center;font-style:normal;margin-bottom:6px;color:#b9bfd6}
+#df-fields .mi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#df-fields input:checked + .tcard .mi,#df-fields input:checked + .scard .mi{color:#e0b64f}
+#df-fields .scard .mi{margin:0;flex:none;align-self:center}
+#df-fields .df-sublab{display:flex;align-items:center;gap:6px;margin:14px 0 8px;font-size:.9rem;font-weight:700}
+#df-fields .df-sublab .mi{margin:0}
+#df-fields .df-sublab .mi svg{width:17px;height:17px}
+#df-fields #df-lt-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#df-fields #df-lt-field .len-pick{justify-content:center}
+/* 영상 길이 막대 = 말 속도 막대와 같은 두께(48px) */
+html:root[data-theme] body #df-fields#df-fields #df-lt-range{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:48px!important;min-height:48px!important;padding:12px 14px!important;border:1px solid var(--line)!important;border-radius:7px!important;background:linear-gradient(90deg,#ffb347 calc(26px + var(--p,0) * (100% - 52px)),rgba(255,255,255,.14) calc(26px + var(--p,0) * (100% - 52px)))!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)!important}
+html:root[data-theme] body #df-fields#df-fields #df-lt-range::-webkit-slider-runnable-track{height:14px;background:transparent;box-shadow:none}
+html:root[data-theme] body #df-fields#df-fields #df-lt-range::-moz-range-track,html:root[data-theme] body #df-fields#df-fields #df-lt-range::-moz-range-progress{background:transparent}
+#df-fields #df-pc-chips{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#df-fields #df-pc-chips .tcard{padding:10px 2px;word-break:keep-all}
+#df-fields #df-pc-chips .tcard b{font-size:.82rem}
+#df-fields #df-pc-chips .tcard small{font-size:.7rem}
+@media (max-width:560px){#df-fields #df-pc-chips:has(label:nth-child(7)){grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}}
+#df-fields #df-lt-chips button{padding-left:2px!important;padding-right:2px!important;white-space:nowrap;min-width:0}
