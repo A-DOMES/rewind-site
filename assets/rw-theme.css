@@ -765,3 +765,7 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pd-lencard .rw
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add{background:rgba(255,255,255,.06);border:1px dashed rgba(251,146,60,.65);color:#fb923c}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add i{color:#fb923c}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add:hover,html:root[data-theme] body :is(#df-fields#df-fields,*) .pd-media .pimg-add:focus-visible{background:rgba(167,139,250,.16);border-color:#a78bfa;color:var(--ink)}
+
+/* [12-22] 상품쇼츠 확인 단계: 꼭 확인 = 노란 테두리, 빈 안내 카드는 숨김 */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .df-sec.pd-agree.pw-cur{border:1.5px solid #fbbf24!important}
+#df-fields .df-sec.pw-tail:empty{display:none!important}

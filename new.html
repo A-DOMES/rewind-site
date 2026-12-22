@@ -2367,7 +2367,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261221f"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261221n">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261222a">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -2873,7 +2873,7 @@
     if (planMode !== 'paid') {
       const 체험길이 = (() => { const li = document.getElementById('df-videoLength'), f = document.getElementById('df-form'); const v = li && parseFloat(li.value) > 0 ? parseFloat(li.value) : defaultLen(f && f.value === '롱폼' ? '롱폼' : '쇼츠'); return v; })();
       const 체험가 = trialPriceShort(체험길이);
-      const 부족2 = pointLine(체험가); priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val">${pt(체험가)}</b></div><p>이미지 중심의 ${window.__rwGenScript || (window.__rwOneLine && window.__rwOneLine()) ? lenLabel(Math.min(체험길이, 3)) : '3분'} 길이 영상으로 만들어져요</p>${/short/.test(부족2) ? 부족2 : ''}`;
+      const 부족2 = pointLine(체험가); priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val">${pt(체험가)}</b></div><p>이미지 중심의 ${lenLabel(Math.min(체험길이, 3))} 길이 영상으로 만들어져요</p>${/short/.test(부족2) ? 부족2 : ''}`;
       return;
     }
     const form = document.getElementById('df-form');
@@ -6417,6 +6417,7 @@
     const review = document.createElement('section'); review.className = 'df-sec pw-review df-hide'; review.style.setProperty('--c', '#7bc58a');
     fields.appendChild(review);
     const agree0 = fields.querySelector('.pd-agree'); if (agree0) fields.appendChild(agree0);   // 요약 아래에 동의 칸이 오게 맨 뒤로 옮긴다
+    const reviewTail = document.createElement('section'); reviewTail.className = 'df-sec pw-review pw-tail df-hide'; reviewTail.style.setProperty('--c', '#7bc58a'); fields.appendChild(reviewTail);   // 상품쇼츠: 「꼭 확인」 아래의 포인트·안내 카드
     let step = 0, maxReached = 0;
     let LAST = PW_NAMES.length - 1;   // 마지막(확인) 단계 번호 (분위기·야담도 7단계 — render 에서 맞춘다)
     const GN = () => 현재종류() === '일반';
@@ -6465,7 +6466,7 @@
     }
     const secsLong = () => [[typeSec(), refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? ((document.getElementById('df-nar-script-field') || {}).classList && !document.getElementById('df-nar-script-field').classList.contains('df-hide') ? q('.df-sleep') : null) : q('.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secsMd = () => [[typeSec(), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
-    const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree')]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
+    const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree'), reviewTail]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
     const partsOf = () => MD() ? PARTS_MD : MO() ? PARTS_MO : YD() ? PARTS_YD : GN() ? PARTS_GN : PARTS_PD;
     const readerOf = () => MD() ? readMedia() : MO() ? readMood() : YD() ? readYadam() : GN() ? readGeneral() : readProduct({ mutate: false });
@@ -6566,6 +6567,7 @@
       return n;
     }
     function buildReview() {
+      reviewTail.innerHTML = '';
       if (MD()) { buildReviewMd(); return; }
       if (LONGK()) { buildReviewLong(); return; }
       if (GN()) { buildReviewGn(); return; }
@@ -6576,13 +6578,27 @@
       const 세부 = [vv.pitch ? '음높이 ' + (vv.pitch > 0 ? '+' : '') + vv.pitch : '', vv.pause ? '쉼 ' + vv.pause : '', vv.pronounce && vv.pronounce.length ? '발음 사전 ' + vv.pronounce.length + '개' : ''].filter(Boolean).join(' · ') || '기본';
       const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
       const 설명 = pdSrcLabel(d);
-      const 링크 = d.link ? (PD_SELLER_SHOW[d.seller] + ' · ' + d.link.slice(0, 50)) : '없음';
-      const 광고 = (d.seller === 'affiliate' || (d.link && pdLooksAffiliate(d.link))) ? ' 대가가 있는 영상이라 제목 앞 "(광고)", 영상 안 "유료 광고 포함", 설명란 맨 앞·고정 댓글 안내가 들어가요. 유튜브에 올릴 때 "유료 프로모션 포함"도 체크해 주세요.' : (d.link ? ' 링크는 설명란과 고정 댓글에 들어가요.' : '');
+      const 유료 = planMode === 'paid', 움직임 = 유료 ? d.motion : '이미지 중심';   // 체험판은 서버가 항상 이미지 중심으로 만든다
+      const gv = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      const grp = (제목, 그림, 색, 내용) => `<section class="pw-grp" style="--gc:${색}"><h4 class="pw-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg>${제목}</h4>${내용}</section>`;
+      const info = (그림, 제목, 글) => `<div class="pw-ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg><div><b>${제목}</b><p>${esc(글)}</p></div></div>`;
+      const 대가 = d.seller === 'affiliate' || (d.link && pdLooksAffiliate(d.link));
+      const 포인트글 = ((document.querySelector('#df-price-amt .val') || {}).textContent || '').trim();   // 가격 카드와 같은 값
       const 미리 = pdPvSvg({ layout: d.layout, hook: d.hook, hookShow: d.hookShow, pos: d.captionPos || '하단', size: vv.subtitleSize || '크게', sub: vv.subtitleStyle || '구절형', off: !!vv.subtitleOff });
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 돌아가세요. 고른 내용은 그대로 남아 있어요</p></div></div>` +
-        `<div class="pw-pv" role="img" aria-label="고른 화면 모양 미리보기">${미리}<small>고른 화면 모양이에요</small></div>` +
-        row('제품', d.name, 1) + row('제품 내용', 설명, 1) + row('링크·판매', 링크, 1) + row('사진·영상', pdMediaSummary(d), 2) + row('영상 길이', pdLenLabel(d.sec), 2) + row('영상 제작 방식', d.motion, 'L') + (window.RWVoice ? row('목소리', RWVoice.summary(), 3) : '') + row('대본', d.script ? ('내 대본 · ' + d.script.title) : 'AI가 제품 내용으로 써요', 4) + row('화면 구성', d.layout === '자동' ? '자동 (전체화면형)' : d.layout, 'L') + row('위쪽 문구', (d.hook || 'AI가 만들어요') + (d.hookShow === '3s' ? ' · 처음 3초만' : ' · 계속 보이기'), 5) + row('영상 꾸미기', composeSumText(true, composeKind === '상품' ? composeState : null).replace(/[<>&]/g, ''), 5) + row('썸네일', (planMode === 'paid' ? (document.getElementById('df-thumbnail')?.checked ? 'AI 썸네일 3장 함께 만들기' : '만들지 않음') : '체험판은 제공하지 않아요'), 5) + (window.RWVoice ? row('목소리 세부', 세부, 3) : '') +
-        `<p class="pw-note">AI 목소리가 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시를 확인해 주세요.${d.motion !== '이미지 중심' ? esc(' AI 영상 장면이 있어서 "합성된 콘텐츠"로도 표시해야 하고, 완성된 영상에서 제품 모양·글자가 실제와 같은지 꼭 확인해 주세요.') : ''}${esc(광고)}</p>` + 신청안내HTML;
+        `<div class="pw-topw"><div class="pw-top"><div class="pw-pv" role="img" aria-label="고른 화면 모양 미리보기">${미리}<small>고른 화면 모양이에요</small></div>` +
+        grp('상품', PW_ICON[1], '#fb923c', row('제품', d.name, 1) + row('제품 내용', 설명, 1) + row('구매 링크', d.link ? d.link.slice(0, 50) : '없음', 1) + (d.link ? row('판매 유형', PD_SELLER_SHOW[d.seller] || '고르지 않았어요', 1) : '') + row('사진·영상', pdMediaSummary(d), 2)) + '</div></div>' +
+        grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 길이', pdLenLabel(d.sec), 2) + row('화면 구성', d.layout === '자동' ? '자동 (전체화면형)' : d.layout, 'L') + row('영상 제작 방식', 움직임 + (유료 ? '' : ' (체험판)'), 'L')) +
+        grp('대본·장면', PW_ICON[6], '#a78bfa', row('대본', d.script ? ('내 대본 · ' + d.script.title) : 'AI가 제품 내용으로 써요', 4) + (gv('df-style') ? row('영상 분위기', gv('df-style'), 4) : '') + (gv('df-directorNote') ? row('꼭 넣을 연출', gv('df-directorNote'), 4) : '')) +
+        grp('소리·꾸미기', PW_ICON[4], '#f472b6', (window.RWVoice ? row('목소리', RWVoice.summary() + (세부 === '기본' ? '' : ' · ' + 세부), 3) : '') + row('위쪽 문구', (d.hook || 'AI가 만들어요') + (d.hookShow === '3s' ? ' · 처음 3초만' : ' · 계속 보이기'), 5) + row('영상 꾸미기', composeSumText(true, composeKind === '상품' ? composeState : null).replace(/[<>&]/g, ''), 5) + row('썸네일', (유료 ? (document.getElementById('df-thumbnail')?.checked ? 'AI 썸네일 3장 함께 만들기' : '만들지 않음') : '체험판은 제공하지 않아요'), 5));
+      reviewTail.innerHTML = (포인트글 ? `<div class="pw-cost"><span class="pw-cl"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v7M7.8 8.2c.4-.8 1.2-1.2 2.2-1.2 1.3 0 2.2.6 2.2 1.6 0 2-4.4 1-4.4 3 0 1 .9 1.6 2.2 1.6 1 0 1.8-.4 2.2-1.2"/></svg>사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
+        `<div class="pw-info">` +
+          info('M3 6.5h14v8H3z M8.5 8.5v4l3.5-2z', '유튜브 표시', 'AI 목소리가 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시를 확인해 주세요.' + (움직임 !== '이미지 중심' ? ' AI 영상 장면이 있어서 "합성된 콘텐츠"로도 표시해야 하고, 완성된 영상에서 제품 모양·글자가 실제와 같은지 꼭 확인해 주세요.' : '')) +
+          (대가 ? info('M4 8v4h3l7 3V5L7 8z M7 12v4h2v-4', '광고 표시', '대가가 있는 영상이라 제목 앞 "(광고)", 영상 안 "유료 광고 포함", 설명란 맨 앞·고정 댓글 안내가 들어가요. 직접 올릴 때는 "유료 프로모션 포함"도 체크해 주세요.') : d.link ? info('M8.5 11.5a3 3 0 004.2 0l2.6-2.6a3 3 0 00-4.2-4.2l-1 1 M11.5 8.5a3 3 0 00-4.2 0l-2.6 2.6a3 3 0 004.2 4.2l1-1', '링크 안내', '링크는 설명란과 고정 댓글에 들어가요.') : '') +
+          info('M10 3a7 7 0 100 14 7 7 0 000-14z M10 6.5v7 M7.8 8.2c.4-.8 1.2-1.2 2.2-1.2 1.3 0 2.2.6 2.2 1.6 0 2-4.4 1-4.4 3 0 1 .9 1.6 2.2 1.6 1 0 1.8-.4 2.2-1.2', '포인트·취소·환불', 신청안내HTML.replace(/<[^>]*>/g, '').replace(/\s*AI가 만든 결과라.*$/, '')) +
+          info('M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z M10 7.8a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z', '결과 확인', 'AI가 만든 결과라 손·얼굴·글자가 어색할 수 있으니 확인 단계에서 꼭 살펴봐 주세요.') +
+        `</div>`;
+      { const h = agree0 && agree0.querySelector('h3'); if (h) h.dataset.n = ''; }   // 번호는 확인 카드 하나에만
     }
     const filmIcon = d => `<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     const TAG = { done: '마침', cur: '지금', todo: '잠김', redo: '다시 확인' };
@@ -6710,7 +6726,7 @@
       fields.classList.toggle('pw-on', active); fields.classList.toggle('pw-gn', active && GN()); fields.classList.toggle('pw-pd', active && 현재종류() === '상품쇼츠');
       bar.hidden = nav.hidden = hint.hidden = !active;
       layoutSec.classList.toggle('df-hide', !active || LONGN()); layoutSec.querySelectorAll('.gl-pd').forEach(e => e.classList.toggle('df-hide', GN())); layoutSec.querySelectorAll('.gl-gn').forEach(e => e.classList.toggle('df-hide', !GN()));
-      review.classList.toggle('df-hide', !active);
+      review.classList.toggle('df-hide', !active); reviewTail.classList.toggle('df-hide', !active);
       { const 자리폼 = { '상품쇼츠': '상품쇼츠', '야담': '야담', '수면음악': '분위기영상' }[현재종류()], 자리 = active && !!자리폼; refSec.classList.toggle('df-hide', !자리); if (window.RWReference && RWReference.move) { if (자리) RWReference.move(refSec, 자리폼); else if (gnForm()) RWReference.move(gnForm(), ''); } }
       { const gf = gnForm(); if (gf) { gf.classList.toggle('df-hide', !(active && GN())); const sel = document.getElementById('df-form'), want = sel && sel.value === '롱폼' ? '롱폼' : '쇼츠'; const rd = gf.querySelector(`input[name="gn-form"][value="${want}"]`); if (rd) rd.checked = true; } }
       const confirmBtn = document.getElementById('df-confirm');
