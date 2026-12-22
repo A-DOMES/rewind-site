@@ -1986,6 +1986,8 @@ function setupKind(){
   $('shortTipTx').textContent=mood?'분위기 영상은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.':'숏폼은 한 편으로 이어져요. 문단은 빈 줄로 나눠요.';
   $('dz').dataset.path='paste';
   document.querySelectorAll('.paths button').forEach(function(x){x.classList.toggle('on',x.dataset.p==='paste')});
+  if(mood){var mb=null;try{mb=inFrame&&parent.__rwMoodBrief?parent.__rwMoodBrief():null}catch(e){}   /* 직접 설정하기에서 적은 내용을 이어받는다 */
+    if(mb){B.sec=Math.min(180,Math.max(15,mb.sec));B.desc=mb.desc;if(MOODS_M.indexOf(mb.mood)>=0)B.mood=mb.mood;else B.moodDir=mb.mood;if(mb.occ){B.occ='직접';B.occCustom=mb.occ}}}
   renderBrief()
 }
 function buildAsk(full){
@@ -2344,7 +2346,8 @@ var PL=(function(){
 (function(){
   var u={};try{new URLSearchParams(location.search).forEach(function(v,k){u[k]=v})}catch(e){}
   init({type:u.type||'long',kind:u.kind,form:u.form,sec:u.sec,topic:u.topic,src:u.src||'ai',mode:u.mode||'pre',lite:u.lite,target:u.target?+u.target:0});
-  applyRail();syncRwBtn();tell({type:'rw-plan-full',on:false});   /* 다시 불러와도 전체 화면이 남지 않게(비판자 4) */
+  applyRail();syncRwBtn();tell({type:'rw-plan-full',on:false});
+  if(u.path==='ai'){var pb=document.querySelector('.paths button[data-p="ai"]');if(pb)pb.click()}   /* 다시 불러와도 전체 화면이 남지 않게(비판자 4) */
 })();
 var _stats=stats;stats=function(){var r=_stats();syncRwBtn();return r};
 })();

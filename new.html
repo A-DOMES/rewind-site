@@ -1470,6 +1470,7 @@
   #df-fields.pw-on > .sc-card { display: none; }
   #df-fields.pw-on:not(.pw-gn):not(.pw-pd)[data-pwstep="5"] > .sc-card:not(.gn-script) { display: flex; }   /* 분위기·야담은 이야기·대본이 5단계(길이·구성·소리 뒤) */
   #df-fields.pw-on.pw-pd[data-pwstep="6"] > .sc-card.gn-script { display: flex; }   /* 상품쇼츠도 대본은 소리 뒤(5단계) */
+  #df-fields.pw-on:not(.pw-gn):not(.pw-pd)[data-pwstep="5"] > .sc-card.gn-script.pw-cur { display: flex; }   /* 분위기 영상 대본 카드(일반 영상과 같은 카드) */
   #df-fields.pw-on.pw-gn[data-pwstep="5"] > .sc-card.gn-script { display: flex; }   /* 쇼츠·롱폼은 대본이 4단계(소리 뒤, 주제·스타일·연출과 같은 화면) */
   /* 대본 방식(내 대본·보관함)을 고르는 중에는 대본 카드만 보인다 — 주제·분위기·연출 칸은 대본을 고른 뒤 */
   #df-fields.pw-on > .df-sec { display: none; }
@@ -5468,7 +5469,7 @@
       const y = parseFloat(document.getElementById('df-yd-min')?.value);
       return y > 0 ? Math.min(Math.max(y, 5), 야담최대분()) : 10; // 비워두면 10분
     }
-    if (현재종류() === '수면음악' && 대본이끄는길이()) { const m = 무드대본(); return m && m.minutes > 0 ? Math.max(0.25, Math.round(m.minutes * 100) / 100) : 1; }   // 말을 넣는 영상은 대본 길이로
+    if (현재종류() === '수면음악' && 대본이끄는길이()) { const m = 무드대본(); return m && m.minutes > 0 ? Math.max(0.25, Math.round(m.minutes * 100) / 100) : (+document.getElementById('df-mo-tsec')?.value || 60) / 60; }   // 말을 넣는 영상은 대본 길이로
     const el = document.getElementById('df-lt-hours');
     const h = el ? parseFloat(el.value) : NaN;
     return h > 0 ? Math.min(h * 60, 480) : 60; // 비워두면 1시간
@@ -5490,8 +5491,6 @@
       <div class="df-field df-blk" id="df-comp-field" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span>영상 구성</span><span class="cmb-hint">넣고 싶은 것을 골라 영상 모양을 정해요</span></div>
         <div class="cmb-card"><div class="cmb-card-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.500l2.500 2.500 4.500-5"/></svg></span><span>종류 선택</span></div><div class="df-comp" id="df-ck-group" role="group" aria-label="영상 구성"><label><input type="checkbox" id="df-ck-pic" checked disabled><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><b>그림</b><small>항상 들어가요</small></span></label><label><input type="checkbox" id="df-ck-music" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>음악</b><small>배경 소리를 깔아요</small></span></label><label><input type="checkbox" id="df-ck-sub"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><b>자막</b><small>화면에 글을 보여줘요</small></span></label><label><input type="checkbox" id="df-ck-voice"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>음성</b><small>목소리로 읽어 줘요</small></span></label></div><div class="df-subfield df-hide" id="df-vtype-wrap"><label>음성 종류</label><div class="df-chipset" role="radiogroup" aria-label="음성 종류" style="grid-template-columns:repeat(2,1fr)"><label><input type="radio" name="df-vtype" value="AI" checked><span class="tcard"><b>AI 목소리</b><small>대본을 AI가 읽어 줘요</small></span></label><label><input type="radio" name="df-vtype" value="내목소리"><span class="tcard"><b>내 목소리</b><small>내가 녹음한 파일을 써요</small></span></label></div></div></div><div class="cmb-card"><div class="cmb-card-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 14l2 2 4-4.500"/></svg></span><span>구성 결과</span></div><div class="cmb-now" id="df-comp-now" aria-live="polite"><div class="cmb-top"><span class="cmb-lab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></svg>현재 선택</span><span class="cmb-chips" id="df-comp-chips"></span><span class="cmb-n" id="df-comp-n"></span></div><p class="cmb-res" id="df-comp-res"></p></div><p class="df-hint" id="df-comp-why" aria-live="polite"></p><details class="cmb-all" id="df-comp-all"><summary>8가지 조합 한눈에 보기</summary><div id="df-comp-list"></div><p class="df-hint">조합을 누르면 그대로 골라져요. 음성에서 내 목소리를 고르면 자막은 쓸 수 없어요.</p></details></div><div class="df-hide" aria-hidden="true"><div class="df-comp" role="radiogroup" aria-label="영상 구성 값"><label><input type="radio" name="df-comp" value="그림만"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><b>그림만</b><small>소리·글 없이 화면만</small></span></label><label><input type="radio" name="df-comp" value="그림+음악" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>그림 + 음악</b><small>수면·집중·힐링 영상</small></span></label><label><input type="radio" name="df-comp" value="그림+자막"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><b>그림 + 자막</b><small>대본이 글자로 나와요</small></span></label><label><input type="radio" name="df-comp" value="그림+음성"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>그림 + 음성</b><small>AI가 대본을 읽어줘요</small></span></label><label><input type="radio" name="df-comp" value="그림+음성+자막"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span><b>음성 + 자막</b><small>읽어 주면서 글도 보여줘요</small></span></label><label><input type="radio" name="df-comp" value="내목소리파일"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></span><b>내 목소리 파일</b><small>내가 녹음한 목소리를 넣어요</small></span></label></div><div class="df-sound" role="radiogroup" aria-label="말 넣기"><label><input type="radio" name="df-nar" value="없음" checked><span></span></label><label><input type="radio" name="df-nar" value="글자"><span></span></label><label><input type="radio" name="df-nar" value="목소리"><span></span></label><label><input type="radio" name="df-nar" value="내목소리"><span></span></label></div></div></div>
       <div class="df-field df-blk" data-pw="5"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3z M3 9l2-5 4 1-2 4 M9 5l5 1-2 3"/></svg></span><span>꼭 넣고 싶은 연출</span><span class="cmb-hint">선택 · 500자</span></div><textarea id="df-mo-note" maxlength="500" placeholder="예: 창밖에 비가 내리고 촛불이 켜진 방 · 마지막 장면은 새벽 하늘"></textarea></div>
-      <div class="df-field df-blk df-hide" id="df-nar-script-field" data-pw="5"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></span><span>대본</span></div><div class="df-hide" id="df-np-script"><div id="df-mood-script"></div>
-          </div></div>
       <div class="df-field df-blk df-hide" id="df-nar-own-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span>내 목소리</span></div><div class="df-soundpanel df-hide" id="df-np-own"><div id="df-voice-up"></div><label style="font-weight:400;margin-top:10px;display:block">또는 구글 드라이브 링크 <span class="opt">파일을 올렸다면 링크는 쓰지 않아요</span></label><input type="url" id="df-voiceUrl" placeholder="https://drive.google.com/file/d/… 또는 폴더 링크">
           <div class="df-guide"><b>녹음 파일 공유 방법</b><ol><li>휴대폰 녹음기로 녹음한 파일(mp3, m4a, wav)을 구글 드라이브에 올려요.</li><li>파일에서 마우스 오른쪽 버튼 → <b>공유</b> → <b>링크가 있는 모든 사용자(뷰어)</b>로 바꿔요.</li><li><b>링크 복사</b>를 눌러 위 칸에 붙여넣어요.</li></ol>
             <div style="margin-top:6px">녹음 길이가 곧 영상 길이예요. 아래 <b>영상 길이</b>에 대략의 길이를 입력해 주세요. 요금은 이 길이로 계산되고, 입력한 길이보다 25% 넘게 긴 녹음은 끝부분이 잘려요. 폴더 링크를 주면 폴더 안의 첫 번째 녹음 파일을 써요.</div></div>
@@ -5499,6 +5498,8 @@
         <p class="df-hint" id="df-nar-soon" hidden>내 목소리 녹음은 곧 열려요. 지금은 글자나 AI 목소리로 만들 수 있어요.</p></div>
       <div class="df-field df-blk" id="df-use-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.800 4.500 4.500 0 0 1 8 2.800c0 6-8 11-8 11z"/></svg></span><span>쓰임새</span></div>
         <div class="df-chipset" role="radiogroup" aria-label="쓰임새"><label><input type="radio" name="df-purpose" value="힐링·수면" checked><span class="tcard"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></i><b>힐링·수면</b><small>잔잔하게 오래<br>사진 1분에 1장</small></span></label><label><input type="radio" name="df-purpose" value="기념·축하"><span class="tcard"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.500S15 8 12 8z"/></svg></i><b>기념·축하</b><small>청첩·생일·승진<br>사진 5초에 1장</small></span></label><label><input type="radio" name="df-purpose" value="추모·회고"><span class="tcard"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21V11h6v10M6 21h12M12 8c-1.700-1-1.700-3 0-5 1.700 2 1.700 4 0 5z"/></svg></i><b>추모·회고</b><small>부고·추억<br>사진 8초에 1장</small></span></label></div></div>
+      <div class="df-field df-blk df-hide" id="df-mo-tsec-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>대본 목표 길이</span></div><span class="df-h-opt">대본을 고르면 대본 길이로 바뀌어요</span>
+        <input type="hidden" id="df-mo-tsec" value="60"><div class="len-chips" id="df-mo-tsec-chips"><button type="button" class="len-chip" data-sec="30" aria-pressed="false">30초</button><button type="button" class="len-chip on" data-sec="60" aria-pressed="true">1분</button><button type="button" class="len-chip" data-sec="120" aria-pressed="false">2분</button><button type="button" class="len-chip" data-sec="180" aria-pressed="false">3분</button></div></div>
       <div class="df-field df-blk" id="df-lt-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>영상 길이</span></div><span class="df-h-opt" id="df-lt-opt">30분 ~ 8시간</span>
         <input type="hidden" id="df-lt-hours" value="1">
         <div class="df-sublab"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></i><span>빠른 선택</span></div>
@@ -5796,7 +5797,7 @@
     const 말 = 현재말(), 대본 = 무드대본(), 소리 = 현재소리();
     if (!v('df-topic') && !((말 === '글자' || 말 === '목소리') && 대본)) add('content', '이야기·분위기', '어떤 분위기의 영상인지 적어 주세요.', g('df-topic'));
     if (말 === '내목소리' && !NARRATION_OWN_READY) add('sound', '내 목소리', '내 목소리 녹음은 곧 열려요. 지금은 글자나 AI 목소리로 만들어 주세요.', document.querySelector('input[name="df-nar"]'));
-    if ((말 === '글자' || 말 === '목소리') && !대본) add('content', '읽을 대본', '읽을 대본을 먼저 골라 주세요. "내 대본"을 누르면 쉽게 만들 수 있어요.', g('df-mood-script') || document.querySelector('input[name="df-nar"]'));
+    if ((말 === '글자' || 말 === '목소리') && !대본) add('content', '읽을 대본', '읽을 대본을 먼저 골라 주세요. "내 대본"을 누르면 쉽게 만들 수 있어요.', g('df-gen-script-card') || document.querySelector('input[name="df-nar"]'));
     if (말 === '내목소리') {
       if (소리올림문제('df-voice-up')) add('sound', '내 목소리 파일', 소리올림문제('df-voice-up'), g('df-voice-up'));
       else if (!올린소리('df-voice-up').urls.length && !/drive\.google\.com\/(drive\/(u\/\d+\/)?folders\/|file\/d\/|open\?id=)[A-Za-z0-9_-]{10,}/.test(v('df-voiceUrl'))) add('sound', '내 목소리 녹음', '내 컴퓨터에서 녹음 파일을 올리거나 구글 드라이브 링크를 붙여넣어 주세요.', g('df-voiceUrl'));
@@ -6549,7 +6550,7 @@
         });
       });
     }
-    const secsLong = () => [[typeSec(), MO() ? q('.df-moform') : null, refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
+    const secsLong = () => [[typeSec(), MO() ? q('.df-moform') : null, refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-yadam'), MO() ? q('.sc-card.gn-script') : null], [q(MO() ? '.df-sleep' : '.df-yadam')], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secsMd = () => [[typeSec(), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree'), reviewTail]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
@@ -6840,8 +6841,9 @@
         fields.querySelectorAll('.pw-cur').forEach(el => { if (!allEls.has(el)) el.classList.remove('pw-cur'); });   // 다른 종류에서 남은 표시를 지운다
         allEls.forEach(el => el.classList.toggle('pw-cur', curEls.has(el)));
         { let numbered = false; list[step].filter(Boolean).forEach(el => { const h = el.querySelector('h3'); if (!h) return; if (!numbered && el.offsetParent !== null) { h.dataset.n = String(step + 1); numbered = true; } else h.dataset.n = ''; }); }   // 번호는 이 단계에서 눈에 보이는 첫 카드에만
+        { const gp = fields.querySelector('.gn-content .df-sec-head p'); if (gp) { if (!gp.dataset.t0) gp.dataset.t0 = gp.textContent; gp.textContent = MO() ? '어떤 이야기·분위기의 영상인지 적어 주세요' : gp.dataset.t0; } }   // 분위기 영상은 AI가 대본을 저절로 쓰지 않는다
         const T = PW_TITLES[현재종류()];   // 분위기·야담: 카드 제목과 설명을 단계에 맞춰 바꾼다 (처음 글자는 보관해 두었다가 단계 화면이 꺼지면 되돌린다)
-        if (T) [q(MO() ? '.df-sleep' : '.df-yadam')].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출·대본', '원하는 장면이 있으면 적고, 읽을 대본을 골라 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });
+        if (T) [q(MO() ? '.df-sleep' : '.df-yadam')].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출', '원하는 장면이 있으면 적어 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });
         drawNoSound();
       }
       if (namesOf()[step] === '구성' && !LONGN()) drawLayoutPv();
@@ -7027,41 +7029,30 @@
     types.addEventListener('change', applyType);
     types.addEventListener('change', () => draw(현재분() || 60));
     // 말 넣기: 선택에 따라 대본 고르기·내 녹음 칸을 보여 주고, 영상 길이 칸을 바꾼다
-    function drawMoodScript() {
-      const host = document.getElementById('df-mood-script'); if (!host) return;
-      const 말 = 현재말(), r = 무드대본(), L = window.__rwMoodLib ? window.__rwMoodLib() : [];
-      const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      if (r) {
-        host.className = 'sc-card ready';
-        host.innerHTML = `<h4>이 글을 ${말 === '글자' ? '화면에 글자로 보여줘요' : 'AI 목소리로 읽어요'}</h4><p class="sc-note">${esc2(r.title)} · 약 ${Math.round(r.minutes * 60)}초. 영상 길이는 이 글의 길이에 맞춰져요. 제작을 시작하면 대본이 서버로 전달되고, 끝나면 지워져요.</p><div class="sc-opts"><button type="button" id="mc-edit">다시 열기</button><button type="button" id="mc-clear">대본 빼기</button></div>`;
-        host.querySelector('#mc-edit').onclick = () => { const x = L.find(y => y.id === r.id); window.__rwOpenStudio('long', 'mine', x ? { title: x.title, chapters: x.chapters } : null, 'mood'); };
-        host.querySelector('#mc-clear').onclick = () => { window.__rwMoodScript = null; drawMoodScript(); applyNar(); if (window.__pwRefresh) window.__pwRefresh(); };
-      } else {
-        host.className = 'sc-card';
-        host.innerHTML = `<div class="sc-opts"><button type="button" id="mc-new"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg></span>내 대본<small>직접 쓰거나 붙여 넣어요</small></button></div><p class="sc-note">영상에서 읽거나 보여 줄 글이에요. 누르면 대본 작업실이 열려요.</p>` + (L.length ? `<div class="sh-lib" style="margin-top:10px">${L.slice(0, 5).map((x, i) => `<div class="sh-item"><span>${esc2(x.title)} <small>약 ${Math.round(x.minutes * 60)}초</small></span><button type="button" data-mu="${i}">이 대본 쓰기</button></div>`).join('')}</div>` : '');
-        host.querySelector('#mc-new').onclick = () => window.__rwOpenStudio('long', 'mine', null, 'mood');
-        host.querySelectorAll('[data-mu]').forEach(b => { b.onclick = () => { const x = L[+b.dataset.mu]; window.__rwMoodScript = { id: x.id, title: x.title, kind: 'mood', minutes: x.minutes, occ: x.occ || '' }; toneTouched = false; drawMoodScript(); applyNar(); if (window.__pwRefresh) window.__pwRefresh(); }; });
-      }
-    }
+    function drawMoodScript() { if (현재종류() === '수면음악' && window.__rwRefreshGenCard) window.__rwRefreshGenCard(); }   // 대본 카드는 일반 영상과 같은 것을 쓴다
     function applyNar() {
       const 말 = 현재말(), 끄는 = 말 === '글자' || 말 === '목소리';
-      document.getElementById('df-np-script').classList.toggle('df-hide', !끄는);
-      document.getElementById('df-nar-script-field').classList.toggle('df-hide', !끄는);
       document.getElementById('df-nar-own-field').classList.toggle('df-hide', 말 !== '내목소리');
       document.getElementById('df-np-own').classList.toggle('df-hide', 말 !== '내목소리');
       document.getElementById('df-mvoice-wrap').classList.toggle('df-hide', 말 !== '목소리');
       document.getElementById('df-lt-field').style.display = 끄는 ? 'none' : '';
+      document.getElementById('df-mo-tsec-field').classList.toggle('df-hide', !끄는);
       document.getElementById('mo-lenauto').classList.toggle('df-hide', !끄는);
       document.getElementById('mo-lenauto3').classList.toggle('df-hide', !끄는);
       MIN = 말 === '내목소리' || 세로() || 쓰임새() !== '힐링·수면' ? 1 : 30;
       document.getElementById('df-lt-opt').textContent = 말 === '내목소리' ? '1분 ~ 8시간 · 녹음 길이로 입력' : MIN === 1 ? '1분 ~ 8시간' : '30분 ~ 8시간';
       document.getElementById('df-nar-soon').hidden = NARRATION_OWN_READY || 말 !== '내목소리';
-      if (끄는) drawMoodScript();
+      drawMoodScript();
       목소리카드보이기();
       if (말 === '목소리') applyToneDefault();
       if (!끄는) setTotal(현재분(), false);
       updatePrice();
     }
+    document.getElementById('df-mo-tsec-chips').addEventListener('click', e => {   // 대본이 아직 없을 때의 목표 길이: 대본 작업실과 예상 요금에 쓴다 (신청 값에는 넣지 않는다)
+      const b = e.target.closest('.len-chip'); if (!b) return; document.getElementById('df-mo-tsec').value = b.dataset.sec;
+      b.parentNode.querySelectorAll('.len-chip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      updatePrice(); if (window.__pwRefresh) window.__pwRefresh(); });
+    window.__rwMoodPicked = () => { toneTouched = false; applyNar(); if (window.__pwRefresh) window.__pwRefresh(); };
     window.__rwRefreshMoodCard = () => { if (현재말() === '글자' || 현재말() === '목소리') drawMoodScript(); applyNar(); };
     document.querySelectorAll('input[name="df-nar"]').forEach(r => r.addEventListener('change', applyNar));
     document.querySelectorAll('input[name="df-mtone"]').forEach(r => r.addEventListener('change', () => { toneTouched = true; applyToneDefault(); }));
@@ -7736,10 +7727,10 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   function crumb(t,link,act){if(back)back.hidden=false;if(sep)sep.hidden=false;if(here){here.hidden=false;if(link)here.innerHTML='<button type="button" class="cb-link" data-cb="'+act+'" title="'+link+'(으)로 돌아가기">'+link+'</button>'+t.slice(link.length);else here.textContent=t}if(root)root.classList.remove('is-here')}
   function active(on){document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',on&&b===btn)})}
   function topicQ(){var v='';try{v=((document.getElementById('df-topic')||{}).value||'').trim().slice(0,300)}catch(e){}return v?'&topic='+encodeURIComponent(v):''}   /* [2026-12-14] 직접 설정하기 5단계에 적은 주제를 대본 작업실 주제 칸에 이어 준다 */
-  function openFrame(type,src,from,load,kind,form,narrate){document.body.classList.remove('plan-full');
+  function openFrame(type,src,from,load,kind,form,narrate,path){document.body.classList.remove('plan-full');
     ret=from||null;kind=kind==='mood'?'mood':kind==='gen'?'gen':'yadam';form=form==='롱폼'?'롱폼':'쇼츠';
     var tsec=0;if(kind==='gen'){try{tsec=window.__rwGenTargetSec?window.__rwGenTargetSec(form):0}catch(e){tsec=0}}   /* 2단계에서 고른 영상 길이를 대본 만들기의 길이로 이어 준다 */
-    fr.setAttribute('src','./script.html?type=long&src=mine&mode=pre&lite=1&kind='+kind+(kind==='gen'?'&form='+encodeURIComponent(form)+(tsec?'&sec='+tsec:''):'')+(kind==='gen'?topicQ():'')+'&t='+Date.now());
+    fr.setAttribute('src','./script.html?type=long&src=mine&mode=pre&lite=1&kind='+kind+(kind==='gen'?'&form='+encodeURIComponent(form)+(tsec?'&sec='+tsec:''):'')+(kind==='gen'?topicQ():'')+(path==='ai'?'&path=ai':'')+'&t='+Date.now());
     if(load)fr.addEventListener('load',function once(){fr.removeEventListener('load',once);try{fr.contentWindow.postMessage({type:'rw-script-init',cfg:{type:'long',kind:kind,form:kind==='gen'?form:'',sec:tsec||undefined,src:'mine',mode:'pre',lite:'1',load:load,narrate:(typeof narrate==='boolean'?narrate:undefined)}},'*')}catch(e){}});
     document.body.classList.add('studio-open');document.body.classList.remove('hub-open');
     if(from==='direct')crumb('직접 설정하기 › 대본 만들기','직접 설정하기','direct');else crumb(kind==='mood'?'대본 만들기 › 분위기 영상':kind==='gen'?'대본 만들기 › '+form:'대본 만들기 › 야담','대본 만들기','hub');
@@ -7822,12 +7813,13 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     (go||o.querySelector('#sc-pop-later')).focus()
   }
   /* 직접 설정하기의 '대본' 카드에서 호출 */
-  window.__rwOpenStudio=function(type,src,load,kind,form,narrate){openFrame(type,src,'direct',load,kind,form,narrate);active(false)};
+  window.__rwOpenStudio=function(type,src,load,kind,form,narrate,path){openFrame(type,src,'direct',load,kind,form,narrate,path);active(false)};
+  window.__rwMoodBrief=function(){if(ret!=='direct')return null;var v=function(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''},u=document.querySelector('input[name="df-purpose"]:checked');return{sec:+v('df-mo-tsec')||60,desc:v('df-topic').slice(0,300),mood:v('df-style').slice(0,300),occ:u&&u.value!=='힐링·수면'?u.value:''}};   /* 직접 설정하기에서 열었을 때만: 이야기·분위기, 영상 분위기, 쓰임새 */
   window.__rwLoadLib=loadLib;
   window.__rwScriptLib=function(){return lib().filter(function(x){return x.kind!=='mood'&&x.kind!=='gen'})};
   window.__rwGenLib=function(){return lib().filter(function(x){return x.kind==='gen'})};
   /* 보관함의 쇼츠·롱폼 대본 지우기: ids 를 주면 그 대본만, 안 주면 모두. 지운 개수를 돌려준다 */
-  window.__rwGenDelete=function(ids){var all=lib().filter(function(x){return x.kind==='gen'}),del=Array.isArray(ids)?all.filter(function(x){return ids.indexOf(x.id)>=0}):all;if(!del.length)return 0;saveLib(lib().filter(function(y){return del.indexOf(y)<0}));if(window.__rwGenScript&&del.some(function(x){return x.id===window.__rwGenScript.id}))window.__rwGenScript=null;return del.length};
+  window.__rwGenDelete=function(ids,kind){var all=lib().filter(function(x){return x.kind===(kind||'gen')}),del=Array.isArray(ids)?all.filter(function(x){return ids.indexOf(x.id)>=0}):all;if(!del.length)return 0;saveLib(lib().filter(function(y){return del.indexOf(y)<0}));if(window.__rwGenScript&&del.some(function(x){return x.id===window.__rwGenScript.id}))window.__rwGenScript=null;if(window.__rwMoodScript&&del.some(function(x){return x.id===window.__rwMoodScript.id}))window.__rwMoodScript=null;return del.length};
   window.__rwMoodLib=function(){return lib().filter(function(x){return x.kind==='mood'})};
   function sendTheme(){try{fr.contentWindow.postMessage({type:'rw-theme',theme:document.documentElement.getAttribute('data-theme')||'system'},'*')}catch(e){}}
   new MutationObserver(sendTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -7924,13 +7916,44 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     if(!on){if(li){li.readOnly=false;li.classList.remove('gn-lk')}if(ch){ch.classList.remove('gn-lk');ch.removeAttribute('inert')}}
   }
   function drop(){window.__rwGenScript=null;lock(false);var li=isProd()||(window.__rwOneLine&&window.__rwOneLine())?null:document.getElementById('df-videoLength');if(li&&li.value){li.value='';li.dispatchEvent(new Event('input',{bubbles:true}))}}
+  /* ---------- 분위기 영상(글자·AI 목소리): 일반 영상과 같은 대본 카드를 쓴다. 글만 분위기 영상에 맞게 ---------- */
+  var moodMode='';
+  function moodTalk(){var r=document.querySelector('input[name="df-nar"]:checked');return kindVal()==='수면음악'&&!!r&&(r.value==='글자'||r.value==='목소리')}
+  function moodChars(x){return charsOf(x)}
+  function moodLen(x){return fmtUm('쇼츠',Math.max(0.25,x.minutes||0))}
+  function moodSet(x){window.__rwMoodScript=x?{id:x.id,title:x.title,kind:'mood',minutes:x.minutes,occ:x.occ||''}:null;if(window.__rwMoodPicked)window.__rwMoodPicked()}
+  function moodRender(host){
+    var L=(window.__rwMoodLib?window.__rwMoodLib():[]).filter(function(x){return x.chapters&&x.chapters.length});
+    var r=window.__rwMoodScript,x=r&&L.filter(function(y){return y.id===r.id})[0];
+    if(x){
+      var nc=moodChars(x),pv=x.chapters.map(function(c){return c.text||''}).join(' ').replace(/\s+/g,' ').trim().slice(0,90);
+      var narr=document.querySelector('input[name="df-nar"]:checked').value,T=function(t,c){return '<span class="gs-tag'+(c?' gold':'')+'">'+esc(t)+'</span>'};
+      var IC=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
+      host.className='sc-card gn-script ready';
+      host.innerHTML='<h4>내 대본으로 만들어요</h4><div class="gs-pick"><div class="gs-tags">'+T(narr==='글자'?'화면 글자':'AI 목소리')+T(moodLen(x),1)+T(nc.toLocaleString('ko-KR')+'자')+'</div><b>'+esc((x.title||'').trim()||'내 대본')+'</b>'+(pv?'<p class="gs-quote">'+esc(pv)+(pv.length>=90?'…':'')+'</p>':'')+'</div><div class="gs-info"><p>'+IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'<span><b>영상 길이는 대본에 맞춰 정해져요.</b></span></p><p>'+IC('<rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>')+'<span>제작을 시작하면 이 대본이 서버로 전달되고, 제작이 끝나면 지워져요.</span></p></div><div class="vf-cards gs-acts"><button type="button" class="vf-card act" id="gs-edit"><span class="vf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>영상 대본 편집 열기</b><small>대본 작업실에서 고쳐요</small></button><button type="button" class="vf-card act" id="gs-clear"><span class="vf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><b>이 대본 안 쓰기</b><small>이번 신청에서만 빼요. 보관함엔 남아요</small></button></div>';
+      host.querySelector('#gs-edit').onclick=function(){window.__rwOpenStudio('long','mine',{title:x.title,chapters:x.chapters},'mood')};
+      host.querySelector('#gs-clear').onclick=function(){moodMode='';moodSet(null)};
+      return;
+    }
+    if(moodMode==='lib'&&!L.length)moodMode='';
+    var B=function(m,ic,t,sm){return '<button type="button" data-m="'+m+'" aria-pressed="'+(moodMode===m)+'"><span class="sc-oi">'+ic+'</span>'+t+'<br><small>'+sm+'</small></button>'};
+    host.className='sc-card gn-script';
+    host.innerHTML='<h4>대본</h4><div class="sc-opts">'+B('ai','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>','AI 대본 자동 쓰기','적은 내용으로 써 줘요')+B('mine','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','내 대본','직접 쓰거나 붙여 넣어요')+(L.length?B('lib','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>','보관함에서 불러오기','저장해 둔 대본 '+L.length+'개'):'')+'</div>'+
+      '<p class="sc-note">'+({'':'영상에서 읽거나 보여 줄 글이에요. 쓰는 방법을 골라 주세요.',ai:'대본 작업실에서 「이야기·분위기」에 적은 내용으로 AI가 써 줘요. 확정하면 여기로 돌아와요. (로그인 필요 · 포인트 사용)',mine:'대본 작업실에서 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 대본을 골라요.'})[moodMode]+'</p>'+
+      (moodMode!=='lib'?'':'<div class="sh-lib">'+L.map(function(y,i){return'<div class="sh-item"><span>'+esc(y.title)+' <small>'+moodLen(y)+'</small></span><button type="button" data-use="'+i+'">이 대본 쓰기</button><button type="button" class="sh-del" data-gdel="'+i+'" aria-label="'+esc(y.title)+' 삭제">삭제</button></div>'}).join('')+'</div><button type="button" class="sc-act sh-delall" id="gs-delall">분위기 대본 모두 삭제 ('+L.length+'개)</button>');
+    host.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){moodMode=b.dataset.m;render();if(moodMode!=='lib'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'mood',undefined,undefined,moodMode==='ai'?'ai':undefined)}});
+    host.querySelectorAll('[data-gdel]').forEach(function(b){b.onclick=function(){var y=L[+b.dataset.gdel];if(!y||!confirm('"'+(y.title||'대본')+'" 대본을 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete([y.id],'mood');moodSet(window.__rwMoodScript)}});
+    var da=host.querySelector('#gs-delall');if(da)da.onclick=function(){if(!confirm('분위기 대본 '+L.length+'개를 모두 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete(L.map(function(y){return y.id}),'mood');moodSet(window.__rwMoodScript)};
+    host.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){moodSet(L[+b.dataset.use])}});
+  }
   function render(){
     var host=document.getElementById('df-gen-script-card');if(!host)return;
-    var gn=isGen();host.style.display=gn?'':'none';
+    var gn=isGen(),md=!gn&&moodTalk();host.style.display=(gn||md)?'':'none';
+    var at=document.querySelector(md?'#df-fields > .df-sleep':'#df-fields > .df-extra');if(at&&at.nextElementSibling!==host&&(gn||md))at.after(host);   /* 분위기: 연출 카드 뒤, 일반: 연출 칸 뒤 */
     var tpf=document.getElementById('df-topic');tpf=tpf&&tpf.closest('.df-field');
     var mmS=document.querySelector('#df-fields .gn-mymedia');
     var ff=document.getElementById('df-fields');
-    if(!gn){if(tpf)tpf.classList.remove('df-hide');if(mmS)mmS.classList.add('gn-mm-off');lock(false);if(ff)ff.classList.remove('gn-pick-script');window.__rwGenMode='skip';return}
+    if(!gn){if(tpf)tpf.classList.remove('df-hide');if(mmS)mmS.classList.add('gn-mm-off');lock(false);if(ff)ff.classList.remove('gn-pick-script');window.__rwGenMode='skip';if(md)moodRender(host);return}
     var f=curForm(),g=window.__rwGenScript;
     if(mmS)mmS.classList.toggle('gn-mm-off',!(f==='쇼츠'&&window.__pwOn&&window.__pwOn()));   /* 내 사진·영상은 일반 쇼츠(단계 화면)에서만 */
     if(g&&g.form!==f){drop();note='영상 형태가 바뀌어서 '+g.form+' 대본을 뺐어요.';g=null}
