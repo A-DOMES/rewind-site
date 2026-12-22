@@ -6600,7 +6600,7 @@
         });
       });
     }
-    const secsLong = () => [[typeSec(), MO() ? q('.df-moform') : null, refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-yadam'), MO() ? q('.sc-card.gn-script') : null], [q(MO() ? '.df-sleep' : '.df-yadam')], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
+    const secsLong = () => [[typeSec(), MO() ? q('.df-moform') : null, refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-yadam'), MO() ? q('.sc-card.gn-script') : null], [q(MO() ? '.df-sleep' : '.df-yadam'), MO() ? q('.gn-thumb') : null], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secsMd = () => [[typeSec(), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree'), reviewTail]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
@@ -6642,7 +6642,7 @@
         review.innerHTML = head +
           grp('이야기', PW_ICON[6], '#a78bfa', row('이야기·분위기', gv('df-topic') || (대본 ? 대본제목(대본) : '아직 비어 있어요'), 3) + (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (gv('df-style') ? row('영상 분위기', gv('df-style'), 3) : '') + (gv('df-mo-note') && 연출반영() ? row('꼭 넣을 연출', gv('df-mo-note').slice(0, 60), 3) : '')) +
           grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 모양', (document.querySelector('input[name="df-sl-shape"]:checked') || {}).value === '세로' ? '쇼츠 · 세로 9:16' : '롱폼 · 가로 16:9', 0) + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('영상 길이', 길이, 1) + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img') + (현재그림() === '내사진' ? ' · ' + 올린소리('df-photo-up').urls.length + '장 올림' : ''), 'L')) +
-          grp('소리·꾸미기', PW_ICON[4], '#f472b6', (소리칸 ? (말 === '목소리' && 현재소리() === '없음' ? row('배경음악', '넣지 않기', 2) : row('소리', 소리이름[현재소리()] || 현재소리(), 2)) : '') + (목소리글 ? row('목소리', 목소리글, 2) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 꾸미기', (document.getElementById('sl-compose-sum') || {}).textContent || '기본 모양', 4)) +
+          grp('소리·꾸미기', PW_ICON[4], '#f472b6', (소리칸 ? (말 === '목소리' && 현재소리() === '없음' ? row('배경음악', '넣지 않기', 2) : row('소리', 소리이름[현재소리()] || 현재소리(), 2)) : '') + (목소리글 ? row('목소리', 목소리글, 2) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 꾸미기', (document.getElementById('sl-compose-sum') || {}).textContent || '기본 모양', 4) + row('썸네일', planMode !== 'paid' ? '체험판은 제공하지 않아요' : document.getElementById('df-thumbnail')?.checked ? 'AI 썸네일 3장 함께 만들기' : '만들지 않음', 4)) +
           (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
           `<div class="pw-info">` +
             info('M3 6.5h14v8H3z M8.5 8.5v4l3.5-2z', '유튜브 표시', 'AI 목소리나 AI 그림이 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시를 확인해 주세요.') +
@@ -6949,7 +6949,7 @@
     const 롱폼 = 종류 === '수면음악' || 종류 === '야담' || 종류 === '내자료';   // 일반 쇼츠·롱폼 칸을 감춘다
     const 상품 = 종류 === '상품쇼츠';
     dfMode = 종류 === '내자료' ? 'media' : 'topic';   // 가격 막대 같은 곳이 이 값을 본다
-    document.querySelectorAll('#df-fields .df-std').forEach(el => el.classList.toggle('df-hide', 롱폼));
+    document.querySelectorAll('#df-fields .df-std').forEach(el => el.classList.toggle('df-hide', 롱폼 && !(종류 === '수면음악' && el.classList.contains('gn-thumb'))));   // 썸네일 카드는 분위기 영상도 같이 쓴다
     document.querySelectorAll('#df-fields .df-prod').forEach(el => el.classList.toggle('df-hide', !상품));
     document.querySelectorAll('#df-fields .df-nopro').forEach(el => el.classList.toggle('df-hide', 상품 || 롱폼));
     document.querySelectorAll('#df-fields .df-notprod').forEach(el => el.classList.toggle('df-hide', 상품));

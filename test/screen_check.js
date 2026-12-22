@@ -130,6 +130,9 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.evaluate(() => window.__pwGo(4, true)); await p.waitForTimeout(500);
     { const v = await p.evaluate(() => [document.querySelector('.df-sleep h3').textContent, document.querySelector('.df-sleep .df-sec-head p').textContent, document.querySelector('.pw-hint, .pw-cur') ? document.getElementById('df-fields').dataset.pwstep : '', document.getElementById('sl-compose-open').closest('.cz-entry').querySelector('small').textContent]);
       ok(v[0] === '화면 꾸미기' && !/자막|고정 글자/.test(v[1]) && v[2] === '6' && !/제목/.test(v[3]), '분위기 6단계: 「화면 꾸미기」 · 자막을 안 고르면 자막 안내 없음 · 카드에 제목 없음 ' + JSON.stringify(v)); }
+    ok(await p.evaluate(() => { const c = document.querySelector('.gn-thumb'), b = document.getElementById('df-thumbnail'); return !!c.offsetParent && b.disabled && /체험판/.test(c.textContent); }), '분위기 6단계: 썸네일 카드가 일반 영상처럼 보임(체험 모드는 비활성)');
+    await p.evaluate(() => window.__pwGo(5, true)); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => /썸네일/.test(document.getElementById('df-fields').innerText) && document.getElementById('df-fields').dataset.pwstep === '7'), '분위기 확인(7단계): 썸네일 줄이 보임');
     await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // [2026-12-22] 분위기 5단계: 선택 항목 카드 · 그림+음악이면 분위기·연출 접기
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); document.getElementById('df-ck-sub').click(); document.getElementById('df-ck-voice').click(); const t = document.getElementById('df-topic'); t.value = '비 오는 밤'; t.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(500);
