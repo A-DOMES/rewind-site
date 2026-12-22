@@ -465,7 +465,7 @@
       if (편집영상) 편집영상.style.transform = 변; var 변있음 = !!변 || !!(변형값(편집장) && (변형값(편집장).왼 || 변형값(편집장).오 || 변형값(편집장).위 || 변형값(편집장).아래)); 줄음 = 줄음 || (변있음 && !가운데형); var 칸흐림 = 가운데형 && 변있음; ctrb.style.display = 칸흐림 ? 'block' : 'none'; if (칸흐림) { var cs2 = getComputedStyle(ctr); ctrb.style.top = ctr.style.top || cs2.top; ctrb.style.height = ctr.style.height || cs2.height; ctrb.style.background = ctr.style.background; } bgb.style.display = 줄음 ? 'block' : 'none'; if (줄음) { bgb.style.top = bg.style.top || '0'; bgb.style.height = bg.style.height || '100%'; bgb.style.background = bg.style.background; }   // 변형·자르기가 있으면 빈 곳에 흐린 같은 그림
       ctr.style.display = 가운데형 ? 'block' : 'none'; var 띠 = 가운데형 ? (헥스.test(v.가운데색 || '') ? v.가운데색 : '#000000') : '';   /* [2026-11-22] 빈 곳 기본 = 완전 검정(서버 render.js 와 같음, 민구 님). 대체: 2026-11-19 흐린 그림 */ bg.style.filter = 가운데형 && !띠 ? 'blur(5px) brightness(.5)' : ''; bg.style.visibility = 띠 ? 'hidden' : ''; phone.style.background = 띠 || ''; bg.style.transform = 가운데형 ? 'scale(1.12)' : 변형css(편집장); 편집영상맞춤(); 변형틀맞춤(); bg.style.clipPath = 가운데형 ? '' : 변형클립(편집장, bg); ctr.style.clipPath = 가운데형 ? 변형클립(편집장, ctr) : ''; if (편집영상) 편집영상.style.clipPath = 변형클립(편집장, 편집영상);   // 칸 표시가 정해진 뒤에 맞춘다
       var box = RWLayout.자막상자(W, H, { 위치: 자막위치, 크기: v.자막크기 * Math.min(W, H) / 1080, 줄수: v.줄수, 줄길이: v.줄길이, 거리: v.자막거리, 가로: v.자막가로, 안전영역: !가로 });
-      sub.style.cssText = 'left:' + ((box.x + box.w / 2) / W * 100) + '%;top:' + (box.y / H * 100) + '%;width:' + (box.w / W * 100) + '%;height:' + (box.h / H * 100) + '%;font-size:' + (v.자막크기 * 0.8 / 1080 * 100 * (가로 ? 0.5625 : 1)) + 'cqw;display:' + (v.자막끄기 ? 'none' : 'flex') + ';flex-direction:column;justify-content:flex-end;overflow:hidden;';   // 줄 칸을 잡고 글은 아래 칸부터 채운다
+      sub.style.cssText = 'left:' + ((box.x + box.w / 2) / W * 100) + '%;top:' + (box.y / H * 100) + '%;width:' + (box.w / W * 100) + '%;height:' + (box.h / H * 100) + '%;font-size:' + (v.자막크기 * 0.8 / 1080 * 100 * (가로 ? 0.5625 : 1)) + 'cqw;display:' + (v.자막끄기 || opt.자막없음 ? 'none' : 'flex') + ';flex-direction:column;justify-content:flex-end;overflow:hidden;';   // 줄 칸을 잡고 글은 아래 칸부터 채운다
       if (가운데형 && !v.자막끄기) {   // 가운데영상형: 서버(render.js)와 같은 식 — 자막은 영상 칸 안(위·가운데·아래 끝)에 놓이고, 아래는 화면 아래 안전선(78%)을 넘지 않는다
         var 칸위 = 칸상태.위 * H, 칸아래 = 칸상태.아래 * H, 칸여백 = Math.round((칸아래 - 칸위) * 0.05);
         var 자막y = 자막위치 === '위' ? 칸위 + 칸여백 : 자막위치 === '가운데' ? 칸위 + (칸아래 - 칸위) / 2 - box.h / 2 : Math.min(칸아래 - 칸여백, H * 0.78) - box.h;
@@ -503,13 +503,13 @@
       });
       warn.textContent = '';
       var 글 = 블록경고;
-      if (핵색 && 밝기(핵색) < 0.12) 글.push('단어 색이 어두워서 어두운 장면에서는 잘 안 보일 수 있어요');
-      if (v.자막크기 * Math.min(W, H) / 1080 < H * 0.036) 글.push('글자가 작아서 휴대폰에서 읽기 어려울 수 있어요');
-      if (헥스.test(v.자막색 || '') && 겉.bg) { var 박스 = /^#[0-9a-f]{3}$/i.test(겉.bg) ? '#' + 겉.bg.slice(1).replace(/./g, '$&$&') : (/^#[0-9a-f]{6}$/i.test(겉.bg) ? 겉.bg : '#000000'), 큰 = Math.max(밝기(박스), 밝기(v.자막색)) + 0.05, 작 = Math.min(밝기(박스), 밝기(v.자막색)) + 0.05; if (큰 / 작 < 3) 글.push('자막 글자색이 박스 색과 비슷해서 잘 안 보일 수 있어요'); }
+      if (!opt.자막없음 && 핵색 && 밝기(핵색) < 0.12) 글.push('단어 색이 어두워서 어두운 장면에서는 잘 안 보일 수 있어요');
+      if (!opt.자막없음 && v.자막크기 * Math.min(W, H) / 1080 < H * 0.036) 글.push('글자가 작아서 휴대폰에서 읽기 어려울 수 있어요');
+      if (!opt.자막없음 && 헥스.test(v.자막색 || '') && 겉.bg) { var 박스 = /^#[0-9a-f]{3}$/i.test(겉.bg) ? '#' + 겉.bg.slice(1).replace(/./g, '$&$&') : (/^#[0-9a-f]{6}$/i.test(겉.bg) ? 겉.bg : '#000000'), 큰 = Math.max(밝기(박스), 밝기(v.자막색)) + 0.05, 작 = Math.min(밝기(박스), 밝기(v.자막색)) + 0.05; if (큰 / 작 < 3) 글.push('자막 글자색이 박스 색과 비슷해서 잘 안 보일 수 있어요'); }
       if (제목형 || 가운데형) { var 띠색 = 헥스.test(v.제목띠색 || '') ? v.제목띠색 : '#15110e', 제글색 = 헥스.test(v.제목글자색 || '') ? v.제목글자색 : '#fff200', 밝 = Math.max(밝기(띠색), 밝기(제글색)) + 0.05, 어 = Math.min(밝기(띠색), 밝기(제글색)) + 0.05; if (밝 / 어 < 3) 글.push('제목 글자색과 띠 색이 비슷해서 제목이 잘 안 보일 수 있어요'); }
-      if (v.읽는효과 && v.읽는효과 !== '끔') { var 읽색 = 헥스.test(v.읽는색 || '') ? v.읽는색 : ((핵심들.find(function (h) { return h[0] === v.읽는색; }) || [])[2] || ''); if (읽색 && 밝기(읽색) < 0.12) 글.push('읽는 글자 색이 어두워서 어두운 장면에서는 잘 안 보일 수 있어요'); }
+      if (!opt.자막없음 && v.읽는효과 && v.읽는효과 !== '끔') { var 읽색 = 헥스.test(v.읽는색 || '') ? v.읽는색 : ((핵심들.find(function (h) { return h[0] === v.읽는색; }) || [])[2] || ''); if (읽색 && 밝기(읽색) < 0.12) 글.push('읽는 글자 색이 어두워서 어두운 장면에서는 잘 안 보일 수 있어요'); }
       var 겹친 = RWLayout.가이드(W, H).filter(function (g) { return RWLayout.겹침비(box, g) > 0.1; }).map(function (g) { return g.이름; });
-      if (겹친.length) 글.push('자막이 유튜브가 쓰는 자리(' + 겹친.join('·') + ')와 겹쳐요. 그대로 만들 수 있어요');
+      if (!opt.자막없음 && 겹친.length) 글.push('자막이 유튜브가 쓰는 자리(' + 겹친.join('·') + ')와 겹쳐요. 그대로 만들 수 있어요');
       글.forEach(function (t) { warn.appendChild(el('li', '', t)); });
       선택클래스();
     }
@@ -1928,12 +1928,13 @@
       var 띠칸 = 색칸('제목 띠 색', '제목띠색', '#15110e', 값읽기('제목띠색', '#15110e'));
       var 제글칸 = 색칸('제목 글자색', '제목글자색', '#fff200', 값읽기('제목글자색', '#fff200'));
       var 자기본 = function () { return 모양겉(합치기(선택, 종류).값.자막모양).c.replace(/^#fff$/i, '#FFFFFF'); };
-      색칸('자막 글자색', '자막색', 자기본, 값읽기('자막색', ''));
+      var 자막색칸 = 색칸('자막 글자색', '자막색', 자기본, 값읽기('자막색', ''));
       var 빈곳칸 = 색칸('위·아래 빈 곳', '가운데색', '', 값읽기('가운데색', ''), '↺ 로 되돌리면 검정으로 보여요');
       var 단어칸 = 색칸('단어 색', '핵심색', '', function () { return 이름색(합치기(선택, 종류).값.핵심색) || ''; }, '대본에서 중요한 단어에 칠해져요. ↺ 는 모양의 기본값으로 돌려요');
       var 단어없음 = el('button', 'cz-btn', '칠하지 않음'); 단어없음.type = 'button'; 단어없음.addEventListener('click', function () { 선택.핵심색 = '없음'; 갱신(); }); 단어칸.appendChild(단어없음);
       눌림목록.push(function () { 단어없음.setAttribute('aria-pressed', String(합치기(선택, 종류).값.핵심색 === '없음')); });
       var 읽는칸 = 색칸('읽는 글자 색', '읽는색', '#FFE14D', function () { return 이름색(합치기(선택, 종류).값.읽는색 || '노랑') || '#FFE14D'; }, '읽는 글자 효과를 켰을 때 칠하는 색이에요');
+      var 색없음 = el('p', 'cz-hint', '「문구·로고」에서 글자를 넣으면 여기에서 색을 고를 수 있어요'); 색없음.style.display = 'none'; 색판.appendChild(색없음);   // 음악만 쓰는 분위기 영상(자막 없음)
       var 블록색칸들 = [];   // 문구마다 하나(글자를 더하거나 지우면 다시 만든다)
       var 블록색맞추기 = function () { 블록색칸들.forEach(function (c) { c.맞추기(); }); };
       블록색다시 = function () {
@@ -1947,6 +1948,7 @@
       눌림목록.push(function () {
         var 보임 = !가로 && (화면 === '제목고정형' || 화면 === '가운데영상형'), 값 = 합치기(선택, 종류).값;
         띠칸.style.display = 보임 ? '' : 'none'; 제글칸.style.display = !가로 ? '' : 'none'; 빈곳칸.style.display = !가로 && 화면 === '가운데영상형' ? '' : 'none'; 읽는칸.style.display = (값.읽는효과 || '끔') === '끔' ? 'none' : ''; 블록색맞추기();
+        if (opt.자막없음) { [자막색칸, 단어칸, 읽는칸].forEach(function (c) { c.style.display = 'none'; }); 색없음.style.display = !블록색칸들.length && 제글칸.style.display === 'none' ? '' : 'none'; }
       });
       블록색다시();
       독몸.appendChild(색판);
@@ -1967,7 +1969,7 @@
       // 아래 칸 위쪽의 페이지 막대(리졸브의 페이지): 타임라인 · 제목 · 자막 · 색 · 모양 · 문구. 누르면 타임라인 자리에 그 설정이 나타난다
       var 페이지줄 = el('div', 'cz-pages'); 페이지줄.setAttribute('role', 'tablist'); 페이지줄.setAttribute('aria-label', '작업 화면');
       var 쪽그림 = { '타임라인': 'M4 7h16M4 12h10M4 17h13', '제목': 'M5 6h14M12 6v13M9 19h6', '자막': 'M4 6h16v12H4zM8 11h8M8 14.5h5', '글자': 'M5 18l5-12 5 12M7 14h6M17 8h4M19 8v10', '색': 'M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '모양': 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', '문구': 'M12 3v8M8.5 11h7l-1.5 4h-4zM12 15v6' };
-      var 쪽목록 = ['타임라인', '제목', '자막', '글자', '색', '모양', '문구'].filter(function (n) { return n === '타임라인' || n === '색' || (n === '모양' ? !!모양판 : 있는탭.indexOf(n) >= 0); });
+      var 쪽목록 = ['타임라인', '제목', '자막', '글자', '색', '모양', '문구'].filter(function (n) { return n === '타임라인' || n === '색' || (n === '모양' ? !!모양판 && !opt.자막없음 : 있는탭.indexOf(n) >= 0); });
       function 페이지보기(k) {
         var 글자쪽 = 있는탭.indexOf(k) >= 0; dlg.dataset.pg = 글자쪽 ? 'text' : ({ '타임라인': 'tl', '색': 'color', '모양': 'shape' })[k] || 'tl'; dlg.dataset.tab = 글자쪽 ? k : ''; if (글자쪽) 탭보이기(k); 선택바갱신();   // tab: 선택 줄에서 이 쪽과 관계없는 칩을 숨긴다(제목 쪽에는 자막 칩 없음)
         Array.prototype.forEach.call(페이지줄.children, function (b) { var 선 = b.dataset.k === k; b.setAttribute('aria-selected', String(선)); b.tabIndex = 선 ? 0 : -1; }); if (k === '색') 눌림갱신();
