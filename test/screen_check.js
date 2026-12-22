@@ -101,6 +101,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await p.waitForTimeout(600);
       const 고름 = () => p.evaluate(() => [...document.querySelectorAll('select[aria-label="움직임"], select[aria-label="장면 전환"]')].map(s => s.value).join());
       const 열기꾸 = async () => { await p.evaluate(() => document.getElementById('sl-compose-open').click()); await p.waitForTimeout(900); };
+      await 열기꾸(); const 창제목 = await p.textContent('#cz-title'); await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300); ok(창제목 === '직접 설정하기 - 분위기 영상', '꾸미기 창 제목에 영상 종류: ' + 창제목);
       const 적용 = async () => { await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300); };
       await 열기꾸(); await p.selectOption('select[aria-label="움직임"]', '줌인'); await p.selectOption('select[aria-label="장면 전환"]', '컷'); const 처음 = await 고름(); await 적용();
       await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-li:nth-child(2) .pimg-up').click()); await p.waitForTimeout(200);
