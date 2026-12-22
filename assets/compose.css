@@ -999,3 +999,15 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-ov-adj { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 0; color: #c9c9c9; }
 .cz-ov-adj input[type=range] { flex: 1; min-width: 60px; }
 .cz-ov-ic { display: inline-flex; flex: none; }
+
+/* 미디어 칸 전체 사용(12-22): 사진 2열 + 남은 자리는 「추가」·끌어다 놓기, 안내는 맨 아래 */
+.cz-lib .cz-card.cz-wb { display: flex; flex-direction: column; min-height: 100%; box-sizing: border-box; }
+.cz-lib .cz-wb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cz-lib .cz-wb-wide .cz-wb-t { aspect-ratio: 4 / 3; }
+.cz-wb-drop { order: 2; flex: 1 0 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed #4a4a52; border-radius: 8px; background: transparent; color: var(--ink-dim); font: inherit; cursor: pointer; }
+.cz-wb-drop b { color: #fff; font-size: .9rem; }
+.cz-wb-drop small { font-size: .74rem; }
+.cz-wb-drop:hover, .cz-wb-drop:focus-visible, .cz-wb-drop.cz-wb-over { border-color: var(--rz-ac); color: var(--rz-ac); }
+.cz-lib .cz-wb-note { order: 3; }
+
+.cz-lib .cz-wb-note.cz-wb-empty { order: 2; flex: 1 0 120px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; border: 1px dashed #4a4a52; border-radius: 8px; }

@@ -1773,7 +1773,7 @@
         function 그리기() {
           격자.textContent = '';
           수.textContent = 자료.length ? '지금: ' + 자료.length + '개' : '';
-          안내.textContent = opt.순서잠금 ? (opt.올림말() || '위쪽 「파일 → 내 미디어」에서 사진을 더해요. 순서·빼기는 2단계 「내 사진」에서 해요.') : 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '위쪽 「파일」에서 사진·영상을 가져오면 여기에 모여요. 가져오지 않으면 영상을 만들 때 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
+          안내.textContent = opt.순서잠금 ? (opt.올림말() || '순서·빼기는 2단계 「내 사진」에서 해요.') : 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '비워 두면 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
           자료.forEach(function (it, i) {
             var t = el('div', 'cz-wb-t'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.i = String(i); t.title = (it.이름 || '') + (it.영상 ? ' (영상)' : '');
             var im = el('span', 'cz-wb-img'); if (it.src) im.style.backgroundImage = 'url("' + String(it.src).replace(/["\\\n]/g, encodeURIComponent) + '")'; else { im.classList.add('cz-wb-ph'); im.textContent = it.영상 ? '영상' : (it.이름 || '사진'); } t.appendChild(im);
@@ -1890,6 +1890,7 @@
             고르기.accept = 'image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v'; 작업장.appendChild(고르기);
             고르기.addEventListener('change', function () { var 파일들 = Array.prototype.slice.call(고르기.files || []); 고르기.value = ''; 올리기들(파일들); });
             파일동작.컴퓨터 = function () { 고르기.click(); };
+            파일동작.놓기 = 올리기들;
             var 올리는중 = false;
             function 올리기들(파일들) {
               if (!파일들.length) return; if (올리는중) { 알림.textContent = '올리는 중이에요. 끝나면 다시 골라 주세요.'; return; }
@@ -1912,6 +1913,20 @@
           그리기(); 지난장 = 0; 속성키 = ''; if (typeof 타임라인그리기 === 'function') 타임라인그리기(); var 칸 = 격자.children[b]; if (칸) 칸.focus();
         }
         장면옮기기 = 옮기기;
+        // 미디어 칸의 남은 자리 전체 = 「추가」 단추 + 파일 끌어다 놓기(가져올 수 있는 창만: 쇼츠·상품·분위기)
+        if (파일동작.컴퓨터) {
+          if (typeof opt.사진놓기 === 'function') 파일동작.놓기 = opt.사진놓기;
+          var 추가 = el('button', 'cz-wb-drop'); 추가.type = 'button';
+          추가.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+          추가.appendChild(el('b', '', typeof opt.사진고르기 === 'function' ? '사진 추가' : '사진·영상 추가')); 추가.appendChild(el('small', '', '파일을 끌어다 놓아도 돼요'));
+          추가.addEventListener('click', function () { 파일동작.컴퓨터(); }); 작업장.appendChild(추가);
+          var 파일끌림 = function (e) { return !!파일동작.놓기 && !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
+          lib.addEventListener('dragover', function (e) { if (!파일끌림(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; 추가.classList.add('cz-wb-over'); });
+          lib.addEventListener('dragleave', function (e) { if (!lib.contains(e.relatedTarget)) 추가.classList.remove('cz-wb-over'); });
+          lib.addEventListener('drop', function (e) { 추가.classList.remove('cz-wb-over'); if (!파일끌림(e)) return; e.preventDefault(); 파일동작.놓기(Array.prototype.slice.call(e.dataTransfer.files || [])); });
+        }
+        작업장.classList.toggle('cz-wb-wide', !!가로);
+        if (!파일동작.컴퓨터) 안내.classList.add('cz-wb-empty');   // 가져올 수 없는 창(야담·일반 롱폼): 남은 자리를 안내 칸으로 채운다
         그리기();
       })();
       lib.appendChild(작업장);
