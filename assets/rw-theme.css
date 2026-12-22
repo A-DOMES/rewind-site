@@ -848,3 +848,14 @@ html:root[data-theme] #df-fields#df-fields #df-mood-script:not(.ready) { border:
 #df-fields #df-mood-script .sc-opts .sc-oi svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #df-fields #df-mood-script .sc-opts small { font-size: .78rem; font-weight: 400; opacity: .8; }
 html[data-theme="light"] #df-fields #df-mood-script .sc-opts button { background: #fff; border-color: #d4d4d8; color: #111114; }
+/* [2026-12-22] 분위기 5단계 「선택 항목」 카드 — 민구 님 시안(짙은 금색 칸·금색 테두리) */
+html:root[data-theme="dark"] body #mo-picks{background:#1a1a1e;border:1.5px solid #34343b;border-radius:18px;padding:16px}
+html:root[data-theme="dark"] body #mo-picks .mo-ph{gap:8px 10px;margin-bottom:13px}
+html:root[data-theme="dark"] body #mo-picks .mo-ph i{width:36px;height:36px;border-radius:10px;background:rgba(226,162,60,.18);color:#f0a92e}
+html:root[data-theme="dark"] body #mo-picks .mo-ph b{font-size:1.08rem;color:#fff}
+html:root[data-theme="dark"] body #mo-picks .mo-ph small{color:#a1a1aa}
+html:root[data-theme="dark"] body #mo-picks .mo-edit{border:1.5px solid #7a6038;border-radius:12px;padding:7px 16px;font-size:.86rem;font-weight:700;color:#f0cd8e}
+html:root[data-theme="dark"] body #mo-picks .mo-edit:hover{border-color:var(--pick);color:#fff}
+html:root[data-theme="dark"] body #mo-picks ul{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px}
+html:root[data-theme="dark"] body #mo-picks li{background:#2e2212;border:1.5px solid #7d5a1c;border-radius:14px;padding:13px 15px;gap:10px;font-size:.94rem;color:#fff;box-shadow:0 0 14px -3px rgba(226,162,60,.38)}
+html:root[data-theme="dark"] body #mo-picks li svg{width:20px;height:20px;color:#f0a92e}
