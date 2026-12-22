@@ -115,6 +115,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.evaluate(() => document.querySelector('.pw-prev').click()); await p.waitForTimeout(450);
     await p.evaluate(() => { document.querySelector('input[name="df-vtype"][value="AI"]').click(); document.getElementById('df-ck-sub').click(); }); await p.waitForTimeout(200);
     await 다음(); await 다음(); ok(await 보임('df-nar-script-field') && !(await 보임('df-nar-own-field')), '분위기 대본(5단계): AI 음성+자막이면 읽을 대본 칸 보임');
+    ok(await p.evaluate(() => { const t = document.getElementById('df-topic'), 칸 = () => t.placeholder, 고름 = v => document.querySelector('input[name="df-purpose"][value="' + v + '"]').click(), 처음 = 칸(); 고름('기념·축하'); const 축하 = 칸(); 고름('추모·회고'); const 추모 = 칸(); 고름('힐링·수면'); return !document.getElementById('df-ex-chips') && /빗소리/.test(처음) && /생신/.test(축하) && /할머니/.test(추모) && 칸() === 처음; }), '분위기 대본(5단계): 예시 버튼 없이 「이야기·분위기」 칸 안에 쓰임새별 짧은 예·긴 예');
     ok(await p.evaluate(() => { const n = document.getElementById('df-mo-note'), f = document.getElementById('df-nar-script-field'), t = document.getElementById('df-ol-title'); return !!(n.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.querySelector('#df-mood-script .sc-opts #mc-new') && !(t && t.offsetParent); }), '분위기 대본(5단계): 쇼츠처럼 연출 → 대본(카드) 순서 · 「영상 제목」 칸 없음');
     await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 그림+음악만 고르면 읽을 대본이 필요 없어 5단계에 빈 '소리' 카드가 없다
