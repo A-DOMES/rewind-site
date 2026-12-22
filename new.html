@@ -6421,7 +6421,15 @@
     fields.appendChild(review);
     const agree0 = fields.querySelector('.pd-agree'); if (agree0) fields.appendChild(agree0);   // 요약 아래에 동의 칸이 오게 맨 뒤로 옮긴다
     const reviewTail = document.createElement('section'); reviewTail.className = 'df-sec pw-review pw-tail df-hide'; reviewTail.style.setProperty('--c', '#7bc58a'); fields.appendChild(reviewTail);   // 상품쇼츠: 「꼭 확인」 아래의 포인트·안내 카드
-    { const r = fields.querySelector('input[name="df-sl-shape"]'), 칸 = r && r.closest('.df-shape'), 종류칸 = fields.querySelector('input[name="df-type"]').closest('.df-sec'); if (칸 && 종류칸) { 칸.removeAttribute('data-pw'); 칸.classList.add('df-hide'); 종류칸.appendChild(칸); } }   // 분위기 영상 '영상 모양'은 일반 쇼츠처럼 1단계에서
+    // 분위기 영상 1단계 '영상 모양': 일반 쇼츠의 「어떤 모양으로 만들까요」 카드와 같은 모양 (종류 카드 바로 다음)
+    { const r = fields.querySelector('input[name="df-sl-shape"]'), 옛 = r && r.closest('.df-shape'), 종류칸 = fields.querySelector('input[name="df-type"]').closest('.df-sec'); if (옛 && 종류칸) {
+      const 새 = document.createElement('section'); 새.className = 'df-sec df-moform df-hide'; 새.style.setProperty('--c', '#74b6ff');
+      새.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><div><h3>어떤 모양으로 만들까요</h3><p>롱폼은 가로로 길게, 쇼츠는 세로로 짧게 만들어요</p></div></div>';
+      새.appendChild(옛.querySelector('.df-types')); 종류칸.after(새); 옛.remove();
+      const 설명 = { '가로': '가로 16:9 · 길게 (30분부터)', '세로': '세로 9:16 · 짧게 (1분부터)' };
+      새.querySelectorAll('input').forEach(x => { x.parentNode.querySelector('small').textContent = 설명[x.value]; }); } }
+    // 예시 버튼은 채우는 칸(5단계 「이야기·분위기」) 바로 위에
+    { const e = document.getElementById('df-ex-chips'), 예 = e && e.closest('.df-use'), 내용 = fields.querySelector('.gn-content'); if (예 && 내용) { 예.removeAttribute('data-pw'); 예.classList.add('df-mo-use', 'df-hide'); 내용.querySelector('.df-sec-head').after(예); } }
     let step = 0, maxReached = 0;
     let LAST = PW_NAMES.length - 1;   // 마지막(확인) 단계 번호 (분위기·야담도 7단계 — render 에서 맞춘다)
     const GN = () => 현재종류() === '일반';
@@ -6468,7 +6476,7 @@
         });
       });
     }
-    const secsLong = () => [[typeSec(), refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
+    const secsLong = () => [[typeSec(), MO() ? q('.df-moform') : null, refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secsMd = () => [[typeSec(), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree'), reviewTail]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
@@ -6744,7 +6752,7 @@
       layoutSec.classList.toggle('df-hide', !active || LONGN()); layoutSec.querySelectorAll('.gl-pd').forEach(e => e.classList.toggle('df-hide', GN())); layoutSec.querySelectorAll('.gl-gn').forEach(e => e.classList.toggle('df-hide', !GN()));
       review.classList.toggle('df-hide', !active); reviewTail.classList.toggle('df-hide', !active);
       { const l = document.querySelector('label[for="df-topic"]') || (document.getElementById('df-topic') || {}).previousElementSibling, t = l && [...l.childNodes].find(n => n.nodeType === 3 && /대본 내용|이야기·분위기/.test(n.textContent)); if (t) t.textContent = MO() ? '이야기·분위기 ' : '대본 내용 '; }
-      { const 모양 = document.querySelector('#df-fields .df-shape input[name="df-sl-shape"]'); if (모양) 모양.closest('.df-shape').classList.toggle('df-hide', !MO()); }
+      fields.querySelectorAll('.df-moform, .df-mo-use').forEach(e => e.classList.toggle('df-hide', !MO()));
       { const 자리폼 = { '상품쇼츠': '상품쇼츠', '야담': '야담', '수면음악': '분위기영상' }[현재종류()], 자리 = active && !!자리폼; refSec.classList.toggle('df-hide', !자리); if (window.RWReference && RWReference.move) { if (자리) RWReference.move(refSec, 자리폼); else if (gnForm()) RWReference.move(gnForm(), ''); } }
       { const gf = gnForm(); if (gf) { gf.classList.toggle('df-hide', !(active && GN())); const sel = document.getElementById('df-form'), want = sel && sel.value === '롱폼' ? '롱폼' : '쇼츠'; const rd = gf.querySelector(`input[name="gn-form"][value="${want}"]`); if (rd) rd.checked = true; } }
       const confirmBtn = document.getElementById('df-confirm');
