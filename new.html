@@ -2389,7 +2389,7 @@
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
-<script src="./assets/compose.js?v=20261221f"></script>
+<script src="./assets/compose.js?v=20261222i"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261222h">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -4741,6 +4741,24 @@
       return { 길이초: 초 > 0 ? Math.round(초) : 0, 사진, 사진수: 사진.length || undefined, 소리, 효과음: SITE_SFX || undefined };
     } catch (e) { return {}; }
   }
+  // 분위기 영상의 내 사진(올린 순서). 제작에 들어가는 앞 장수까지만(서버: 한 장 4초 이상) 꾸미기 타임라인에 장면으로 보인다
+  function 분위기사진() {
+    const li = [...document.querySelectorAll('#df-photo-up .mm-au-li')];
+    return li.slice(0, 장수계산().한도).map(x => (x.__it && (x.__it.th || x.__it.url)) || '');
+  }
+  // 사진을 끌어 옮기거나 빼면 그 사진의 움직임·전환도 따라간다(번호 = 순서). 사진을 처음부터 새로 올리면 옛 설정은 지운다
+  let 분사진순서 = [];
+  function 분위기설정옮김() {
+    const 지금 = [...document.querySelectorAll('#df-photo-up .mm-au-li')].map(x => x.__it), 전 = 분사진순서; 분사진순서 = 지금;
+    if (composeKind !== '수면음악' || !composeState || !composeState.장면별) return;
+    if (지금.length === 전.length && 지금.every((x, i) => x === 전[i])) return;
+    const 새 = {}; 지금.forEach((x, i) => { const j = 전.indexOf(x); if (j >= 0 && composeState.장면별[j + 1]) 새[i + 1] = composeState.장면별[j + 1]; });
+    composeState = Object.assign({}, composeState);
+    if (Object.keys(새).length) composeState.장면별 = 새; else delete composeState.장면별;
+    if (!Object.keys(composeState).length) { composeState = null; composeKind = ''; }
+    const 합 = document.getElementById('sl-compose-sum'); if (합) 합.textContent = composeSumText('수면음악', composeState);
+    saveChatState();
+  }
   function 영상모양맞춤() {   // 분위기 영상 '영상 모양' 카드가 꾸미기 값(composeState.화면비)과 같은 쪽을 켜도록 맞춘다
     document.querySelectorAll('input[name="df-sl-shape"]').forEach(r => { r.checked = (r.value === '세로') === !!(composeKind === '수면음악' && composeState && composeState.화면비 === '세로'); });
     if (window.__rwShapeSync && document.getElementById('df-lt-h')) window.__rwShapeSync();
@@ -4769,7 +4787,8 @@
     if (긴 && window.RWCompose) {   // 야담·수면음악: 가로 16:9(기본) 또는 세로 9:16. 자막 자리는 꾸미기가 정한다(별도 선택 칸 없음)
       const 이름 = 긴.id === 'yd-compose-open' ? '야담' : '수면음악', 합 = document.getElementById(긴.id.replace('open', 'sum'));
       const 값 = composeKind === 이름 && composeState ? composeState : {}, 위 = 값.자막위치 || '아래';
-      RWCompose.open({ 종류: 이름 === '야담' ? '야담' : '수면', 타임라인: composeTimeline(false, true), 화면: 이름 !== '야담' && 값.화면비 === '세로' ? '세로' : '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
+      const 분사진 = 이름 === '수면음악' ? 분위기사진() : [], 분T = composeTimeline(false, true); if (분사진.length) { 분T.사진 = 분사진; 분T.사진수 = 분사진.length; if (!대본이끄는길이()) 분T.길이초 = 장수계산().총초; }
+      RWCompose.open({ 종류: 이름 === '야담' ? '야담' : '수면', 사진별: 분사진.length > 0, 긴장면확인: !대본이끄는길이(), 타임라인: 분T, 화면: 이름 !== '야담' && 값.화면비 === '세로' ? '세로' : '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
         onDone: res => { const c = Object.assign({}, res.compose); if (res.자막위치 && res.자막위치 !== '아래') c.자막위치 = res.자막위치; if (이름 !== '야담' && 값.화면비 === '세로') c.화면비 = '세로'; composeState = Object.keys(c).length ? c : null; composeKind = composeState ? 이름 : ''; if (합) 합.textContent = composeSumText(이름, composeState); saveChatState(); } });
       return;
     }
@@ -5287,7 +5306,7 @@
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
   function 소리올리기붙이기() {
     if (!window.RWMedia || !RWMedia.audio) return;
-    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { if (id === 'df-photo-up') 내사진반영(); } }); });
+    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { if (id === 'df-photo-up') { 분위기설정옮김(); 내사진반영(); } } }); });
     내사진반영();
   }
   // 2단계에서 올린 내 사진이 있으면 그림 방식은 '내사진'으로 정해지고 고르는 칸은 닫힌다

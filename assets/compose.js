@@ -890,6 +890,29 @@
         글자(); (탭식 ? 판.영상 : 몸).appendChild(구);
         if (영 && !탭식) Array.prototype.slice.call(몸.querySelectorAll('.cz-insp-img, .cz-insp-name')).forEach(function (x) { x.remove(); });   // 재생기가 있으면 자리 표시 그림은 뺀다
       }
+      if (영상종류 === '수면' && opt.사진별 === true && 장 > 40) 몸.appendChild(el('p', 'cz-hint', '움직임·전환은 40번째 사진까지 정할 수 있어요.'));
+      if (영상종류 === '수면' && opt.사진별 === true && 사진 && 장 <= 40) {   // 분위기 영상(내 사진): 사진마다 움직임·전환. 값은 쇼츠와 같은 선택.장면별
+        var 분칸 = el('div', 'cz-insp-set'), 분카드 = el('div', 'cz-insp-cards');
+        var 분고름 = function (제목, 키, 목록, 그림) {
+          var 카 = el('div', 'cz-insp-card'), 몸0 = el('div', 'cz-insp-card-b'), 고 = el('select', 'cz-insp-sel'), 장0 = 장;
+          var 머0 = el('span', 'cz-insp-card-t'); 머0.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="' + 그림 + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; 머0.appendChild(document.createTextNode(제목)); 카.appendChild(머0); 고.setAttribute('aria-label', 제목);
+          목록.forEach(function (o) { var e4 = el('option', '', o[1]); e4.value = o[0]; 고.appendChild(e4); });
+          고.value = (선택.장면별 && 선택.장면별[장0] && 선택.장면별[장0][키]) || '';
+          고.addEventListener('change', function () {
+            var 전 = (선택.장면별 && 선택.장면별[장0] && 선택.장면별[장0][키]) || undefined, 뒤 = 고.value || undefined;
+            var 넣기 = function (v) { var 모두 = Object.assign({}, 선택.장면별 || {}), 이것 = Object.assign({}, 모두[장0] || {}); if (v === undefined) delete 이것[키]; else 이것[키] = v; if (Object.keys(이것).length) 모두[장0] = 이것; else delete 모두[장0]; if (Object.keys(모두).length) 선택.장면별 = 모두; else delete 선택.장면별; 속성키 = ''; 타임라인그리기(); };
+            넣기(뒤); 기록하기({ 이름: 제목, undo: function () { 넣기(전); }, redo: function () { 넣기(뒤); } });
+          });
+          몸0.appendChild(고); 카.appendChild(몸0); 분카드.appendChild(카);
+        };
+        분고름('움직임', '움직임', [['', '자동']].concat(['줌인', '줌아웃', '왼쪽', '오른쪽', '위', '아래', '없음'].map(function (m) { return [m, m]; })), 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3');
+        if (장 < 수) 분고름('장면 전환', '전환', [['', '페이드 (기본)'], ['컷', '바로 넘김 (컷)']], 'M4 9h13l-3-3M20 15H7l3 3');
+        분칸.appendChild(분카드); 몸.appendChild(분칸);
+        if (opt.긴장면확인 && 끝 - 시작 > 600) {   // 제작은 10분 넘는 장면에 확대·이동을 적용하지 않는다(정지만 됨)
+          [].forEach.call(분카드.querySelectorAll('select[aria-label="움직임"] option'), function (o) { if (o.value && o.value !== '없음') o.disabled = true; });
+          분칸.appendChild(el('p', 'cz-hint', '한 장이 10분을 넘으면 확대·이동은 쓸 수 없어요. 사진을 더 올리면 고를 수 있어요.'));
+        }
+      }
       if (영상종류 === '쇼츠') {   // 장면별 설정: 움직임(사진 장면만)·음량. 기본값이면 지워서 건드리지 않은 것으로 둔다
         var 칸 = el('div', 'cz-insp-set'), 머리 = el('div', 'cz-insp-sh cz-insp-sec'); 머리.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; 머리.appendChild(el('span', '', '움직임 및 장면')); 칸.appendChild(머리); var 칸2 = el('div', 'cz-insp-set'); 칸2.appendChild(el('div', 'cz-insp-sh', '장면 음량'));
         var 지금 = function () { return (선택.장면별 && 선택.장면별[장]) || {}; };

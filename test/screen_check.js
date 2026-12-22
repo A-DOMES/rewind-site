@@ -97,6 +97,16 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const h = await p.locator('#df-photo-up .mm-au-li:nth-child(1) .pimg-grip').boundingBox(), t = await p.locator('#df-photo-up .mm-au-li:nth-child(2)').boundingBox();
       await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.mouse.move(h.x + h.width / 2, t.y + t.height - 2, { steps: 8 }); await p.mouse.up();
       const 끈뒤 = await 순서(); ok(전 === 'a.png,b.png' && 후 === 'b.png,a.png' && 끈뒤 === 'a.png,b.png', '분위기 2단계 내 사진: ▲▼ 와 끌기로 순서 바꾸기 ' + [전, 후, 끈뒤].join(' → '));
+      // [2026-12-22] 꾸미기: 내 사진마다 움직임·전환, 2단계에서 순서를 바꾸면 설정도 따라감
+      await p.waitForTimeout(600);
+      const 고름 = () => p.evaluate(() => [...document.querySelectorAll('select[aria-label="움직임"], select[aria-label="장면 전환"]')].map(s => s.value).join());
+      const 열기꾸 = async () => { await p.evaluate(() => document.getElementById('sl-compose-open').click()); await p.waitForTimeout(900); };
+      const 적용 = async () => { await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300); };
+      await 열기꾸(); await p.selectOption('select[aria-label="움직임"]', '줌인'); await p.selectOption('select[aria-label="장면 전환"]', '컷'); const 처음 = await 고름(); await 적용();
+      await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-li:nth-child(2) .pimg-up').click()); await p.waitForTimeout(200);
+      await 열기꾸(); const 첫장 = await 고름(); await p.click('.cz-t-clip:nth-of-type(2)').catch(() => {}); await p.waitForTimeout(300); const 둘째 = await 고름(); await 적용();
+      await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-li:nth-child(2) .pimg-up').click()); await p.waitForTimeout(200);
+      ok(처음 === '줌인,컷' && 첫장 === ',' && 둘째 === '줌인', '분위기 꾸미기: 사진별 움직임·전환, 순서를 바꾸면 설정이 따라감 ' + [처음, 첫장, 둘째].join(' / '));
       await p.click('#df-photo-up .mm-au-li:nth-child(2) .mm-au-x'); await p.waitForTimeout(200); }
     ok(await p.isChecked('input[name="df-img"][value="내사진"]') && await 보임('df-img-mine') && !(await p.locator('input[name="df-img"][value="AI"]').isVisible()), '분위기 그림 방식: 사진을 올리면 내 사진으로 정해지고 고르는 칸은 닫힘');
     const 장수 = await p.evaluate(async () => { const w = () => new Promise(r => setTimeout(r, 300)), v = id => document.getElementById(id); document.querySelector('input[name="df-purpose"][value="기념·축하"]').click(); await w(); const a = [v('df-lt-m').value, v('df-want-n').value, v('df-want-note').textContent.includes('모자라요')]; document.querySelector('[data-want="-1"]').click(); a.push(v('df-want-n').value); document.querySelector('input[name="df-purpose"][value="힐링·수면"]').click(); await w(); a.push(v('df-lt-h').value); return a; });
