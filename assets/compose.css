@@ -186,7 +186,7 @@ label.cz-chip { display: inline-flex; align-items: center; }
 .cz-g span { font-size: 10px; }
 /* 타임라인 */
 .cz-tl { border-top: 1px solid var(--rz-ln); padding-bottom: 6px; overflow: hidden; }
-.cz-trk { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: stretch; min-height: 30px; border-bottom: 1px solid #1c1c1f; }
+.cz-trk { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: stretch; min-height: 30px; border-bottom: 1px solid #1c1c1f; }
 .cz-trk-n { display: grid; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; font-size: var(--fs-2xs); color: var(--ink-dim); background: var(--rz-p2); border-right: 1px solid var(--rz-ln); }
 .cz-lane { position: relative; margin: 0 12px 0 0; }
 .cz-ruler { min-height: 22px; }
@@ -550,7 +550,7 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-bg[data-ph]::after { content: attr(data-ph); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 3px 10px; border-radius: 10px; background: rgba(0,0,0,.45); color: rgba(255,255,255,.75); font-size: .72rem; letter-spacing: .04em; white-space: nowrap; }
 
 /* 작업장: 빼기(×)와 가져오기 줄 */
-.cz-wb-x { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.72); color: #ddd; font-size: 15px; line-height: 22px; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.cz-wb-x { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.72); color: #ddd; font-size: 15px; line-height: 22px; cursor: pointer; opacity: .85; transition: opacity .12s; }
 .cz-wb-t:hover .cz-wb-x, .cz-wb-t:focus-within .cz-wb-x, .cz-wb-x:focus-visible { opacity: 1; }
 .cz-wb-x:hover { background: #b3261e; color: #fff; }
 @media (hover: none) { .cz-wb-x { opacity: .85; width: 28px; height: 28px; line-height: 28px; } }
@@ -1016,3 +1016,7 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-stage.cz-stage-w:not(.cz-side) .cz-ctl { width: 100%; align-self: stretch; justify-content: flex-end; gap: 8px; }
 .cz-stage.cz-stage-w:not(.cz-side) .cz-ctl-e { justify-content: space-between; }
 .cz-stage.cz-stage-w .cz-ctl .cz-fold[hidden] { display: none; }
+
+/* 타임라인 줄 이름(장면·자막·음악)과 조각 글자를 읽기 쉽게 키움 */
+.cz-tl .cz-trk-n { font-size: 14px; font-weight: 600; color: var(--ink); }
+.cz-tl .cz-seg span { font-size: 13px; }

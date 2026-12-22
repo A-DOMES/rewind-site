@@ -1406,7 +1406,7 @@
       }
       function 줌바꿈(방향) {
         var k = 줌단계.indexOf(줌) + 방향; if (k < 0 || k >= 줌단계.length) return; 줌 = 줌단계[k]; 타임라인그리기(); var 눌렀던 = tl.querySelector('.cz-tbtn[title="' + (방향 > 0 ? '확대' : '축소') + '"]'); if (눌렀던 && !눌렀던.disabled) 눌렀던.focus(); else { var 짝 = tl.querySelector('.cz-tbtn[title="' + (방향 > 0 ? '축소' : '확대') + '"]'); if (짝) 짝.focus(); }
-        tl.scrollLeft = Math.max(0, 머리비 * (tl.scrollWidth - 64) + 64 - tl.clientWidth / 2);   // 재생선이 가운데 오게
+        tl.scrollLeft = Math.max(0, 머리비 * (tl.scrollWidth - 80) + 80 - tl.clientWidth / 2);   // 재생선이 가운데 오게
       }
     }
     function v0() { return 합치기(선택, 종류).값; }
@@ -1775,7 +1775,7 @@
         function 그리기() {
           격자.textContent = '';
           수.textContent = 자료.length ? '지금: ' + 자료.length + '개' : '';
-          안내.textContent = opt.순서잠금 ? (opt.올림말() || '순서·빼기는 2단계 「내 사진」에서 해요.') : 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '비워 두면 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
+          안내.textContent = opt.순서잠금 ? (opt.올림말() || '') : 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '비워 두면 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
           자료.forEach(function (it, i) {
             var t = el('div', 'cz-wb-t'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.i = String(i); t.title = (it.이름 || '') + (it.영상 ? ' (영상)' : '');
             var im = el('span', 'cz-wb-img'); if (it.src) im.style.backgroundImage = 'url("' + String(it.src).replace(/["\\\n]/g, encodeURIComponent) + '")'; else { im.classList.add('cz-wb-ph'); im.textContent = it.영상 ? '영상' : (it.이름 || '사진'); } t.appendChild(im);

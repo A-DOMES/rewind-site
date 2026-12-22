@@ -14,7 +14,7 @@ window.cards = [{ 영상: true, src: '', 이름: 'a.mp4', 시작: 0, 끝: 10, �
 const 복 = c => JSON.parse(JSON.stringify(c));
 window.__올림 = []; window.__문구 = []; RWCompose.open({ 종류: '쇼츠', 문구바꿈: v => window.__문구.push(v), 문구검사: v => /금지/.test(v) ? '쓸 수 없는 표현' : '', 미디어올리기: f => { window.__올림.push(f.name); return Promise.resolve('https://example.com/up-' + f.name); }, 자료더하기: (u, k) => { (window.__더기록 = window.__더기록 || []).push([u, k]); return ''; }, 자료: window.cards.map(복), 자료읽기: () => window.cards.map(복),
   구간바꿈: (i, s, e) => { const c = window.cards[i]; if (c && c.영상) { c.시작 = s; c.끝 = e; } },
-  자료떼기: i => window.cards.length <= 1 ? null : window.cards.splice(i, 1)[0], 자료붙이기: (c, i) => { window.cards.splice(i, 0, c); },
+  자료떼기: i => window.cards.length <= 1 ? null : window.cards.splice(i, 1)[0], 자료붙이기: (c, i) => { window.cards.splice(i, 0, c); }, 자료빼기: i => { window.cards.splice(i, 1); },
   자료복사: i => window.cards[i] ? 복(window.cards[i]) : null, 자료복제: (원, j) => { const 틀 = typeof 원 === 'number' ? window.cards[원] : 원; if (!틀) return { 오류: '없음' }; const n = 복(틀); window.cards.splice(j, 0, n); return { 카드: n }; },
   자료새틀: (주소, 종류) => ({ 카드: { 영상: 종류 === 'video', src: 종류 === 'video' ? '' : 주소, 이름: 주소.slice(-8), 시작: 0, 끝: 종류 === 'video' ? 10 : 0, 재생주소: 종류 === 'video' ? 주소 : '' } }), 자료덮기: (i, 새) => { const 옛 = window.cards[i]; if (!옛 || !새) return null; window.cards[i] = 새; return 옛; },
   타임라인: { 길이초: 30, 사진: window.cards.map(c => c.src), 사진수: 2, 소리: '', 효과음: { auto: true, lead: 0.15, max: 6, vol: 0.6, list: [{ id: 'sfx:w1', kind: 'whoosh', name: 'w' }] } }, 화면목록: [{ 값: '제목고정형' }, { 값: '전체화면형' }], 화면구성: '전체화면형', 문구시간: 'all', 문구: '제목', 샘플: '샘플 문장', 대본: '', onDone() {} });
@@ -35,6 +35,7 @@ const srv = http.createServer((q, r) => {
     ok(오류.length === 0, '꾸미기 창: 열기 오류 없음 ' + 오류.join(' | '));
     ok(await p.evaluate(() => { const z = document.querySelector('.cz-lib .cz-wb-drop'), l = document.querySelector('.cz-lib'); return !!z && z.getBoundingClientRect().height >= 100 && l.scrollWidth <= l.clientWidth + 1; }), '미디어 칸: 남은 자리에 「추가」·끌어다 놓기 · 가로 넘침 없음');
     ok(await p.evaluate(() => document.querySelector('.cz-wb-drop b').textContent === '내 미디어 추가'), '미디어 칸: 단추 이름 「내 미디어 추가」');
+    ok(await p.evaluate(() => { const t = [...document.querySelectorAll('.cz-lib .cz-wb-t:not(.cz-wb-p)')]; return t.length > 0 && t.every(x => { const b = x.querySelector('.cz-wb-x'); return b && Number(getComputedStyle(b).opacity) > 0.5; }); }), '미디어 칸: 사진마다 × 가 늘 보임');
     if (await p.evaluate(() => !!document.querySelector('.cz-pane-tabs'))) ok(await p.evaluate(() => !!document.querySelector('.cz-pane-r > .cz-ctl .cz-tp') && !!document.querySelector('.cz-pane-e > .cz-ctl label')), '가로 영상: 재생 단추는 결과 화면 아래 · 유튜브 영역은 편집 화면 아래');
     ok(await p.evaluate(() => { const e = [...document.querySelectorAll('.cz-phone .cz-sub')]; return e.length >= 2 && e.every(x => x.textContent.trim() && x.getBoundingClientRect().width > 20); }), '미리보기: 편집·결과 화면에 대본(자막)이 그려짐');   // [12-07] cz-sub 클래스를 cz-nc 로 잘못 바꿔 대본이 사라졌던 일의 재발 방지
     // 속성 패널: 변형·자르기는 제목 설정과 같은 세로 페이더 명함카드(믹서 2묶음 × 4개)
