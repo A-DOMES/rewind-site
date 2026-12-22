@@ -2617,7 +2617,7 @@
       </section>
       <section id="pm-long" hidden>
         <div class="pm-sec"><h3 class="pm-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>분위기 영상</h3>
-        <p class="sub">길이와 등급으로 정해져요. 말 넣기(AI 목소리)는 분당 <span data-nar-per-min>3</span>P가 더해져요.</p>
+        <p class="sub">길이로 정해져요. 말 넣기(AI 목소리)는 분당 <span data-nar-per-min>3</span>P가 더해져요.</p>
         <table class="price-table" id="pm-mood"></table></div>
         <div class="pm-sec"><h3 class="pm-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg></span>야담</h3>
         <p class="sub">기본 10P + 시간 요금 + 그림 요금이에요. 그림은 경제형 30초·표준형 18초·고급형 10초마다 한 장이 들어가요. 인트로 영상(15초부터, 넣지 않아도 돼요)은 1초당 <span data-intro-per-sec>0.6</span>P가 따로 더해져요. 아래는 인트로 없이 계산한 금액이에요. 체험은 3분 · 그림 6장 · 인트로 5초로 만들어져요.</p>
@@ -2877,7 +2877,7 @@
       const 값 = longPrice(종류, 등급, 분, 초, 낭);
       const 최고 = longPrice(종류, '고급형', 분, 초, 낭);
       const 막대 = '<div class="mb-chart">' + LONG_TIERS.map(t => { const v = longPrice(종류, t, 분, 초, 낭); return `<div class="mb-row${t === 등급 ? ' on' : ''}"><span>${t}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block;background:${t === 등급 ? 'var(--amber)' : 'var(--line)'}"></span></span><span class="v">${pt(v)}</span></div>`; }).join('') + '</div>';
-      priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val">${pt(값)}</b></div><p>${kindName(종류)} ${종류 === '수면음악' && 분 < 30 ? lenLabel(분) : hourLabel(분)}${낭 ? ' · AI 목소리 낭독 +' + Math.max(NAR_MIN, Math.round(NAR_PER_MIN * 분)) + 'P' : ''} · ${등급} · ${종류 === '야담' ? '목소리: ' + ((document.getElementById('df-yvoice') || {}).value || '남성') : '소리: ' + 소리이름[현재소리()]}</p>${pointLine(값)}${막대}`;
+      priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val">${pt(값)}</b></div><p>${kindName(종류)} ${종류 === '수면음악' && 분 < 30 ? lenLabel(분) : hourLabel(분)}${낭 ? ' · AI 목소리 낭독 +' + Math.max(NAR_MIN, Math.round(NAR_PER_MIN * 분)) + 'P' : ''}${종류 === '수면음악' ? '' : ' · ' + 등급} · ${종류 === '야담' ? '목소리: ' + ((document.getElementById('df-yvoice') || {}).value || '남성') : '소리: ' + 소리이름[현재소리()]}</p>${pointLine(값)}${종류 === '수면음악' ? '' : 막대}`;
       return;
     }
     if (planMode !== 'paid') {
@@ -3113,7 +3113,7 @@
       const 야담 = /야담/.test(검사);
       const el = addMsg('bot', 야담
         ? '야담은 직접 설정하기에서 만들 수 있어요. 소재와 길이, 목소리를 고르면 요금이 바로 계산돼요. 직접 쓴 대본이 있으면 왼쪽 <b>대본 만들기</b>에서 저장해 두고 야담 설정의 <b>내 대본</b> 카드에서 쓸 수 있어요.<div style="margin-top:10px"><button type="button" class="btn-gold-sm" data-open-sleep>야담 설정 열기</button></div>'
-        : '분위기 영상(수면·집중·힐링, 생일·결혼 축하, 감사·추억 영상)은 직접 설정하기에서 만들 수 있어요. 길이와 등급, 듣고 싶은 소리를 고르면 요금이 바로 계산돼요.<div style="margin-top:10px"><button type="button" class="btn-gold-sm" data-open-sleep>분위기 영상 설정 열기</button></div>');
+        : '분위기 영상(수면·집중·힐링, 생일·결혼 축하, 감사·추억 영상)은 직접 설정하기에서 만들 수 있어요. 길이와 듣고 싶은 소리를 고르면 요금이 바로 계산돼요.<div style="margin-top:10px"><button type="button" class="btn-gold-sm" data-open-sleep>분위기 영상 설정 열기</button></div>');
       const btn = el.querySelector('[data-open-sleep]');
       if (btn) btn.addEventListener('click', () => { dfPreType = 야담 ? '야담' : '수면음악'; showDirectForm(); });
       history.push({ role: 'bot', text: 야담 ? '[야담은 직접 설정하기에서 신청 안내]' : '[수면음악은 직접 설정하기에서 신청 안내]' });
@@ -3962,7 +3962,7 @@
     // [요금] 챗봇이 알려준 값 대신 화면에서 같은 공식으로 다시 계산한다 (서버도 접수할 때 한 번 더 계산)
     견적다시계산();
     const rows = Object.keys(answers)
-      .filter(k => answers[k] && k !== 'thumbnail' && k !== 'musicRights' && k !== 'customMusicUrls' && k !== 'voiceUploadUrl' && k !== 'customPhotoUrls' && k !== 'photoRights' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'estimatedPrice' && planMode !== 'paid'))
+      .filter(k => answers[k] && k !== 'thumbnail' && k !== 'musicRights' && k !== 'customMusicUrls' && k !== 'voiceUploadUrl' && k !== 'customPhotoUrls' && k !== 'photoRights' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'tier' && answers.videoType === '수면음악') && !(k === 'estimatedPrice' && planMode !== 'paid'))
       .filter(k => !((k === 'productLink' || k === 'productImageUrl') && !/^https?:\/\//i.test(String(answers[k]))))
       .filter(k => !['productImages', 'productShort', 'mediaShort', 'imageRights', 'affiliateNotice', 'disclosureCaption', 'voice', 'yadamKind'].includes(k) && !(k === 'productImageUrl' && answers.productShort))
       .map(k => `<div class="summary-row"><span class="k">${FIELD_LABEL[k] || k}</span><span class="v">${k === 'characterUse' ? (answers[k] ? '예' : '아니오') : k === 'hookText' ? escapeHtml(String(answers[k]).replace(/\|/g, ' ')) : k === 'narrate' ? '낭독형 · 목소리가 읽고 그림이 천천히 바뀌어요' : k === 'videoLength' && answers.productShort ? lenLabel(parseFloat(answers[k])) : k === 'estimatedPrice' && !isNaN(Number(answers[k])) ? Number(answers[k]).toLocaleString('ko-KR') + 'P' : k === 'videoLength' && answers.videoType ? (parseFloat(answers[k]) < 30 && answers.videoType === '수면음악' ? lenLabel(parseFloat(answers[k])) : hourLabel(parseFloat(answers[k]))) : k === 'videoLength' && parseFloat(answers[k]) > 0 ? lenLabel(parseFloat(answers[k])) : k === 'videoType' ? kindName(answers[k]) : k === 'yadamKind' ? (answers[k] === 'long' ? '인트로 영상 + 긴 이야기' : '그림이 자주 바뀌는 야담') : k === 'introSeconds' ? (answers[k] + '초') : k === 'soundMode' ? (소리이름[answers[k]] || answers[k]) : escapeHtml(String(answers[k])).slice(0, 60)}</span></div>`)
@@ -4430,7 +4430,7 @@
       $('motion-legend').innerHTML = motionLegendHtml();
       $('price-table-body').innerHTML = priceTableHtml(null, PRICE_ROWS.filter(r => r[0] === '쇼츠'), true);
       $('price-modal-note').textContent = priceNote();
-      $('pm-mood').innerHTML = tierTable('수면음악', [30, 60, 180, 480]);
+      $('pm-mood').innerHTML = '<tr><th>길이</th><th class="num">포인트</th></tr>' + [30, 60, 180, 480].map(m => `<tr><td>${hourLabel(m)}</td><td class="num">${longPrice('수면음악', '표준형', m, 0, false, false).toLocaleString('ko-KR')}P</td></tr>`).join('');
       $('pm-yl').innerHTML = tHead() + [10, 30, 60, 180, 480].filter(v => v <= YL_MAX_MIN).map(m => `<tr><td>${hourLabel(m)}</td>${tCell(t => ylPrice(t, m, 0))}</tr>`).join('');
       $('pm-motion-long').innerHTML = priceTableHtml(null, PRICE_ROWS.filter(r => r[0] === '롱폼'), true);
     }
@@ -4653,12 +4653,13 @@
     const 긴 = kind === '야담' ? true : undefined, 최대분 = kind === '야담' ? YL_MAX_MIN : LONG_MAX_MIN[kind];   // 야담은 기본 방식(인트로 영상 + 긴 이야기) 요금으로 안내한다(인트로 제외)
     const 분 = Math.min(입력분 || 60, 최대분);
     const 잘림 = 입력분 && 입력분 > 최대분;
-    const 줄 = LONG_TIERS.map(t => `<tr><td>${t}</td><td class="num">${pt(longPrice(kind, t, 분, 0, false, 긴))}</td></tr>`).join('');
+    const 등급들 = kind === '수면음악' ? ['표준형'] : LONG_TIERS;   // 분위기 영상은 등급이 없다
+    const 줄 = 등급들.map(t => `<tr><td>${kind === '수면음악' ? '요금' : t}</td><td class="num">${pt(longPrice(kind, t, 분, 0, false, 긴))}</td></tr>`).join('');
     const 안내 = `직접 설정하기에서 ${이름}을(를) 고르면 길이를 넣는 즉시 정확한 요금이 계산돼요.` + (kind === '야담' ? ' 인트로 영상은 1초당 ' + INTRO_PER_SEC + 'P가 따로 더해져요.' : '');
     const 체험안내 = planMode !== 'paid' ? `<p class="cp-note">지금은 체험 모드라 3분 길이까지 체험 포인트로 만들어드려요. 아래는 정식 제작 요금이에요.</p>` : '';
     const html = `${이름} ${hourLabel(분)} 기준 예상 요금이에요${입력분 ? '' : '(길이를 말씀하시지 않아 1시간으로 계산했어요)'}.${잘림 ? ` ${이름}은 최대 ${hourLabel(최대분)}까지라 그 길이로 계산했어요.` : ''}<div class="chat-price"><table class="price-table"><tr><th>등급</th><th class="num">예상 요금</th></tr>${줄}</table></div>${체험안내}<p class="cp-note">${안내} 길이를 바꾸면 요금도 함께 달라져요.</p>`;
     addMsg('bot', html);
-    history.push({ role: 'bot', text: `[요금 안내] ${이름} ${hourLabel(분)}: ` + LONG_TIERS.map(t => `${t} ${longPrice(kind, t, 분, 0, false, 긴)}P`).join(', ') });
+    history.push({ role: 'bot', text: `[요금 안내] ${이름} ${hourLabel(분)}: ` + 등급들.map(t => `${kind === '수면음악' ? '' : t + ' '}${longPrice(kind, t, 분, 0, false, 긴)}P`).join(', ') });
     saveChatState();
   }
   function showPriceCard(text) {
@@ -5475,7 +5476,6 @@
       </div></section>`;
   }
   function sleepSectionHtml() {
-    const tier = (t, sub) => `<label><input type="radio" name="df-tier" value="${t}"${t === '표준형' ? ' checked' : ''}><span class="tcard"><b>${t}</b><small>${sub}<br>1시간 ${longPrice('수면음악', t, 60).toLocaleString('ko-KR')}P</small></span></label>`;
     const mode = (v, sub) => `<label><input type="radio" name="df-smode" value="${v}"${v === '숨쉬기' ? ' checked' : ''}><span class="tcard"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24">${{ 정지: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/>', 숨쉬기: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="3"/>', 전환: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>' }[v]}</svg></i><b>${v}${v === '숨쉬기' ? ' · 추천' : ''}</b><small>${sub}</small></span></label>`;
     return `<section class="df-sec df-sleep df-hide" style="--c:#8fa9ff"><div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><div><h3>${kindName('수면음악')} 설정</h3><p>영상 구성부터 차례로 골라 주세요. 고른 것에 맞춰 필요한 칸만 보여요</p></div></div>
       <div class="df-use" data-pw="2"><p>수면·집중·힐링 영상부터 <b>생일·결혼 축하, 감사, 추억 영상</b>까지, 사진과 소리로 분위기를 담는 영상이에요. 눌러서 예시로 시작해 보세요.</p><div class="len-chips" id="df-ex-chips">${[['수면 · 비 오는 밤 빗소리','비 오는 밤 작은 오두막의 빗소리'],['집중 · 도서관 BGM','도서관 같은 조용한 공부 집중 BGM'],['힐링 · 숲속 시냇물','숲속 시냇물 소리 힐링 자연음'],['카페 · 재즈','비 오는 날 재즈 카페 분위기'],['축하 · 생일','사랑하는 사람의 생일을 축하하는 따뜻한 영상'],['추억 · 가족 여행','가족과 함께한 여행의 추억을 담은 영상']].map(([l, t]) => `<button type="button" class="len-chip" data-topic="${t}">${l}</button>`).join('')}</div></div>
@@ -5548,7 +5548,6 @@
         <div class="df-soundpanel df-hide" id="df-sp-없음"><p class="df-hint" style="margin:0">소리가 없는 영상이 만들어져요. 유튜브에 올리기 전에 편집기에서 음악을 넣으셔도 돼요.</p></div>
         <p class="df-hint" id="df-snd-note" hidden></p>
       </div>
-      <div class="df-field df-blk" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></span><span>품질 등급</span></div><div class="df-chipset" role="radiogroup" aria-label="품질 등급">${tier('경제형', '기본 그림·소리')}${tier('표준형', '추천 · 균형')}${tier('고급형', '그림·소리 더 풍성')}</div></div>
       <div class="df-field df-blk" data-pw="5"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3z M3 9l2-5 4 1-2 4 M9 5l5 1-2 3"/></svg></span><span>꼭 넣고 싶은 연출</span><span class="cmb-hint">선택 · 500자</span></div><textarea id="df-mo-note" maxlength="500" placeholder="예: 창밖에 비가 내리고 촛불이 켜진 방 · 마지막 장면은 새벽 하늘"></textarea></div>
     <p class="df-hint df-hide" id="mo-nosound" data-pw="4">이 영상 구성은 소리를 따로 정하지 않아요. 다음 단계로 넘어가 주세요.</p>${composeEntryHtml('sl', '수면음악')}</section>`;
   }
@@ -6454,11 +6453,11 @@
   const PW_TODO_GN = ['쇼츠와 롱폼 중에서 골라 주세요', '영상 길이를 정하고, 내 사진·영상이 있으면 넣어 주세요', '화면 구성과 영상 제작 방식을 정해 주세요', '목소리를 정해 주세요 (그대로 두어도 돼요)', '무엇에 대한 영상인지 적고, 대본을 정해 주세요 (AI에게 맡겨도 돼요)', '영상 상단 제목, 화면 구성, 자막 위치를 정해 주세요', '내용을 확인하고 신청해 주세요'];
   const PW_NAMES_GN = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 쇼츠·롱폼: 소리(길이·속도)가 정해진 뒤에 대본을 만들고, 그 제목이 꾸미기로 이어진다
   const PW_NAMES_LONG = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 분위기 영상·야담: 쇼츠·롱폼과 같은 7단계 (구성 = 영상 구성·그림 방식·품질 등)
-  const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성과 품질을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
+  const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상이 든 드라이브 폴더를 알려 주세요', '이 영상은 구성을 따로 정하지 않아요 (다음으로 넘어가 주세요)', '목소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 적어 주세요 (비워 두어도 돼요)', '이 영상은 꾸미기를 따로 정하지 않아요 (다음으로 넘어가 주세요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '방식과 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '이야기 소재나 내 대본을 정해 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
-    '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지와 품질을 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] },
+    '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] },
     '야담': { 2: ['방식과 길이', '방식과 길이를 정해 주세요'], 3: ['인트로와 품질', '인트로 영상과 품질을 정해 주세요'], 4: ['이야기꾼 목소리', '목소리를 골라 주세요'], 5: ['이야기 소재', '소재 예시로 시작해 볼 수 있어요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] } };
   const PW_ICON = ['M4 5h12v10H4z M7 5v10 M13 5v10 M4 8h3 M4 12h3 M13 8h3 M13 12h3', 'M4 16l1-4 8-8 3 3-8 8z M12 5l3 3', 'M3 4h14v12H3z M3 14l4-4 3 3 3-3 4 4 M13 7.5h.01', 'M4 8v4h3l4 3V5L7 8z M14 7a4 4 0 010 6', 'M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8z', 'M4 10.5l4 4 8-9', 'M5 3h7l3 3v11H5z M8 9h4 M8 12h4', 'M5 2.5h10a1.5 1.5 0 011.5 1.5v12A1.5 1.5 0 0115 17.5H5A1.5 1.5 0 013.5 16V4A1.5 1.5 0 015 2.5z M3.5 7.5h13 M3.5 13h13'];
   const PW_OK = 'M4 10.5l4 4 8-9', PW_LOCK = 'M5 9h10v7H5z M7 9V7a3 3 0 016 0v2';
@@ -6575,7 +6574,7 @@
         const 목소리글 = 말 === '목소리' ? [목소리값().성별, 목소리값().기분, vv.speed ? '×' + vv.speed : '', vv.pitch ? '음높이 ' + (vv.pitch > 0 ? '+' : '') + vv.pitch : '', vv.pause ? '쉼 ' + vv.pause : '', vv.pronounce && vv.pronounce.length ? '발음 사전 ' + vv.pronounce.length + '개' : ''].filter(Boolean).join(' · ') : '';
         review.innerHTML = head +
           grp('이야기', PW_ICON[6], '#a78bfa', row('이야기·분위기', gv('df-topic') || (대본 ? 대본제목(대본) : '아직 비어 있어요'), 3) + (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (gv('df-style') ? row('영상 분위기', gv('df-style'), 3) : '') + (gv('df-mo-note') ? row('꼭 넣을 연출', gv('df-mo-note').slice(0, 60), 3) : '')) +
-          grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 모양', (document.querySelector('input[name="df-sl-shape"]:checked') || {}).value === '세로' ? '쇼츠 · 세로 9:16' : '롱폼 · 가로 16:9', 0) + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('영상 길이', 길이, 1) + row('품질 등급', lab('df-tier'), 'L') + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img') + (현재그림() === '내사진' ? ' · ' + 올린소리('df-photo-up').urls.length + '장 올림' : ''), 'L')) +
+          grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 모양', (document.querySelector('input[name="df-sl-shape"]:checked') || {}).value === '세로' ? '쇼츠 · 세로 9:16' : '롱폼 · 가로 16:9', 0) + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('영상 길이', 길이, 1) + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img') + (현재그림() === '내사진' ? ' · ' + 올린소리('df-photo-up').urls.length + '장 올림' : ''), 'L')) +
           grp('소리·꾸미기', PW_ICON[4], '#f472b6', (소리칸 ? row('소리', 소리이름[현재소리()] || 현재소리(), 2) : '') + (목소리글 ? row('목소리', 목소리글, 2) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 꾸미기', (document.getElementById('sl-compose-sum') || {}).textContent || '기본 모양', 4)) +
           (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
           `<div class="pw-info">` +

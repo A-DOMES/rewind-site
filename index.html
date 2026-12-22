@@ -776,7 +776,7 @@ header .btn-amber{font-size:.98rem}
       <p class="use-line"><b>분위기 영상</b>은 이런 영상에 써요 <span class="use-chip">수면</span><span class="use-chip">공부·집중</span><span class="use-chip">힐링·명상</span><span class="use-chip">카페 분위기</span><span class="use-chip">빗소리·자연음</span><span class="use-chip">생일·결혼 축하</span><span class="use-chip">감사·추억 영상</span></p>
       <div class="rate-scroll"><table class="rate-table" id="rate-table-long"></table></div>
       <p class="rate-note" id="rate-long-example"></p>
-      <p class="rate-note">야담은 등급에 따라 경제형 30초·표준형 18초·고급형 10초마다 그림이 바뀌어요(인트로 영상은 15초부터, 1초당 0.6P가 따로 더해져요). 체험은 3분 · 그림 6장 · 인트로 5초로 만들어지고, 정식 모드에서는 고른 길이·등급대로 만들어져요. 정확한 요금은 신청 화면의 직접 설정하기나 챗봇에서 길이·등급을 넣으면 바로 계산돼요(분위기 영상 최대 8시간, 야담 최대 <span data-yd-max>8시간</span>). 분위기 영상은 수면·휴식·집중·카페 같은 긴 소리 영상이에요. 둘 다 지금 신청할 수 있어요.</p>
+      <p class="rate-note">야담은 등급에 따라 경제형 30초·표준형 18초·고급형 10초마다 그림이 바뀌어요(인트로 영상은 15초부터, 1초당 0.6P가 따로 더해져요). 체험은 3분 · 그림 6장 · 인트로 5초로 만들어지고, 정식 모드에서는 고른 길이대로(야담은 등급까지) 만들어져요. 정확한 요금은 신청 화면의 직접 설정하기나 챗봇에서 길이(야담은 등급도)를 넣으면 바로 계산돼요(분위기 영상 최대 8시간, 야담 최대 <span data-yd-max>8시간</span>). 분위기 영상은 수면·휴식·집중·카페 같은 긴 소리 영상이에요. 둘 다 지금 신청할 수 있어요.</p>
     </div>
     </details>
     <p class="choice-note">두 경우 모두 구글 계정으로 30초면 신청할 수 있어요.</p>
@@ -835,9 +835,9 @@ header .btn-amber{font-size:.98rem}
     const cases = [['수면음악', 30], ['수면음악', 60], ['수면음악', 180], ['수면음악', 480], ['야담', 30], ['야담', 60], ['야담', 180], ['야담', 480]];
     const hl = m => m < 60 ? m + '분' : (m % 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m / 60 + '시간');
     lt.innerHTML = '<tr><th><b>유형 · 길이</b></th>' + tiers.map(k => `<th><b>${k}</b></th>`).join('') + '</tr>' +
-      cases.map(([kind, m]) => row((lab[kind] || kind) + ' ' + hl(m), k => '약 ' + fmt(kind === '야담' ? ylp(k, m) : lp(k, kind, m)))).join('');
+      cases.map(([kind, m]) => kind === '야담' ? row(lab[kind] + ' ' + hl(m), k => '약 ' + fmt(ylp(k, m))) : `<tr><td>${lab[kind]} ${hl(m)}</td><td colspan="${tiers.length}">약 ${fmt(lp('표준형', kind, m))} (등급 없음)</td></tr>`).join('');
   }
-  if (ex) ex.textContent = `예) 표준형 야담 1시간 30분 약 ${fmt(ylp('표준형', 90))} · 표준형 분위기 영상 2시간 30분 약 ${fmt(lp('표준형', '수면음악', 150))}`;
+  if (ex) ex.textContent = `예) 표준형 야담 1시간 30분 약 ${fmt(ylp('표준형', 90))} · 분위기 영상 2시간 30분 약 ${fmt(lp('표준형', '수면음악', 150))}`;
   }
   renderLong();
   window.__rwApplyLong = function (l) {

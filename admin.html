@@ -1057,7 +1057,7 @@
       const sec = document.createElement('section'); sec.className = 'sec';
       sec.innerHTML = '<h2 class="sec-h"></h2><p class="sec-sub"></p><div class="tiers"></div>';
       sec.querySelector('.sec-h').textContent = title; sec.querySelector('.sec-sub').textContent = sub;
-      ['경제형', '표준형', '고급형'].forEach((tier) => {
+      (kind === '분위기' ? ['표준형'] : ['경제형', '표준형', '고급형']).forEach((tier) => {   // 분위기 영상은 등급이 없다(표준형 값만 쓴다)
         const mineT = its.filter((it) => it.key.split('_')[2] === tier); if (mineT.length) sec.querySelector('.tiers').appendChild(buildTier(tier, mineT, TC[tier]));
       });
       list.appendChild(sec);
