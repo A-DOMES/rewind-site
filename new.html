@@ -189,6 +189,14 @@
   .cmb-row:hover, .cmb-row:focus-visible { border-color: var(--amber); color: var(--ink); }
   .cmb-row.on { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, var(--bg)); color: var(--ink); }
   .cmb-row.on::after { content: "✓"; margin-left: auto; color: var(--amber); font-weight: 800; }
+  #df-comp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #df-comp-list .cmb-grp { grid-column: 1 / -1; font-size: .86rem; margin: 6px 0 0; }
+  #df-comp-list .cmb-row { position: relative; flex-direction: column; gap: 6px; margin: 0; padding: 14px; border-radius: 14px; font-size: .9rem; }
+  #df-comp-list .cmb-row b { flex: none; font-size: 1rem; }
+  #df-comp-list .cmb-row.on::after { position: absolute; top: 10px; right: 12px; }
+  #df-comp-list .cmb-ic { display: flex; gap: 6px; font-style: normal; }
+  #df-comp-list .cmb-ic svg { width: 20px; height: 20px; fill: none; stroke: var(--amber); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 480px) { #df-comp-list { grid-template-columns: 1fr; } }
   @media (max-width: 420px) { .cmb-row { flex-direction: column; gap: 2px; } .cmb-row b { flex: none; } .cmb-hint { display: none; } }
   .df-subfield { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
   .df-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
@@ -5263,9 +5271,18 @@
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
   function 소리올리기붙이기() {
     if (!window.RWMedia || !RWMedia.audio) return;
-    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { } }); });
-    const 그림칸 = () => { const p = document.getElementById('df-sp-내사진'); if (p) p.classList.toggle('df-hide', 현재그림() !== '내사진'); };
-    document.querySelectorAll('input[name="df-img"]').forEach(r => r.addEventListener('change', 그림칸)); 그림칸();
+    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { if (id === 'df-photo-up') 내사진반영(); } }); });
+    내사진반영();
+  }
+  // 2단계에서 올린 내 사진이 있으면 그림 방식은 '내사진'으로 정해지고 3단계의 고르는 칸은 닫힌다
+  let 그전그림 = '무료사진';
+  function 내사진반영() {
+    const n = document.querySelectorAll('#df-photo-up .mm-au-li').length, 안내 = document.getElementById('df-img-mine'); if (!안내) return;
+    const 지금 = 현재그림(), 바꿀 = n ? '내사진' : (지금 === '내사진' ? 그전그림 : 지금);
+    if (n && 지금 !== '내사진') 그전그림 = 지금;
+    안내.classList.toggle('df-hide', !n); 안내.textContent = n ? `2단계에서 올린 내 사진 ${n}장으로 만들어요. 다른 그림을 쓰려면 2단계에서 사진을 모두 빼 주세요.` : '';
+    안내.nextElementSibling.classList.toggle('df-hide', !!n);
+    if (바꿀 !== 지금) { const r = document.querySelector(`input[name="df-img"][value="${바꿀}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }
   }
   function 소리올림문제(id) { const a = 올린소리(id); return a.busy ? '파일을 올리는 중이에요. 다 올린 뒤에 진행해 주세요.' : a.failed ? '올리지 못한 파일이 있어요. 다시 시도하거나 ✕ 로 빼 주세요.' : ''; }
   function 현재소리() { return document.querySelector('input[name="df-sound"]:checked')?.value || '자동'; }
@@ -5452,6 +5469,10 @@
         </div>
         <div class="len-read" id="df-lt-read"></div>
         <p class="df-hint" id="df-lt-note"></p></div>
+      <div class="df-field df-blk" id="df-myphoto-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>내 사진</span><span class="cmb-hint">선택 · 최대 100장</span></div>
+        <p class="df-hint">넣으면 올린 순서대로 영상이 돼요. 비워 두면 3단계에서 실제 사진이나 AI 그림을 골라요.</p>
+        <div class="df-soundpanel" id="df-sp-내사진"><div id="df-photo-up"></div>
+          <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-photoRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 사진의 사용 권리가 저에게 있음을 확인합니다.</span></label></div></div>
       <p class="df-hint df-hide" id="mo-lenauto3" data-pw="3">음성이나 자막을 고르면 영상 길이는 앞 단계에서 정한 값이 아니라 대본 길이에 맞춰져요.</p>
       <p class="df-hint df-hide" id="mo-lenauto" data-pw="2">음성이나 자막이 들어가는 구성은 영상 길이가 대본 길이에 맞춰져요. 대본은 5단계에서 정해요.</p>
       <div class="df-field df-blk df-hide" id="df-mvoice-wrap" data-pw="4">
@@ -5485,13 +5506,11 @@
       <div class="df-field df-blk" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg></span><span>화면 움직임</span></div><div class="df-chipset" role="radiogroup" aria-label="화면 움직임">${mode('정지', '그림이 고정')}${mode('숨쉬기', '아주 천천히 움직임')}${mode('전환', '그림이 바뀜')}</div>
         <div id="df-int-field" class="df-subfield" hidden><label>그림 바뀌는 간격(초) <span class="opt">5~600 · 비워두면 12초</span></label><input type="number" id="df-sceneSeconds" min="5" max="600" step="1" placeholder="12"></div></div>
       <div class="df-field df-blk" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>그림 방식</span></div>
-        <div class="df-sound" role="radiogroup" aria-label="그림 방식">
+        <p class="df-hint df-hide" id="df-img-mine"></p><div class="df-sound" role="radiogroup" aria-label="그림 방식">
           <label><input type="radio" name="df-img" value="무료사진" checked><span class="scard"><span class="dot"></span><span><b>실제 사진을 찾아서 써요 · 추천</b><small>우주·자연·도시 풍경처럼 실제 사진이 어울리는 영상에 좋고, 사진이 많이 바뀌어도 부담이 없어요</small></span></span></label>
           <label><input type="radio" name="df-img" value="AI"><span class="scard"><span class="dot"></span><span><b>AI가 장면을 새로 그려요</b><small>"비 오는 밤 작은 오두막"처럼 구체적인 장면을 원할 때 좋아요</small></span></span></label>
-          <label><input type="radio" name="df-img" value="내사진"><span class="scard"><span class="dot"></span><span><b>내 사진을 쓸게요</b><small>내 컴퓨터에 있는 사진을 올리면 올린 순서대로 영상이 돼요</small></span></span></label>
+          <label style="display:none"><input type="radio" name="df-img" value="내사진"><span class="scard"><span class="dot"></span><span><b>내 사진을 쓸게요</b><small>내 컴퓨터에 있는 사진을 올리면 올린 순서대로 영상이 돼요</small></span></span></label>
         </div>
-        <div class="df-soundpanel df-hide" id="df-sp-내사진"><div id="df-photo-up"></div>
-          <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-photoRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 사진의 사용 권리가 저에게 있음을 확인합니다.</span></label></div>
         <div class="df-subfield" id="df-pc-field" hidden><label>사진은 몇 장 쓸까요 <span class="opt">자동이 가장 좋아요</span></label>
           <div class="df-chipset" id="df-pc-chips" role="radiogroup" aria-label="사진 장수"></div><p class="df-hint" id="df-pc-note"></p></div></div>
       <div class="df-field df-blk" data-pw="5"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3z M3 9l2-5 4 1-2 4 M9 5l5 1-2 3"/></svg></span><span>꼭 넣고 싶은 연출</span><span class="cmb-hint">선택 · 500자</span></div><textarea id="df-mo-note" maxlength="500" placeholder="예: 창밖에 비가 내리고 촛불이 켜진 방 · 마지막 장면은 새벽 하늘"></textarea></div>
@@ -7045,6 +7064,7 @@
       [[1, 1, 1], '그림 + 음악 + 자막 + 음성', '모두 담아요. 음악 위에 목소리가 읽고 자막도 함께 나와요.'],
     ];
     function 현재조합() { return [ck('df-ck-music').checked ? 1 : 0, ck('df-ck-sub').checked ? 1 : 0, ck('df-ck-voice').checked ? 1 : 0]; }
+    const 조합아이콘 = ['<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>', '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 14h6M15 14h2M7 11h2M11 11h6"/>', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'];   // 그림·음악·자막·음성
     function 조합그리기() {
       const 지금 = 현재조합(), 키 = a => a.join(''), 내 = 내목소리고름();
       const 한 = 조합.find(x => 키(x[0]) === 키(지금)) || 조합[0];
@@ -7059,7 +7079,8 @@
       조합.slice().sort((a, b) => a[0].reduce((x, y) => x + y, 0) - b[0].reduce((x, y) => x + y, 0)).forEach(x => {
         const n = 1 + x[0].reduce((a, b) => a + b, 0);
         if (n !== 이전) { html += `<div class="cmb-grp">${묶음[n]} 고르면</div>`; 이전 = n; }
-        html += `<button type="button" class="cmb-row${키(x[0]) === 키(지금) ? ' on' : ''}" data-k="${키(x[0])}"><b>${x[1]}</b><span>${x[2]}</span></button>`;
+        const 그림들 = [1, ...x[0]].map((v, i) => v ? `<svg viewBox="0 0 24 24" aria-hidden="true">${조합아이콘[i]}</svg>` : '').join('');
+        html += `<button type="button" class="cmb-row${키(x[0]) === 키(지금) ? ' on' : ''}" data-k="${키(x[0])}"><i class="cmb-ic">${그림들}</i><b>${x[1]}</b><span>${x[2]}</span></button>`;
       });
       ck('df-comp-list').innerHTML = html;
     }

@@ -86,10 +86,12 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await 다음(); ok(await 보임('mo-lenauto') && !(await 보임('df-comp-field')), '분위기 화면·길이(2단계): 음성·자막 구성이면 길이는 대본에 맞춘다는 안내만, 영상 구성은 다음 단계');
     await 다음();
     ok(await 보임('df-ck-music') && await p.isDisabled('#df-ck-pic') && await p.isChecked('#df-ck-pic') && !(await p.isDisabled('#df-ck-sub')), '분위기 구성(3단계): 그림 고정 + 음악·자막·음성 체크 4개');
-    await p.evaluate(() => document.querySelector('input[name="df-img"][value="내사진"]').click()); await p.waitForTimeout(150);
-    ok(await 보임('df-photo-up') && (await p.$('#df-photo-up .mm-pick')) !== null && /JPG·PNG·WEBP/.test(await p.innerText('#df-photo-up .mm-hint')) && await p.isChecked('input[name="df-img"][value="내사진"]'), '분위기 그림 방식: "내 사진을 쓸게요"를 고르면 사진 올리기 칸이 열림');
-    await p.evaluate(() => document.querySelector('input[name="df-img"][value="무료사진"]').click()); await p.waitForTimeout(150);
-    ok(!(await 보임('df-photo-up')), '분위기 그림 방식: 다른 방식으로 돌아가면 사진 올리기 칸이 닫힘');
+    const 사진칸 = await p.evaluate(() => [!!document.querySelector('#df-myphoto-field #df-photo-up .mm-pick'), [...document.querySelectorAll('input[name="df-img"]')].filter(r => r.closest('label').offsetParent).map(r => r.value).join()]);
+    ok(사진칸.join('|') === 'true|무료사진,AI', '분위기 영상: 사진 올리기는 2단계 「내 사진」 카드, 3단계 그림 방식은 실제 사진·AI 두 가지 ' + JSON.stringify(사진칸));
+    await p.setInputFiles('#df-photo-up .mm-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
+    ok(await p.isChecked('input[name="df-img"][value="내사진"]') && await 보임('df-img-mine') && !(await p.locator('input[name="df-img"][value="AI"]').isVisible()), '분위기 그림 방식: 사진을 올리면 내 사진으로 정해지고 고르는 칸은 닫힘');
+    await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-x').click()); await p.waitForTimeout(300);
+    ok(await p.isChecked('input[name="df-img"][value="무료사진"]') && !(await 보임('df-img-mine')) && await p.locator('input[name="df-img"][value="AI"]').isVisible(), '분위기 그림 방식: 사진을 모두 빼면 원래 방식으로 돌아옴');
     ok(await p.evaluate(() => { const y = ['pic', 'music', 'sub', 'voice'].map(k => Math.round(document.getElementById('df-ck-' + k).closest('label').getBoundingClientRect().top)); return new Set(y).size === 1; }) && (await p.locator('#df-comp-list .cmb-row').count()) === 8 && (await p.locator('#df-comp-list .cmb-row.on').count()) === 1 && /가지 선택/.test(await p.innerText('#df-comp-n')) && (await p.innerText('#df-comp-res')).length > 10, '분위기 구성: 한 줄에 4개 + 현재 선택 설명 + 8가지 조합 목록(현재 1개 표시)');
     await p.evaluate(() => document.querySelector('input[name="df-vtype"][value="내목소리"]').click()); await p.waitForTimeout(200);
     ok(await p.isDisabled('#df-ck-sub') && !(await p.isChecked('#df-ck-sub')) && /자막은 쓸 수 없어요/.test(await p.innerText('#df-comp-why')), '분위기 구성: 내 목소리를 고르면 자막 비활성 + 이유 한 줄');
