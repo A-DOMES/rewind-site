@@ -1458,6 +1458,19 @@
   .df-lab-row .gn-swapbtn { margin-left: 0; flex: none; }
   .gn-swapbtn:hover, .gn-swapbtn:focus-visible { border-color: var(--amber); }
   html:root[data-theme] #df-fields .gn-swapbtn { color: var(--ink, #fff) !important; }   /* 붉은 글자는 오류처럼 보인다 → 중립 색 */
+  #mo-picks { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 0 0 14px; }
+  #mo-picks[hidden], #mo-more[hidden] { display: none; }
+  #mo-picks .mo-ph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 9px; }
+  #mo-picks .mo-ph i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(226,162,60,.16); color: #e2a23c; }
+  #mo-picks .mo-ph small, #mo-more small { font-size: .8rem; color: var(--ink-faint); }
+  #mo-picks .mo-edit { margin-left: auto; font: inherit; font-size: .8rem; color: var(--ink-dim); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+  #mo-picks .mo-edit:hover, #mo-more:hover { border-color: var(--gold, #f5c26b); }
+  #mo-picks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  #mo-picks li { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; font-size: .86rem; font-weight: 700; white-space: nowrap; }
+  #mo-picks svg, #mo-more svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #mo-picks li svg { color: #e2a23c; }
+  #mo-more { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-top: 4px; cursor: pointer; }
+  #df-fields.mo-more-shut .gn-content .df-field:has(.mood-wrap), #df-fields.pw-on.mo-more-shut[data-pwstep="5"] > .df-sleep { display: none !important; }
   /* 분위기·야담 단계 화면: 한 카드 안의 블록을 단계별로 보이게 한다 (data-pw = 보이는 단계 번호). 단계 화면이 꺼져 있으면 아래 규칙은 적용되지 않아 예전 화면 그대로다 */
   #df-fields.pw-on .df-sleep > [data-pw], #df-fields.pw-on .df-yadam > [data-pw] { display: none; }
   #df-fields.pw-on[data-pwstep="2"] .df-sleep > [data-pw="2"], #df-fields.pw-on[data-pwstep="2"] .df-yadam > [data-pw="2"],
@@ -5328,6 +5341,32 @@
   }
   function 현재말() { return document.querySelector('input[name="df-nar"]:checked')?.value || '없음'; }
   function 연출반영() { const 말 = 현재말(); return 말 === '글자' || 말 === '목소리' || 현재그림() !== '내사진'; }   // 내 사진 + 읽는 글 없음이면 연출은 쓰이지 않는다
+  // 분위기 5단계: 3단계에서 고른 구성 카드 + (읽는 글이 없는 구성이면) 영상 분위기·연출 접기
+  let 더정하기 = false;
+  const 고른그림 = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  function 선택카드(fields, 켬) {
+    const t = document.getElementById('df-topic'), 칸 = t && t.closest('.df-field'); if (!칸) return;
+    let 카드 = document.getElementById('mo-picks'), 더 = document.getElementById('mo-more');
+    if (!카드) {
+      카드 = document.createElement('div'); 카드.id = 'mo-picks'; 칸.before(카드);
+      더 = document.createElement('button'); 더.type = 'button'; 더.id = 'mo-more'; 칸.parentNode.appendChild(더);
+      카드.addEventListener('click', e => { if (e.target.closest('.mo-edit') && window.__pwGo) window.__pwGo('L', true); });
+      더.addEventListener('click', () => { 더정하기 = !더정하기; if (window.__pwRefresh) window.__pwRefresh(); });
+    }
+    카드.hidden = 더.hidden = !켬;
+    if (!켬) { fields.classList.remove('mo-more-shut'); return; }
+    const ck = id => document.getElementById(id)?.checked, 내 = 현재말() === '내목소리';
+    const 것 = [['그림', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>']];
+    if (ck('df-ck-music')) 것.push(['음악', '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>']);
+    if (ck('df-ck-sub')) 것.push(['자막', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/>']);
+    if (ck('df-ck-voice')) 것.push([내 ? '내 목소리' : 'AI 음성', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>']);
+    카드.innerHTML = '<div class="mo-ph"><i>' + 고른그림('<path d="M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>') + '</i><b>선택 항목</b><small>3단계에서 고른 내용이에요</small><button type="button" class="mo-edit">편집</button></div><ul>' + 것.map(x => '<li>' + 고른그림(x[1]) + '<span>' + x[0] + '</span></li>').join('') + '</ul>';
+    const 없음 = 현재말() === '없음', 적음 = ['df-style', 'df-mo-note'].some(id => (document.getElementById(id)?.value || '').trim());
+    fields.classList.toggle('mo-more-shut', 없음 && !더정하기 && !적음);   // 적어 둔 값이 있으면 늘 펼친다(안 보이는 값이 전송되지 않게)
+    더.hidden = !없음 || 적음;
+    더.setAttribute('aria-expanded', String(더정하기));
+    더.innerHTML = 고른그림(더정하기 ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>') + '<b>' + (더정하기 ? '접기' : '더 정하기') + '</b><small>선택 · 영상 분위기' + (연출반영() ? '·연출' : '') + '</small>';
+  }
   function 분위기안내() {   // 5단계 맨 위 한두 줄: 구성(3단계)·그림(2단계)에 맞춰 무엇을 적으면 되는지
     const 말 = 현재말(), 그림 = 현재그림(), 음악 = document.getElementById('df-ck-music')?.checked;
     const 글 = 말 === '글자' ? '화면에 띄울 글을 준비해 주세요. 이야기·분위기는 대본의 재료가 돼요.' : 말 === '목소리' ? '읽어 줄 글을 준비해 주세요. 이야기·분위기는 대본의 재료가 돼요.' : 말 === '내목소리' ? '녹음에 어울리는 그림을 적어 주세요.' : 음악 ? '그림과 음악의 분위기를 적어 주세요.' : '어떤 그림을 보여 줄지 적어 주세요.';
@@ -6851,6 +6890,7 @@
         { const gp = fields.querySelector('.gn-content .df-sec-head p'); if (gp) { if (!gp.dataset.t0) gp.dataset.t0 = gp.textContent; gp.textContent = MO() ? 분위기안내() : gp.dataset.t0; } }   // 분위기 영상: 2·3단계에서 고른 것에 맞춘 안내
         { const 말 = MO() ? 현재말() : '', 읽는글 = 말 === '글자' || 말 === '목소리', n = document.getElementById('df-mo-note'), t = document.getElementById('df-topic');
           const nf = n && n.closest('.df-field'); if (nf) nf.classList.toggle('df-hide', MO() && !연출반영());   // 내 사진 + 읽는 글 없음: 연출은 반영될 곳이 없다
+          선택카드(fields, MO());
           const req = t && t.closest('.df-field').querySelector('.req'); if (req) req.style.display = 읽는글 && 무드대본() ? 'none' : ''; }   // 대본이 있으면 이야기·분위기는 선택
         const T = PW_TITLES[현재종류()];   // 분위기·야담: 카드 제목과 설명을 단계에 맞춰 바꾼다 (처음 글자는 보관해 두었다가 단계 화면이 꺼지면 되돌린다)
         if (T) [q(MO() ? '.df-sleep' : '.df-yadam')].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출', '원하는 장면이 있으면 적어 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });

@@ -374,6 +374,8 @@ h4 b{color:var(--amber);margin-left:2px}
 /* [2026-12-20] 대본 만들기 디자인 맞춤(글자·동작 그대로): 좌우 윗선 정렬 · 바깥 카드 없앰 · 낮은 방식 카드 · 주황 입력 카드 */
 .lite .blank .rbar{display:none}   /* 시작 화면에서는 비어 있는 윗줄을 없애 왼쪽 영상 제목 카드와 윗선을 맞춘다 */
 .lite .empty{padding:12px 16px 24px}
+/* 넓은 화면: 시작 화면의 윗선은 왼쪽 첫 카드, 아랫선은 확정 버튼에 맞추고 폭을 넓힌다 */
+@media (min-width:761px){.lite .empty{padding:12px 20px 18px}.lite .empty>.dz{width:min(1040px,100%);margin:0 auto;flex:1 0 auto}.lite .dz[data-path=paste] .paste-wrap,.lite .dz[data-path=paste] .paste-card{flex:1;display:flex;flex-direction:column}.lite .dz[data-path=paste] #pasteBox{flex:1;height:auto;min-height:120px}}
 .lite .dz[data-path=paste]{border:0;background:transparent;padding:0;margin:0 auto;container-type:inline-size}
 .lite .dz{container-type:inline-size;margin:0 auto}
 .lite .dz.over .paste-card{border-color:var(--amber);background:var(--wash)}   /* 파일을 끌어 올리면 입력 카드가 반응 */
@@ -1197,7 +1199,7 @@ var inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
 if(!inFrame)document.documentElement.classList.add('top-level');
 try{var th=localStorage.getItem('rw_theme');if(th&&th!=='system')document.documentElement.setAttribute('data-theme',th)}catch(e){}
 try{showPts=localStorage.getItem('ls_pts')==='1'}catch(e){}
-try{var sv=localStorage.getItem('ls_rail');if(sv)railMode=sv;var sw=+localStorage.getItem('ls_w');if(sw>=260&&sw<=560)lpW=sw}catch(e){}
+try{var sv=localStorage.getItem('ls_rail');if(sv)railMode=sv;var sw=+localStorage.getItem('ls_w');if(sw>=260&&sw<=800)lpW=sw}catch(e){}
 window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='rw-sec'){try{var ns=parent&&parent!==window&&parent.__rwGenTargetSec?parent.__rwGenTargetSec(cfg.form):0;if(ns>0)cfg.sec=ns;stats()}catch(x){}}   /* [2026-12-15] 2단계 길이가 바뀌면 목표 길이를 다시 받아 막대·판정을 새로 그림 */
 if(d.type==='rw-cps'){setPace();if(typeof renderBrief==='function'&&$('brief'))try{renderBrief()}catch(x){}try{stats()}catch(x){}}   /* [2026-11-23] 말 속도 설정이 늦게 와도 다시 계산(비판자 6) */
 if(d.type==='rw-theme'&&d.theme)document.documentElement.setAttribute('data-theme',d.theme);if(d.type==='rw-script-init')init(d.cfg||{})});
@@ -1563,16 +1565,17 @@ $('tRead').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';
 /* ---------- 접기·폭 ---------- */
 function applyRail(){
   var s=$('studio');s.dataset.rail=railMode;
-  s.style.setProperty('--lpw',railMode==='wide'?lpW+'px':railMode==='thin'?'60px':'0px');
+  s.style.setProperty('--lpw',railMode==='wide'?Math.min(lpW,Math.max(340,s.clientWidth?s.clientWidth-560:800))+'px':railMode==='thin'?'60px':'0px');
   $('fold').textContent=railMode==='hide'?'›':'‹';
   try{localStorage.setItem('ls_rail',railMode);localStorage.setItem('ls_w',lpW)}catch(e){}
   if(!isM())document.querySelectorAll('#sheet textarea').forEach(fit);
 }
+window.addEventListener('resize',applyRail);   // 창을 줄이면 넓혀 둔 왼쪽 패널도 다시 맞춘다
 $('fold').onclick=function(){railMode=railMode==='hide'?'wide':railMode==='wide'?'thin':'hide';applyRail()};
 (function(){
   var g=$('grab'),drag=false;
   g.addEventListener('pointerdown',function(e){drag=true;g.classList.add('on');g.setPointerCapture(e.pointerId);e.preventDefault()});
-  g.addEventListener('pointermove',function(e){if(!drag)return;var left=$('studio').getBoundingClientRect().left;lpW=Math.max(260,Math.min(560,e.clientX-left));applyRail()});
+  g.addEventListener('pointermove',function(e){if(!drag)return;var left=$('studio').getBoundingClientRect().left;lpW=Math.max(260,Math.min(800,Math.max(340,$('studio').clientWidth-560),e.clientX-left));applyRail()});
   g.addEventListener('pointerup',function(){drag=false;g.classList.remove('on')});
 })();
 function setFocus(on){$('studio').classList.toggle('focus',on);tell({type:'rw-studio-focus',on:on});document.querySelectorAll('#sheet textarea').forEach(fit)}
