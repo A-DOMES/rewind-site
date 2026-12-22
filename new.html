@@ -1234,6 +1234,7 @@
   .len-read .len-sub { color:var(--ink-faint); font-size:.82rem; }
   .len-read .len-warn { color:var(--amber); font-size:.85rem; }
   @media (max-width:480px) { .len-pick { flex-wrap:nowrap; gap:4px; } .len-box button { width:32px; } .len-box input { width:42px; } .len-unit { margin-right:2px; font-size:.9rem; } }
+  #df-lt-field .len-pick { flex-wrap:nowrap; gap:4px; } #df-lt-field .len-box button { width:34px; } #df-lt-field .len-box input { width:48px; } #df-lt-field .len-unit { margin-right:4px; flex:none; }
   .cz-ratio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
   .cz-ratio-l { color: var(--ink-dim); font-size: .86rem; font-weight: 600; margin-right: 4px; }
   .cz-ratio-n { color: var(--ink-faint); font-size: .78rem; }
@@ -5443,12 +5444,14 @@
         <p class="df-hint" id="df-nar-soon" hidden>내 목소리 녹음은 곧 열려요. 지금은 글자나 AI 목소리로 만들 수 있어요.</p></div>
       <div class="df-field df-blk" id="df-lt-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>영상 길이</span></div><span class="df-h-opt" id="df-lt-opt">30분 ~ 8시간</span>
         <input type="hidden" id="df-lt-hours" value="1">
+        <div class="len-chips" id="df-lt-chips"></div>
+        <div class="rwctl"><input type="range" id="df-lt-range" step="1" aria-label="영상 길이(분)"></div>
         <div class="len-pick">
           <div class="len-box"><button type="button" data-step="h:-1" aria-label="시간 줄이기">−</button><input type="number" id="df-lt-h" inputmode="numeric" min="0" max="8" step="1" value="1" aria-label="시간"><button type="button" data-step="h:1" aria-label="시간 늘리기">＋</button></div><span class="len-unit">시간</span>
           <div class="len-box"><button type="button" data-step="m:-10" aria-label="분 줄이기">−</button><input type="number" id="df-lt-m" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="분"><button type="button" data-step="m:10" aria-label="분 늘리기">＋</button></div><span class="len-unit">분</span>
         </div>
         <div class="len-read" id="df-lt-read"></div>
-        <div class="len-chips" id="df-lt-chips"></div><p class="df-hint" id="df-lt-note"></p></div>
+        <p class="df-hint" id="df-lt-note"></p></div>
       <p class="df-hint df-hide" id="mo-lenauto3" data-pw="3">음성이나 자막을 고르면 영상 길이는 앞 단계에서 정한 값이 아니라 대본 길이에 맞춰져요.</p>
       <p class="df-hint df-hide" id="mo-lenauto" data-pw="2">음성이나 자막이 들어가는 구성은 영상 길이가 대본 길이에 맞춰져요. 대본은 5단계에서 정해요.</p>
       <div class="df-field df-blk df-hide" id="df-mvoice-wrap" data-pw="4">
@@ -6912,6 +6915,8 @@
       const tier = 현재등급();
       const 요금 = longPrice('수면음악', tier, m, 0, 낭독중());
       drawPhotoCount(m);
+      const 막대 = document.getElementById('df-lt-range');
+      if (막대) { 막대.min = MIN; 막대.max = MAX; 막대.value = m; 막대.style.setProperty('--f', ((m - MIN) / (MAX - MIN) * 100) + '%'); }
       read.innerHTML = `총 <b>${분표시(m)}</b> · 약 <b>${(요금 + 사진추가P()).toLocaleString('ko-KR')}P</b>` + (planMode !== 'paid' ? ' <span class="len-sub">(체험판은 3분 영상이 체험 포인트로 만들어져요)</span>' : '') + (안내 ? `<span class="len-warn"> ${안내}</span>` : '');
       chips.innerHTML = (세로() ? [1, 3, 10, 30] : [30, 60, 180, 480]).map(v => `<button type="button" class="len-chip${v === m ? ' on' : ''}" data-m="${v}">${v < 60 ? v + '분' : (v / 60) + '시간'}</button>`).join('');
     }
@@ -6923,6 +6928,7 @@
       setTotal(현재분() + (k === 'h' ? step * 60 : 세로() ? Math.sign(step) : step), true);
     }));
     [hIn, mIn].forEach(el => el.addEventListener('change', () => setTotal(현재분(), true)));
+    document.getElementById('df-lt-range').addEventListener('input', e => setTotal(parseInt(e.target.value, 10), false));
     document.querySelectorAll('input[name="df-tier"], input[name="df-smode"], input[name="df-img"]').forEach(r => r.addEventListener('change', () => draw(현재분() || 60)));
     document.getElementById('df-sceneSeconds')?.addEventListener('input', () => draw(현재분() || 60));
     document.getElementById('df-pc-chips')?.addEventListener('change', e => { if (e.target && e.target.name === 'df-pc') { 사진선택 = e.target.value; draw(현재분() || 60); } });
