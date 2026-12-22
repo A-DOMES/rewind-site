@@ -554,7 +554,7 @@
     function 선택풀기() { if (!고름) return false; 고름 = null; 선택바갱신(); 그리기미리보기(); if (선택알림) 선택알림.textContent = '선택을 풀었어요'; return true; }
     function 선택바갱신() {   // 없어진 대상(구성 전환·블록 삭제)을 고르고 있으면 풀고, 칩의 보임·눌림을 맞춘다
       if (고름 && !대상표[고름.종류].가능(고름.번호)) { 고름 = null; 선택클래스(); if (선택알림) 선택알림.textContent = '선택을 풀었어요'; }
-      Object.keys(선택줄칩).forEach(function (k) { if (k === '__해제') return; var c = 선택줄칩[k], 종류 = c.dataset.종류, 번호 = Number(c.dataset.번호 || 0), 가능 = 대상표[종류].가능(번호), 눌림 = !!고름 && 고름.종류 === 종류 && 고름.번호 === 번호, 이쪽 = !dlg.dataset.tab || dlg.dataset.tab === 대상표[종류].탭; c.style.display = 가능 && (이쪽 || 눌림) ? '' : 'none'; c.setAttribute('aria-pressed', String(눌림)); });   // 쪽마다 그 쪽 요소만(제목 = 띠·글자·빈 곳, 자막 = 자막, 문구 = 문구들)
+      Object.keys(선택줄칩).forEach(function (k) { if (k === '__해제') return; var c = 선택줄칩[k], 종류 = c.dataset.종류, 번호 = Number(c.dataset.번호 || 0), 가능 = 대상표[종류].가능(번호), 눌림 = !!고름 && 고름.종류 === 종류 && 고름.번호 === 번호, 이쪽 = !dlg.dataset.tab || (dlg.dataset.tab === '글자' ? '자막' : dlg.dataset.tab) === 대상표[종류].탭; c.style.display = 가능 && (이쪽 || 눌림) ? '' : 'none'; c.setAttribute('aria-pressed', String(눌림)); });   // 쪽마다 그 쪽 요소만(제목 = 띠·글자·빈 곳, 자막 = 자막, 문구 = 문구들)
       if (선택줄칩.__해제) 선택줄칩.__해제.style.display = 고름 ? '' : 'none';
     }
     function 선택클래스() {   // 그릴 때마다 호출: 선택한 요소에 주황 테두리 클래스를 다시 입힌다
@@ -1618,7 +1618,7 @@
       var gm = el('div', 'cz-grid cz-grid-sm'); c2.appendChild(gm);   // 자막 글자 모양: 작은 견본
       모양들.forEach(function (m) { var b = el('button', 'cz-opt'); b.type = 'button'; var s = el('span', 'cz-sample', '가나다'); s.style.fontWeight = String(m[2].w); s.style.color = m[2].c === '#fff' ? 'var(--ink)' : m[2].c; s.style.textShadow = m[2].c === '#fff' ? 'none' : '0 0 1px #0006'; if (m[2].bg) { s.style.background = m[2].bg === 'rgba(0,0,0,.75)' ? '#000a' : m[2].bg; s.style.color = m[2].bg === 'rgba(0,0,0,.75)' ? '#fff' : m[2].c; s.style.padding = '0 6px'; s.style.borderRadius = '4px'; } b.appendChild(s); b.appendChild(el('small', '', m[1]));
         b.addEventListener('click', function () { 선택.자막모양 = m[0]; 갱신(); }); gm.appendChild(b); 눌림목록.push(function () { b.setAttribute('aria-pressed', String(합치기(선택, 종류).값.자막모양 === m[0])); }); });
-      var c2b = 카드('글꼴 · 읽는 글자 효과', '글꼴을 고르고, 목소리가 읽는 단어를 색으로 칠해요', '자막');   // [11-07] 글꼴을 읽는 글자 효과와 같은 카드 위쪽으로(글자 모양 견본 아래에 있어 찾기 어려웠다)
+      var c2b = 카드('글꼴 · 읽는 글자 효과', '자막에 적용돼요 · 글꼴을 고르고, 목소리가 읽는 단어를 색으로 칠해요', '글자');   // [11-07] 글꼴을 읽는 글자 효과와 같은 카드 위쪽으로(글자 모양 견본 아래에 있어 찾기 어려웠다)
       var 글꼴카드 = 부카드('글꼴', 'M5 18l5-12 5 12M7 14h6M17 8h4M19 8v10', '#74b6ff'); c2b.appendChild(글꼴카드);
       var r1 = el('div', 'cz-row'); r1.appendChild(Object.assign(el('div', 'cz-chips'), {})); 글꼴카드.appendChild(r1);
       칩묶음(r1.lastChild, 글꼴들, function () { return 합치기(선택, 종류).값.글꼴; }, function (v) { 선택.글꼴 = v; }, '글꼴');
@@ -1950,7 +1950,7 @@
       var 빈탭 = el('p', 'cz-card cz-hintcard', '이 화면 구성에는 위쪽 제목 띠가 없어요. 제목 띠가 필요하면 앞의 「구성」 단계에서 제목고정이나 가운데영상을 골라요.'); 빈탭.dataset.tab = '제목'; body.appendChild(빈탭);
       눌림목록.push(function () { 빈탭.style.display = (띠없음 || 화면 === '제목고정형' || 화면 === '가운데영상형') ? 'none' : ''; });
       var 띠없음 = 가로 || 화면목록.length < 2;   // 화면 구성을 고를 수 없으면(가로·롱폼 세로) 제목 띠도 없다
-      var 탭순서 = 띠없음 ? ['자막', '문구'] : ['제목', '자막', '문구'], 있는탭 = 탭순서.filter(function (t) { return body.querySelector('.cz-card[data-tab="' + t + '"]'); });
+      var 탭순서 = 띠없음 ? ['자막', '글자', '문구'] : ['제목', '자막', '글자', '문구'], 있는탭 = 탭순서.filter(function (t) { return !(opt.자막없음 && (t === '자막' || t === '글자')) && body.querySelector('.cz-card[data-tab="' + t + '"]'); });   // 자막없음 = 읽는 글이 없는 분위기 영상(음악만)
       var 머리줄 = el('div', 'cz-bodyhead'); body.insertBefore(머리줄, body.firstChild);   // 탭 + 선택 줄(스크롤해도 위에 붙어 있다)
       var 선택줄 = el('div', 'cz-selbar'); 선택줄.setAttribute('role', 'group'); 선택줄.setAttribute('aria-label', '꾸밀 요소 고르기 (미리보기를 눌러도 돼요)'); 선택줄.appendChild(el('span', 'cz-selbar-l', '선택'));
       [['제목띠', '제목 띠', 0], ['제목글자', '제목 글자', 0], ['자막', '자막', 0], ['블록', '문구 1', 0], ['블록', '문구 2', 1], ['블록', '문구 3', 2], ['블록', '문구 4', 3], ['바깥', '빈 곳', 0]].forEach(function (c) {
@@ -1963,12 +1963,12 @@
       function 탭보이기(t) { [].forEach.call(body.querySelectorAll('.cz-card[data-tab]'), function (c) { c.classList.toggle('cz-tabhide', c.dataset.tab !== '*' && c.dataset.tab !== t); }); }
       // 아래 칸 위쪽의 페이지 막대(리졸브의 페이지): 타임라인 · 제목 · 자막 · 색 · 모양 · 문구. 누르면 타임라인 자리에 그 설정이 나타난다
       var 페이지줄 = el('div', 'cz-pages'); 페이지줄.setAttribute('role', 'tablist'); 페이지줄.setAttribute('aria-label', '작업 화면');
-      var 쪽그림 = { '타임라인': 'M4 7h16M4 12h10M4 17h13', '제목': 'M5 6h14M12 6v13M9 19h6', '자막': 'M4 6h16v12H4zM8 11h8M8 14.5h5', '색': 'M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '모양': 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', '문구': 'M12 3v8M8.5 11h7l-1.5 4h-4zM12 15v6' };
-      var 쪽목록 = ['타임라인', '제목', '자막', '색', '모양', '문구'].filter(function (n) { return n === '타임라인' || n === '색' || (n === '모양' ? !!모양판 : 있는탭.indexOf(n) >= 0); });
+      var 쪽그림 = { '타임라인': 'M4 7h16M4 12h10M4 17h13', '제목': 'M5 6h14M12 6v13M9 19h6', '자막': 'M4 6h16v12H4zM8 11h8M8 14.5h5', '글자': 'M5 18l5-12 5 12M7 14h6M17 8h4M19 8v10', '색': 'M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '모양': 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', '문구': 'M12 3v8M8.5 11h7l-1.5 4h-4zM12 15v6' };
+      var 쪽목록 = ['타임라인', '제목', '자막', '글자', '색', '모양', '문구'].filter(function (n) { return n === '타임라인' || n === '색' || (n === '모양' ? !!모양판 : 있는탭.indexOf(n) >= 0); });
       function 페이지보기(k) {
         var 글자쪽 = 있는탭.indexOf(k) >= 0; dlg.dataset.pg = 글자쪽 ? 'text' : ({ '타임라인': 'tl', '색': 'color', '모양': 'shape' })[k] || 'tl'; dlg.dataset.tab = 글자쪽 ? k : ''; if (글자쪽) 탭보이기(k); 선택바갱신();   // tab: 선택 줄에서 이 쪽과 관계없는 칩을 숨긴다(제목 쪽에는 자막 칩 없음)
         Array.prototype.forEach.call(페이지줄.children, function (b) { var 선 = b.dataset.k === k; b.setAttribute('aria-selected', String(선)); b.tabIndex = 선 ? 0 : -1; }); if (k === '색') 눌림갱신();
-        설정머리.textContent = ''; var 머리그림 = ({ '제목': ['M5 6V4h14v2M12 4v16M9 20h6', '#f0c060'], '자막': ['M4 6h16v12H4zM7 14h5M14 14h3', '#6ee7a0'], '색': ['M12 3a9 9 0 100 18c1.4 0 2-1 2-2s-.6-1.6-.6-2.6S14.6 14 16 14h2a3 3 0 003-3c0-4.4-4-8-9-8zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '#ff7ab8'], '모양': ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', '#74b6ff'], '문구': ['M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z', '#b69cff'] })[k]; if (머리그림) { var 머리아이콘 = el('i', 'cz-nci cz-hico'); 머리아이콘.setAttribute('aria-hidden', 'true'); 머리아이콘.style.setProperty('--sc', 머리그림[1]); 머리아이콘.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 머리그림[0] + '"/></svg>'; 설정머리.appendChild(머리아이콘); } 설정머리.appendChild(el('b', '', k === '문구' ? '문구·로고' : k)); var 장면으로 = el('button', 'cz-insp-btn', '장면 속성'); 장면으로.type = 'button'; 장면으로.addEventListener('click', function () { 페이지보기('타임라인'); }); 설정머리.appendChild(장면으로);
+        설정머리.textContent = ''; var 머리그림 = ({ '제목': ['M5 6V4h14v2M12 4v16M9 20h6', '#f0c060'], '자막': ['M4 6h16v12H4zM7 14h5M14 14h3', '#6ee7a0'], '글자': ['M5 18l5-12 5 12M7 14h6M17 8h4M19 8v10', '#74b6ff'], '색': ['M12 3a9 9 0 100 18c1.4 0 2-1 2-2s-.6-1.6-.6-2.6S14.6 14 16 14h2a3 3 0 003-3c0-4.4-4-8-9-8zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '#ff7ab8'], '모양': ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', '#74b6ff'], '문구': ['M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z', '#b69cff'] })[k]; if (머리그림) { var 머리아이콘 = el('i', 'cz-nci cz-hico'); 머리아이콘.setAttribute('aria-hidden', 'true'); 머리아이콘.style.setProperty('--sc', 머리그림[1]); 머리아이콘.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 머리그림[0] + '"/></svg>'; 설정머리.appendChild(머리아이콘); } 설정머리.appendChild(el('b', '', k === '문구' ? '문구·로고' : k)); var 장면으로 = el('button', 'cz-insp-btn', '장면 속성'); 장면으로.type = 'button'; 장면으로.addEventListener('click', function () { 페이지보기('타임라인'); }); 설정머리.appendChild(장면으로);
         insp.scrollTop = 0; if (k !== '타임라인' && window.matchMedia && window.matchMedia('(max-width: 900px)').matches) 속성창(true);   // 휴대폰: 설정은 아래에서 올라오는 판으로
       }
       쪽목록.forEach(function (n, i) { var b = el('button', 'cz-page'); b.type = 'button'; b.dataset.k = n; b.setAttribute('role', 'tab'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + 쪽그림[n] + '"/></svg><span>' + (n === '문구' ? '문구·로고' : n) + '</span>';
@@ -1978,7 +1978,7 @@
       dock.insertBefore(페이지줄, 독몸); if (모양판) 독몸.appendChild(모양판);
       [body, 색판, 모양판].forEach(function (n) { if (n) 설정칸.appendChild(n); });   // 설정은 속성 칸으로(아래 칸은 타임라인만)
       장면쪽으로 = function () { if (dlg.dataset.pg && dlg.dataset.pg !== 'tl') 페이지보기('타임라인'); };
-      탭이동 = function (t, 강제) { var 지금 = dlg.dataset.pg; if (!강제 && (지금 === 'color' || 지금 === 'shape')) return; if (있는탭.indexOf(t) >= 0) 페이지보기(t); };   // 미리보기에서 요소를 누르면 그 설정으로(색·모양을 보는 중이면 그대로)
+      탭이동 = function (t, 강제) { var 지금 = dlg.dataset.pg; if (!강제 && (지금 === 'color' || 지금 === 'shape' || (t === '자막' && dlg.dataset.tab === '글자'))) return; if (있는탭.indexOf(t) >= 0) 페이지보기(t); };   // 미리보기에서 요소를 누르면 그 설정으로(색·모양을 보는 중이면 그대로)
       페이지보기('타임라인');
       // 아래 칸 높이 조절: 손잡이를 위로 끌면 페이지 막대와 타임라인(설정)이 함께 커지고, 미리보기는 그만큼만 줄어든다
       (function () {

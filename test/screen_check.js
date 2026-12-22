@@ -107,6 +107,17 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 열기꾸(); const 첫장 = await 고름(); await p.click('.cz-t-clip:nth-of-type(2)').catch(() => {}); await p.waitForTimeout(300); const 둘째 = await 고름(); await 적용();
       await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-li:nth-child(2) .pimg-up').click()); await p.waitForTimeout(200);
       ok(처음 === '줌인,컷' && 첫장 === ',' && 둘째 === '줌인', '분위기 꾸미기: 사진별 움직임·전환, 순서를 바꾸면 설정이 따라감 ' + [처음, 첫장, 둘째].join(' / '));
+      // [2026-12-22] 「글자」 페이지(글꼴·읽는 글자 효과). 음악만 쓰는 분위기 영상은 자막·글자 페이지 없음
+      const 쪽 = () => p.evaluate(() => [...document.querySelectorAll('.cz-page')].map(b => b.dataset.k).join());
+      const 말 = v => p.evaluate(v => document.querySelector(`input[name="df-nar"][value="${v}"]`).click(), v);
+      const 닫기 = () => p.click('button:has-text("적용하기")').then(() => p.waitForTimeout(300));
+      const 원말 = await p.evaluate(() => document.querySelector('input[name="df-nar"]:checked')?.value || '없음');
+      await 말('없음'); await p.waitForTimeout(300); await 열기꾸(); const 음악만 = await 쪽(); await 닫기();
+      await 말('글자'); await p.waitForTimeout(300); await 열기꾸(); const 글있음 = await 쪽();
+      await p.click('.cz-page[data-k="글자"]'); const 글꼴보임 = await p.locator('.cz-card[data-tab="글자"]').isVisible();
+      await p.click('.cz-page[data-k="자막"]'); const 자막쪽 = await p.locator('.cz-card[data-tab="글자"]').isVisible();
+      await 닫기(); await 말(원말); await p.waitForTimeout(300);
+      ok(!음악만.includes('자막') && !음악만.includes('글자') && 글있음.includes('자막,글자') && 글꼴보임 && !자막쪽, '꾸미기 「글자」 페이지: 글꼴·읽는 효과, 음악만이면 자막·글자 없음 ' + 음악만 + ' / ' + 글있음);
       await p.click('#df-photo-up .mm-au-li:nth-child(2) .mm-au-x'); await p.waitForTimeout(200); }
     ok(await p.isChecked('input[name="df-img"][value="내사진"]') && await 보임('df-img-mine') && !(await p.locator('input[name="df-img"][value="AI"]').isVisible()), '분위기 그림 방식: 사진을 올리면 내 사진으로 정해지고 고르는 칸은 닫힘');
     const 장수 = await p.evaluate(async () => { const w = () => new Promise(r => setTimeout(r, 300)), v = id => document.getElementById(id); document.querySelector('input[name="df-purpose"][value="기념·축하"]').click(); await w(); const a = [v('df-lt-m').value, v('df-want-n').value, v('df-want-note').textContent.includes('모자라요')]; document.querySelector('[data-want="-1"]').click(); a.push(v('df-want-n').value); document.querySelector('input[name="df-purpose"][value="힐링·수면"]').click(); await w(); a.push(v('df-lt-h').value); return a; });
