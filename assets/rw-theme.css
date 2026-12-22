@@ -839,3 +839,12 @@ html:root[data-theme="light"] :is(#df-fields#df-fields,*) input[name="df-mtone"]
 html:root[data-theme="light"] :is(#df-fields#df-fields,*) input[name="df-mtone"]:checked + .ccard{border:2px solid var(--pick)!important;background:#f4f4f5!important}
 #df-fields.pw-on .df-mo-card #df-mbgm { margin-bottom: 10px; }
 #df-fields.pw-on .df-mo-card .df-comp.df-hide { display: none; }
+
+/* [12-22] 분위기 영상 대본 고르기 = 쇼츠 「대본」 선택 카드 모양 */
+html:root[data-theme] #df-fields#df-fields #df-mood-script:not(.ready) { border: 0 !important; background: none !important; padding: 0 !important; margin: 0; box-shadow: none !important; }
+#df-fields #df-mood-script .sc-opts { display: grid; grid-template-columns: minmax(0, 1fr); }
+#df-fields #df-mood-script .sc-opts button { display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 14px; padding: 14px 8px; min-height: 64px; font-size: .95rem; font-weight: 600; background: #1a1a1f; border: 1px solid #2c2c33; color: #fff; transition: transform .15s, border-color .15s; }
+#df-fields #df-mood-script .sc-opts button:hover { transform: translateY(-2px); border-color: var(--pick); }
+#df-fields #df-mood-script .sc-opts .sc-oi svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#df-fields #df-mood-script .sc-opts small { font-size: .78rem; font-weight: 400; opacity: .8; }
+html[data-theme="light"] #df-fields #df-mood-script .sc-opts button { background: #fff; border-color: #d4d4d8; color: #111114; }
