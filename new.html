@@ -6689,7 +6689,7 @@
         const 분 = planMode === 'paid' ? 롱폼길이분() : 3;
         review.innerHTML = head + row('이야기', sr ? 대본제목(sr) + ' (내 대본)' : (gv('df-topic') || '아직 비어 있어요'), 3) +
           row('영상 길이', planMode !== 'paid' ? '3분 (체험판)' : sr ? '대본 길이에 맞춰요 (약 ' + 분표시(sr.minutes) + ')' : 분표시(분), 1) + (long ? row('인트로 길이', 인트로초() > 0 ? 인트로초() + '초' : '없음', 'L') : '') + row('품질 등급', lab('df-ytier'), 'L') + row('이야기꾼 목소리', gv('df-yvoice'), 2) + (올린소리('df-yd-photo-up').urls.length ? row('내 사진', 올린소리('df-yd-photo-up').urls.length + '장', 1) : '') + row('영상 꾸미기', (document.getElementById((MO() ? 'sl' : 'yd') + '-compose-sum') || {}).textContent || '기본 모양', 4) +
-          `<p class="pw-note">AI 목소리와 ${올린소리('df-yd-photo-up').urls.length ? '내 사진' : 'AI 그림'}${long ? '·AI 영상 인트로' : ''}이 들어간 영상이에요. 유튜브에 올릴 때 "변경된 콘텐츠"(합성 콘텐츠) 표시를 확인해 주세요. 이야기는 창작이며 실존 인물·실제 사건은 넣지 않아요.</p>` + 신청안내HTML;
+          `<p class="pw-note">AI 목소리와 ${올린소리('df-yd-photo-up').urls.length ? '내 사진' : 'AI 그림'}${long ? '·AI 영상 인트로가' : '이'} 들어간 영상이에요. 유튜브에 올릴 때 "변경된 콘텐츠"(합성 콘텐츠) 표시를 확인해 주세요. 이야기는 창작이며 실존 인물·실제 사건은 넣지 않아요.</p>` + 신청안내HTML;
       }
     }
     // 내 자료 요약
