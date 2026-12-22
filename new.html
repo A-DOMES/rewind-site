@@ -5605,12 +5605,12 @@
   const PD_LAYOUT_READY = { '자동': true, '전체화면형': true, '제목고정형': true, '자막바형': true, '가운데영상형': true };
   const PD_LAYOUT_DESC = { '자동': '고르지 않으면 장면을 화면 가득 보여 주는 전체화면형으로 만들어요.', '전체화면형': '장면을 화면 가득 보여 줘요.', '제목고정형': '위에 어두운 띠를 깔고 그 안에 위쪽 문구를 넣어요.', '자막바형': '자막 뒤에 주황 띠가 깔려요. 띠 위치는 고른 자막 위치를 따라가요.', '가운데영상형': '위에는 제목 띠, 영상·사진은 가운데에만 나오고 뒤는 흐리게 채워요. 자막은 영상 안에서 위·가운데·아래로 정해요.' };
   const PD_POS_LABEL = { '상단': '위쪽', '가운데': '가운데', '하단': '아래쪽' };
-  const pdMotion = () => (document.querySelector('input[name="pd-motion"]:checked') || {}).value || '이미지 중심';
+  const pdMotion = () => (document.querySelector('input[name="pd-motion"]:checked') || {}).value || '자동';
   const pdMotionEff = () => { const m = pdMotion(); return m === '자동' ? '혼합' : m; };   // 「자동」은 혼합으로 만든다(사람이 나오면 위에서 이미지 중심으로 잠긴다) — 신청 값은 기존 세 가지만 쓴다
   function pdMotionHtml() {
     return '<div class="pd-motion" id="pd-motion" role="radiogroup" aria-labelledby="pd-motion-l">' + ['자동'].concat(MOTION_LIST).map(m => {
       const ok = !!PD_MOTION_READY[m], r = m === '자동' ? '혼합' : m;
-      return `<label class="lp-opt ${MOTION_CLS[r]}${ok ? '' : ' is-off'}"><input type="radio" name="pd-motion" value="${m}"${m === '이미지 중심' ? ' checked' : ''}${ok ? '' : ' disabled'}><span class="lp-card">${motionSvg(r, m === '자동')}<b>${m}</b><em data-rate="${r}">분당 ${MOTION_RATE[r]}P</em>${ok ? '' : '<i class="pd-soon">준비 중</i>'}</span></label>`;
+      return `<label class="lp-opt ${MOTION_CLS[r]}${ok ? '' : ' is-off'}"><input type="radio" name="pd-motion" value="${m}"${m === '자동' ? ' checked' : ''}${ok ? '' : ' disabled'}><span class="lp-card">${motionSvg(r, m === '자동')}<b>${m}</b><em data-rate="${r}">분당 ${MOTION_RATE[r]}P</em>${ok ? '' : '<i class="pd-soon">준비 중</i>'}</span></label>`;
     }).join('') + '</div>';
   }
   // 꾸미기 미리보기: 고른 구성·위쪽 문구·자막 위치/크기/끊기를 9:16 휴대폰 그림으로 그린다. 아래 22%는 쇼츠 앱의 제목·버튼이 덮는 자리라 자막이 피한다(렌더 서버의 자막 안전영역과 같은 값).
@@ -6345,14 +6345,16 @@
       mNote.textContent = PD_MOTION_DESC[m] + (사람나옴() ? ' 사진·영상에 사람이 나온다고 하셔서 AI 영상은 쓸 수 없어요(사람 얼굴이 이상하게 바뀔 수 있어요).' : ai ? ' AI가 만든 장면은 유튜브 업로드 때 "합성된 콘텐츠"로 표시해야 해요. 제품 모양·글자가 조금 달라 보일 수 있으니 완성 뒤 꼭 확인해 주세요. 사람이 나오는 사진은 쓸 수 없어요.' : '');
     }
     // 사람이 나오는 사진은 AI 영상으로 움직이지 않는다: 카드를 잠그고 이미지 중심으로 되돌린다
+    let 잠기기전 = '';   // 사람 때문에 이미지 중심으로 바꾸기 전에 골라 둔 방식 — 잠금이 풀리면 되돌린다
     function syncPeopleMotion() {
       const 막음 = 사람나옴();
       mBox.querySelectorAll('input[name="pd-motion"]').forEach(inp => { if (inp.value === '이미지 중심') return; inp.disabled = 막음 || !PD_MOTION_READY[inp.value]; inp.closest('label').classList.toggle('is-off', inp.disabled); });
-      if (막음 && pdMotion() !== '이미지 중심') { const base = mBox.querySelector('input[value="이미지 중심"]'); base.checked = true; updatePrice(); }
+      if (막음 && pdMotion() !== '이미지 중심') { 잠기기전 = pdMotion(); const base = mBox.querySelector('input[value="이미지 중심"]'); base.checked = true; updatePrice(); }
+      else if (!막음 && 잠기기전) { const 전 = mBox.querySelector('input[value="' + 잠기기전 + '"]'); 잠기기전 = ''; if (전) { 전.checked = true; updatePrice(); } }
       drawMotionNote();
     }
     document.getElementById('df-fields').addEventListener('change', e => { if (e.target.name === 'df-people') syncPeopleMotion(); });
-    mBox.addEventListener('change', () => { drawMotionNote(); updatePrice(); });
+    mBox.addEventListener('change', () => { 잠기기전 = ''; drawMotionNote(); updatePrice(); });
     drawMotionNote();
     // 숨은 길이 칸은 상품쇼츠를 고를 때 맞춘다 (일반 쇼츠의 길이 칸을 건드리지 않게)
     const secs = document.querySelectorAll('.df-prod');
