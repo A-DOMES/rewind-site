@@ -248,6 +248,7 @@ label.cz-chip { display: inline-flex; align-items: center; }
 /* 가이드 점선 상자: 좁은 상자의 이름은 세로로, 글자가 폰 밖으로 잘리지 않게 */
 .cz-g { overflow: hidden; }
 .cz-g.cz-g-v span { writing-mode: vertical-rl; left: 50%; top: 4px; transform: translateX(-50%); }
+.cz-g.cz-g-h span { left: 50%; transform: translateX(-50%); }   /* 가로 화면: 위·아래 이름표는 가운데(왼쪽 세로 이름표에 안 가리게) */
 /* 화면 구성 카드: 글자가 길어도 칸 너비가 같게 */
 .cz-lay-b { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .cz-lay-b b { max-width: 100%; white-space: nowrap; font-size: 12px; letter-spacing: -.03em; }

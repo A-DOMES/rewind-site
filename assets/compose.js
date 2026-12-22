@@ -485,7 +485,7 @@
       var 보임샘플 = (v.줄수 === 1 && /[.!?]/.test(샘플)) ? 샘플.slice(0, 샘플.search(/[.!?]/) + 1) : 샘플; var 줄 = 보임샘플.split(/(\s+)/); var 강조 = false;
       var 단어칸 = []; 줄.forEach(function (w, i) { var s = el('span', '', w); if (핵색 && i === 2) s.style.color = 핵색; 글줄.appendChild(s); if (w.trim()) 단어칸.push({ s: s, 처음색: s.style.color }); }); 읽는단어 = 단어칸;
       gbox.textContent = '';
-      if (가이드켜짐) RWLayout.가이드(W, H).forEach(function (g) { var d = el('div', 'cz-g'); d.style.cssText = 'left:' + (g.x / W * 100) + '%;top:' + (g.y / H * 100) + '%;width:' + (g.w / W * 100) + '%;height:' + (g.h / H * 100) + '%'; if (g.w < g.h * 0.5) d.classList.add('cz-g-v'); d.appendChild(el('span', '', g.이름)); gbox.appendChild(d); });
+      if (가이드켜짐) RWLayout.가이드(W, H).forEach(function (g) { var d = el('div', 'cz-g'); d.style.cssText = 'left:' + (g.x / W * 100) + '%;top:' + (g.y / H * 100) + '%;width:' + (g.w / W * 100) + '%;height:' + (g.h / H * 100) + '%'; if (g.w < g.h * 0.5) d.classList.add('cz-g-v'); else if (가로) d.classList.add('cz-g-h'); d.appendChild(el('span', '', g.이름)); gbox.appendChild(d); });
       blk.textContent = '';
       var 문제들 = 블록검사(), 블록경고 = [];
       블록목록().forEach(function (b, i) {
