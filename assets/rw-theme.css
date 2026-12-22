@@ -827,3 +827,15 @@ html:root[data-theme] body #df-fields#df-fields #df-lt-range::-moz-range-track,h
 #df-fields.pw-on .df-mo-card .df-comp .ccard small { font-size: .8rem; line-height: 1.3; color: var(--ink-dim); }
 html[data-theme="light"] #df-fields.pw-on .df-mo-card { background: #fff; border-color: rgba(60,50,30,.18); }
 html[data-theme="light"] #df-fields.pw-on .df-mo-card > .vp-ch .vp-lab { color: var(--ink); }
+
+/* [12-22] 분위기 영상 목소리 분위기 카드 = 쇼츠 「목소리 분위기」와 같은 색 원·선택 표시 */
+input[name="df-mtone"][value="기쁘게"] + .ccard{--tn:#ffb020}input[name="df-mtone"][value="따뜻하게"] + .ccard{--tn:#fb923c}input[name="df-mtone"][value="차분하게"] + .ccard{--tn:#5b9dff}input[name="df-mtone"][value="슬프게"] + .ccard{--tn:#a78bfa}
+html:root[data-theme] :is(#df-fields#df-fields,*) input[name="df-mtone"] + .ccard .ci{width:36px!important;height:36px!important;border-radius:50%!important;display:grid!important;place-items:center;background:color-mix(in srgb,var(--tn) 20%,transparent)!important;color:var(--tn)!important}
+html:root[data-theme] :is(#df-fields#df-fields,*) input[name="df-mtone"] + .ccard .ci svg{stroke:var(--tn)!important}
+html:root[data-theme] :is(#df-fields#df-fields,*) input[name="df-mtone"] + .ccard{background:#1a1a1f!important;border:1px solid #2c2c33!important;transition:transform .15s,border-color .15s}
+html:root[data-theme] :is(#df-fields#df-fields,*) input[name="df-mtone"] + .ccard:hover{transform:translateY(-2px);border-color:#55555e!important}
+html:root[data-theme] :is(#df-fields#df-fields,*) input[name="df-mtone"]:checked + .ccard{border:2px solid var(--pick)!important;background:#2a2a31!important}
+html:root[data-theme="light"] :is(#df-fields#df-fields,*) input[name="df-mtone"] + .ccard{background:#fff!important;border-color:#d4d4d8!important}
+html:root[data-theme="light"] :is(#df-fields#df-fields,*) input[name="df-mtone"]:checked + .ccard{border:2px solid var(--pick)!important;background:#f4f4f5!important}
+#df-fields.pw-on .df-mo-card #df-mbgm { margin-bottom: 10px; }
+#df-fields.pw-on .df-mo-card .df-comp.df-hide { display: none; }
