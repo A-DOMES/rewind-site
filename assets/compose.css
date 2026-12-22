@@ -1011,3 +1011,8 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-lib .cz-wb-note { order: 3; }
 
 .cz-lib .cz-wb-note.cz-wb-empty { order: 2; flex: 1 0 120px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; border: 1px dashed #4a4a52; border-radius: 8px; }
+
+/* 가로 영상(데스크톱): 재생 단추는 「결과」 화면 바로 아래 오른쪽, 유튜브 영역 체크는 「편집」 화면 바로 아래 왼쪽 */
+.cz-stage.cz-stage-w:not(.cz-side) .cz-ctl { width: 100%; align-self: stretch; justify-content: flex-end; gap: 8px; }
+.cz-stage.cz-stage-w:not(.cz-side) .cz-ctl-e { justify-content: space-between; }
+.cz-stage.cz-stage-w .cz-ctl .cz-fold[hidden] { display: none; }

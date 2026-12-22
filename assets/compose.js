@@ -316,7 +316,7 @@
     var stage = el('div', 'cz-stage'), 편집칸 = el('div', 'cz-pane cz-pane-e'), 결과칸 = el('div', 'cz-pane cz-pane-r'), 보기 = (가로 && 넓은화면.matches) ? '나란히' : '편집';
     stage.dataset.v = 보기; if (가로) stage.classList.add('cz-stage-w');
     if (가로) {   // 가로 영상은 폭이 모자라 한 번에 하나만: 위쪽 탭으로 바꾼다
-      var 탭줄 = el('div', 'cz-pane-tabs'); ['나란히', '편집', '결과'].forEach(function (이름) { var b = el('button', 'cz-pane-l' + (이름 === '나란히' ? ' cz-pane-both' : ''), 이름); b.type = 'button'; b.dataset.v = 이름; b.setAttribute('aria-pressed', String(이름 === 보기)); b.addEventListener('click', function () { 보기 = 이름; stage.dataset.v = 이름; [].forEach.call(탭줄.children, function (n) { n.setAttribute('aria-pressed', String(n.dataset.v === 이름)); }); 결과갱신(); }); 탭줄.appendChild(b); }); stage.appendChild(탭줄);
+      var 탭줄 = el('div', 'cz-pane-tabs'); ['나란히', '편집', '결과'].forEach(function (이름) { var b = el('button', 'cz-pane-l' + (이름 === '나란히' ? ' cz-pane-both' : ''), 이름); b.type = 'button'; b.dataset.v = 이름; b.setAttribute('aria-pressed', String(이름 === 보기)); b.addEventListener('click', function () { 보기 = 이름; stage.dataset.v = 이름; [].forEach.call(탭줄.children, function (n) { n.setAttribute('aria-pressed', String(n.dataset.v === 이름)); }); 컨트롤놓기(); 결과갱신(); }); 탭줄.appendChild(b); }); stage.appendChild(탭줄);
     } else { 편집칸.appendChild(el('span', 'cz-pane-l', '편집')); 결과칸.appendChild(el('span', 'cz-pane-l', '결과')); }
     var 편집정보 = el('div', 'cz-pane-info'); 편집정보.setAttribute('aria-live', 'off');   // 편집 화면 옆 빈 자리: 고른 장면의 시간 정보(읽기 전용, 값은 오른쪽 속성에서 손본다)
     편집칸.appendChild(편집정보); 편집칸.appendChild(phone);
@@ -353,16 +353,18 @@
     var 결과관찰 = null; try { 결과관찰 = new MutationObserver(결과갱신); 결과관찰.observe(phone, { subtree: true, attributes: true, childList: true, characterData: true }); } catch (x) {}
     결과갱신();
     pv.appendChild(stage); pv.appendChild(tools); pv.appendChild(warn);
-    // 데스크톱 세로 영상: 재생 버튼은 「결과」 폰 오른쪽 아래, 점선은 「편집」 폰 왼쪽 아래에 붙는다(폭이 모자라면 폰 아래로). 휴대폰·가로는 예전처럼 아래 줄
+    // 데스크톱 세로 영상: 재생 버튼은 「결과」 폰 오른쪽 아래, 점선은 「편집」 폰 왼쪽 아래에 붙는다(폭이 모자라면 폰 아래로). 데스크톱 가로 영상: 각 화면 바로 아래(편집만 볼 때는 재생도 편집 아래). 휴대폰은 아래 줄
     var 저장 = (function () { try { var o = JSON.parse(localStorage.getItem('rw_cz_layout') || '{}'); o = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; var 한계값 = function (v, lo, hi) { v = Number(v); return v >= lo && v <= hi ? Math.round(v) : 0; }; return { 접힘: o.접힘 === true, lib: 한계값(o.lib, 200, 700), insp: 한계값(o.insp, 200, 700), 독: 한계값(o.독, 130, 700) }; } catch (e) { return { 접힘: false, lib: 0, insp: 0, 독: 0 }; } })();
     function 저장하기(k, v) { try { 저장[k] = v; localStorage.setItem('rw_cz_layout', JSON.stringify(저장)); } catch (e) {} }
     var ctlR = el('div', 'cz-ctl cz-ctl-r'), ctlE = el('div', 'cz-ctl cz-ctl-e'), 접기 = el('button', 'cz-tbtn cz-fold', '결과 접기'); 접기.type = 'button'; ctlR.appendChild(접기);
     var 결과접힘 = 저장.접힘 === true, 넓은 = window.matchMedia ? window.matchMedia('(min-width: 901px)') : { matches: true };
     function 컨트롤놓기() {
-      var 옆 = 넓은.matches && !가로;
+      var 옆 = 넓은.matches && !가로, 밑 = 넓은.matches && 가로;
+      접기.hidden = 밑;
       if (옆) { ctlR.insertBefore(재생줄, ctlR.firstChild); ctlE.appendChild(gl); (결과접힘 ? 편집칸 : 결과칸).appendChild(ctlR); 편집칸.appendChild(ctlE); }
+      else if (밑) { 결과칸.appendChild(ctlR); 편집칸.appendChild(ctlE); ctlE.appendChild(gl); if (보기 === '편집') ctlE.appendChild(재생줄); else ctlR.appendChild(재생줄); }
       else { tools.insertBefore(재생줄, tools.firstChild); tools.insertBefore(gl, 다시); if (ctlR.parentNode) ctlR.remove(); if (ctlE.parentNode) ctlE.remove(); }
-      tools.classList.toggle('cz-tools-min', 옆);       stage.classList.toggle('cz-r-off', 옆 && 결과접힘); 접기.textContent = 결과접힘 ? '결과 보기' : '결과 접기'; 접기.setAttribute('aria-expanded', String(!결과접힘)); 폭판정();
+      tools.classList.toggle('cz-tools-min', 옆 || 밑);       stage.classList.toggle('cz-r-off', 옆 && 결과접힘); 접기.textContent = 결과접힘 ? '결과 보기' : '결과 접기'; 접기.setAttribute('aria-expanded', String(!결과접힘)); 폭판정();
     }
     function 폭판정() {   // 폰 둘과 옆 버튼이 pv 안에 들어가면 옆에 붙이고, 아니면 폰 아래로
       var 옆 = 넓은.matches && !가로, h = Math.min(window.innerHeight, 940), 폭 = Math.max(90, Math.min(520, (h - dock.offsetHeight - 146) * 0.5625));
@@ -1918,7 +1920,7 @@
           if (typeof opt.사진놓기 === 'function') 파일동작.놓기 = opt.사진놓기;
           var 추가 = el('button', 'cz-wb-drop'); 추가.type = 'button';
           추가.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-          추가.appendChild(el('b', '', typeof opt.사진고르기 === 'function' ? '사진 추가' : '사진·영상 추가')); 추가.appendChild(el('small', '', '파일을 끌어다 놓아도 돼요'));
+          추가.appendChild(el('b', '', '내 미디어 추가')); 추가.appendChild(el('small', '', typeof opt.사진고르기 === 'function' ? '사진 파일을 끌어다 놓아도 돼요' : '사진·영상 파일을 끌어다 놓아도 돼요'));
           추가.addEventListener('click', function () { 파일동작.컴퓨터(); }); 작업장.appendChild(추가);
           var 파일끌림 = function (e) { return !!파일동작.놓기 && !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
           lib.addEventListener('dragover', function (e) { if (!파일끌림(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; 추가.classList.add('cz-wb-over'); });

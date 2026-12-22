@@ -34,6 +34,8 @@ const srv = http.createServer((q, r) => {
     await p.goto(base + '/__h'); await p.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await p.waitForTimeout(400);
     ok(오류.length === 0, '꾸미기 창: 열기 오류 없음 ' + 오류.join(' | '));
     ok(await p.evaluate(() => { const z = document.querySelector('.cz-lib .cz-wb-drop'), l = document.querySelector('.cz-lib'); return !!z && z.getBoundingClientRect().height >= 100 && l.scrollWidth <= l.clientWidth + 1; }), '미디어 칸: 남은 자리에 「추가」·끌어다 놓기 · 가로 넘침 없음');
+    ok(await p.evaluate(() => document.querySelector('.cz-wb-drop b').textContent === '내 미디어 추가'), '미디어 칸: 단추 이름 「내 미디어 추가」');
+    if (await p.evaluate(() => !!document.querySelector('.cz-pane-tabs'))) ok(await p.evaluate(() => !!document.querySelector('.cz-pane-r > .cz-ctl .cz-tp') && !!document.querySelector('.cz-pane-e > .cz-ctl label')), '가로 영상: 재생 단추는 결과 화면 아래 · 유튜브 영역은 편집 화면 아래');
     ok(await p.evaluate(() => { const e = [...document.querySelectorAll('.cz-phone .cz-sub')]; return e.length >= 2 && e.every(x => x.textContent.trim() && x.getBoundingClientRect().width > 20); }), '미리보기: 편집·결과 화면에 대본(자막)이 그려짐');   // [12-07] cz-sub 클래스를 cz-nc 로 잘못 바꿔 대본이 사라졌던 일의 재발 방지
     // 속성 패널: 변형·자르기는 제목 설정과 같은 세로 페이더 명함카드(믹서 2묶음 × 4개)
     await p.locator('.cz-lib .cz-wb-t, .cz-lib [data-i], .cz-lib img').first().click({ timeout: 3000 }).catch(() => {});
