@@ -2377,7 +2377,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261221f"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261222c">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261222d">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -5409,11 +5409,18 @@
       if (id) { const v = RWVoiceCatalog.찾기(id); if (v) 정함(v.성별); }
     });
   }
+  function 분위기소리배치() {   // 분위기 영상을 AI 목소리로 읽을 때: 쇼츠처럼 「말 속도」 아래에 목소리 분위기 → 배경 소리. 아니면 원래 자리
+    const more = document.querySelector('#df-fields .df-voicesec #vp-more'), tone = document.getElementById('df-mo-tone'), snd = document.getElementById('df-snd-field'), wrap = document.getElementById('df-mvoice-wrap');
+    if (!tone || !snd || !wrap) return;
+    if (more && 낭독중()) more.before(tone, snd);
+    else { wrap.appendChild(tone); wrap.after(snd); }
+  }
   function 목소리카드보이기() {   분위기카드맞춤();   // 종류별로 카드를 보일지, 어떤 항목을 가릴지 정한다 (분위기 영상은 AI 목소리로 읽을 때만)
     const 종류 = 현재종류();
     const 보임 = 종류 === '상품쇼츠' || 종류 === '일반' || 종류 === '야담' || (종류 === '수면음악' && 낭독중());
     document.querySelectorAll('#df-fields .df-voicesec').forEach(el => el.classList.toggle('df-hide', !보임));
     if (window.RWVoice && 보임) RWVoice.setKind(종류 === '일반' ? '쇼츠' : 종류);
+    분위기소리배치();
     if (window.__rwVP && __rwVP.쇼츠 && (종류 === '일반' || 종류 === '상품쇼츠')) __rwVP.쇼츠.종류설정(종류 === '일반' ? '쇼츠' : '상품쇼츠');
     const t = document.getElementById('df-tempo');
     if (t && t.parentNode) t.parentNode.classList.toggle('df-hide', 종류 === '상품쇼츠' || 종류 === '일반');   // 말하기 속도는 카드의 슬라이더가 대신한다
@@ -5522,18 +5529,16 @@
       <p class="df-hint df-hide" id="mo-lenauto3" data-pw="3">음성이나 자막을 고르면 영상 길이는 앞 단계에서 정한 값이 아니라 대본 길이에 맞춰져요.</p>
       <p class="df-hint df-hide" id="mo-lenauto" data-pw="2">음성이나 자막이 들어가는 구성은 영상 길이가 대본 길이에 맞춰져요. 대본은 5단계에서 정해요.</p>
       <div class="df-field df-blk df-hide" id="df-mvoice-wrap" data-pw="4">
-            <label style="font-weight:400"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>읽어 줄 목소리</label>
+            <div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span>읽어 줄 목소리</span></div>
             <div class="df-chipset" role="radiogroup" aria-label="목소리 성별" style="grid-template-columns:repeat(2,1fr)"><label><input type="radio" name="df-mgender" value="여성" checked><span class="tcard"><b>여성</b></span></label><label><input type="radio" name="df-mgender" value="남성"><span class="tcard"><b>남성</b></span></label></div>
-            <label style="font-weight:400;margin-top:12px;display:block"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5S16 14 16 14M9 9.5h.01M15 9.5h.01"/></svg>기분 <span class="opt" id="df-tone-auto"></span></label>
-            <div class="df-chipset" role="radiogroup" aria-label="목소리 기분" style="grid-template-columns:repeat(3,1fr)">${['기쁘게', '따뜻하게', '차분하게', '감동', '활기차게'].map((t, i) => `<label><input type="radio" name="df-mtone" value="${t}"${i === 1 ? ' checked' : ''}><span class="tcard"><b>${t}</b></span></label>`).join('')}</div>
-            <p class="df-hint" id="df-tone-note" style="margin-top:6px" hidden></p>
+            <div class="vp-group df-mo-card" id="df-mo-tone"><div class="vp-ch"><span class="vp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5S16 14 16 14M9 9.5h.01M15 9.5h.01"/></svg></span><span class="vp-lab">목소리 분위기 <span class="opt" id="df-tone-auto"></span></span></div><div class="df-comp" role="radiogroup" aria-label="목소리 분위기"><label><input type="radio" name="df-mtone" value="기쁘게"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5S16 14 16 14M9 9.5h.01M15 9.5h.01"/></svg></span><b>기쁘게</b><small>밝고 들뜬 느낌</small></span></label><label><input type="radio" name="df-mtone" value="따뜻하게" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><b>따뜻하게</b><small>다정하게 말해 줘요</small></span></label><label><input type="radio" name="df-mtone" value="차분하게"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 20l7-8"/></svg></span><b>차분하게</b><small>낮고 안정된 느낌</small></span></label><label><input type="radio" name="df-mtone" value="감동"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg></span><b>감동</b><small>마음을 울리는 느낌</small></span></label><label><input type="radio" name="df-mtone" value="활기차게"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span><b>활기차게</b><small>힘 있고 경쾌하게</small></span></label></div><p class="df-hint" id="df-tone-note" style="margin-top:6px" hidden></p></div>
             <label style="display:none">읽는 속도</label>
             <div class="df-chipset" role="radiogroup" aria-label="읽는 속도" style="display:none">${['느리게', '보통', '빠르게'].map((t, i) => `<label><input type="radio" name="df-mspeed" value="${t}"${i === 1 ? ' checked' : ''}><span class="tcard"><b>${t}</b></span></label>`).join('')}</div></div>
-      <div class="df-field df-blk" id="df-snd-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><span>소리 설정</span></div>
-        <div class="df-sound" role="radiogroup" aria-label="소리 선택" id="df-sound-group">
-          <label data-snd="자동"><input type="radio" name="df-sound" value="자동" checked><span class="scard"><span class="dot"></span><span><b>AI가 소리를 만들어요</b><small>빗소리·파도·피아노처럼 듣고 싶은 소리를 알려주세요</small></span></span></label>
-          <label data-snd="내음악"><input type="radio" name="df-sound" value="내음악"><span class="scard"><span class="dot"></span><span><b>내 음악을 쓸게요</b><small>내 컴퓨터에서 올리거나 드라이브 폴더의 음악만 써요</small></span></span></label>
-          <label data-snd="없음"><input type="radio" name="df-sound" value="없음"><span class="scard"><span class="dot"></span><span><b>소리 없이 만들어요</b><small>영상만 필요해요. 음악은 나중에 직접 넣을 수 있어요</small></span></span></label>
+      <div class="df-field df-mo-card" id="df-snd-field" data-pw="4"><div class="vp-ch"><span class="vp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><span class="vp-lab">배경 소리</span></div>
+        <div class="df-comp" role="radiogroup" aria-label="소리 선택" id="df-sound-group">
+          <label data-snd="자동"><input type="radio" name="df-sound" value="자동" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15v6M16 18h6"/></svg></span><b>AI 소리</b><small>빗소리·파도·피아노 같은 소리를 AI가 만들어요</small></span></label>
+          <label data-snd="내음악"><input type="radio" name="df-sound" value="내음악"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>내 음악</b><small>올린 음악이나 드라이브 폴더의 음악만 써요</small></span></label>
+          <label data-snd="없음"><input type="radio" name="df-sound" value="없음"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg></span><b>소리 없이</b><small>음악은 나중에 직접 넣을 수 있어요</small></span></label>
         </div>
         <div class="df-soundpanel" id="df-sp-자동"><label style="font-weight:400">듣고 싶은 소리 <span class="opt">선택 · 300자</span></label><textarea id="df-soundRequest" maxlength="300" placeholder="비워두면 주제에 맞게 AI가 정해요 · 예: 양철지붕 빗소리, 은은한 피아노"></textarea></div>
         <div class="df-soundpanel df-hide" id="df-sp-내음악"><div id="df-music-up"></div><label style="font-weight:400;margin-top:10px;display:block">또는 구글 드라이브 폴더 링크 <span class="opt">파일을 올렸다면 링크는 쓰지 않아요</span></label><input type="url" id="df-musicFolder" placeholder="https://drive.google.com/drive/folders/…">
