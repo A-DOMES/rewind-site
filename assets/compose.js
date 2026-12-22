@@ -1775,7 +1775,7 @@
         function 그리기() {
           격자.textContent = '';
           수.textContent = 자료.length ? '지금: ' + 자료.length + '개' : '';
-          안내.textContent = opt.순서잠금 ? (opt.올림말() || '') : 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '비워 두면 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
+          안내.textContent = opt.올림말 ? (opt.올림말() || '') : 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '비워 두면 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
           자료.forEach(function (it, i) {
             var t = el('div', 'cz-wb-t'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.i = String(i); t.title = (it.이름 || '') + (it.영상 ? ' (영상)' : '');
             var im = el('span', 'cz-wb-img'); if (it.src) im.style.backgroundImage = 'url("' + String(it.src).replace(/["\\\n]/g, encodeURIComponent) + '")'; else { im.classList.add('cz-wb-ph'); im.textContent = it.영상 ? '영상' : (it.이름 || '사진'); } t.appendChild(im);
@@ -1788,10 +1788,10 @@
             }
             if (i === 고른) t.setAttribute('aria-pressed', 'true');
             t.addEventListener('click', function () { 소스닫기(); 고른 = i; 쓰기그림(it.src); if (영상종류 === '쇼츠') 편집고르기(i + 1); Array.prototype.forEach.call(격자.children, function (c, k) { c.setAttribute('aria-pressed', String(k === i)); }); });
-            t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.altKey && !opt.순서잠금) { e.preventDefault(); 옮기기(i, i + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+            t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.altKey) { e.preventDefault(); 옮기기(i, i + (e.key === 'ArrowLeft' ? -1 : 1)); } });
             // 끌어서 순서 바꾸기(마우스·터치): 놓은 자리의 칸 앞으로 들어간다
             t.addEventListener('pointerdown', function (e) {
-              if (e.button || opt.순서잠금) return; var 시작x = e.clientX, 시작y = e.clientY, 끌림 = false, 놓음 = i;
+              if (e.button) return; var 시작x = e.clientX, 시작y = e.clientY, 끌림 = false, 놓음 = i;
               var 이동 = function (ev) {
                 if (!끌림 && Math.abs(ev.clientX - 시작x) + Math.abs(ev.clientY - 시작y) < 6) return; 끌림 = true; t.classList.add('cz-wb-drag');
                 var 칸들 = Array.prototype.slice.call(격자.children), 대상 = 칸들.length;
@@ -1909,6 +1909,7 @@
         }
         function 옮기기(a, b, 기록안함) { if (!기록안함 && 잠김('영상')) { 잠긴알림('영상'); return; }
           if (b < 0 || b >= 자료.length || a === b) return; if (!기록안함 && 영상종류 === '쇼츠') 기록하기({ 이름: '순서 바꾸기', undo: function () { 옮기기(b, a, true); }, redo: function () { 옮기기(a, b, true); } });
+          if (!기록안함 && 영상종류 !== '쇼츠') 기록지우기();   // 되돌리기 기록이 없는 순서 바꾸기: 앞서 쌓인 기록의 장면 번호가 어긋나므로 비운다
           장면별옮김(function (n) { var k = n - 1; return (k === a ? b : (a < b && k > a && k <= b) ? k - 1 : (a > b && k >= b && k < a) ? k + 1 : k) + 1; });   // 장면 설정(움직임·음량)은 장면을 따라 간다 var it = 자료.splice(a, 1)[0]; 자료.splice(b, 0, it); if (Array.isArray(opt.자료) && opt.자료 !== 자료) { var o = opt.자료.splice(a, 1)[0]; opt.자료.splice(b, 0, o); } if (Array.isArray(T.사진) && T.사진.length > Math.max(a, b)) { var tp = T.사진.splice(a, 1)[0]; T.사진.splice(b, 0, tp); }   // 장면 순서(사진·정보)도 같이 옮겨 재생·속성·타임라인이 새 순서를 따른다
           if (고른 === a) 고른 = b; else if (고른 >= 0 && a < b && 고른 > a && 고른 <= b) 고른--; else if (고른 >= 0 && a > b && 고른 >= b && 고른 < a) 고른++;
           if (typeof opt.자료옮김 === 'function') { try { opt.자료옮김(a, b); } catch (x) {} }
