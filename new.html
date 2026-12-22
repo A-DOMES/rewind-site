@@ -2953,7 +2953,7 @@
   const COMPOSE_ICON = '<i class="cz-entry-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h10M7 15h5"/><path d="M17.5 14.2l.6 1.2 1.2.6-1.2.6-.6 1.2-.6-1.2-1.2-.6 1.2-.6z"/></svg></i>';
   function composeEntryHtml(pre, kind) {   // 야담('yd')·수면음악('sl')용 입구 카드. 값은 composeState 에 종류(kind)와 함께 저장된다
     const 상태 = composeKind === kind ? composeState : null;
-    return `<div class="df-field" data-pw="6"><div class="cz-entry">${COMPOSE_ICON}<div class="cz-entry-txt"><b>영상 꾸미기</b><small>모양 · 색 · 글자 · 제목 · 문구·로고</small><span class="cz-sum" id="${pre}-compose-sum" aria-live="polite">${composeSumText(kind, 상태).replace(/[<>&]/g, '')}</span></div><button type="button" class="cz-btn" id="${pre}-compose-open">꾸미기</button></div></div>`;
+    return `<div class="df-field" data-pw="6"><div class="cz-entry">${COMPOSE_ICON}<div class="cz-entry-txt"><b>영상 꾸미기</b><small>모양 · 색 · 글자 · ${kind === '수면음악' ? '' : '제목 · '}문구·로고</small><span class="cz-sum" id="${pre}-compose-sum" aria-live="polite">${composeSumText(kind, 상태).replace(/[<>&]/g, '')}</span></div><button type="button" class="cz-btn" id="${pre}-compose-open">꾸미기</button></div></div>`;
   }
   function 영상모양Html(이름, 고정, 세로) {   // 2단계 '영상 모양' 카드(내 자료와 같은 모양). 분위기 영상은 고르고, 야담은 가로로 정해져 있어 켜 둔 채 비활성
     const ico = d => `<i class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i>`;
@@ -6510,11 +6510,11 @@
   const PW_TODO_GN = ['쇼츠와 롱폼 중에서 골라 주세요', '영상 길이를 정하고, 내 사진·영상이 있으면 넣어 주세요', '화면 구성과 영상 제작 방식을 정해 주세요', '목소리를 정해 주세요 (그대로 두어도 돼요)', '무엇에 대한 영상인지 적고, 대본을 정해 주세요 (AI에게 맡겨도 돼요)', '영상 상단 제목, 화면 구성, 자막 위치를 정해 주세요', '내용을 확인하고 신청해 주세요'];
   const PW_NAMES_GN = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 쇼츠·롱폼: 소리(길이·속도)가 정해진 뒤에 대본을 만들고, 그 제목이 꾸미기로 이어진다
   const PW_NAMES_LONG = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 분위기 영상·야담: 쇼츠·롱폼과 같은 7단계 (구성 = 영상 구성·그림 방식·품질 등)
-  const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
+  const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '화면 모양과 문구를 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상이 든 드라이브 폴더를 알려 주세요', '이 영상은 구성을 따로 정하지 않아요 (다음으로 넘어가 주세요)', '목소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 적어 주세요 (비워 두어도 돼요)', '이 영상은 꾸미기를 따로 정하지 않아요 (다음으로 넘어가 주세요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '방식과 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '이야기 소재나 내 대본을 정해 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
-    '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] },
+    '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['화면 꾸미기', '화면 모양과 문구 · 그대로 두어도 괜찮아요'] },
     '야담': { 2: ['방식과 길이', '방식과 길이를 정해 주세요'], 3: ['인트로와 품질', '인트로 영상과 품질을 정해 주세요'], 4: ['이야기꾼 목소리', '목소리를 골라 주세요'], 5: ['이야기 소재', '소재 예시로 시작해 볼 수 있어요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] } };
   const PW_ICON = ['M4 5h12v10H4z M7 5v10 M13 5v10 M4 8h3 M4 12h3 M13 8h3 M13 12h3', 'M4 16l1-4 8-8 3 3-8 8z M12 5l3 3', 'M3 4h14v12H3z M3 14l4-4 3 3 3-3 4 4 M13 7.5h.01', 'M4 8v4h3l4 3V5L7 8z M14 7a4 4 0 010 6', 'M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8z', 'M4 10.5l4 4 8-9', 'M5 3h7l3 3v11H5z M8 9h4 M8 12h4', 'M5 2.5h10a1.5 1.5 0 011.5 1.5v12A1.5 1.5 0 0115 17.5H5A1.5 1.5 0 013.5 16V4A1.5 1.5 0 015 2.5z M3.5 7.5h13 M3.5 13h13'];
   const PW_OK = 'M4 10.5l4 4 8-9', PW_LOCK = 'M5 9h10v7H5z M7 9V7a3 3 0 016 0v2';
@@ -6575,7 +6575,7 @@
       mv(document.getElementById('pd-motion') && document.getElementById('pd-motion').closest('.df-field'), 'gl-pd'); }
     const 구성번호 = () => (GN() || LONGN()) ? 2 : 3;   // 「구성」 단계 번호(0부터)
     const 새번호 = g => g === 'L' ? 구성번호() : (g >= 구성번호() ? g + 1 : g);   // 예전 번호(구성 단계가 없던 때)로 쓴 곳을 새 번호로 바꾼다
-    const todoOf = i => (GN() ? PW_TODO_GN : MD() ? PW_TODO_MD : MO() ? PW_TODO_MO : YD() ? PW_TODO_YD : PW_TODO)[i];
+    const todoOf = i => MO() && i === 5 && document.getElementById('df-ck-sub')?.checked ? '화면 모양과 자막 위치를 정해 주세요 (그대로 두어도 돼요)' : (GN() ? PW_TODO_GN : MD() ? PW_TODO_MD : MO() ? PW_TODO_MO : YD() ? PW_TODO_YD : PW_TODO)[i];
     const typeSec = () => { const t = document.getElementById('df-types'); return t ? t.closest('.df-sec') : null; };
     const q = sel => fields.querySelector(sel);
     const secsGn = () => [[typeSec(), gnForm()], [q('.gn-screen'), q('.gn-mymedia')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.gn-content'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review]];
@@ -6897,7 +6897,7 @@
           선택카드(fields, MO());
           const req = t && t.closest('.df-field').querySelector('.req'); if (req) req.style.display = 읽는글 && 무드대본() ? 'none' : ''; }   // 대본이 있으면 이야기·분위기는 선택
         const T = PW_TITLES[현재종류()];   // 분위기·야담: 카드 제목과 설명을 단계에 맞춰 바꾼다 (처음 글자는 보관해 두었다가 단계 화면이 꺼지면 되돌린다)
-        if (T) [q(MO() ? '.df-sleep' : '.df-yadam')].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출', '원하는 장면이 있으면 적어 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });
+        if (T) [q(MO() ? '.df-sleep' : '.df-yadam')].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출', '원하는 장면이 있으면 적어 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : MO() && step + 1 === 6 && document.getElementById('df-ck-sub')?.checked ? ['화면 꾸미기', '화면 모양, 자막 위치 · 그대로 두어도 괜찮아요'] : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });
         drawNoSound();
       }
       if (namesOf()[step] === '구성' && !LONGN()) drawLayoutPv();
