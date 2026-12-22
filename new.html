@@ -1242,6 +1242,7 @@
   .len-read .len-sub { color:var(--ink-faint); font-size:.82rem; }
   .len-read .len-warn { color:var(--amber); font-size:.85rem; }
   @media (max-width:480px) { .len-pick { flex-wrap:nowrap; gap:4px; } .len-box button { width:32px; } .len-box input { width:42px; } .len-unit { margin-right:2px; font-size:.9rem; } }
+  #df-use-field { border-top:0; } #df-want .hi svg { width:18px; height:18px; fill:none; stroke:var(--c, #ff5a3c); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
   #df-lt-field .len-pick { flex-wrap:nowrap; gap:4px; } #df-lt-field .len-box button { width:34px; } #df-lt-field .len-box input { width:48px; } #df-lt-field .len-unit { margin-right:4px; flex:none; }
   .cz-ratio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
   .cz-ratio-l { color: var(--ink-dim); font-size: .86rem; font-weight: 600; margin-right: 4px; }
@@ -5276,7 +5277,32 @@
   }
   // 2단계에서 올린 내 사진이 있으면 그림 방식은 '내사진'으로 정해지고 3단계의 고르는 칸은 닫힌다
   let 그전그림 = '무료사진';
+  // 쓰임새에 따라 사진 한 장을 보여 주는 시간(초)이 다르다. 원하는 장수는 추천에서 −/+ 로 바꾼다(화면 안내 전용 · 신청 데이터에는 넣지 않는다)
+  let 원하는장수 = null;
+  function 쓰임새() { return document.querySelector('input[name="df-purpose"]:checked')?.value || '힐링·수면'; }
+  function 장수계산() {
+    const 분 = planMode !== 'paid' ? 3 : (parseInt(document.getElementById('df-lt-h')?.value, 10) || 0) * 60 + (parseInt(document.getElementById('df-lt-m')?.value, 10) || 0);
+    const 초 = 쓰임새() === '기념·축하' ? 5 : 쓰임새() === '추모·회고' ? 8 : document.querySelector('input[name="df-smode"]:checked')?.value === '전환' ? 12 : 60;
+    const 총초 = Math.max(1, 분) * 60, 한도 = Math.min(100, Math.floor(총초 / 4));   // 서버는 한 장을 4초보다 짧게 보여 주지 않는다
+    const 추천 = Math.max(1, Math.round(총초 / 초));
+    return { 총초, 한도, 추천, 원함: Math.max(1, Math.min(한도, 원하는장수 ?? 추천)) };
+  }
+  function 장수안내갱신() {
+    const 칸 = document.getElementById('df-want-n'); if (!칸) return '';
+    const n = document.querySelectorAll('#df-photo-up .mm-au-li').length, c = 장수계산();
+    const 초글 = s => s >= 90 ? `${Math.round(s / 60)}분` : `${Math.round(s)}초`;
+    칸.value = c.원함;
+    const 대본 = 대본이끄는길이(), 약 = 대본 ? '대본 길이에 따라 달라져요. ' : '';
+    let 글;
+    if (!n) 글 = c.추천 > c.한도 ? `이 길이는 ${c.추천}장이 알맞지만 올릴 수 있는 것은 ${c.한도}장까지예요.` : `이 길이에는 ${c.추천}장이 알맞아요.`;
+    else if (n > c.한도) 글 = `올린 ${n}장 중 이 길이에는 앞의 ${c.한도}장까지만 들어가요.`;
+    else if (n >= c.원함) 글 = `올린 ${n}장으로 충분해요 · 한 장에 약 ${초글(c.총초 / n)}`;
+    else 글 = `${c.원함 - n}장 모자라요 · 지금은 올린 ${n}장을 한 장에 약 ${초글(c.총초 / n)}씩 보여 줘요`;
+    document.getElementById('df-want-note').textContent = 약 + 글;
+    return 글;
+  }
   function 내사진반영() {
+    장수안내갱신();
     const n = document.querySelectorAll('#df-photo-up .mm-au-li').length, 안내 = document.getElementById('df-img-mine'); if (!안내) return;
     const 지금 = 현재그림(), 바꿀 = n ? '내사진' : (지금 === '내사진' ? 그전그림 : 지금);
     if (n && 지금 !== '내사진') 그전그림 = 지금;
@@ -5459,6 +5485,8 @@
             <div style="margin-top:6px">녹음 길이가 곧 영상 길이예요. 아래 <b>영상 길이</b>에 대략의 길이를 입력해 주세요. 요금은 이 길이로 계산되고, 입력한 길이보다 25% 넘게 긴 녹음은 끝부분이 잘려요. 폴더 링크를 주면 폴더 안의 첫 번째 녹음 파일을 써요.</div></div>
           <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-voiceRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 녹음의 사용 권리가 저에게 있음을 확인합니다.</span></label></div>
         <p class="df-hint" id="df-nar-soon" hidden>내 목소리 녹음은 곧 열려요. 지금은 글자나 AI 목소리로 만들 수 있어요.</p></div>
+      <div class="df-field df-blk" id="df-use-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.800 4.500 4.500 0 0 1 8 2.800c0 6-8 11-8 11z"/></svg></span><span>쓰임새</span></div>
+        <div class="df-chipset" role="radiogroup" aria-label="쓰임새"><label><input type="radio" name="df-purpose" value="힐링·수면" checked><span class="tcard"><b>힐링·수면</b><small>잔잔하게 오래<br>사진 1분에 1장</small></span></label><label><input type="radio" name="df-purpose" value="기념·축하"><span class="tcard"><b>기념·축하</b><small>청첩·생일·승진<br>사진 5초에 1장</small></span></label><label><input type="radio" name="df-purpose" value="추모·회고"><span class="tcard"><b>추모·회고</b><small>부고·추억<br>사진 8초에 1장</small></span></label></div></div>
       <div class="df-field df-blk" id="df-lt-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>영상 길이</span></div><span class="df-h-opt" id="df-lt-opt">30분 ~ 8시간</span>
         <input type="hidden" id="df-lt-hours" value="1">
         <div class="len-chips" id="df-lt-chips"></div>
@@ -5471,7 +5499,9 @@
         <p class="df-hint" id="df-lt-note"></p></div>
       <div class="df-field df-blk" id="df-myphoto-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>내 사진</span><span class="cmb-hint">선택 · 최대 100장</span></div>
         <p class="df-hint">넣으면 올린 순서대로 영상이 돼요. 비워 두면 3단계에서 실제 사진이나 AI 그림을 골라요.</p>
-        <div class="df-soundpanel" id="df-sp-내사진"><div id="df-photo-up"></div>
+        <div class="df-soundpanel" id="df-sp-내사진">
+          <div class="len-pick" id="df-want"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M17 3H5a2 2 0 0 0-2 2v12"/></svg></span><span class="len-unit">원하는 장수</span><div class="len-box"><button type="button" data-want="-1" aria-label="장수 줄이기">−</button><input type="number" id="df-want-n" readonly aria-label="원하는 사진 장수"><button type="button" data-want="1" aria-label="장수 늘리기">＋</button></div><span class="len-unit">장</span></div>
+          <p class="df-hint" id="df-want-note"></p><div id="df-photo-up"></div>
           <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-photoRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 사진의 사용 권리가 저에게 있음을 확인합니다.</span></label></div></div>
       <p class="df-hint df-hide" id="mo-lenauto3" data-pw="3">음성이나 자막을 고르면 영상 길이는 앞 단계에서 정한 값이 아니라 대본 길이에 맞춰져요.</p>
       <p class="df-hint df-hide" id="mo-lenauto" data-pw="2">음성이나 자막이 들어가는 구성은 영상 길이가 대본 길이에 맞춰져요. 대본은 5단계에서 정해요.</p>
@@ -6448,7 +6478,7 @@
       const 새 = document.createElement('section'); 새.className = 'df-sec df-moform df-hide'; 새.style.setProperty('--c', '#74b6ff');
       새.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><div><h3>어떤 모양으로 만들까요</h3><p>롱폼은 가로로 길게, 쇼츠는 세로로 짧게 만들어요</p></div></div>';
       새.appendChild(옛.querySelector('.df-types')); 종류칸.after(새); 옛.remove();
-      const 설명 = { '가로': '가로 16:9 · 길게 (30분부터)', '세로': '세로 9:16 · 짧게 (1분부터)' };
+      const 설명 = { '가로': '가로 16:9', '세로': '세로 9:16' };
       새.querySelectorAll('input').forEach(x => { x.parentNode.querySelector('small').textContent = 설명[x.value]; }); } }
     // 예시 버튼은 채우는 칸(5단계 「이야기·분위기」) 바로 위에
     { const e = document.getElementById('df-ex-chips'), 예 = e && e.closest('.df-use'), 내용 = fields.querySelector('.gn-content'); if (예 && 내용) { 예.removeAttribute('data-pw'); 예.classList.add('df-mo-use', 'df-hide'); 내용.querySelector('.df-sec-head').after(예); } }
@@ -6887,7 +6917,7 @@
     const dn = document.getElementById('df-directorNote');   // 꼭 넣고 싶은 연출 예시: 상품쇼츠는 제품 소개에 맞는 예, 나머지는 처음 문구 그대로
     if (dn) { if (dn.dataset.ph0 === undefined) dn.dataset.ph0 = dn.placeholder; dn.placeholder = 종류 === '상품쇼츠' ? '예: 첫 장면은 제품 전체를 천천히 돌려 보여 주기 · 중간에 사용하는 모습 클로즈업 · 마지막은 제품과 함께 구매 링크 안내' : dn.dataset.ph0; }
     const note = document.getElementById('df-lt-note');
-    if (note) note.textContent = planMode !== 'paid' ? '체험판은 3분 길이로 만들어요.' : '시간과 분을 따로 넣어요. 30분부터 8시간까지 만들 수 있어요.';
+    if (note) note.textContent = planMode !== 'paid' ? '체험판은 3분 길이로 만들어요.' : '시간과 분을 따로 넣어요. 8시간까지 만들 수 있어요.';
     const yn = document.getElementById('df-yd-note');
     if (yn) yn.textContent = planMode !== 'paid' ? '체험판은 3분 길이의 짧은 이야기로 만들어요.' : '5분부터 ' + hourLabel(LONG_MAX_MIN['야담']) + '까지 만들 수 있어요.';
     if (typeof drawYadam === 'function') drawYadam();
@@ -6906,6 +6936,7 @@
     const hIn = document.getElementById('df-lt-h'), mIn = document.getElementById('df-lt-m');
     const read = document.getElementById('df-lt-read');
     let MIN = 30; const MAX = 480;
+    const 행사 = () => 쓰임새() !== '힐링·수면';   // 기념·추모는 가로도 1분부터
     const 세로 = () => (document.querySelector('input[name="df-sl-shape"]:checked') || {}).value === '세로';   // 분위기 영상 쇼츠는 1분부터 고를 수 있다
     let 안내 = '';
     function 분표시(m) { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h}시간 ${r}분` : `${h}시간`) : `${r}분`; }
@@ -6934,19 +6965,29 @@
       const tier = 현재등급();
       const 요금 = longPrice('수면음악', tier, m, 0, 낭독중());
       drawPhotoCount(m);
+      장수안내갱신();
       const 막대 = document.getElementById('df-lt-range');
-      if (막대) { 막대.min = MIN; 막대.max = MAX; 막대.value = m; 막대.style.setProperty('--f', ((m - MIN) / (MAX - MIN) * 100) + '%'); }
+      if (막대) { const 끝 = 행사() ? Math.max(30, m) : MAX; 막대.min = MIN; 막대.max = 끝; 막대.value = m; 막대.style.setProperty('--f', ((m - MIN) / (끝 - MIN) * 100) + '%'); }
       read.innerHTML = `총 <b>${분표시(m)}</b> · 약 <b>${(요금 + 사진추가P()).toLocaleString('ko-KR')}P</b>` + (planMode !== 'paid' ? ' <span class="len-sub">(체험판은 3분 영상이 체험 포인트로 만들어져요)</span>' : '') + (안내 ? `<span class="len-warn"> ${안내}</span>` : '');
-      chips.innerHTML = (세로() ? [1, 3, 10, 30] : [30, 60, 180, 480]).map(v => `<button type="button" class="len-chip${v === m ? ' on' : ''}" data-m="${v}">${v < 60 ? v + '분' : (v / 60) + '시간'}</button>`).join('');
+      chips.innerHTML = (행사() ? [1, 3, 5, 10] : 세로() ? [1, 3, 10, 30] : [30, 60, 180, 480]).map(v => `<button type="button" class="len-chip${v === m ? ' on' : ''}" data-m="${v}">${v < 60 ? v + '분' : (v / 60) + '시간'}</button>`).join('');
     }
     const 현재분 = () => (parseInt(hIn.value, 10) || 0) * 60 + (parseInt(mIn.value, 10) || 0);
     document.getElementById('df-ex-chips').addEventListener('click', e => { const b = e.target.closest('.len-chip'); if (!b) return; const t = document.getElementById('df-topic'); if (t) { t.value = b.dataset.topic; t.dispatchEvent(new Event('input', { bubbles: true })); } });
     chips.addEventListener('click', e => { const b = e.target.closest('.len-chip'); if (!b) return; setTotal(parseInt(b.dataset.m, 10), false); });
     document.querySelectorAll('.len-box button[data-step]').forEach(b => b.addEventListener('click', () => {
       const [k, d] = b.dataset.step.split(':'); const step = parseInt(d, 10);
-      setTotal(현재분() + (k === 'h' ? step * 60 : 세로() ? Math.sign(step) : step), true);
+      setTotal(현재분() + (k === 'h' ? step * 60 : 세로() || 행사() ? Math.sign(step) : step), true);
     }));
     [hIn, mIn].forEach(el => el.addEventListener('change', () => setTotal(현재분(), true)));
+    // 쓰임새를 바꾸면 최소 길이를 다시 잡고, 기념·추모인데 10분이 넘으면 3분으로 맞춘다
+    document.querySelectorAll('input[name="df-purpose"]').forEach(r => r.addEventListener('change', () => {
+      원하는장수 = null;
+      const 짧 = 세로(), 내 = 현재말() === '내목소리';
+      MIN = 짧 || 내 || 행사() ? 1 : 30; document.getElementById('df-lt-opt').textContent = 내 ? '1분 ~ 8시간 · 녹음 길이로 입력' : MIN === 1 ? '1분 ~ 8시간' : '30분 ~ 8시간';
+      setTotal(내 ? 현재분() : 행사() ? (현재분() > 10 ? 3 : 현재분()) : 짧 ? 현재분() : Math.max(60, 현재분()), false);
+    }));
+    document.querySelectorAll('[data-want]').forEach(b => b.addEventListener('click', () => { 원하는장수 = 장수계산().원함 + Number(b.dataset.want); 원하는장수 = 장수계산().원함; 장수안내갱신(); }));
+    document.querySelectorAll('input[name="df-smode"]').forEach(r => r.addEventListener('change', 장수안내갱신));
     document.getElementById('df-lt-range').addEventListener('input', e => setTotal(parseInt(e.target.value, 10), false));
     document.querySelectorAll('input[name="df-tier"], input[name="df-smode"], input[name="df-img"]').forEach(r => r.addEventListener('change', () => draw(현재분() || 60)));
     document.getElementById('df-sceneSeconds')?.addEventListener('input', () => draw(현재분() || 60));
@@ -6955,8 +6996,8 @@
     // 꾸미기·참고 영상·대화 초기화가 모양을 바꾼 때는 최소 길이에 못 미칠 때만 올린다
     function 모양길이맞춤(눌렀음) {
       const 짧 = 세로(), 내 = 현재말() === '내목소리';
-      MIN = 짧 || 내 ? 1 : 30; document.getElementById('df-lt-opt').textContent = 내 ? '1분 ~ 8시간 · 녹음 길이로 입력' : 짧 ? '1분 ~ 8시간' : '30분 ~ 8시간';
-      setTotal(눌렀음 && !내 ? (짧 ? 1 : Math.max(60, 현재분())) : 현재분() || 60, false);
+      MIN = 짧 || 내 || 행사() ? 1 : 30; document.getElementById('df-lt-opt').textContent = 내 ? '1분 ~ 8시간 · 녹음 길이로 입력' : MIN === 1 ? '1분 ~ 8시간' : '30분 ~ 8시간';
+      setTotal(눌렀음 && !내 ? (짧 ? 1 : 행사() ? 3 : Math.max(60, 현재분())) : 현재분() || 60, false);
     }
     setTotal(세로() ? 1 : 60, false);
     if (세로()) 모양길이맞춤(false);
@@ -6991,8 +7032,8 @@
       document.getElementById('df-lt-field').style.display = 끄는 ? 'none' : '';
       document.getElementById('mo-lenauto').classList.toggle('df-hide', !끄는);
       document.getElementById('mo-lenauto3').classList.toggle('df-hide', !끄는);
-      MIN = 말 === '내목소리' || 세로() ? 1 : 30;
-      document.getElementById('df-lt-opt').textContent = 말 === '내목소리' ? '1분 ~ 8시간 · 녹음 길이로 입력' : 세로() ? '1분 ~ 8시간' : '30분 ~ 8시간';
+      MIN = 말 === '내목소리' || 세로() || 쓰임새() !== '힐링·수면' ? 1 : 30;
+      document.getElementById('df-lt-opt').textContent = 말 === '내목소리' ? '1분 ~ 8시간 · 녹음 길이로 입력' : MIN === 1 ? '1분 ~ 8시간' : '30분 ~ 8시간';
       document.getElementById('df-nar-soon').hidden = NARRATION_OWN_READY || 말 !== '내목소리';
       if (끄는) drawMoodScript();
       목소리카드보이기();
