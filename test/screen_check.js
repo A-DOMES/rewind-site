@@ -91,6 +91,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     const 사진칸 = await p.evaluate(() => [!!document.querySelector('#df-myphoto-field #df-photo-up .mm-pick'), [...document.querySelectorAll('input[name="df-img"]')].filter(r => r.closest('label').offsetParent).map(r => r.value).join()]);
     ok(사진칸.join('|') === 'true|무료사진,AI', '분위기 영상: 사진 올리기는 2단계 「내 사진」 카드, 그 아래 그림 방식은 실제 사진·AI 두 가지 ' + JSON.stringify(사진칸));
     await p.setInputFiles('#df-photo-up .mm-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
+    await p.setInputFiles('#df-photo-up .mm-file', { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEElEQVR42mP8z8AARAwQCgAfGAL9ZVB6aQAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
+    { const 순서 = () => p.evaluate(() => [...document.querySelectorAll('#df-photo-up .mm-au-li b')].map(b => b.textContent).join());
+      const 전 = await 순서(); await p.click('#df-photo-up .mm-au-li:nth-child(2) .pimg-up'); const 후 = await 순서();
+      const h = await p.locator('#df-photo-up .mm-au-li:nth-child(1) .pimg-grip').boundingBox(), t = await p.locator('#df-photo-up .mm-au-li:nth-child(2)').boundingBox();
+      await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.mouse.move(h.x + h.width / 2, t.y + t.height - 2, { steps: 8 }); await p.mouse.up();
+      const 끈뒤 = await 순서(); ok(전 === 'a.png,b.png' && 후 === 'b.png,a.png' && 끈뒤 === 'a.png,b.png', '분위기 2단계 내 사진: ▲▼ 와 끌기로 순서 바꾸기 ' + [전, 후, 끈뒤].join(' → '));
+      await p.click('#df-photo-up .mm-au-li:nth-child(2) .mm-au-x'); await p.waitForTimeout(200); }
     ok(await p.isChecked('input[name="df-img"][value="내사진"]') && await 보임('df-img-mine') && !(await p.locator('input[name="df-img"][value="AI"]').isVisible()), '분위기 그림 방식: 사진을 올리면 내 사진으로 정해지고 고르는 칸은 닫힘');
     const 장수 = await p.evaluate(async () => { const w = () => new Promise(r => setTimeout(r, 300)), v = id => document.getElementById(id); document.querySelector('input[name="df-purpose"][value="기념·축하"]').click(); await w(); const a = [v('df-lt-m').value, v('df-want-n').value, v('df-want-note').textContent.includes('모자라요')]; document.querySelector('[data-want="-1"]').click(); a.push(v('df-want-n').value); document.querySelector('input[name="df-purpose"][value="힐링·수면"]').click(); await w(); a.push(v('df-lt-h').value); return a; });
     ok(장수[0] === '3' && +장수[1] === 36 && 장수[2] && +장수[3] === 35 && 장수[4] === '1', '분위기 2단계: 쓰임새 「기념·축하」면 3분·36장 추천, −/+ 로 조절, 힐링으로 되돌리면 1시간 ' + JSON.stringify(장수));

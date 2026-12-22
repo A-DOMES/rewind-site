@@ -37,11 +37,12 @@
     + '.mm-au-list{list-style:none;margin:var(--sp-2,8px) 0 0;padding:0;display:grid;gap:var(--sp-2,8px)}'
     + '.mm-au-li{border:1px solid var(--line);border-radius:var(--r-md,10px);padding:8px 12px;background:var(--surface,#000)}.mm-au-li:hover{border-color:var(--accent,#e2a23c)}'
     + '.mm-au-row{display:flex;align-items:center;gap:8px}.mm-au-row b{flex:1;min-width:0;font-weight:500;font-size:.9rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.mm-au-row:has(.pimg-mv){flex-wrap:wrap}.mm-au-row:has(.pimg-mv) b{flex:1 1 110px}.mm-au-row:has(.pimg-mv) .mm-au-st{min-width:0}'
     + '.mm-au-th{width:36px;height:36px;object-fit:cover;border-radius:6px;flex:none}'
     + '.mm-au-st{font-size:var(--fs-xs,.8rem);color:var(--ink-faint)}.mm-au-li[data-up="fail"] .mm-au-st{color:var(--err,#d4663f)}.mm-au-li[data-up="ok"] .mm-bar2{display:none}'
     + '.mm-au-x{border:0;background:transparent;color:var(--ink-faint);cursor:pointer;min-width:30px;min-height:30px;border-radius:6px}.mm-au-x:hover,.mm-au-x:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--accent,#e2a23c) 14%,transparent)}'
     + '.pimg-grip{cursor:grab;touch-action:none;font-size:1rem!important}'
-    + '.pimg-list:not(.mm-on) .pimg-mv{display:none}.pimg-card.mm-drag{opacity:.85;outline:2px solid var(--accent,#e2a23c);position:relative;z-index:2}';
+    + '.pimg-list:not(.mm-on) .pimg-mv{display:none}.pimg-card.mm-drag,.mm-au-li.mm-drag{opacity:.85;outline:2px solid var(--accent,#e2a23c);position:relative;z-index:2}';
   var cssDone = false;
   function injectCss() { if (cssDone) return; cssDone = true; var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
 
@@ -328,7 +329,7 @@
     var pick = root.querySelector('.mm-pick'), file = root.querySelector('.mm-file'), ul = root.querySelector('.mm-au-list'), hint = root.querySelector('.mm-hint'), msg = root.querySelector('.mm-msg');
     say = function (t) { msg.textContent = t || ''; };
     function max() { return o.image ? (o.max || 100) : (o.max ? Math.min(o.max, LIMITS.audioMax) : LIMITS.audioMax); }   // 시트 설정(audioMax)이 더 작으면 그 값
-    function paintHint() { hint.textContent = o.image ? 'JPG·PNG·WEBP · 최대 ' + max() + '장 · 올리기 전에 자동으로 줄여요' : 'MP3·WAV·M4A · 한 개 ' + LIMITS.audioMB + 'MB까지' + (max() > 1 ? ' · 최대 ' + max() + '개' : ''); }
+    function paintHint() { hint.textContent = o.image ? 'JPG·PNG·WEBP · 최대 ' + max() + '장 · 올리기 전에 자동으로 줄여요 · 위에서부터 차례로 나와요' : 'MP3·WAV·M4A · 한 개 ' + LIMITS.audioMB + 'MB까지' + (max() > 1 ? ' · 최대 ' + max() + '개' : ''); }
     paintHint();
     function changed() { if (o.changed) o.changed(); }
     function paint(it) {
@@ -362,7 +363,7 @@
       say(t.join(' '));
       add.forEach(function (it) {
         it.id = ++seq; it.state = 'busy';
-        it.li = el('<li class="mm-au-li"><div class="mm-au-row"><b></b><span class="mm-au-st"></span><button type="button" class="mm-au-x" aria-label="빼기">✕</button></div><div class="mm-bar2" aria-hidden="true"><i></i></div></li>');
+        it.li = el('<li class="mm-au-li"><div class="mm-au-row"><b></b><span class="mm-au-st"></span>' + (o.image ? '<span class="pimg-mv"><button type="button" class="pimg-grip" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">⠿</button><button type="button" class="pimg-up" aria-label="위로">▲</button><button type="button" class="pimg-down" aria-label="아래로">▼</button></span>' : '') + '<button type="button" class="mm-au-x" aria-label="빼기">✕</button></div><div class="mm-bar2" aria-hidden="true"><i></i></div></li>');
         it.li.querySelector('b').textContent = it.file.name; it.li.__it = it; ul.appendChild(it.li); items.push(it);
       });
       if (!add.length) return;
@@ -397,6 +398,24 @@
       var li = e.target.closest('.mm-au-li'); if (!li) return; var it = li.__it;
       if (e.target.closest('.mm-au-x')) { items = items.filter(function (x) { return x !== it; }); if (it.th) URL.revokeObjectURL(it.th); li.remove(); say(''); changed(); }
       else if (e.target.closest('.mm-retry')) upOne(it);
+      else {   // 사진 순서: ▲▼ 한 칸씩
+        var up = e.target.closest('.pimg-up'), dn = e.target.closest('.pimg-down'), sib = up ? li.previousElementSibling : dn ? li.nextElementSibling : null;
+        if (sib) { up ? ul.insertBefore(li, sib) : ul.insertBefore(sib, li); reorder(); (up || dn).focus(); }
+      }
+    });
+    function reorder() { items = Array.prototype.map.call(ul.children, function (n) { return n.__it; }); changed(); }   // 화면 순서 = urls() 순서
+    ul.addEventListener('pointerdown', function (e) {   // 손잡이를 끌어서 순서 바꾸기 (마우스·터치 공용)
+      var g = e.target.closest('.pimg-grip'); if (!g) return;
+      var li = g.closest('.mm-au-li'); e.preventDefault(); li.classList.add('mm-drag');
+      var move = function (ev) {
+        var ref = Array.prototype.filter.call(ul.children, function (n) { var r = n.getBoundingClientRect(); return n !== li && ev.clientY < r.top + r.height / 2; })[0] || null;
+        if (ref !== li.nextElementSibling) ul.insertBefore(li, ref);
+      };
+      var end = function () {
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+        li.classList.remove('mm-drag'); reorder();
+      };
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
     });
     box.__au = {
       urls: function () { return items.filter(function (x) { return x.state === 'ok'; }).map(function (x) { return x.url; }); },
