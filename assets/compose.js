@@ -369,10 +369,11 @@
     function 폭판정() {   // 폰 둘과 옆 버튼이 pv 안에 들어가면 옆에 붙이고, 아니면 폰 아래로
       var 옆 = 넓은.matches && !가로, h = Math.min(window.innerHeight, 940), 폭 = Math.max(90, Math.min(520, (h - dock.offsetHeight - 146) * 0.5625));
       stage.classList.toggle('cz-side', 옆 && pv.clientWidth >= (결과접힘 ? 폭 + 2 * 130 : 2 * 폭 + 2 * 140 + 260));
+      편집정보.style.visibility = 편집정보.getBoundingClientRect().left < pv.getBoundingClientRect().left ? 'hidden' : '';   // 옆 빈 자리가 모자라면 잘린 채 보이지 않게 숨긴다
     }
     접기.addEventListener('click', function () { 결과접힘 = !결과접힘; 저장하기('접힘', 결과접힘); 컨트롤놓기(); if (!결과접힘) 결과갱신(); 접기.focus(); });
     var 넓은바뀜 = function () { if (가로 && !넓은.matches && 보기 === '나란히') { 보기 = '편집'; stage.dataset.v = 보기; [].forEach.call(stage.querySelectorAll('.cz-pane-tabs > button'), function (n) { n.setAttribute('aria-pressed', String(n.dataset.v === 보기)); }); } 컨트롤놓기(); 결과갱신(); }; try { if (넓은.addEventListener) 넓은.addEventListener('change', 넓은바뀜); else if (넓은.addListener) 넓은.addListener(넓은바뀜); } catch (x) {}
-    var 폭관찰 = null; try { 폭관찰 = new ResizeObserver(폭판정); 폭관찰.observe(pv); } catch (x) {}
+    var 폭관찰 = null; try { 폭관찰 = new ResizeObserver(폭판정); 폭관찰.observe(pv); 폭관찰.observe(편집정보); } catch (x) {}
     var lib = el('aside', 'cz-lib'); lib.setAttribute('aria-label', '구성과 모양'); var body = el('div', 'cz-body'); var tl = el('section', 'cz-tl'); tl.setAttribute('aria-label', '타임라인(앞 단계에서 정한 값)');
     function 속성창(열기) { dlg.classList.toggle('cz-insp-open', !!열기); 속성열기.setAttribute('aria-expanded', 열기 ? 'true' : 'false'); }   // 휴대폰(900px 이하): 속성을 아래에서 올라오는 판으로
     var insp = el('aside', 'cz-insp'); insp.setAttribute('aria-label', '속성');
