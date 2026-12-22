@@ -2389,7 +2389,7 @@
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
-<script src="./assets/compose.js?v=20261222m"></script>
+<script src="./assets/compose.js?v=20261222o"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261222n">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -4793,7 +4793,7 @@
         자료: 분위기자료(), 순서잠금: true, 자료읽기: () => { const a = 분위기자료(); if (a.length && !대본이끄는길이()) 분T.길이초 = 장수계산().총초; return a; },
         사진고르기: () => document.querySelector('#df-photo-up .mm-file').click(),
         올림말: () => (document.querySelector('#df-photo-up .mm-msg')?.textContent || (document.querySelector('#df-photo-up .mm-au-li') && !document.getElementById('df-photoRights')?.checked ? '2단계에서 「사진 사용 권리 확인」에 체크해 주세요.' : '')) } : {};
-      RWCompose.open({ ...사진연결, 창제목: '직접 설정하기 - ' + (이름 === '야담' ? '야담 영상' : '분위기 영상'), 종류: 이름 === '야담' ? '야담' : '수면', 사진별: 이름 === '수면음악', 긴장면확인: !대본이끄는길이(), 자막없음: 이름 === '수면음악' && !대본이끄는길이(), 타임라인: 분T, 화면: 이름 !== '야담' && 값.화면비 === '세로' ? '세로' : '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
+      RWCompose.open({ ...사진연결, 종류: 이름 === '야담' ? '야담' : '수면', 사진별: 이름 === '수면음악', 긴장면확인: !대본이끄는길이(), 자막없음: 이름 === '수면음악' && !대본이끄는길이(), 타임라인: 분T, 화면: 이름 !== '야담' && 값.화면비 === '세로' ? '세로' : '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
         onDone: res => { const c = Object.assign({}, res.compose); if (res.자막위치 && res.자막위치 !== '아래') c.자막위치 = res.자막위치; if (이름 !== '야담' && 값.화면비 === '세로') c.화면비 = '세로'; composeState = Object.keys(c).length ? c : null; composeKind = composeState ? 이름 : ''; if (합) 합.textContent = composeSumText(이름, composeState); saveChatState(); } });
       return;
     }
@@ -4804,7 +4804,7 @@
     if (!상품 && document.getElementById('df-form')?.value === '롱폼') {   // [롱폼 렌더 서버 이전] 일반 롱폼: 야담과 같은 가로 16:9 편집 화면(자막·글꼴·색·읽는 효과). 제목 띠·템플릿·화면 비율은 쓰지 않는다(Queue v41: 1920×1080 전체화면형)
       const 값 = composeKind === '일반롱폼' && composeState ? composeState : {}, 위 = 값.자막위치 || '아래';
       const 롱T = composeTimeline(false, true), 분 = parseFloat(document.getElementById('df-videoLength')?.value) || defaultLen('롱폼'); 롱T.길이초 = Math.round(분 * 60);   // 일반 롱폼 길이(분) — 야담용 시간 칸을 읽지 않게
-      RWCompose.open({ 창제목: '직접 설정하기 - 일반 영상', 종류: '야담', 이름표: '롱폼', 타임라인: 롱T, 화면: '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
+      RWCompose.open({ 종류: '야담', 이름표: '롱폼', 타임라인: 롱T, 화면: '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
         onDone: res => { const c = Object.assign({}, res.compose); delete c.템플릿; delete c.화면비; if (res.자막위치 && res.자막위치 !== '아래') c.자막위치 = res.자막위치; composeState = Object.keys(c).length ? c : null; composeKind = composeState ? '일반롱폼' : ''; if (sum) sum.textContent = composeSumText('야담', composeState); saveChatState(); } });
       return;
     }
@@ -4903,7 +4903,7 @@
       if (sg) sg.value = 성 === '여' ? '여성' : '남성'; if (sa && v) sa.value = voiceAgeOf(id);
     } : undefined;
     const 지금목소리 = (window.__rwVP && __rwVP.쇼츠 && __rwVP.쇼츠.값()) || '', 지금성별 = (document.getElementById('df-voiceGender') || {}).value === '여성' ? '여' : '남';
-    RWCompose.open({ 창제목: '직접 설정하기 - ' + (상품 ? '상품쇼츠' : '일반 영상'), 제목방식쓰기: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && !!(window.RWFlags && RWFlags.has('장면별제목')), 제목방식: gnTitleMode, 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 미디어올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 자료새틀, 자료덮기, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '',
+    RWCompose.open({ 제목방식쓰기: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && !!(window.RWFlags && RWFlags.has('장면별제목')), 제목방식: gnTitleMode, 한마디배율: !상품 && (document.getElementById('df-form') || {}).value !== '롱폼' && gnSnapLen((document.getElementById('df-gnLen') || {}).value) <= ONE_LINE_MAX ? ONE_LINE_SCALE : 1,   /* Queue v45.11 과 같은 조건: 일반 쇼츠이고 길이 ≤ 한마디 기준 */ 종류: 상품 ? '상품쇼츠' : '쇼츠', 원래소리막힘: (document.querySelector(상품 ? 'input[name="df-pmusic"]:checked' : 'input[name="df-gmusic"]:checked') || {}).value === 'yes',   /* 상품쇼츠는 pmusic, 일반은 gmusic */ 목소리값: 지금목소리, 목소리성별: 지금성별, 목소리바꿈, 자료, 자료옮김, 자료읽기, 구간바꿈, 자료빼기, 자료더하기, 미디어올리기, 자료떼기, 자료붙이기, 자료복사, 자료복제, 자료새틀, 자료덮기, 타임라인: composeTimeline(상품), 화면: '세로', 배경그림: 첫사진, 화면목록, 화면구성, 제작방식, 문구시간: 상품 ? (((document.querySelector('input[name="pd-hookshow"]:checked') || {}).value === '3s') ? ((parseFloat((document.getElementById('pd-hooksec') || {}).value) >= 0 ? parseFloat(document.getElementById('pd-hooksec').value) : 3) + 's') : 'all') : gnHookShow, 자막방식: (상품 && window.RWVoice) ? (RWVoice.getExtra().subtitleStyle || '구절형') : undefined, 문구: document.getElementById('df-hookText')?.value || '',
       문구바꿈: (v) => { const h = document.getElementById('df-hookText'); if (h && h.value !== v) { h.value = v; h.dispatchEvent(new Event('input', { bubbles: true })); } },   /* 꾸미기에서 고친 제목을 신청 화면의 위쪽 문구에 바로 쓴다(취소하면 꾸미기가 원래 값으로 되돌려 다시 부른다) */
       문구검사: (v) => pdHookProblem(v), 값, 자막위치: 거꾸로[지금] || '아래', 대본: 대본전체, 샘플: 대본첫줄 || (document.getElementById('df-hookText')?.value || '').replace(/\|/g, ' '),
       onDone: res => {
