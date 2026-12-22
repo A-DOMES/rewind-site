@@ -108,6 +108,14 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 열기꾸(); const 첫장 = await 고름(); await p.click('.cz-t-clip:nth-of-type(2)').catch(() => {}); await p.waitForTimeout(300); const 둘째 = await 고름(); await 적용();
       await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-li:nth-child(2) .pimg-up').click()); await p.waitForTimeout(200);
       ok(처음 === '줌인,컷' && 첫장 === ',' && 둘째 === '줌인', '분위기 꾸미기: 사진별 움직임·전환, 순서를 바꾸면 설정이 따라감 ' + [처음, 첫장, 둘째].join(' / '));
+      // [2026-12-22] 꾸미기 「파일 → 내 미디어」 = 2단계 「내 사진」에 추가
+      await 열기꾸(); const 전수 = await p.locator('.cz-wb-t').count(); await p.click('.cz-fm-b'); const 메뉴 = await p.evaluate(() => [...document.querySelectorAll('.cz-fm-i')].slice(0, 2).map(b => b.disabled).join());
+      const [고르개] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.locator('.cz-fm-i').first().click()]);
+      await 고르개.setFiles({ name: 'c.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmLJwAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(900);
+      const 후수 = await p.locator('.cz-wb-t').count(), 단계수 = await p.locator('#df-photo-up .mm-au-li').count(), 조각수 = await p.locator('.cz-t-clip').count();
+      await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300);
+      ok(메뉴 === 'false,true' && 후수 === 전수 + 1 && 단계수 === 후수 && 조각수 === 후수, '분위기 꾸미기 「내 미디어」: 2단계 내 사진에 추가되고 타임라인에 보임 ' + [메뉴, 전수, 후수, 단계수, 조각수].join(' / '));
+      await p.locator('#df-photo-up .mm-au-li').last().locator('.mm-au-x').click(); await p.waitForTimeout(200);
       // [2026-12-22] 「글자」 페이지(글꼴·읽는 글자 효과). 음악만 쓰는 분위기 영상은 자막·글자 페이지 없음
       const 쪽 = () => p.evaluate(() => [...document.querySelectorAll('.cz-page')].map(b => b.dataset.k).join());
       const 말 = v => p.evaluate(v => document.querySelector(`input[name="df-nar"][value="${v}"]`).click(), v);

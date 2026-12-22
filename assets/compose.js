@@ -1771,7 +1771,7 @@
         function 그리기() {
           격자.textContent = '';
           수.textContent = 자료.length ? '지금: ' + 자료.length + '개' : '';
-          안내.textContent = 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '위쪽 「파일」에서 사진·영상을 가져오면 여기에 모여요. 가져오지 않으면 영상을 만들 때 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
+          안내.textContent = opt.순서잠금 ? (opt.올림말() || '위쪽 「파일 → 내 미디어」에서 사진을 더해요. 순서·빼기는 2단계 「내 사진」에서 해요.') : 자료.length ? '끌어서 순서 바꾸기 · 순서가 장면 순서' : (Array.isArray(opt.자료) ? '위쪽 「파일」에서 사진·영상을 가져오면 여기에 모여요. 가져오지 않으면 영상을 만들 때 AI가 장면 그림을 그려요' : '이 종류는 AI가 장면 그림을 만들어서 여기에 모이는 자료가 없어요');   // 미디어 칸은 가져온 파일만 담는다(2026-12-01 민구 님: 아직 없는 AI 그림 자리는 보여 주지 않는다)
           자료.forEach(function (it, i) {
             var t = el('div', 'cz-wb-t'); t.setAttribute('role', 'listitem'); t.tabIndex = 0; t.dataset.i = String(i); t.title = (it.이름 || '') + (it.영상 ? ' (영상)' : '');
             var im = el('span', 'cz-wb-img'); if (it.src) im.style.backgroundImage = 'url("' + String(it.src).replace(/["\\\n]/g, encodeURIComponent) + '")'; else { im.classList.add('cz-wb-ph'); im.textContent = it.영상 ? '영상' : (it.이름 || '사진'); } t.appendChild(im);
@@ -1784,10 +1784,10 @@
             }
             if (i === 고른) t.setAttribute('aria-pressed', 'true');
             t.addEventListener('click', function () { 소스닫기(); 고른 = i; 쓰기그림(it.src); if (영상종류 === '쇼츠') 편집고르기(i + 1); Array.prototype.forEach.call(격자.children, function (c, k) { c.setAttribute('aria-pressed', String(k === i)); }); });
-            t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.altKey) { e.preventDefault(); 옮기기(i, i + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+            t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.altKey && !opt.순서잠금) { e.preventDefault(); 옮기기(i, i + (e.key === 'ArrowLeft' ? -1 : 1)); } });
             // 끌어서 순서 바꾸기(마우스·터치): 놓은 자리의 칸 앞으로 들어간다
             t.addEventListener('pointerdown', function (e) {
-              if (e.button) return; var 시작x = e.clientX, 시작y = e.clientY, 끌림 = false, 놓음 = i;
+              if (e.button || opt.순서잠금) return; var 시작x = e.clientX, 시작y = e.clientY, 끌림 = false, 놓음 = i;
               var 이동 = function (ev) {
                 if (!끌림 && Math.abs(ev.clientX - 시작x) + Math.abs(ev.clientY - 시작y) < 6) return; 끌림 = true; t.classList.add('cz-wb-drag');
                 var 칸들 = Array.prototype.slice.call(격자.children), 대상 = 칸들.length;
@@ -1828,6 +1828,7 @@
           예약 = requestAnimationFrame(function () { 예약 = 0; 지금읽기(); });
         }
         window.__rwPoolRefresh = 다시읽기; window.__rwPoolNow = 지금읽기;
+        if (typeof opt.사진고르기 === 'function') 파일동작.컴퓨터 = opt.사진고르기;   // 분위기 영상: 2단계 「내 사진」 올리기를 그대로 연다(사진만, 웹 주소 없음)
         if (typeof opt.자료더하기 === 'function') {   // 가져오기: 주소로 사진·영상 넣기 / 컴퓨터에서 올리기. 앞 단계 목록에 똑같이 더해진다
           var 폼 = el('div', 'cz-wb-add'); var 주소 = el('input', 'cz-wb-url'); 주소.type = 'url'; 주소.placeholder = 'https://… 사진·영상 주소'; 주소.setAttribute('aria-label', '사진·영상 주소');
           var 종 = el('span', 'cz-seg2'); 종.setAttribute('role', 'group'); 종.setAttribute('aria-label', '종류'); var 지금종류 = 'image';
