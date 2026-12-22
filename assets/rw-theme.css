@@ -871,3 +871,11 @@ html:root[data-theme="dark"] body #df-fields.pw-on .df-mo-topic>label .lb-note{f
 html:root[data-theme="dark"] body #df-fields#df-fields.pw-on .df-mo-topic textarea{background:#0f0f12!important;border:1.5px solid #34343b!important;border-radius:12px!important}
 html:root[data-theme="dark"] body #df-fields#df-fields.pw-on .df-mo-topic textarea:hover{border-color:#7d5a1c!important}
 html:root[data-theme="dark"] body #df-fields#df-fields.pw-on .df-mo-topic textarea:focus{border-color:var(--pick)!important;box-shadow:0 0 14px -3px rgba(226,162,60,.38)!important;outline:none!important}
+
+/* [12-22] 「직접 설정하기」 제목 옆에 고른 영상 종류를 계속 보여 준다 (1단계 카드 이름 그대로) */
+.direct-form-inner .df-head h2::after { margin-left: 10px; padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: .95rem; font-weight: 700; color: var(--ink); vertical-align: 2px; white-space: nowrap; }
+.direct-form-inner:has(input[name="df-type"][value="일반"]:checked) .df-head h2::after { content: "일반 영상"; }
+.direct-form-inner:has(input[name="df-type"][value="상품쇼츠"]:checked) .df-head h2::after { content: "상품쇼츠"; }
+.direct-form-inner:has(input[name="df-type"][value="수면음악"]:checked) .df-head h2::after { content: "분위기 영상"; }
+.direct-form-inner:has(input[name="df-type"][value="야담"]:checked) .df-head h2::after { content: "야담 영상"; }
+.direct-form-inner:has(input[name="df-type"][value="내자료"]:checked) .df-head h2::after { content: "내 미디어"; }
