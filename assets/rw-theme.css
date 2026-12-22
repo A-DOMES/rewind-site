@@ -791,3 +791,28 @@ html:root[data-theme] body #df-fields#df-fields #df-lt-range::-moz-range-track,h
 #df-fields #df-pc-chips .tcard small{font-size:.7rem}
 @media (max-width:560px){#df-fields #df-pc-chips:has(label:nth-child(7)){grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}}
 #df-fields #df-lt-chips button{padding-left:2px!important;padding-right:2px!important;white-space:nowrap;min-width:0}
+/* [12-22] 분위기 영상 3단계: 종류 선택·구성 결과 명함카드, 조합 목록은 가로형(기본 접힘) */
+#df-fields #df-comp-field .cmb-card{border:1px solid rgba(154,160,200,.32);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--bg-raised)}
+#df-fields #df-comp-field .cmb-card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:1.05rem;font-weight:700;color:var(--ink)}
+#df-fields #df-comp-field .cmb-card-h .hi{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:rgba(255,90,60,.14)}
+#df-fields #df-comp-field .cmb-card-h svg{width:18px;height:18px;fill:none;stroke:#ff5a3c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#df-fields #df-comp-field .cmb-card .df-comp{margin-bottom:0}
+#df-fields #df-comp-field .cmb-lab{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;font-weight:700;color:var(--ink)}
+#df-fields #df-comp-field .cmb-lab svg{width:18px;height:18px;fill:none;stroke:var(--amber);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#df-fields #df-comp-field .cmb-chips i{font-size:.9rem}
+#df-fields #df-comp-field .cmb-n{font-size:.84rem}
+#df-fields #df-comp-field .cmb-res{font-size:.95rem}
+#df-fields #df-comp-field .cmb-all summary{font-size:1rem;padding:8px 0;color:var(--ink)}
+#df-fields #df-comp-list{grid-template-columns:minmax(0,1fr);gap:6px}
+#df-fields #df-comp-list .cmb-grp{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.98rem;font-weight:700;color:var(--ink)}
+#df-fields #df-comp-list .cmb-grp svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--amber);stroke-width:1.8}
+#df-fields #df-comp-list .cmb-grp svg text{fill:var(--amber);stroke:none;font-size:12px;font-weight:800}
+#df-fields #df-comp-list .cmb-row{display:grid;grid-template-columns:auto minmax(0,1fr) 16px;align-items:center;gap:4px 10px;padding:10px 12px;border-radius:12px;font-size:.92rem}
+#df-fields #df-comp-list .cmb-ic{grid-column:1;grid-row:1;gap:4px}
+#df-fields #df-comp-list .cmb-ic svg{width:18px;height:18px}
+#df-fields #df-comp-list .cmb-row b{grid-column:2;grid-row:1;font-size:1rem}
+#df-fields #df-comp-list .cmb-row span{grid-column:1/-1;line-height:1.45}
+#df-fields #df-comp-list .cmb-row.on::after{position:static;grid-column:3;grid-row:1;margin:0}
+#df-fields #df-vtype-wrap .df-chipset label{display:flex;margin:0;min-width:0}
+#df-fields #df-vtype-wrap .tcard{width:100%!important;height:100%;box-sizing:border-box}
+#df-fields #df-comp-field #df-ck-group .ccard small{font-size:.78rem;color:var(--ink-dim);word-break:keep-all}
