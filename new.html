@@ -2389,7 +2389,7 @@
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
-<script src="./assets/compose.js?v=20261222o"></script>
+<script src="./assets/compose.js?v=20261222p"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261222n">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -4751,11 +4751,13 @@
   let 분사진순서 = [];
   function 분위기설정옮김() {
     const 지금 = [...document.querySelectorAll('#df-photo-up .mm-au-li')].map(x => x.__it), 전 = 분사진순서; 분사진순서 = 지금;
-    if (composeKind !== '수면음악' || !composeState || !composeState.장면별) return;
+    if (composeKind !== '수면음악' || !composeState || !(composeState.장면별 || composeState.효과음추가)) return;
     if (지금.length === 전.length && 지금.every((x, i) => x === 전[i])) return;
-    const 새 = {}; 지금.forEach((x, i) => { const j = 전.indexOf(x); if (j >= 0 && composeState.장면별[j + 1]) 새[i + 1] = composeState.장면별[j + 1]; });
+    const 새 = {}; 지금.forEach((x, i) => { const j = 전.indexOf(x); if (i < 40 && j >= 0 && (composeState.장면별 || {})[j + 1]) 새[i + 1] = composeState.장면별[j + 1]; });
+    const 효과 = (composeState.효과음추가 || []).map(e => Object.assign({}, e, { 장면: 지금.indexOf(전[e.장면 - 1]) + 1 })).filter(e => e.장면 > 0 && e.장면 <= 40);
     composeState = Object.assign({}, composeState);
     if (Object.keys(새).length) composeState.장면별 = 새; else delete composeState.장면별;
+    if (효과.length) composeState.효과음추가 = 효과; else delete composeState.효과음추가;
     if (!Object.keys(composeState).length) { composeState = null; composeKind = ''; }
     const 합 = document.getElementById('sl-compose-sum'); if (합) 합.textContent = composeSumText('수면음악', composeState);
     saveChatState();

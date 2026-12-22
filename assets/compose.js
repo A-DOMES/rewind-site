@@ -211,7 +211,7 @@
     function 그림틀(장) {   // 장면 번호의 그림 → { 틀: 배경 값, 있음 }
       var 사진목록 = T.사진; if (!Array.isArray(사진목록) || !사진목록.length) return null;
       var 주소 = String(사진목록[장 - 1] || ''), 있음 = /^(blob:|https:\/\/|data:image\/)/.test(주소);
-      return { 틀: 있음 ? '#222 center / cover no-repeat url("' + 주소.replace(/["\\\n]/g, encodeURIComponent) + '")' : '', 있음: 있음 };
+      return { 틀: 있음 ? '#222 center / ' + (분위기편() ? 'contain' : 'cover') + ' no-repeat url("' + 주소.replace(/["\\\n]/g, encodeURIComponent) + '")' : '', 있음: 있음 };
     }
     function 장면그림(장) {
       var g = 그림틀(장); if (!g) return;
@@ -221,7 +221,7 @@
     // 편집 화면은 '고른 장면'(편집장), 결과 화면은 '재생 위치의 장면'(재생장)을 보여 준다(리졸브의 소스·타임라인 뷰어처럼 따로 움직인다)
     var 편집장 = 1, 재생장 = 1, 재생장시작 = 0, 편집고르기 = function () {};
     function 편집장면적용(장, 수) {
-      if (영상종류 !== '쇼츠' || 장 === 지난장) return; 지난장 = 장;
+      if (!(영상종류 === '쇼츠' || 분위기편()) || 장 === 지난장) return; 지난장 = 장;
       샘플 = 장면대본(장, 수); 장면그림(장); 그리기미리보기();
     }
     function 장면바뀜(장) {   // 재생 위치가 장면을 넘어갈 때: 결과 화면만 바뀐다
@@ -230,7 +230,7 @@
     // 결과 복제본을 재생 위치의 장면(그림·대본 문장·읽는 글자 효과)으로 맞춘다. 편집 화면은 건드리지 않는다
     function 결과장면맞춤(c) {
       [].forEach.call(c.querySelectorAll('[data-scenes]'), function (n) { n.classList.remove('cz-off'); n.style.display = n.dataset.scenes.split(',').map(Number).indexOf(재생장) >= 0 ? '' : 'none'; });   // 장면을 정한 문구·그림은 재생 중인 장면에만
-      if (영상종류 !== '쇼츠') return;
+      if (!(영상종류 === '쇼츠' || 분위기편())) return;
       var 수n = Math.max(1, 클립목록.length || 1);
       [].forEach.call(c.querySelectorAll('.cz-ovp'), function (n) { var 안 = 머리비 * 수n - (재생장 - 1); if (n.style.display !== 'none' && (안 < Number(n.dataset.s) - 1e-6 || 안 > Number(n.dataset.e) + 1e-6)) n.style.display = 'none'; });   // 겹침은 그 장면 안의 시간 창에서만 보인다(서버와 같은 비율)
       if (재생장 === 편집장 && !재생중) return;
@@ -717,7 +717,7 @@
     function 변형값(장) { var v = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].변형; return v && typeof v === 'object' ? { 크기: Number(v.크기) || 1, 가로: Number(v.가로) || 0, 세로: Number(v.세로) || 0, 회전: Number(v.회전) || 0, 왼: Number(v.왼) || 0, 오: Number(v.오) || 0, 위: Number(v.위) || 0, 아래: Number(v.아래) || 0 } : null; }
     function 기본변형() { return { 크기: 1, 가로: 0, 세로: 0, 회전: 0, 왼: 0, 오: 0, 위: 0, 아래: 0 }; }
     function 변형클립(장, 요소) {   // 변형된 요소를 원래 칸(변형 전 자기 상자) 안으로만 보이게: 칸 모서리를 요소 안쪽 좌표로 되돌려 polygon 으로
-      var v = 변형값(장); if (영상종류 !== '쇼츠' || !v || !요소) return ''; var 자름 = v.왼 || v.오 || v.위 || v.아래; if (!변형css(장) && !자름) return ''; var w = 요소.offsetWidth || 1, h = 요소.offsetHeight || 1, a = -v.회전 * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), tx = v.가로 * w, ty = -v.세로 * h;
+      var v = 변형값(장); if (!(영상종류 === '쇼츠' || 분위기편()) || !v || !요소) return ''; var 자름 = v.왼 || v.오 || v.위 || v.아래; if (!변형css(장) && !자름) return ''; var w = 요소.offsetWidth || 1, h = 요소.offsetHeight || 1, a = -v.회전 * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), tx = v.가로 * w, ty = -v.세로 * h;
       var 다각 = [[0, 0], [w, 0], [w, h], [0, h]].map(function (p) { var x = p[0] - w / 2 - tx, y = p[1] - h / 2 - ty; return [(x * cs - y * sn) / v.크기 + w / 2, (x * sn + y * cs) / v.크기 + h / 2]; });
       if (자름) {   // 자르기 사각형으로 한 번 더 자른다(서버: 크기·회전 전에 crop)
         var 면 = [[0, v.왼 * w], [1, (1 - v.오) * w], [2, v.위 * h], [3, (1 - v.아래) * h]];
@@ -727,7 +727,8 @@
       }
       return 'polygon(' + 다각.map(function (p) { return (p[0] / w * 100).toFixed(2) + '% ' + (p[1] / h * 100).toFixed(2) + '%'; }).join(', ') + ')';
     }
-    function 변형css(장) { if (영상종류 !== '쇼츠') return ''; var v = 변형값(장); if (!v || (v.크기 === 1 && !v.가로 && !v.세로 && !v.회전)) return ''; return 'translate(' + (v.가로 * 100) + '%,' + (-v.세로 * 100) + '%) rotate(' + v.회전 + 'deg) scale(' + v.크기 + ')'; }
+    function 분위기편() { return 영상종류 === '수면' && opt.사진별 === true; }   // 분위기 영상의 내 사진: 크기·위치·효과음도 고른다
+    function 변형css(장) { if (!(영상종류 === '쇼츠' || 분위기편())) return ''; var v = 변형값(장); if (!v || (v.크기 === 1 && !v.가로 && !v.세로 && !v.회전)) return ''; return 'translate(' + (v.가로 * 100) + '%,' + (-v.세로 * 100) + '%) rotate(' + v.회전 + 'deg) scale(' + v.크기 + ')'; }
     var 변형틀 = el('div', 'cz-tfbox'); 변형틀.style.display = 'none'; 변형틀.setAttribute('aria-hidden', 'true');   // 편집 화면의 그림 테두리: 안쪽을 끌면 위치, 모서리를 끌면 크기(속성 → 영상 → 변형과 같은 값)
     var 변형판 = el('i', 'cz-tfmove'); 변형틀.appendChild(변형판);   // 끌어서 옮기는 면(영상 장면이면 아래 조작 단추 자리는 비워 둔다)
     ['nw', 'ne', 'sw', 'se'].forEach(function (k) { var h = el('i', 'cz-tfk cz-tfk-' + k); h.dataset.k = k; 변형틀.appendChild(h); });
@@ -799,7 +800,7 @@
     function 넣은넣기(초, 길이, 수) { if (잠김('효과음')) { 잠긴알림('효과음'); return; } 
       var S = 효과음설정(), 목록 = 넣은효과음(); if (!S.목록.length) { 알리기('넣을 효과음이 없어요'); return; } if (목록.length >= 20) { 알리기('효과음은 20개까지 넣을 수 있어요'); return; }
       var 장폭 = 길이 / Math.max(1, 수), 장 = Math.min(수, Math.floor(초 / 장폭) + 1), 기본 = S.목록.filter(function (t) { return t.kind !== 'whoosh'; })[0] || S.목록[0];
-      목록.push({ 장면: 장, 초: Math.max(0, Math.min(장폭 - 0.2, Math.round((초 - 장폭 * (장 - 1)) * 10) / 10)), 번호: 기본.id }); 속성탭 = '소리'; 넣은바꾸기(목록, '효과음 넣기', 목록.length - 1); 편집고르기(장); 알리기('효과음을 넣었어요 · 끌어서 옮기고 Delete 로 지워요');
+      목록.push({ 장면: 장, 초: Math.max(0, Math.min(분위기편() ? 600 : Infinity, 장폭 - 0.2, Math.round((초 - 장폭 * (장 - 1)) * 10) / 10)), 번호: 기본.id }); if (분위기편()) 목록[목록.length - 1].음량 = S.음량; 속성탭 = '소리'; 넣은바꾸기(목록, '효과음 넣기', 목록.length - 1); 편집고르기(장); 알리기(분위기편() ? '효과음을 넣었어요 · 속성 칸에서 지워요' : '효과음을 넣었어요 · 끌어서 옮기고 Delete 로 지워요');
     }
     function 넣은고르기(k) { var x = 넣은효과음()[k]; if (!x) return; 고른넣은 = k; 속성탭 = '소리'; 속성키 = ''; 편집고르기(x.장면); 효과조각.forEach(function (q) { q.classList.toggle('cz-t-sel', q.dataset.a === String(k)); }); }
     function 넣은지우기(k) { if (잠김('효과음')) { 잠긴알림('효과음'); return; } var 목록 = 넣은효과음(); if (!목록[k]) return; 목록.splice(k, 1); 넣은바꾸기(목록, '효과음 지우기', -1); 알리기('효과음을 지웠어요 · 되돌리기로 살릴 수 있어요'); }
@@ -981,7 +982,7 @@
         판.소리.insertBefore(목칸, 판.소리.firstChild);
       }
       if (탭식 && 대본켜짐()) 대본칸그리기(판.소리, 장, 수);
-      if (탭식 && 자료) {   // 영상 탭 맨 위: 변형(크기·위치 X·위치 Y·회전). 가운데가 기본, 놓을 때 되돌리기에 남는다
+      if (자료 && (탭식 || (분위기편() && 장 <= 40 && !(opt.긴장면확인 && 끝 - 시작 > 600)))) {   // 영상 탭 맨 위: 변형(크기·위치 X·위치 Y·회전). 가운데가 기본, 놓을 때 되돌리기에 남는다
         var 변칸 = el('div', 'cz-insp-set'), 변줄들 = [];
         var 변형아이콘 = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         var 자르기아이콘 = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3v14h14M3 7h14v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1010,7 +1011,7 @@
           ['회전', '회전', function (n) { return n * 3.6; }, function (v) { return v / 3.6; }, function (v) { return Math.round(v) + '°'; }, '↻', '↺']]);
         변형묶음('자르기', 자르기아이콘, [['왼쪽', '왼'], ['오른쪽', '오'], ['위', '위'], ['아래', '아래']].map(function (c) { return ['자르기 ' + c[0], c[1], 자름변환[0], 자름변환[1], 자름변환[2], '', '', true]; }));
         변형바뀜 = function () { 변줄들.forEach(function (f) { f(); }); };
-        판.영상.insertBefore(변칸, 판.영상.firstChild);
+        if (탭식) 판.영상.insertBefore(변칸, 판.영상.firstChild); else 몸.appendChild(변칸);
       } else 변형바뀜 = null;
       if (탭식 && 자료 && 장 < 수) {   // 효과 탭: 이 장면에서 다음 장면으로 넘어가는 방식
         var 전칸 = el('div', 'cz-insp-set'); 전칸.appendChild(el('div', 'cz-insp-sh', '장면 전환 · 장면 ' + 장 + ' → ' + (장 + 1)));
@@ -1020,6 +1021,7 @@
         전고름.addEventListener('change', function () { var 전 = 지금전() || undefined, 뒤 = 전고름.value || undefined, 장0 = 장; var 넣기 = function (v) { var 모두 = Object.assign({}, 선택.장면별 || {}), 이것 = Object.assign({}, 모두[장0] || {}); if (v === undefined) delete 이것.전환; else 이것.전환 = v; if (Object.keys(이것).length) 모두[장0] = 이것; else delete 모두[장0]; if (Object.keys(모두).length) 선택.장면별 = 모두; else delete 선택.장면별; 속성키 = ''; 타임라인그리기(); }; 넣기(뒤); 기록하기({ 이름: '장면 전환', undo: function () { 넣기(전); }, redo: function () { 넣기(뒤); } }); });
         전줄.appendChild(전고름); 전칸.appendChild(전줄); 판.효과 = 판.효과 || el('div', 'cz-insp-pane'); 판.효과.appendChild(전칸);
       }
+      if (분위기편() && 자료 && 장 <= 40 && 효과음설정().받음 && 효과음설정().목록.length) 넣은칸그리기(몸, 장, 수, 길이);
       if (탭식) {   // 탭 막대: 내용이 있는 탭만. 고른 탭은 장면을 바꿔도 그대로
         var 탭들 = ['영상', '소리', '효과', '파일'].filter(function (k) { return 판[k] && 판[k].childNodes.length; }); if (탭들.indexOf(속성탭) < 0) 속성탭 = 탭들[0];
         var 탭줄 = el('div', 'cz-insp-tabs'); 탭줄.setAttribute('role', 'tablist'); 탭줄.setAttribute('aria-label', '속성');

@@ -109,6 +109,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 열기꾸(); const 첫장 = await 고름(); await p.click('.cz-t-clip:nth-of-type(2)').catch(() => {}); await p.waitForTimeout(300); const 둘째 = await 고름(); await 적용();
       await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-li:nth-child(2) .pimg-up').click()); await p.waitForTimeout(200);
       ok(처음 === '줌인,컷' && 첫장 === ',' && 둘째 === '줌인', '분위기 꾸미기: 사진별 움직임·전환, 순서를 바꾸면 설정이 따라감 ' + [처음, 첫장, 둘째].join(' / '));
+      // [2026-12-22] 꾸미기: 내 사진 크기·위치도 고를 수 있고 다시 열어도 남는다
+      const 크기 = 'input[aria-label="크기 (가운데가 기본)"]';
+      await 열기꾸(); await p.locator(크기).evaluate(e => { e.value = '20'; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }); await 적용();
+      await 열기꾸(); const 남은크기 = await p.inputValue(크기); await p.locator(크기).evaluate(e => { e.value = '0'; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }); await 적용(); ok(남은크기 === '20', '분위기 꾸미기: 내 사진 크기·위치 ' + 남은크기);
       // [2026-12-22] 꾸미기 「파일 → 내 미디어」 = 2단계 「내 사진」에 추가
       await 열기꾸(); const 전수 = await p.locator('.cz-wb-t').count(); await p.click('.cz-fm-b'); const 메뉴 = await p.evaluate(() => [...document.querySelectorAll('.cz-fm-i')].slice(0, 2).map(b => b.disabled).join());
       const [고르개] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.locator('.cz-fm-i').first().click()]);
