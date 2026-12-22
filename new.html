@@ -7933,13 +7933,14 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   function moodLen(x){return fmtUm('쇼츠',Math.max(0.25,x.minutes||0))}
   function moodSet(x){window.__rwMoodScript=x?{id:x.id,title:x.title,kind:'mood',minutes:x.minutes,occ:x.occ||''}:null;if(window.__rwMoodPicked)window.__rwMoodPicked()}
   function moodRender(host){
+    var cur=host.classList.contains('pw-cur')?' pw-cur':'';   // 단계 화면의 '지금 단계' 표시는 다시 그려도 남긴다(지워지면 카드가 숨는다)
     var L=(window.__rwMoodLib?window.__rwMoodLib():[]).filter(function(x){return x.chapters&&x.chapters.length});
     var r=window.__rwMoodScript,x=r&&L.filter(function(y){return y.id===r.id})[0];
     if(x){
       var nc=moodChars(x),pv=x.chapters.map(function(c){return c.text||''}).join(' ').replace(/\s+/g,' ').trim().slice(0,90);
       var narr=document.querySelector('input[name="df-nar"]:checked').value,T=function(t,c){return '<span class="gs-tag'+(c?' gold':'')+'">'+esc(t)+'</span>'};
       var IC=function(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'};
-      host.className='sc-card gn-script ready';
+      host.className='sc-card gn-script ready'+cur;
       var cut=!(window.__rwAI&&window.__rwAI.mode&&window.__rwAI.mode()==='paid')&&x.chapters.map(function(c){return c.text||''}).join('').replace(/\s/g,'').length>1050;
       host.innerHTML='<h4>'+(narr==='글자'?'화면에 보일 글':'읽어 줄 글')+'</h4><div class="gs-pick"><div class="gs-tags">'+T(narr==='글자'?'화면 글자':'AI 목소리')+T(moodLen(x),1)+T(nc.toLocaleString('ko-KR')+'자')+'</div><b>'+esc((x.title||'').trim()||'내 대본')+'</b>'+(pv?'<p class="gs-quote">'+esc(pv)+(pv.length>=90?'…':'')+'</p>':'')+'</div><div class="gs-info"><p>'+IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')+'<span><b>영상 길이는 대본에 맞춰 정해져요.</b></span></p><p>'+IC('<rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>')+'<span>제작을 시작하면 이 대본이 서버로 전달되고, 제작이 끝나면 지워져요.</span></p></div>'+(cut?'<p class="sc-note gs-over">체험에서는 앞의 약 3분 분량만 만들어져요.</p>':'')+'<div class="vf-cards gs-acts"><button type="button" class="vf-card act" id="gs-edit"><span class="vf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>영상 대본 편집 열기</b><small>대본 작업실에서 고쳐요</small></button><button type="button" class="vf-card act" id="gs-clear"><span class="vf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><b>이 대본 안 쓰기</b><small>이번 신청에서만 빼요. 보관함엔 남아요</small></button></div>';
       host.querySelector('#gs-edit').onclick=function(){window.__rwOpenStudio('long','mine',{title:x.title,chapters:x.chapters},'mood')};
@@ -7948,7 +7949,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     }
     if(moodMode==='lib'&&!L.length)moodMode='';
     var B=function(m,ic,t,sm){return '<button type="button" data-m="'+m+'" aria-pressed="'+(moodMode===m)+'"><span class="sc-oi">'+ic+'</span>'+t+'<br><small>'+sm+'</small></button>'};
-    host.className='sc-card gn-script';
+    host.className='sc-card gn-script'+cur;
     var nv=document.querySelector('input[name="df-nar"]:checked').value;
     host.innerHTML='<h4>'+(nv==='글자'?'화면에 보일 글':'읽어 줄 글')+'</h4><div class="sc-opts">'+B('ai','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>','AI 대본 자동 쓰기','적은 내용으로 써 줘요')+B('mine','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','내 대본','직접 쓰거나 붙여 넣어요')+(L.length?B('lib','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>','보관함에서 불러오기','저장해 둔 대본 '+L.length+'개'):'')+'</div>'+
       '<p class="sc-note">'+({'':'영상에서 읽거나 보여 줄 글이에요. 쓰는 방법을 골라 주세요.',ai:'대본 작업실에서 「이야기·분위기」에 적은 내용으로 AI가 써 줘요. 확정하면 여기로 돌아와요. (로그인 필요 · 포인트 사용)',mine:'대본 작업실에서 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 대본을 골라요.'})[moodMode]+'</p>'+
