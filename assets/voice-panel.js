@@ -17,7 +17,7 @@
   //  쇼츠: JSON2Video 가 쉼·자막 크기·끊기·켜고 끄기를 지원하지 않고, 자막 위치는 기존 칸이 있다
   //  야담: 자막을 끄는 기능이 없다 / 분위기 영상: 기분·읽는 속도·자막 구성(그림+음성)은 기존 칸이 이미 있다
   var SUB_ALL = ['subOn', 'subPos', 'subSize', 'subStyle', 'subFx', 'subKey'];   // 자막 설정은 모든 종류에서 '영상 꾸미기' 창 안에서 한다(미리보기를 보며 고르도록). 여기서는 목소리 설정만
-  var KIND_HIDE = { '상품쇼츠': SUB_ALL.slice(), '쇼츠': ['pause'].concat(SUB_ALL), '야담': ['bgm'].concat(SUB_ALL), '수면음악': ['bgm', 'speed', 'tone'].concat(SUB_ALL) };   // 배경음악 선택(bgm)은 쇼츠·상품쇼츠만: 야담·분위기 영상은 소리 층·음악 칸이 따로 있다
+  var KIND_HIDE = { '상품쇼츠': SUB_ALL.slice(), '쇼츠': ['pause'].concat(SUB_ALL), '야담': ['bgm'].concat(SUB_ALL), '수면음악': ['bgm', 'tone'].concat(SUB_ALL) };   // 배경음악 선택(bgm)은 쇼츠·상품쇼츠만: 야담·분위기 영상은 소리 층·음악 칸이 따로 있다
   // 야담·수면음악 렌더링은 자막 방식·강조와 '아주 크게'를 아직 넘기지 않는다(화면 비율에 맞게 자동). 넘기게 되면 위 목록과 여기서 뺀다
   var KIND_NO_XL = ['야담', '수면음악'];
   var SPEED_MIN = 0.7, SPEED_MAX = 1.5;
@@ -269,7 +269,7 @@
   // 속도 1.0·분위기 보통·음높이 0 이고 Gemini 샘플이 있는 고른 목소리면 { url, 이름 }, 아니면 null(새로 만들어 들려 준다)
   function 기본값샘플() {
     if (window.RWVoiceEngine !== 'gemini' || !window.RWVoiceCatalog || !host || !host.voiceId) return null;
-    var 톤 = checked('vp-tone') || '보통', v = RWVoiceCatalog.찾기(host.voiceId());
+    var 톤 = (host.tone && host.tone()) || checked('vp-tone') || '보통', v = RWVoiceCatalog.찾기(host.voiceId());
     if (!v || !v.들림 || Math.abs(speedValue() - 1) > 0.005 || pitchValue() !== 0 || ['보통', '중립', ''].indexOf(톤) < 0) return null;
     return { url: v.샘플, 이름: v.이름 };
   }
@@ -293,7 +293,7 @@
       if (!token) { if (note) note.textContent = '로그인한 뒤에 들어 볼 수 있어요'; return; }
       if (pvAudio) { try { pvAudio.pause(); } catch (e) {} pvAudio = null; }
       b.disabled = true; if (note) note.textContent = '목소리를 만드는 중이에요… (몇 초 걸려요)';
-      var body = { idToken: token, speed: speedValue(), pitch: pitchValue(), tone: checked('vp-tone') || '보통', voiceId: host.voiceId ? host.voiceId() : '', gender: host.gender ? host.gender() : '', age: host.age ? host.age() : '', text: host.text ? host.text() : '',
+      var body = { idToken: token, speed: speedValue(), pitch: pitchValue(), tone: (host.tone && host.tone()) || checked('vp-tone') || '보통', voiceId: host.voiceId ? host.voiceId() : '', gender: host.gender ? host.gender() : '', age: host.age ? host.age() : '', text: host.text ? host.text() : '',
         engine: window.RWVoiceEngine === 'gemini' ? 'gemini' : 'minimax', model: window.RWVoiceModel || '' };   // 관리자 설정 목소리엔진(new.html applySiteVoice)
       fetch(PREVIEW_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, d: d }; }); })

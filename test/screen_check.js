@@ -106,7 +106,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 그림+음악만 고르면 읽을 대본이 필요 없어 5단계에 빈 '소리' 카드가 없다
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); document.getElementById('df-ck-sub').click(); document.getElementById('df-ck-voice').click(); const t = document.getElementById('df-topic'); t.value = '비 오는 밤'; t.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(500);
     await p.evaluate(() => { for (let i = 0; i < 4; i++) document.querySelector('.pw-next').click(); }); await p.waitForTimeout(700);
-    ok(await p.evaluate(() => document.getElementById('df-fields').dataset.pwstep) === '5' && !(await p.evaluate(() => { const e = document.querySelector('.df-sleep'); return !!(e && e.offsetParent); })), '분위기 대본(5단계): 대본이 필요 없는 구성이면 빈 소리 카드 없음');
+    ok(await p.evaluate(() => document.getElementById('df-fields').dataset.pwstep) === '5' && (await p.evaluate(() => { const h = document.querySelector('.df-sleep h3'), m = document.getElementById('df-mo-note'); return !!(h && h.textContent === '연출' && m && m.offsetParent) && !document.getElementById('df-nar-script-field').offsetParent; })), '분위기 대본(5단계): 대본이 필요 없는 구성이면 연출 칸만');
     await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 야담도 같은 7단계: 구성 단계에 인트로·품질, 소리 단계에 이야기꾼 목소리, 대본 단계에 소재 안내
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoYadam(); }); await p.waitForTimeout(700);
@@ -345,18 +345,18 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await 칸('df-driveLink'), '내 자료: 폴더 링크가 아니면 다음 단계로 넘어가지 않음');
     await c.close();
   }
-  // [2026-12-20] 분위기 영상·야담도 2단계에 '영상 모양' 카드: 분위기 영상은 가로(기본)·세로를 고르고, 야담은 가로가 켜진 채 비활성. 꾸미기 입구의 비율 칸은 없음
+  // [2026-12-22] '영상 모양' 카드(분위기 영상 1단계 · 야담 2단계): 분위기 영상은 가로(기본)·세로를 고르고, 야담은 가로가 켜진 채 비활성. 꾸미기 입구의 비율 칸은 없음
   {
     let c, p, 오류;
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await p.waitForTimeout(700);
     const 모양 = async (종류, 이름) => {
       await p.evaluate(v => { const r = document.querySelector('input[name="df-type"][value="' + v + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, 종류); await p.waitForTimeout(500);
-      await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
+      if (종류 === '야담') { await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450); }   // 분위기 영상은 1단계, 야담은 2단계
       return p.evaluate(n => { const 가로 = document.querySelector('input[name="' + n + '"][value="가로"]'), 세로 = document.querySelector('input[name="' + n + '"][value="세로"]'); return { 보임: !!(가로 && 세로 && 가로.offsetParent && 세로.offsetParent), 가로켜짐: !!(가로 && 가로.checked), 가로끔: !!(가로 && 가로.disabled), 세로끔: !!(세로 && 세로.disabled) }; }, 이름);
     };
     const 분위기 = await 모양('수면음악', 'df-sl-shape');
-    ok(오류.length === 0 && 분위기.보임 && 분위기.가로켜짐 && !분위기.가로끔 && !분위기.세로끔, '분위기 영상: 2단계 영상 모양 카드(가로 기본·세로 선택 가능) ' + 오류.join(' | '));
+    ok(오류.length === 0 && 분위기.보임 && 분위기.가로켜짐 && !분위기.가로끔 && !분위기.세로끔, '분위기 영상: 1단계 영상 모양 카드(가로 기본·세로 선택 가능) ' + 오류.join(' | '));
     await p.evaluate(() => document.querySelector('input[name="df-sl-shape"][value="세로"]').click()); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.querySelector('input[name="df-sl-shape"][value="세로"]').checked), '분위기 영상: 세로 카드를 누르면 선택됨');
     ok(await p.evaluate(() => !document.querySelector('#sl-compose-open').closest('.df-field').querySelector('.cz-ratio')), '분위기 영상: 꾸미기 입구에 화면 비율 칸이 따로 없음');
@@ -459,6 +459,14 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         const 보임 = e => !!e && e.offsetParent !== null, q = s => document.querySelector('#df-fields ' + s);
         return [[...document.querySelectorAll('#df-fields .pw-review .pw-gh')].map(h => h.textContent.trim()).join(), 보임(q('.pd-agree')), 보임(q('.pw-tail .pw-info')), /\(체험판\)/.test(q('.pw-review').textContent)]; });
       ok(확인.join('|') === '상품,영상 설정,대본·장면,소리·꾸미기|true|true|true', '상품쇼츠 확인 단계: 묶음 4개 · 꼭 확인 · 안내 카드 · 체험판 표시 ' + JSON.stringify(확인)); await 새.c.close(); }
+    { const 새 = await 열기('new.html', 1280, 900);   // 분위기 영상: 영상 모양 1단계 · 쇼츠 1분부터 · 4단계에 목소리+말 속도 · 확인 묶음
+      await 새.p.evaluate(f => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen(f); }, decodeURIComponent(쇼츠)); await 새.p.waitForTimeout(700);
+      const 분위 = await 새.p.evaluate(async () => { const w = s => new Promise(r => setTimeout(r, s)), 보임 = s => { const e = document.querySelector('#df-fields ' + s); return !!e && e.offsetParent !== null; };
+        document.querySelector('input[name="df-type"][value="수면음악"]').click(); await w(600); window.__pwGo(0, true); await w(300); const 모양 = 보임('.df-shape'); document.querySelector('input[name="df-sl-shape"][value="세로"]').click(); await w(300);
+        const 길이 = document.getElementById('df-lt-m').value + '|' + document.getElementById('df-lt-h').value; window.__pwGo('L', true); await w(300); document.getElementById('df-ck-voice').click(); await w(400); window.__pwGo(2, true); await w(600);
+        const 소리 = 보임('#df-mvoice-wrap') && 보임('#vp-preview') && [...document.querySelectorAll('#df-fields .df-voicesec input[type="range"]')].some(e => e.offsetParent !== null);
+        window.__pwGo(window.__pwLast(), true); await w(600); document.querySelector('input[name="df-sl-shape"][value="가로"]').checked = true; window.__rwShapeSync(); const 가로분 = document.getElementById('df-lt-m').value + '|' + document.getElementById('df-lt-h').value; return [모양, 길이 + '>' + 가로분, 소리, [...document.querySelectorAll('#df-fields .pw-review .pw-gh')].map(h => h.textContent.trim()).join()]; });
+      ok(분위.join('/') === 'true/1|0>30|0/true/이야기,영상 설정,소리·꾸미기', '분위기 영상: 모양 1단계 · 쇼츠 1분 · 소리 단계에 목소리·말 속도 · 확인 묶음 ' + JSON.stringify(분위)); await 새.c.close(); }
     { const 새 = await 열기('new.html', 1280, 900);   // 영상 분위기 칸은 하나뿐: 상품쇼츠에서는 6단계 대본 카드 위로 옮겨 보이고, 일반 쇼츠로 가면 제자리(무엇을 만들까요)로 돌아온다
       await 새.p.evaluate(f => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen(f); }, decodeURIComponent(쇼츠)); await 새.p.waitForTimeout(700);
       const 이동 = await 새.p.evaluate(async () => { const w = s => new Promise(r => setTimeout(r, s)), g = () => { const m = document.querySelector('.mood-wrap'); return m && m.closest('.df-field').parentNode; }; document.querySelector('input[name="df-type"][value="상품쇼츠"]').click(); await w(500); window.__pwGo(4, true); await w(500); const 상품 = g(), 보임 = !!상품 && 상품.id === 'pd-mood-sec' && 상품.offsetParent !== null && !!상품.querySelector('#df-style') && !!상품.querySelector('#pd-t-hook') && !!상품.querySelector('#pd-sum-t') && /AI가 읽는 내용/.test(상품.querySelector('#pd-sum-t').textContent) && !!document.querySelector('#df-gen-script-card'), 순서 = 보임 && !!(상품.compareDocumentPosition(document.getElementById('df-gen-script-card')) & 4); const 숨김 = (() => { const sc = document.getElementById('pd-mood-sec'); sc.querySelector('.ol-t-seg [data-v="hide"]').click(); const a = document.querySelector('input[name="pd-hookshow"][value="3s"]').checked && document.getElementById('pd-hooksec').value === '0' && sc.querySelector('.ol-t-edit').hidden; sc.querySelector('.ol-t-seg [data-v="show"]').click(); return a && document.querySelector('input[name="pd-hookshow"][value="all"]').checked && !sc.querySelector('.ol-t-edit').hidden; })(); const 제목 = (() => { const t = document.getElementById('pd-t-hook'), h = document.getElementById('df-hookText'); t.value = '비 오는 날 필수템'; t.dispatchEvent(new Event('input', { bubbles: true })); return h.value === '비 오는 날 필수템'; })(); document.querySelector('input[name="df-type"][value="일반"]').click(); await w(500); const 일반 = g(); return [보임, 순서, 숨김, 제목, !!일반 && !!일반.classList.contains('gn-content')]; });
