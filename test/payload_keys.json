@@ -68,5 +68,6 @@
  "voiceTone",
  "voiceUploadUrl",
  "voiceUrl",
- "yadamKind"
+ "yadamKind",
+ "yadamMotion"
 ]
