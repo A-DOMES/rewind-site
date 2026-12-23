@@ -2406,7 +2406,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261222x"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261222o">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261222p">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -7326,7 +7326,7 @@
         ydRead.innerHTML = `체험판 · <b>3분</b> · 그림 <b>6장</b>` + (인트로초() > 0 ? ` · 인트로 <b>5초</b>` : ' · 인트로 없음') + ` · 약 <b>${trialPriceOf('야담', 현재등급(), 3, 인트로초(), false, true).toLocaleString('ko-KR')}P</b> <span class="len-sub">(정식 모드에서는 고른 길이 · 등급 · 인트로대로 만들어져요)</span>` + (ydWarn ? `<span class="len-warn"> ${ydWarn}</span>` : '');
       } else
       ydRead.innerHTML = `총 <b>${대본 ? 대본분 + '분' : hourLabel(m)}</b> · 약 <b>${요금.toLocaleString('ko-KR')}P</b> <span class="len-sub">(그림 ${내역.장면.toLocaleString('ko-KR')}장)</span>` + (ydWarn ? `<span class="len-warn"> ${ydWarn}</span>` : '');
-      ydChips.innerHTML = [5, 10, 30, 60, 80, 130, 180].filter(v => v <= 최대).map(v => `<button type="button" class="len-chip${v === 정수 ? ' on' : ''}" data-m="${v}">${hourLabel(v)}</button>`).join('');
+      ydChips.innerHTML = [60, 90, 120, 180].filter(v => v <= 최대).map(v => `<button type="button" class="len-chip${v === 정수 ? ' on' : ''}" data-m="${v}">${hourLabel(v)}</button>`).join('');
       const 막대 = document.getElementById('df-yd-slider');
       if (막대) { 막대.max = String(최대); 막대.value = String(정수); 막대.disabled = 대본; 막대.closest('.rwctl').style.display = 대본 ? 'none' : ''; 막대.style.setProperty('--p', Math.max(0, Math.min(1, (정수 - 5) / (최대 - 5)))); }
       // 인트로 길이 안내

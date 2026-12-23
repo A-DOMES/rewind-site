@@ -890,4 +890,12 @@ html:root[data-theme] body #df-fields#df-fields #df-yd-slider::-moz-range-track,
 #df-fields #df-yd-len-field .len-box button{width:34px}
 #df-fields #df-yd-len-field .len-box input{width:48px}
 #df-fields #df-yd-len-field .len-unit{margin-right:4px;flex:none}
-@media (max-width:480px){#df-fields #df-yd-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){#df-fields #df-yd-chips{gap:6px}#df-fields #df-yd-chips .len-chip{padding-left:0;padding-right:0;font-size:.74rem;letter-spacing:-.04em;white-space:nowrap}}
+/* [12-23] 야담: 직접 입력 막대만 위로 · 단계 제목과 카드 제목 조금 크게 */
+#df-fields #df-yd-len-field .rwctl{position:relative;top:-10px}
+html:root[data-theme] body #df-fields#df-fields .df-yadam .df-sec-head .df-sec-ico{width:56px;height:56px;border-radius:15px}
+html:root[data-theme] body #df-fields#df-fields .df-yadam .df-sec-head .df-sec-ico svg{width:34px;height:34px}
+#df-fields .df-yadam .df-sec-head h3{font-size:1.35rem}
+#df-fields #df-yd-len-field > .df-h,#df-fields #df-yd-photo-field > .df-h{font-size:1.2rem}
+#df-fields #df-yd-len-field > .df-h .hi,#df-fields #df-yd-photo-field > .df-h .hi{width:38px;height:38px}
+#df-fields #df-yd-len-field > .df-h .hi svg,#df-fields #df-yd-photo-field > .df-h .hi svg{width:22px;height:22px}
