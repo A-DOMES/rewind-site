@@ -187,6 +187,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     { const 야 = id => p.evaluate(i => { const e = document.getElementById(i); return !!(e && e.offsetParent); }, id), 한 = async () => { await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450); };
       await 한(); ok(await 야('df-yd-min') || await 야('df-yl-h'), '야담 화면·길이(2단계): 영상 길이 보임');
       { const r = await p.evaluate(() => { const l = document.getElementById('df-yd-len-field'), ph = document.getElementById('df-yd-photo-field'); return { 위: !!(l.compareDocumentPosition(ph) & 4), 카드: l.classList.contains('nc-card') && ph.classList.contains('nc-card'), 칩: [...document.querySelectorAll('#df-yd-chips .len-chip')].map(b => b.textContent).join('|') }; }); ok(r.위 && r.카드 && r.칩 === '1시간|1시간 30분|2시간|3시간', '야담 2단계: 길이 카드가 내 사진 위 · 최대 3시간 빠른 선택 ' + r.칩); }
+      { const t = await p.evaluate(() => getComputedStyle(document.getElementById('df-yd-note'), '::before').content); ok(t.includes('안내 :'), '야담 길이 안내 앞에 안내 표시'); }
       await 한(); ok(await p.evaluate(() => !!document.querySelector('.df-yadam [data-pw="3"]') && document.querySelector('.df-yadam [data-pw="3"]').offsetParent !== null) && !(await 야('df-yvoice')), '야담 구성(3단계): 품질 등급 보임, 이야기꾼 목소리는 다음 단계');
       await 한(); ok(await p.evaluate(() => { const e = document.querySelector('.df-voicesec'); return !!(e && e.offsetParent); }), '야담 소리(4단계): 이야기꾼 목소리 카드 보임'); }
     ok(오류.length === 0, '야담 7단계: 스크립트 오류 없음 ' + 오류.join(' | '));
