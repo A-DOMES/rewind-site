@@ -3984,7 +3984,8 @@
     const 방식행 = `<div class="summary-row summary-mode ${planMode === 'paid' ? 'is-paid' : 'is-trial'}"><span class="k">신청 종류</span><span class="v">${planMode === 'paid' ? '정식 제작 (결제 안내 메일 발송)' : answers.videoType ? `체험 (3분 미리보기 · 체험 ${pt(신청체험가())})` : `체험 (워터마크 미리보기 · 체험 ${pt(신청체험가())})`}</span></div>`;
     const 썸네일원함 = /^(true|예|네|응|yes|y|1|원해요|만들어)/i.test(String(answers.thumbnail ?? '').trim());
     const 썸네일행 = `<div class="summary-row"><span class="k">썸네일</span><span class="v">${planMode !== 'paid' ? '체험판에서는 제공하지 않아요' : 썸네일원함 ? 'AI 썸네일 3장 함께 만들기' : '만들지 않음 (완성 후 영상 장면으로 직접 만들 수 있어요)'}</span></div>`;
-    addMsg('bot', `이렇게 만들어드릴게요.<div class="summary-card">${방식행}${answers.videoType ? '' : 썸네일행}${rows || '<div class="summary-row"><span class="k">확인된 내용이 없어요</span></div>'}</div>`);
+    const 사진행 = (answers.customPhotoUrls || []).length ? `<div class="summary-row"><span class="k">내 사진</span><span class="v">${answers.customPhotoUrls.length}장</span></div>` : '';
+    addMsg('bot', `이렇게 만들어드릴게요.<div class="summary-card">${방식행}${answers.videoType ? '' : 썸네일행}${사진행}${rows || '<div class="summary-row"><span class="k">확인된 내용이 없어요</span></div>'}</div>`);
 
     composer.innerHTML = '';
     const consentWrap = document.createElement('div');
