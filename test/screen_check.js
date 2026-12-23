@@ -200,6 +200,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 한(); ok(await p.evaluate(() => !!document.querySelector('.df-yadam [data-pw="3"]') && document.querySelector('.df-yadam [data-pw="3"]').offsetParent !== null) && !(await 야('df-yvoice')), '야담 구성(3단계): 품질 등급 보임, 이야기꾼 목소리는 다음 단계');
       await 한(); ok(await p.evaluate(() => { const e = document.querySelector('.df-voicesec'); return !!(e && e.offsetParent); }), '야담 소리(4단계): 이야기꾼 목소리 카드 보임'); }
     { await p.locator('#df-ybgm input[value="내음악"]').check({ force: true }); ok(await p.evaluate(() => !!document.getElementById('df-yd-music-up').offsetParent && !!document.getElementById('df-yd-musicRights').offsetParent), '야담 4단계: 내 음악을 고르면 올리기 칸·권리 확인 보임'); await p.screenshot({ path: '/tmp/claude-0/ybgm.png' }); await p.locator('#df-ybgm input[value="자동"]').check({ force: true }); }
+    ok(await p.evaluate(() => { const a = [...document.querySelectorAll('#df-yamb input')]; return a.length === 2 && a[0].checked && a[0].value === '' && !!a[1].closest('label').offsetParent; }), '야담 4단계: 환경음 카드, 기본은 넣지 않기');
     ok(오류.length === 0, '야담 7단계: 스크립트 오류 없음 ' + 오류.join(' | '));
     await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); { const 주소 = await p.evaluate(() => { window.RWVoiceEngine = 'gemini'; const v = window.RWVoiceCatalog && RWVoiceCatalog.찾기('Korean_SweetGirl'); return v ? v.샘플 : ''; }); ok(/gemini\/Korean_SweetGirl\.mp3\?v=\d+/.test(주소), '목소리 샘플 주소: Gemini 샘플 + 캐시 버전 ' + 주소); } await c.close();

@@ -4120,6 +4120,7 @@
         if (mediaExtra.people) payload.peopleConsent = true;
       }
       if (answers.bgm === '끔' || (!answers.driveLink && window.RWVoice && RWVoice.bgmOff && RWVoice.bgmOff())) payload.bgm = '끔';   // 배경음악 '넣지 않기'를 고른 때만 보낸다(기본은 넣음 = 보내지 않음). 쇼츠·상품쇼츠는 소리 카드, 내 자료는 자기 칸에서
+      if (answers.videoType === '야담' && answers.ambient === '자동') payload.ambient = '자동';   // 야담 장면 환경음: 고른 때만 보낸다
       if (answers.voice && typeof answers.voice === 'object') payload.voice = answers.voice;   // [v3.26] 목소리·자막 설정 (상품쇼츠·쇼츠·야담·분위기 영상 공통)
       if (answers.target) payload.target = answers.target;
       if (answers.tempo) payload.tempo = answers.tempo;
@@ -5358,6 +5359,7 @@
   // 내 컴퓨터에서 올린 소리(내 음악·내 목소리). 올리기 부품은 assets/media-input.js(RWMedia.audio)
   function 현재그림() { return document.querySelector('input[name="df-img"]:checked')?.value || '무료사진'; }
   document.addEventListener('change', e => { if (e.target && e.target.name === 'df-ybgm') document.getElementById('df-ybgm-own').classList.toggle('df-hide', e.target.value !== '내음악'); });
+  function 야담환경음() { return (document.querySelector('input[name="df-yamb"]:checked') || {}).value || ''; }
   function 야담음악() { return (document.querySelector('input[name="df-ybgm"]:checked') || {}).value || '자동'; }
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
   function 소리올리기붙이기() {
@@ -5756,6 +5758,8 @@
       <div class="df-field df-blk nc-card" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><span>배경음악</span></div>
         <div class="df-comp" role="radiogroup" aria-label="배경음악" id="df-ybgm"><label><input type="radio" name="df-ybgm" value="자동" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><b>자동 선택</b><small>이야기에 맞는 국악</small></span></label><label><input type="radio" name="df-ybgm" value="끔"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>목소리만 들려줘요</small></span></label><label><input type="radio" name="df-ybgm" value="내음악"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>내 음악</b><small>올린 곡 1개를 써요</small></span></label></div>
         <div class="df-hide" id="df-ybgm-own" style="margin-top:10px"><div id="df-yd-music-up"></div><label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-yd-musicRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 음악의 사용 권리가 본인에게 있음을 확인합니다.</span></label></div></div>
+      <div class="df-field df-blk nc-card" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 1 1 .5-7.97A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 6.5"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></svg></span><span>환경음</span></div>
+        <div class="df-comp" role="radiogroup" aria-label="환경음" id="df-yamb"><label><input type="radio" name="df-yamb" value="" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>장면 소리 없이 만들어요</small></span></label><label><input type="radio" name="df-yamb" value="자동"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 1 1 .5-7.97A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 6.5"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></svg></span><b>자동 선택</b><small>장면에 맞춰 비·개울·바람</small></span></label></div></div>
       <p class="df-hint" data-pw="5">이야기는 조선 배경의 창작 이야기나 널리 알려진 민담으로 만들어요. 실존 인물·실제 사건은 넣지 않아요. 자막이 함께 들어가요.</p>
     ${composeEntryHtml('yd', '야담')}</section>`;
   }
@@ -6776,7 +6780,7 @@
         review.innerHTML = head +
           grp('이야기', PW_ICON[6], '#a78bfa', row('이야기', sr ? 대본제목(sr) + ' (내 대본)' : (gv('df-topic') || '아직 비어 있어요'), 3)) +
           grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 길이', planMode !== 'paid' ? '3분 (체험판)' : sr ? '대본 길이에 맞춰요 (약 ' + 분표시(sr.minutes) + ')' : 분표시(분), 1) + (long ? row('인트로 길이', 인트로초() > 0 ? 인트로초() + '초' : '없음', 'L') : '') + row('제작 방식', 야담제작() || '정지 그림', 'L') + row('품질 등급', lab('df-ytier'), 'L') + (사진수 ? row('내 사진', 사진수 + '장', 1) : '')) +
-          grp('소리·꾸미기', PW_ICON[4], '#f472b6', row('이야기꾼 목소리', gv('df-yvoice'), 2) + row('배경음악', { '자동': '자동 선택', '끔': '넣지 않기', '내음악': '내 음악' }[야담음악()], 2) + row('영상 꾸미기', (document.getElementById('yd-compose-sum') || {}).textContent || '기본 모양', 4)) +
+          grp('소리·꾸미기', PW_ICON[4], '#f472b6', row('이야기꾼 목소리', gv('df-yvoice'), 2) + row('배경음악', { '자동': '자동 선택', '끔': '넣지 않기', '내음악': '내 음악' }[야담음악()], 2) + row('환경음', 야담환경음() ? '자동 선택' : '넣지 않기', 2) + row('영상 꾸미기', (document.getElementById('yd-compose-sum') || {}).textContent || '기본 모양', 4)) +
           (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
           `<div class="pw-info">` +
             info('M3 6.5h14v8H3z M8.5 8.5v4l3.5-2z', '유튜브 표시', `AI 목소리와 ${사진수 ? '내 사진' : 'AI 그림'}${long ? '·AI 영상 인트로가' : '이'} 들어간 영상이에요. 유튜브에 올릴 때 "변경된 콘텐츠"(합성 콘텐츠) 표시를 확인해 주세요.`) +
@@ -7521,6 +7525,7 @@
         answers.yadamKind = 야담형식();
         if (야담사진.length) { answers.customPhotoUrls = 야담사진; answers.photoRights = true; }
         if (야담음악() === '끔') answers.bgm = '끔';
+        if (야담환경음()) answers.ambient = '자동';
         if (야담음악() === '내음악') {
           const 곡 = 올린소리('df-yd-music-up').urls;
           if (소리올림문제('df-yd-music-up')) { alert(소리올림문제('df-yd-music-up')); return; }

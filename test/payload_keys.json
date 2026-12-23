@@ -1,4 +1,5 @@
 [
+ "ambient",
  "bgm",
  "captionPos",
  "compose",
@@ -21,6 +22,7 @@
  "mediaShort",
  "mode",
  "motion",
+ "motionScenes",
  "musicFolderUrl",
  "musicInMedia",
  "musicRights",
@@ -42,7 +44,6 @@
  "sceneCount",
  "sceneSeconds",
  "screenMode",
-  "motionScenes",
  "script",
  "scriptMeta",
  "sellerType",
