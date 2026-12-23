@@ -2409,7 +2409,7 @@
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
-<script src="./assets/compose.js?v=20261222x"></script>
+<script src="./assets/compose.js?v=20261224a"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261222t">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -5357,10 +5357,12 @@
   function 현재종류() { return document.querySelector('input[name="df-type"]:checked')?.value || '일반'; }
   // 내 컴퓨터에서 올린 소리(내 음악·내 목소리). 올리기 부품은 assets/media-input.js(RWMedia.audio)
   function 현재그림() { return document.querySelector('input[name="df-img"]:checked')?.value || '무료사진'; }
+  document.addEventListener('change', e => { if (e.target && e.target.name === 'df-ybgm') document.getElementById('df-ybgm-own').classList.toggle('df-hide', e.target.value !== '내음악'); });
+  function 야담음악() { return (document.querySelector('input[name="df-ybgm"]:checked') || {}).value || '자동'; }
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
   function 소리올리기붙이기() {
     if (!window.RWMedia || !RWMedia.audio) return;
-    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true], ['df-yd-photo-up', 100, true]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { if (id === 'df-photo-up') { 분위기설정옮김(); 내사진반영(); if (window.__rwPoolRefresh) window.__rwPoolRefresh(); } if (id === 'df-yd-photo-up' && drawYadam) drawYadam(); } }); });
+    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true], ['df-yd-photo-up', 100, true], ['df-yd-music-up', 1]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { if (id === 'df-photo-up') { 분위기설정옮김(); 내사진반영(); if (window.__rwPoolRefresh) window.__rwPoolRefresh(); } if (id === 'df-yd-photo-up' && drawYadam) drawYadam(); } }); });
     내사진반영();
   }
   // 2단계에서 올린 내 사진이 있으면 그림 방식은 '내사진'으로 정해지고 고르는 칸은 닫힌다
@@ -5751,7 +5753,10 @@
         <div class="len-read" id="df-yl-intro-read"></div><p class="df-hint" id="df-yl-intro-note"></p></div>
       <div class="df-field df-blk nc-card" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.800 6.400.700-4.800 4.300 1.300 6.200L12 16.800 6.500 20l1.300-6.200L3 9.500l6.400-.700z"/></svg></span><span>품질 등급</span></div><div class="df-chipset" role="radiogroup" aria-label="품질 등급">${tier('경제형')}${tier('표준형')}${tier('고급형')}</div></div>
       <div class="df-field" data-pw="4"><label>이야기꾼 목소리</label><select id="df-yvoice"><option value="남성">남성 · 차분한 이야기꾼</option><option value="여성">여성 · 부드러운 이야기꾼</option></select></div>
-      <p class="df-hint" data-pw="5">이야기는 조선 배경의 창작 이야기나 널리 알려진 민담으로 만들어요. 실존 인물·실제 사건은 넣지 않아요. 자막이 함께 들어가고, 분위기 있는 국악풍 배경음악이 작게 깔려요.</p>
+      <div class="df-field df-blk nc-card" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><span>배경음악</span></div>
+        <div class="df-comp" role="radiogroup" aria-label="배경음악" id="df-ybgm"><label><input type="radio" name="df-ybgm" value="자동" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><b>자동 선택</b><small>이야기에 맞는 국악</small></span></label><label><input type="radio" name="df-ybgm" value="끔"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>목소리만 들려줘요</small></span></label><label><input type="radio" name="df-ybgm" value="내음악"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>내 음악</b><small>올린 곡 1개를 써요</small></span></label></div>
+        <div class="df-hide" id="df-ybgm-own" style="margin-top:10px"><div id="df-yd-music-up"></div><label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-yd-musicRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 음악의 사용 권리가 본인에게 있음을 확인합니다.</span></label></div></div>
+      <p class="df-hint" data-pw="5">이야기는 조선 배경의 창작 이야기나 널리 알려진 민담으로 만들어요. 실존 인물·실제 사건은 넣지 않아요. 자막이 함께 들어가요.</p>
     ${composeEntryHtml('yd', '야담')}</section>`;
   }
   // ===== 상품쇼츠: 고객이 올린 사진·영상으로 만드는 제품 소개 세로 쇼츠 =====
@@ -5981,6 +5986,11 @@
     if (sr && !lib.some(x => x.id === sr.id && x.chapters && x.chapters.length)) add('content', '내 대본', '선택한 대본을 이 브라우저 보관함에서 찾지 못했어요. 대본을 다시 불러와 주세요.', card);
     else if (sr) { const x = lib.find(y => y.id === sr.id); if (x && x.chars < 300) add('content', '내 대본', '대본이 너무 짧아요. 300자 이상 이야기로 써 주세요. (지금 ' + x.chars + '자)', card); }
     if (!sr && !v('df-topic')) add('content', '이야기 소재', '어떤 이야기를 들려줄지 적어 주세요.', g('df-topic'));
+    if (야담음악() === '내음악') {
+      if (소리올림문제('df-yd-music-up')) add('sound', '내 음악 파일', 소리올림문제('df-yd-music-up'), g('df-yd-music-up'));
+      else if (!올린소리('df-yd-music-up').urls.length) add('sound', '내 음악', '음악 파일을 올려 주세요.', g('df-yd-music-up'));
+      else if (!(g('df-yd-musicRights') && g('df-yd-musicRights').checked)) add('sound', '음악 사용 권리 확인', '내 음악을 쓰시려면 사용 권리 확인에 체크해 주세요.', g('df-yd-musicRights'));
+    }
     if (소리올림문제('df-yd-photo-up')) add('screen', '내 사진', 소리올림문제('df-yd-photo-up'), g('df-yd-photo-up'));
     else if (올린소리('df-yd-photo-up').urls.length && !(g('df-yd-photoRights') && g('df-yd-photoRights').checked)) add('screen', '사진 사용 권리 확인', '내 사진을 쓰시려면 사용 권리 확인에 체크해 주세요.', g('df-yd-photoRights'));
     if (sr && sr.minutes > 야담최대분()) add('screen', '대본 길이', '이 대본은 ' + hourLabel(야담최대분()) + '이 넘어서 만들 수 없어요. 5단계에서 대본을 바꿔 주세요.', document.querySelector('input[name="df-ykind"]'));
@@ -6766,7 +6776,7 @@
         review.innerHTML = head +
           grp('이야기', PW_ICON[6], '#a78bfa', row('이야기', sr ? 대본제목(sr) + ' (내 대본)' : (gv('df-topic') || '아직 비어 있어요'), 3)) +
           grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 길이', planMode !== 'paid' ? '3분 (체험판)' : sr ? '대본 길이에 맞춰요 (약 ' + 분표시(sr.minutes) + ')' : 분표시(분), 1) + (long ? row('인트로 길이', 인트로초() > 0 ? 인트로초() + '초' : '없음', 'L') : '') + row('제작 방식', 야담제작() || '정지 그림', 'L') + row('품질 등급', lab('df-ytier'), 'L') + (사진수 ? row('내 사진', 사진수 + '장', 1) : '')) +
-          grp('소리·꾸미기', PW_ICON[4], '#f472b6', row('이야기꾼 목소리', gv('df-yvoice'), 2) + row('영상 꾸미기', (document.getElementById('yd-compose-sum') || {}).textContent || '기본 모양', 4)) +
+          grp('소리·꾸미기', PW_ICON[4], '#f472b6', row('이야기꾼 목소리', gv('df-yvoice'), 2) + row('배경음악', { '자동': '자동 선택', '끔': '넣지 않기', '내음악': '내 음악' }[야담음악()], 2) + row('영상 꾸미기', (document.getElementById('yd-compose-sum') || {}).textContent || '기본 모양', 4)) +
           (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
           `<div class="pw-info">` +
             info('M3 6.5h14v8H3z M8.5 8.5v4l3.5-2z', '유튜브 표시', `AI 목소리와 ${사진수 ? '내 사진' : 'AI 그림'}${long ? '·AI 영상 인트로가' : '이'} 들어간 영상이에요. 유튜브에 올릴 때 "변경된 콘텐츠"(합성 콘텐츠) 표시를 확인해 주세요.`) +
@@ -7510,6 +7520,14 @@
         if (window.__rwVP && __rwVP.야담 && __rwVP.야담.값()) { answers.voiceId = __rwVP.야담.값(); answers.voiceAge = voiceAgeOf(answers.voiceId); }
         answers.yadamKind = 야담형식();
         if (야담사진.length) { answers.customPhotoUrls = 야담사진; answers.photoRights = true; }
+        if (야담음악() === '끔') answers.bgm = '끔';
+        if (야담음악() === '내음악') {
+          const 곡 = 올린소리('df-yd-music-up').urls;
+          if (소리올림문제('df-yd-music-up')) { alert(소리올림문제('df-yd-music-up')); return; }
+          if (!곡.length) { alert('4단계에서 음악 파일을 올려 주세요.'); return; }
+          if (!document.getElementById('df-yd-musicRights').checked) { alert('내 음악을 쓰시려면 사용 권리 확인에 체크해 주세요.'); return; }
+          answers.customMusicUrls = 곡; answers.musicRights = true;
+        }
         목소리카드담기();
         if (answers.yadamKind === 'long') answers.introSeconds = 인트로초();
         if (야담제작()) answers.yadamMotion = 야담제작();

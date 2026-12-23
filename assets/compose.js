@@ -1399,7 +1399,7 @@
         });
         if (!원.querySelector('.cz-seg')) 원.appendChild(el('em', 'cz-empty', '원래 소리 안 씀'));
       }
-      if (영상종류 === '야담') { var 배 = 트랙줄('배경음'); 조각(배, 0, 길이, 길이, '잔잔한 배경음', 'cz-t-bgm'); }
+      if (영상종류 === '야담' && !document.querySelector('input[name="df-ybgm"][value="끔"]:checked')) { var 배 = 트랙줄('배경음'); 조각(배, 0, 길이, 길이, '잔잔한 배경음', 'cz-t-bgm'); }
       두는곳(머리비); 편집고르기(편집장); tl.scrollLeft = 옛왼쪽; 도구갱신();
       function 장면가기(방향) {   // 이전·다음 장면의 시작으로 재생선을 옮긴다
         var 지금 = Math.min(수 - 1, Math.floor(머리비 * 수 + 1e-6)), 시작쪽 = 지금 / 수, 목표 = 방향 > 0 ? 지금 + 1 : (머리비 - 시작쪽 > 0.002 ? 지금 : 지금 - 1);
