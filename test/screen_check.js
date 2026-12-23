@@ -425,7 +425,6 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await p.waitForTimeout(700);
     const 모양 = async (종류, 이름) => {
       await p.evaluate(v => { const r = document.querySelector('input[name="df-type"][value="' + v + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, 종류); await p.waitForTimeout(500);
-      if (종류 === '야담') { await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450); }   // 분위기 영상은 1단계, 야담은 2단계
       return p.evaluate(n => { const 가로 = document.querySelector('input[name="' + n + '"][value="가로"]'), 세로 = document.querySelector('input[name="' + n + '"][value="세로"]'); return { 보임: !!(가로 && 세로 && 가로.offsetParent && 세로.offsetParent), 가로켜짐: !!(가로 && 가로.checked), 가로끔: !!(가로 && 가로.disabled), 세로끔: !!(세로 && 세로.disabled) }; }, 이름);
     };
     const 분위기 = await 모양('수면음악', 'df-sl-shape');
@@ -435,7 +434,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.evaluate(() => !document.querySelector('#sl-compose-open').closest('.df-field').querySelector('.cz-ratio')), '분위기 영상: 꾸미기 입구에 화면 비율 칸이 따로 없음');
     await p.evaluate(() => { while (document.querySelector('.pw-pos') && !/^1\b/.test((document.querySelector('.pw-pos') || {}).textContent.trim())) { const b = document.querySelector('.pw-back'); if (!b) break; b.click(); } }); await p.waitForTimeout(300);
     const 야담 = await 모양('야담', 'df-yd-shape');
-    ok(야담.보임 && 야담.가로켜짐 && 야담.가로끔 && 야담.세로끔, '야담: 2단계 영상 모양 카드는 가로가 켜진 채 비활성');
+    ok(야담.보임 && 야담.가로켜짐 && 야담.가로끔 && 야담.세로끔, '야담: 1단계 영상 모양 카드는 가로가 켜진 채 비활성');
     await c.close();
   }
   // [2026-12-20] 배경음악 선택: 기본은 '넣기'(보내는 값 없음). 쇼츠·상품쇼츠에서 '넣지 않기'를 고르면 bgmOff, 야담·분위기 영상에서는 칸이 숨어 항상 꺼짐 아님. 내 자료는 자기 칸이 있다
