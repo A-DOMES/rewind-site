@@ -832,7 +832,7 @@ header .btn-amber{font-size:.98rem}
   if (lt) {
     const row = (label, f) => `<tr><td>${label}</td>` + tiers.map(k => `<td>${f(k)}</td>`).join('') + '</tr>';
     const lab = { 수면음악: '분위기 영상', 야담: '야담(인트로 영상 + 긴 이야기)' };
-    const cases = [['수면음악', 30], ['수면음악', 60], ['수면음악', 180], ['수면음악', 480], ['야담', 30], ['야담', 60], ['야담', 180], ['야담', 480]];
+    const cases = [['수면음악', 30], ['수면음악', 60], ['수면음악', 180], ['수면음악', 480], ['야담', 30], ['야담', 60], ['야담', 120], ['야담', 180]];
     const hl = m => m < 60 ? m + '분' : (m % 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m / 60 + '시간');
     lt.innerHTML = '<tr><th><b>유형 · 길이</b></th>' + tiers.map(k => `<th><b>${k}</b></th>`).join('') + '</tr>' +
       cases.map(([kind, m]) => kind === '야담' ? row(lab[kind] + ' ' + hl(m), k => '약 ' + fmt(ylp(k, m))) : `<tr><td>${lab[kind]} ${hl(m)}</td><td colspan="${tiers.length}">약 ${fmt(lp('표준형', kind, m))} (등급 없음)</td></tr>`).join('');

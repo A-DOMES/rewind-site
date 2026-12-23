@@ -879,3 +879,15 @@ html:root[data-theme="dark"] body #df-fields#df-fields.pw-on .df-mo-topic textar
 .direct-form-inner:has(input[name="df-type"][value="수면음악"]:checked) .df-head h2::after { content: "분위기 영상"; }
 .direct-form-inner:has(input[name="df-type"][value="야담"]:checked) .df-head h2::after { content: "야담 영상"; }
 .direct-form-inner:has(input[name="df-type"][value="내자료"]:checked) .df-head h2::after { content: "내 미디어"; }
+/* [12-23] 야담 영상 길이 카드 = 분위기 영상 길이 카드와 같은 모양 */
+#df-fields #df-yd-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#df-fields #df-yd-len-field .len-pick{justify-content:center}
+html:root[data-theme] body #df-fields#df-fields #df-yd-slider{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:48px!important;min-height:48px!important;padding:12px 14px!important;border:1px solid var(--line)!important;border-radius:7px!important;background:linear-gradient(90deg,#ffb347 calc(26px + var(--p,0) * (100% - 52px)),rgba(255,255,255,.14) calc(26px + var(--p,0) * (100% - 52px)))!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)!important}
+html:root[data-theme] body #df-fields#df-fields #df-yd-slider::-webkit-slider-runnable-track{height:14px;background:transparent;box-shadow:none}
+html:root[data-theme] body #df-fields#df-fields #df-yd-slider::-moz-range-track,html:root[data-theme] body #df-fields#df-fields #df-yd-slider::-moz-range-progress{background:transparent}
+#df-fields #df-yd-chips button{padding-left:2px!important;padding-right:2px!important;white-space:nowrap;min-width:0}
+#df-fields #df-yd-len-field .len-pick{flex-wrap:nowrap;gap:4px}
+#df-fields #df-yd-len-field .len-box button{width:34px}
+#df-fields #df-yd-len-field .len-box input{width:48px}
+#df-fields #df-yd-len-field .len-unit{margin-right:4px;flex:none}
+@media (max-width:480px){#df-fields #df-yd-chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
