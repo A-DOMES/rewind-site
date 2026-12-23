@@ -90,6 +90,15 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(300);
     const 사진칸 = await p.evaluate(() => [!!document.querySelector('#df-myphoto-field #df-photo-up .mm-pick'), [...document.querySelectorAll('input[name="df-img"]')].filter(r => r.closest('label').offsetParent).map(r => r.value).join()]);
     ok(사진칸.join('|') === 'true|무료사진,AI', '분위기 영상: 사진 올리기는 2단계 「내 사진」 카드, 그 아래 그림 방식은 실제 사진·AI 두 가지 ' + JSON.stringify(사진칸));
+    // [12-23] 움직이는 그림: 체험·기능 닫힘에서는 카드가 없고, 정식 + 기능공개 '분위기움직임' 에서 고르면 그림 방식 AI·장면 수 칸
+    { const 상태 = await p.evaluate(() => [...document.querySelectorAll('#df-mm-card')].map(c => [c.hidden, c.style.display, !!c.offsetParent, !!(window.RWFlags && window.RWFlags.has('분위기움직임'))])); ok(상태.length === 1 && !상태[0][2], '움직이는 그림: 열리지 않은 계정에는 카드 없음 ' + JSON.stringify(상태)); }
+    { const m = await 열기('new.html?mode=paid', 1280, 900), q = m.p;
+      await q.evaluate(() => { window.RWFlags = { has: () => true }; document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await q.waitForTimeout(700);
+      await q.evaluate(() => { document.dispatchEvent(new Event('rw-flags')); window.__pwGo(1, true); }); await q.waitForTimeout(300);
+      const 값 = await q.evaluate(() => { const c = document.getElementById('df-mm-card'), i = c.querySelector('input'); i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true }));
+        return { 보임: !!c.offsetParent, 그림: document.querySelector('input[name="df-img"]:checked').value, 칸: !document.getElementById('df-mm-field').hidden }; });
+      ok(값.보임 && 값.그림 === 'AI' && 값.칸 && m.오류.length === 0, '움직이는 그림: 정식에서 고르면 AI 그림 · 장면 수 칸 ' + JSON.stringify(값));
+      await m.c.close(); }
     await p.setInputFiles('#df-photo-up .mm-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     await p.setInputFiles('#df-photo-up .mm-file', { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEElEQVR42mP8z8AARAwQCgAfGAL9ZVB6aQAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     { const 순서 = () => p.evaluate(() => [...document.querySelectorAll('#df-photo-up .mm-au-li b')].map(b => b.textContent).join());

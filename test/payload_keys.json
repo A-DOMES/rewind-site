@@ -42,6 +42,7 @@
  "sceneCount",
  "sceneSeconds",
  "screenMode",
+  "motionScenes",
  "script",
  "scriptMeta",
  "sellerType",
