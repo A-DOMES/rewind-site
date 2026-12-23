@@ -2167,6 +2167,11 @@
   #df-fields.pw-on .vp-btn { background: transparent; border: 1.5px dashed rgba(170,120,255,.7); color: #fff; border-radius: 999px; }
   /* 4단계 목소리 목록: 항상 2열, 높이를 제한해 안에서 스크롤 (그림처럼 단순한 둥근 재생 단추) */
   #df-fields.pw-on .rwvp .vp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 330px; overflow-y: auto; align-content: start; grid-auto-rows: max-content; padding: 4px 6px 4px 2px; scrollbar-width: thin; scrollbar-color: #5b6aa8 transparent; }
+  @media (max-width: 480px) {
+    #df-fields.pw-on .rwvp .vp-grid { grid-template-columns: minmax(0, 1fr); }
+    html:root[data-theme] body #df-fields#df-fields.pw-on .df-chipset:has(input[name="df-ytier"]) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
+  }
+  html:root[data-theme] body #df-fields#df-fields.pw-on #df-yl-nointro-wrap { display: flex !important; flex-direction: row !important; align-items: center !important; }
   #df-fields.pw-on .vp-card { padding: 10px 12px; gap: 10px; min-height: 0; }
   #df-fields.pw-on .vp-card[aria-pressed="true"]::after { display: none; }
   #df-fields.pw-on .vp-card small { display: block; margin: 2px 0 0; padding: 0; background: none; color: #aab3d8; }
@@ -2953,7 +2958,7 @@
   const COMPOSE_ICON = '<i class="cz-entry-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h10M7 15h5"/><path d="M17.5 14.2l.6 1.2 1.2.6-1.2.6-.6 1.2-.6-1.2-1.2-.6 1.2-.6z"/></svg></i>';
   function composeEntryHtml(pre, kind) {   // 야담('yd')·수면음악('sl')용 입구 카드. 값은 composeState 에 종류(kind)와 함께 저장된다
     const 상태 = composeKind === kind ? composeState : null;
-    return `<div class="df-field" data-pw="6"><div class="cz-entry">${COMPOSE_ICON}<div class="cz-entry-txt"><b>영상 꾸미기</b><small>모양 · 색 · 글자 · ${kind === '수면음악' ? '' : '제목 · '}문구·로고</small><span class="cz-sum" id="${pre}-compose-sum" aria-live="polite">${composeSumText(kind, 상태).replace(/[<>&]/g, '')}</span></div><button type="button" class="cz-btn" id="${pre}-compose-open">꾸미기</button></div></div>`;
+    return `<div class="df-field" data-pw="6"><div class="cz-entry">${COMPOSE_ICON}<div class="cz-entry-txt"><b>영상 꾸미기</b><small>모양 · 색 · 글자 · ${kind === '수면음악' || kind === '야담' ? '' : '제목 · '}문구·로고</small><span class="cz-sum" id="${pre}-compose-sum" aria-live="polite">${composeSumText(kind, 상태).replace(/[<>&]/g, '')}</span></div><button type="button" class="cz-btn" id="${pre}-compose-open">꾸미기</button></div></div>`;
   }
   function 영상모양Html(이름, 고정, 세로) {   // 2단계 '영상 모양' 카드(내 자료와 같은 모양). 분위기 영상은 고르고, 야담은 가로로 정해져 있어 켜 둔 채 비활성
     const ico = d => `<i class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i>`;
@@ -6665,12 +6670,12 @@
       const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
       const 분표시 = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h}시간 ${r}분` : `${h}시간`) : `${r}분`; };
       const head = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>`;
+      const grp = (제목, 그림, 색, 내용) => 내용 ? `<section class="pw-grp" style="--gc:${색}"><h4 class="pw-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg>${제목}</h4>${내용}</section>` : '';
+      const info = (그림, 제목, 글) => `<div class="pw-ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg><div><b>${제목}</b><p>${esc(글)}</p></div></div>`;
       if (MO()) {
         const 말 = 현재말(), 대본 = 무드대본(), 읽기 = 말 === '글자' || 말 === '목소리';
         const 길이 = planMode !== 'paid' ? '3분 (체험판)' : 읽기 ? '대본 길이에 맞춰요' + (대본 && 대본.minutes ? ' (약 ' + 분표시(대본.minutes) + ')' : '') : 분표시(롱폼길이분());
         const 소리칸 = !document.getElementById('df-snd-field').classList.contains('df-hide');
-        const grp = (제목, 그림, 색, 내용) => 내용 ? `<section class="pw-grp" style="--gc:${색}"><h4 class="pw-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg>${제목}</h4>${내용}</section>` : '';
-        const info = (그림, 제목, 글) => `<div class="pw-ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg><div><b>${제목}</b><p>${esc(글)}</p></div></div>`;
         const 포인트글 = ((document.querySelector('#df-price-amt .val') || {}).textContent || '').trim();
         const vv = (말 === '목소리' && window.RWVoice && RWVoice.value()) || {};
         const 목소리글 = 말 === '목소리' ? [목소리값().성별, 목소리값().기분, vv.speed ? '×' + vv.speed : '', vv.pitch ? '음높이 ' + (vv.pitch > 0 ? '+' : '') + vv.pitch : '', vv.pause ? '쉼 ' + vv.pause : '', vv.pronounce && vv.pronounce.length ? '발음 사전 ' + vv.pronounce.length + '개' : ''].filter(Boolean).join(' · ') : '';
@@ -6688,9 +6693,17 @@
       } else {
         const sr = (window.__rwScript && window.__rwScript.src === 'ready') ? window.__rwScript : null, long = 야담형식() === 'long';
         const 분 = planMode === 'paid' ? 롱폼길이분() : 3;
-        review.innerHTML = head + row('이야기', sr ? 대본제목(sr) + ' (내 대본)' : (gv('df-topic') || '아직 비어 있어요'), 3) +
-          row('영상 길이', planMode !== 'paid' ? '3분 (체험판)' : sr ? '대본 길이에 맞춰요 (약 ' + 분표시(sr.minutes) + ')' : 분표시(분), 1) + (long ? row('인트로 길이', 인트로초() > 0 ? 인트로초() + '초' : '없음', 'L') : '') + row('품질 등급', lab('df-ytier'), 'L') + row('이야기꾼 목소리', gv('df-yvoice'), 2) + (올린소리('df-yd-photo-up').urls.length ? row('내 사진', 올린소리('df-yd-photo-up').urls.length + '장', 1) : '') + row('영상 꾸미기', (document.getElementById((MO() ? 'sl' : 'yd') + '-compose-sum') || {}).textContent || '기본 모양', 4) +
-          `<p class="pw-note">AI 목소리와 ${올린소리('df-yd-photo-up').urls.length ? '내 사진' : 'AI 그림'}${long ? '·AI 영상 인트로가' : '이'} 들어간 영상이에요. 유튜브에 올릴 때 "변경된 콘텐츠"(합성 콘텐츠) 표시를 확인해 주세요. 이야기는 창작이며 실존 인물·실제 사건은 넣지 않아요.</p>` + 신청안내HTML;
+        const 사진수 = 올린소리('df-yd-photo-up').urls.length, 포인트글 = ((document.querySelector('#df-price-amt .val') || {}).textContent || '').trim();
+        review.innerHTML = head +
+          grp('이야기', PW_ICON[6], '#a78bfa', row('이야기', sr ? 대본제목(sr) + ' (내 대본)' : (gv('df-topic') || '아직 비어 있어요'), 3)) +
+          grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 길이', planMode !== 'paid' ? '3분 (체험판)' : sr ? '대본 길이에 맞춰요 (약 ' + 분표시(sr.minutes) + ')' : 분표시(분), 1) + (long ? row('인트로 길이', 인트로초() > 0 ? 인트로초() + '초' : '없음', 'L') : '') + row('품질 등급', lab('df-ytier'), 'L') + (사진수 ? row('내 사진', 사진수 + '장', 1) : '')) +
+          grp('소리·꾸미기', PW_ICON[4], '#f472b6', row('이야기꾼 목소리', gv('df-yvoice'), 2) + row('영상 꾸미기', (document.getElementById('yd-compose-sum') || {}).textContent || '기본 모양', 4)) +
+          (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
+          `<div class="pw-info">` +
+            info('M3 6.5h14v8H3z M8.5 8.5v4l3.5-2z', '유튜브 표시', `AI 목소리와 ${사진수 ? '내 사진' : 'AI 그림'}${long ? '·AI 영상 인트로가' : '이'} 들어간 영상이에요. 유튜브에 올릴 때 "변경된 콘텐츠"(합성 콘텐츠) 표시를 확인해 주세요.`) +
+            info('M10 3a7 7 0 100 14 7 7 0 000-14z M10 6.5v7 M7.8 8.2c.4-.8 1.2-1.2 2.2-1.2 1.3 0 2.2.6 2.2 1.6 0 2-4.4 1-4.4 3 0 1 .9 1.6 2.2 1.6 1 0 1.8-.4 2.2-1.2', '포인트·취소·환불', 신청안내HTML.replace(/<[^>]*>/g, '').replace(/\s*AI가 만든 결과라.*$/, '')) +
+            info('M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z M10 7.8a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z', '결과 확인', '이야기는 창작이며 실존 인물·실제 사건은 넣지 않아요. AI가 만든 결과라 손·얼굴·글자가 어색할 수 있으니 확인 단계에서 꼭 살펴봐 주세요.') +
+          `</div>`;
       }
     }
     // 내 자료 요약
@@ -7027,6 +7040,7 @@
     document.querySelectorAll('#df-fields .df-mymedia').forEach(el => el.classList.toggle('df-hide', 종류 !== '내자료'));
     const topic = document.getElementById('df-topic');
     if (topic) topic.placeholder = 종류 === '수면음악' ? '예: 비 오는 밤 작은 오두막의 빗소리 · 공부할 때 듣는 조용한 카페' : 종류 === '야담' ? '예: 욕심 많은 부자가 도깨비와 내기를 하는 이야기' : 종류 === '상품쇼츠' ? '예: 접이식 미니 선풍기 소개 · 가볍고 조용해서 출퇴근길에 쓰기 좋아요' : '짧은 예: 아침에 하면 좋은 스트레칭 3가지\n긴 예: 바쁜 아침 5분으로 하루 종일 몸이 가벼워지는 초보자용 스트레칭 루틴';
+    if (topic) topic.dataset.ph = topic.placeholder;
     const dn = document.getElementById('df-directorNote');   // 꼭 넣고 싶은 연출 예시: 상품쇼츠는 제품 소개에 맞는 예, 나머지는 처음 문구 그대로
     if (dn) { if (dn.dataset.ph0 === undefined) dn.dataset.ph0 = dn.placeholder; dn.placeholder = 종류 === '상품쇼츠' ? '예: 첫 장면은 제품 전체를 천천히 돌려 보여 주기 · 중간에 사용하는 모습 클로즈업 · 마지막은 제품과 함께 구매 링크 안내' : dn.dataset.ph0; }
     const note = document.getElementById('df-lt-note');
