@@ -71,7 +71,7 @@ function rwYadamPlan(env){
   function markOld(from){for(var j=from;j<S.ch.length;j++)if(done(j))W(j).old=true}
   function cut(){var per=S.min/S.ch.length,n=Math.max(1,Math.ceil(per/5));return {n:n,min:Math.round(per/n*100)/100}}
   function partIndex(i,p){return i*cut().n+p}
-  function cost(i,again){var c=cut(),sum=0,from=(W(i).job&&W(i).job.parts.length)||0;for(var p=from;p<c.n;p++)sum+=(partIndex(i,p)||again)?c.min*0.3:Math.max(3,c.min*0.3);return Math.round(sum*10)/10}
+  function cost(i,again){var c=cut(),sum=0,from=(W(i).job&&W(i).job.parts.length)||0;for(var p=from;p<c.n;p++)sum+=(partIndex(i,p)||again)?c.min*0.5:Math.max(3,c.min*0.5);return Math.round(sum*10)/10}
   function rest(){var sum=0;S.ch.forEach(function(c,i){if(!done(i))sum+=cost(i)});return Math.round(sum*10)/10}
   function body(a,i,p,job){
     var c=cut(),sums=[],facts=[];
