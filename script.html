@@ -699,14 +699,14 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .exbtn:hover{background:rgba(242,193,78,.26)}.exbtn[hidden]{display:none}
 .exbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ex-ov{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}.ex-ov[hidden]{display:none}
-.ex-box{width:100%;max-width:660px;max-height:100%;overflow:auto;background:var(--raised);color:var(--ink);border:1px solid rgba(242,193,78,.6);border-radius:18px;padding:22px 24px;background:linear-gradient(rgba(242,193,78,.15),rgba(242,193,78,.15)),var(--raised)}
-.ex-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px;padding-bottom:12px;border-bottom:1px solid rgba(242,193,78,.25)}.ex-top b{display:flex;align-items:center;gap:9px}.ex-box svg{width:20px;height:20px;flex:none;fill:none;stroke:#f2c14e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ex-card h4 svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px}.ex-x{background:none;border:0;color:var(--faint);font-size:24px;cursor:pointer;line-height:1}
+.ex-box{width:100%;max-width:660px;max-height:100%;overflow:auto;background:var(--raised);color:var(--ink);border:1px solid rgba(242,193,78,.6);border-radius:18px;padding:26px;background:linear-gradient(rgba(242,193,78,.08),rgba(242,193,78,.08)),var(--raised)}
+.ex-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px}.ex-x{background:none;border:0;color:var(--faint);font-size:24px;cursor:pointer;line-height:1}
 .ex-sub{font-size:13px;color:var(--faint);margin:8px 0 16px}
-.ex-cards{display:flex;flex-wrap:wrap;gap:14px}.ex-card{flex:1 1 240px;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;border:1px solid rgba(242,193,78,.45);background:var(--raised)}
-.ex-card.rec{border-color:#f2c14e}.ex-card h4{margin:0;font-size:14px}.ex-card.rec h4{color:#d9a521}.ex-card h4 small{font-weight:400;font-size:11px;color:var(--faint)}
+.ex-cards{display:flex;flex-wrap:wrap;gap:14px}.ex-card{flex:1 1 240px;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--raised)}
+.ex-card.rec{border-color:#f2c14e;background:linear-gradient(rgba(242,193,78,.15),rgba(242,193,78,.15)),var(--raised)}#exOv .ex-card:not(.rec) p{color:#d9a521}.ex-card h4{margin:0;font-size:14px}.ex-card.rec h4{color:#d9a521}.ex-card h4 small{font-weight:400;font-size:11px;color:var(--faint)}
 .ex-card p.ex-why{flex:none;font-size:12px;color:var(--faint)}
 .ex-card p{margin:0;flex:1;font-size:13px;line-height:1.65;white-space:pre-line}
-.ex-card button{font:600 13px var(--sans);padding:9px;border-radius:9px;border:1px solid rgba(242,193,78,.45);background:transparent;color:var(--ink);cursor:pointer}.ex-card button:hover{border-color:#f2c14e}
+.ex-card button{font:600 13px var(--sans);padding:9px;border-radius:10px;border:1px solid var(--line);background:rgba(128,128,140,.1);color:var(--ink);cursor:pointer}.ex-card.rec button{border-color:#f2c14e;background:var(--raised)}.ex-card button:hover{border-color:#f2c14e}
 .scrcard,.guardnote{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:transparent;border:1px solid var(--line);font-size:.84rem;line-height:1.55;color:var(--dim)}
 .scrcard b{color:var(--amber)}.scrcard small{color:var(--faint);font-size:.78rem}
 .guardnote{margin:0 0 14px;font-size:.8rem;color:var(--faint)}
@@ -918,16 +918,16 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 </div>
 <div class="toast" id="toast"></div>
 <div class="ex-ov" id="exOv" hidden role="dialog" aria-modal="true" aria-label="대본 내용 예제"><div class="ex-box">
-  <div class="ex-top"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg>대본 내용, 이렇게 적어 보세요</b><button type="button" class="ex-x" id="exX" aria-label="닫기">×</button></div>
+  <div class="ex-top"><b>대본 내용, 이렇게 적어 보세요</b><button type="button" class="ex-x" id="exX" aria-label="닫기">×</button></div>
   <p class="ex-sub">자세히 적을수록 원하는 이야기에 가까워져요. 예제를 넣은 뒤 고쳐 쓰셔도 돼요.</p>
-  <div class="ex-cards"><div class="ex-card"><h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h8"/></svg>① 주제만 <small>간단히</small></h4><p>효심 깊은 나무꾼과 호랑이</p><button type="button" data-ex>이 예제 넣기</button></div>
-  <div class="ex-card rec"><h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h8"/></svg>② 핵심 내용까지 <small>추천 · 더 잘 만들어져요</small></h4><p>누가: 가난한 나무꾼
-어디서: 눈 덮인 깊은 산속
-무슨 일: 호랑이를 만나 형님이라 부른다
-결말: 호랑이가 끝까지 어머니를 돌본다</p><button type="button" data-ex>이 예제 넣기</button></div></div>
+  <div class="ex-cards"><div class="ex-card"><h4>① 주제만 <small>간단히</small></h4><p>효심 깊은 나무꾼과 호랑이</p><button type="button" data-ex>이 예제 넣기</button></div>
+  <div class="ex-card rec"><h4>② 핵심 내용까지 <small>추천 · 더 잘 만들어져요</small></h4><p><b>누가:</b> 가난한 나무꾼
+<b>어디서:</b> 눈 덮인 깊은 산속
+<b>무슨 일:</b> 호랑이를 만나 형님이라 부른다
+<b>결말:</b> 호랑이가 끝까지 어머니를 돌본다</p><button type="button" data-ex>이 예제 넣기</button></div></div>
 </div></div>
 <div class="ex-ov" id="recoOv" hidden role="dialog" aria-modal="true" aria-label="대본 추천"><div class="ex-box">
-  <div class="ex-top"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg>요즘 흐름으로 만든 대본 추천</b><button type="button" class="ex-x" id="recoX" aria-label="닫기">×</button></div>
+  <div class="ex-top"><b>요즘 흐름으로 만든 대본 추천</b><button type="button" class="ex-x" id="recoX" aria-label="닫기">×</button></div>
   <p class="ex-sub" id="recoSub"></p><div class="ex-cards" id="recoList" aria-live="polite"></div>
 </div></div>
 <div class="pl-ov" id="plOv" hidden role="dialog" aria-modal="true" aria-label="협업 대본 쓰기"><div class="pl-box">
@@ -2058,7 +2058,7 @@ setTimeout(recoSync,1500);setTimeout(recoSync,4000);   /* 관리자 확인은 �
 function recoShow(on){$('recoOv').hidden=!on;tell({type:'rw-plan-full',on:on})}
 function recoDraw(msg){
   var d=recoData;$('recoSub').textContent=msg||(d?d.날짜+' 기준 · 최근 30일 야담 영상 '+d.표본+'편의 흐름으로 새로 만든 이야기예요. 조회수를 보장하지는 않아요.':'');
-  $('recoList').innerHTML=msg||!d?'':d.추천.map(function(x,i){return '<div class="ex-card"><h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h8"/></svg>'+esc(x.소재)+'</h4><p>'+esc(x.내용)+'</p><p class="ex-why">'+esc(x.까닭)+'</p><button type="button" data-reco="'+i+'">이 내용 넣기</button></div>'}).join('')}
+  $('recoList').innerHTML=msg||!d?'':d.추천.map(function(x,i){return '<div class="ex-card"><h4>'+esc(x.소재)+'</h4><p>'+esc(x.내용)+'</p><p class="ex-why">'+esc(x.까닭)+'</p><button type="button" data-reco="'+i+'">이 내용 넣기</button></div>'}).join('')}
 function recoOpen(){
   recoShow(true);if(recoData){recoDraw();return}
   recoDraw('최근 야담 영상의 흐름을 살피는 중이에요. 처음에는 1분쯤 걸릴 수 있어요…');if(recoBusy)return;var a=aiCtx();if(!a){recoDraw('로그인한 뒤에 쓸 수 있어요.');return}
