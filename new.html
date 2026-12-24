@@ -2736,6 +2736,7 @@
 
   let googleIdToken = null;
   // 스튜디오(iframe)의 'AI로 쓰기'가 로그인 정보·모드·포인트를 읽는 통로
+  window.__rwIsAdmin = () => myAdmin;   // 야담 협업 창(script.html): 만드는 중이라 관리자에게만
   window.__rwAI = { url: 'https://bald-buffalo.pikapod.net/webhook/script-write', token: () => googleIdToken, mode: () => planMode, balance: () => (planMode === 'paid' ? myPoints : myTrial), refresh: () => { if (googleIdToken) loadPoints(googleIdToken); } };
   let pastProjects = [];
   const params = new URLSearchParams(location.search);

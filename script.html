@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600&display=swap">
 <script src="./theme.js"></script>
 <script src="./assets/script-guard.js?v=20261025"></script>
+<script src="./assets/yadam-plan.js?v=20261224"></script>
 <style>
 :root{
   --bg:#fafafa;--raised:#ffffff;--input:#f2f2f4;--line:#e4e4e7;--line2:#d4d4d8;--side:#f2f2f4;
@@ -720,6 +721,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .ttlcard .ttlpick button[aria-pressed=true]::after{content:'';position:absolute;right:12px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l3 3 5-6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 </style>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261117f">
+<link rel="stylesheet" href="./assets/yadam-plan.css?v=20261224">
 
 
 <div class="shell" id="shell">
@@ -821,7 +823,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
             <div class="dzback" id="dzBack" hidden><span class="held" id="heldBox" hidden><span>쓰던 대본이 보관돼 있어요 · 새로 시작하면 사라져요</span><button type="button" id="heldBack">쓰던 대본으로 돌아가기</button></span></div>
                         <p class="guardnote" id="guardNote" hidden>건강식품·화장품·의료·의약품 관련 대본은 치료·예방·효능을 단정하는 표현을 쓸 수 없어요. 확정하기 전에 이 표현이 있는지 확인해요. 영상 내용의 책임은 올리는 분께 있어요.</p><div class="topicbar" id="topicBar" hidden><label for="topicIn">대본 내용 <small id="topicSm"></small></label><input type="text" id="topicIn" maxlength="120" autocomplete="off"><div class="scrcard" id="scrCard" hidden></div></div><div class="sec-h" id="pathH">대본 작성 방식 선택</div><div class="paths" role="tablist"><button type="button" data-p="paste" class="on"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><b>붙여넣기 · 파일</b><small id="pSub1">이미 쓴 대본이 있어요</small></button><button type="button" data-p="ai" id="aiTab"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>AI로 쓰기</b><small id="pSub2">여기서 바로 Claude가 대본을 써 드려요</small><em id="aiTabNote" hidden>로그인 후</em></button><button type="button" data-p="other"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><b>다른 AI로 쓰기</b><small>요청문을 복사해 내가 쓰는 AI에 붙여넣어요</small></button></div>
             <div class="aisoon" id="aiSoon"></div>
-            <div class="askai"><div id="briefHead"></div><div class="brief" id="brief"></div><div class="reqs copyreqs"><button type="button" id="copyAsk" class="main">대본 요청문 복사 (대본만)</button><button type="button" id="copyAskFull" class="main">대본+인트로 요청문 복사</button></div><div class="steps" id="askSteps"></div><div class="aigo" id="aiGo"><label class="aiintro" id="aiIntroWrap"><input type="checkbox" id="aiIntro" checked> 인트로도 함께 만들기</label><div class="opt-card" id="aiMetaCard"><label class="aimetaw" id="aiMetaWrap" style="display:none"><input type="checkbox" id="aiMeta" checked> 유튜브 설명·태그도 함께 만들기</label><p class="aimeta-note" id="aiMetaNote" hidden>영상을 올릴 때 쓰는 설명란 글과 태그를 대본과 같이 써 드려요. 추가 포인트는 없어요. 끄면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 만든 뒤에는 제목 아래 '유튜브 설명·태그'에서 고칠 수 있어요.</p></div><div class="aimode" id="aiMode" hidden role="radiogroup" aria-label="쓰는 방식"><button type="button" role="radio" data-m="quick" aria-checked="true"><b>자동 AI 쓰기</b><small>앞에서 적은 주제로 AI가 바로 써요</small></button><button type="button" role="radio" data-m="plan" aria-checked="false"><b>협업 대본 쓰기</b><small>AI와 기획서를 함께 정한 뒤 써요</small></button></div><div class="aiplan-sum" id="aiPlanSum" hidden></div><div class="aiest" id="aiEst"></div><div class="reqs"><button type="button" id="aiRun" class="main">대본 만들기</button></div><div class="aiprog" id="aiProg" hidden></div></div></div>
+            <div class="askai"><div id="briefHead"></div><div class="brief" id="brief"></div><div class="reqs copyreqs"><button type="button" id="copyAsk" class="main">대본 요청문 복사 (대본만)</button><button type="button" id="copyAskFull" class="main">대본+인트로 요청문 복사</button></div><div class="steps" id="askSteps"></div><button type="button" class="yp-open" id="ypOpen" hidden><b>협업 대본 쓰기</b><small>AI와 이야기 설계서·장 구성을 함께 정해요 · 관리자 미리보기</small></button><div class="aigo" id="aiGo"><label class="aiintro" id="aiIntroWrap"><input type="checkbox" id="aiIntro" checked> 인트로도 함께 만들기</label><div class="opt-card" id="aiMetaCard"><label class="aimetaw" id="aiMetaWrap" style="display:none"><input type="checkbox" id="aiMeta" checked> 유튜브 설명·태그도 함께 만들기</label><p class="aimeta-note" id="aiMetaNote" hidden>영상을 올릴 때 쓰는 설명란 글과 태그를 대본과 같이 써 드려요. 추가 포인트는 없어요. 끄면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 만든 뒤에는 제목 아래 '유튜브 설명·태그'에서 고칠 수 있어요.</p></div><div class="aimode" id="aiMode" hidden role="radiogroup" aria-label="쓰는 방식"><button type="button" role="radio" data-m="quick" aria-checked="true"><b>자동 AI 쓰기</b><small>앞에서 적은 주제로 AI가 바로 써요</small></button><button type="button" role="radio" data-m="plan" aria-checked="false"><b>협업 대본 쓰기</b><small>AI와 기획서를 함께 정한 뒤 써요</small></button></div><div class="aiplan-sum" id="aiPlanSum" hidden></div><div class="aiest" id="aiEst"></div><div class="reqs"><button type="button" id="aiRun" class="main">대본 만들기</button></div><div class="aiprog" id="aiProg" hidden></div></div></div>
             <div class="paste-wrap"><div class="sec-h sec-h-paste" id="pasteH">대본 작성 &amp; 가져오기</div>
             <div class="paste-card"><h3 id="dzH">대본을 붙여넣거나 파일을 끌어다 놓으세요</h3>
             <p id="dzP">다른 AI로 쓴 글, 시나리오, 자막 파일도 괜찮아요.<br>대본 형식은 자동으로 맞춰 드려요.</p>
@@ -2075,7 +2077,7 @@ function aiRefresh(){
   else if(have!==null&&have<price)bad=(paid?'충전':'체험')+' 포인트가 부족해요. 필요 '+price+'P / 보유 '+have+'P';
   $('aiEst').innerHTML='<span class="lab">사용 예정 포인트 :</span><b class="val">'+price+'P</b><span class="meta">'+(paid?'충전 포인트':'체험 포인트')+'에서 써요'+(have!==null?' (보유 '+have+'P)':'')+' · 분당 '+AI_PM+'P, 최소 '+AI_MIN_P+'P · '+(parts.length>1?'실패한 조각은 차감되지 않아요':'쓰기에 실패하면 차감되지 않아요')+'</span>'+(parts.length>1?'<span class="meta">길어서 '+parts.length+'번에 나눠 써요. 한 번에 30초쯤 걸려요.</span>':'')+(bad?'<span class="meta warn">'+bad+'</span>':'');
   $('aiRun').disabled=!!bad||aiBusy;aiDraftUi()
-  ;if(typeof PL!=='undefined')PL.sync()
+  ;if(typeof PL!=='undefined')PL.sync();if(typeof YP!=='undefined'&&YP)YP.sync()
 }
 var aiBusy=false,aiStop=false,aiFitted=false,mediaHint='';
 /* 고객이 2단계에 넣은 사진·영상(부모 화면)을 대본에 반영한다: 사진은 AI가 한 줄로 살펴본 설명, 영상은 길이만. 화면에 나오는 순서대로 */
@@ -2382,6 +2384,8 @@ var PL=(function(){
   function tone(){fresh();return mode==='plan'&&done&&P&&String(P.말투||'').trim()?String(P.말투).trim():''}   /* [2026-11-23] 말투는 한 곳: 협업 대본이면 기획서 말투가 최종(카드에서 고른 말투는 기획서 초안에 들어감) */
   return {sync:sync,wantOpen:wantOpen,open:open,block:block,tone:tone};
 })();
+
+var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */
 
 /* ---------- 시작 ---------- */
 (function(){

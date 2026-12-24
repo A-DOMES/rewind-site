@@ -1,0 +1,42 @@
+/* [2026-12-24 야담 협업 ③] 야담 설계서·장 구성 창. 기본 모양은 script.html 의 .pl-* */
+.yp-open{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--raised);margin:10px 0}
+.yp-open:hover{border-color:var(--amber);transform:translateY(-1px)}
+.yp-open[hidden]{display:none}
+.yp-open b{display:block;font-size:17px}.yp-open small{color:var(--faint);font-size:14px}
+.yp-ov .pl-head{gap:12px;flex-wrap:wrap}
+.yp-steps{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+@media (max-width:640px){.yp-steps{order:3;flex-basis:100%}}
+.yp-steps button{border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:13.5px}
+.yp-steps button:hover:not(:disabled){border-color:var(--amber)}
+.yp-steps button.on{border-color:var(--amber);color:var(--amber);font-weight:700}
+.yp-steps button:disabled{opacity:.45;cursor:default}
+.yp-steps i{font-style:normal;margin-right:6px}
+.yp-k{display:flex;align-items:center;gap:6px}
+.yp-ov svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.yp-ta,.yp-person input,.yp-num,.yp-chb input{width:100%;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 6px;color:var(--ink);font:inherit;font-size:15.5px;line-height:1.55;resize:none;overflow:hidden}
+.yp-ta:hover,.yp-ta:focus,.yp-person input:hover,.yp-person input:focus,.yp-num:hover,.yp-num:focus,.yp-chb input:hover,.yp-chb input:focus{border-color:var(--line2);background:var(--input);outline:0}
+.yp-num{width:70px}
+.yp-who{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.yp-person{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+.yp-person input{font-weight:700}
+.yp-sub{color:var(--faint);font-size:14px}
+.yp-part{margin:16px 0 0;font-weight:700;color:var(--amber)}
+.yp-card{border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--bg)}
+.yp-card:hover{border-color:var(--line2)}.yp-card.on{border-color:var(--amber)}
+.yp-chh{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px}
+.yp-chh i{font-style:normal;font-weight:700;min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--wash);color:var(--amber)}
+.yp-chh span{flex:1;min-width:0}.yp-chh b{display:block}.yp-chh small{display:block;color:var(--faint);font-size:14px;line-height:1.55}
+.yp-chh em{display:flex;align-items:center;gap:4px;font-style:normal;font-size:12.5px;color:#b48cff;white-space:nowrap}
+.yp-chb{padding:0 14px 12px}.yp-chb label{display:block;color:var(--faint);font-size:13px;margin-top:6px}
+.yp-tools,.yp-ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.yp-tools button,.yp-ab button{border:1px solid var(--line2);border-radius:99px;padding:6px 13px;font-size:14px;text-align:left}
+.yp-tools button:hover:not(:disabled),.yp-ab button:hover{border-color:var(--amber);background:var(--wash)}
+.yp-tools button:disabled{opacity:.4;cursor:default}
+.yp-point.bad{border-color:var(--amber)}
+.yp-rv{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 14px}.yp-rv summary{cursor:pointer;color:var(--green)}
+.yp-is{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}.yp-is small{display:block;color:var(--faint)}
+.yp-warn{color:var(--amber);margin:10px 0 0}
+.yp-err{border-left-color:var(--err)!important;color:var(--err)}
+.yp-ghost{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px;margin-bottom:8px}
+.yp-ghost:hover:not(:disabled){border-color:var(--amber)}
+.yp-link{width:100%;margin-top:8px;color:var(--faint);font-size:13px}.yp-link:hover{color:var(--ink);text-decoration:underline}
