@@ -4582,7 +4582,7 @@
       LONG_RATE[t]['수면음악'] = mood[t]; LONG_RATE[t]['야담'] = yad[t];
     });
     INTRO_PER_SEC = ip; NAR_PER_MIN = nm; NAR_MIN = nn; LONG_MIN_PRICE = mp;
-    const cp = Number(l.yadamCpm); if (ok(cp, 300, 450)) window.__rwYadamCpm = cp;
+    const cp = Number(l.yadamCpm); if (ok(cp, 220, 450)) window.__rwYadamCpm = cp;
     const mm = Number(l.moodMotionPerScene);
     if (ok(mm, 1, 100) && mm !== MOOD_MOTION_P) { MOOD_MOTION_P = mm; changed = true; }
     const yv = Number(l.yadamVideoPerSec), ym = Number(l.yadamMixPct);
@@ -5563,7 +5563,7 @@
     const sr = window.__rwScript; if (!sr || sr.src !== 'ready') return 0;
     const x = (window.__rwScriptLib ? window.__rwScriptLib() : []).find(y => y.id === sr.id);
     const c = x && (x.chapters || []).find(k => /^\s*\[?\s*인트로\s*\]?\s*$/.test(k.title || ''));
-    return c ? Math.max(1, Math.round(String(c.text || '').replace(/\s/g, '').length / ((window.__rwYadamCpm || 350) / 60))) : 0;
+    return c ? Math.max(1, Math.round(String(c.text || '').replace(/\s/g, '').length / ((window.__rwYadamCpm || 280) / 60))) : 0;
   }
   function 인트로초() {
     if (현재종류() !== '야담' || 야담형식() !== 'long') return 0;
@@ -7941,7 +7941,8 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   function dbKey(){return 'rw:'+(window.__rwEmail||'guest')}
   function idb(cb){try{var r=indexedDB.open('rewind',1);r.onupgradeneeded=function(){r.result.createObjectStore('scripts')};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
   function loadLib(cb){idb(function(d){if(!d){cb&&cb();return}try{var q=d.transaction('scripts').objectStore('scripts').get(dbKey());q.onsuccess=function(){cache=q.result||[];cb&&cb()};q.onerror=function(){cb&&cb()}}catch(e){cb&&cb()}})}
-  function lib(){return cache.filter(function(x){return x&&x.type!=='short'})}
+  /* 야담 보관 대본의 '약 N분'은 저장 당시가 아니라 지금 기준(야담 분당 글자)으로 다시 센다 — 접수 서버의 요금 계산과 같게 */
+  function lib(){return cache.filter(function(x){if(!x||x.type==='short')return false;if(x.kind!=='mood'&&x.kind!=='gen'&&x.chapters&&x.chapters.length){var n=x.chapters.reduce(function(t,c){return t+String(c.text||'').replace(/\s/g,'').length},0);if(n)x.minutes=Math.max(1,Math.round(n/(window.__rwYadamCpm||280)*10)/10)}return true})}
   function saveLib(a){var keep=cache.filter(function(x){return x&&x.type==='short'});cache=a.concat(keep).slice(0,30);idb(function(d){if(d)try{d.transaction('scripts','readwrite').objectStore('scripts').put(cache,dbKey())}catch(e){}})}
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function crumb(t,link,act){if(back)back.hidden=false;if(sep)sep.hidden=false;if(here){here.hidden=false;if(link)here.innerHTML='<button type="button" class="cb-link" data-cb="'+act+'" title="'+link+'(으)로 돌아가기">'+link+'</button>'+t.slice(link.length);else here.textContent=t}if(root)root.classList.remove('is-here')}
