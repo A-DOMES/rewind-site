@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600&display=swap">
 <script src="./theme.js"></script>
 <script src="./assets/script-guard.js?v=20261025"></script>
-<script src="./assets/yadam-plan.js?v=20261224"></script>
+<script src="./assets/yadam-plan.js?v=20261224b"></script>
 <style>
 :root{
   --bg:#fafafa;--raised:#ffffff;--input:#f2f2f4;--line:#e4e4e7;--line2:#d4d4d8;--side:#f2f2f4;
@@ -1995,6 +1995,8 @@ function setupKind(){
   document.querySelectorAll('.paths button').forEach(function(x){x.classList.toggle('on',x.dataset.p==='paste')});
   if(mood){var mb=null;try{mb=inFrame&&parent.__rwMoodBrief?parent.__rwMoodBrief():null}catch(e){}   /* 직접 설정하기에서 적은 내용을 이어받는다 */
     if(mb){B.sec=Math.min(180,Math.max(15,mb.sec));B.desc=mb.desc;if(MOODS_M.indexOf(mb.mood)>=0)B.mood=mb.mood;else B.moodDir=mb.mood;B.nar=mb.nar;B.vtone=mb.vtone;B.note=mb.note;B.purpose=mb.purpose}}
+  if(cfg.kind==='yadam'){var yb=null;try{yb=inFrame&&parent.__rwYadamBrief?parent.__rwYadamBrief():null}catch(e){}   /* 직접 설정하기에서 적은 주제·길이·인트로를 이어받는다 */
+    if(yb){if(yb.topic){B.topic=yb.topic;topicBarRefresh()}if(yb.min>0)B.min=Math.min(180,Math.max(1,yb.min));if(yb.intro>0)B.intro=Math.min(60,Math.max(5,yb.intro))}}
   renderBrief()
 }
 function buildAsk(full){
@@ -2385,7 +2387,7 @@ var PL=(function(){
   return {sync:sync,wantOpen:wantOpen,open:open,block:block,tone:tone};
 })();
 
-var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B},cpm:function(){return yadamCpm()},apply:function(x){aiFinish([x],0,null)}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */
+var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B},cpm:function(){return yadamCpm()},apply:function(x,t){if(t&&!String(title||'').trim()){title=t;$('ttl').value=t}aiFinish([x],0,null)}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */
 
 /* ---------- 시작 ---------- */
 (function(){

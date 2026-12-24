@@ -142,7 +142,7 @@ function rwYadamPlan(env){
   }
   function exportW(){
     var t=S.ch.map(function(c,i){return '제'+(i+1)+'장 '+c.제목+'\n\n'+W(i).text}).join('\n\n');
-    close();env.apply(t);
+    close();env.apply(t,String((S.plan&&S.plan.제목)||'').trim());
   }
   function talk(){
     var v=$('ypIn').value.trim();if(!v||busy)return;$('ypIn').value='';

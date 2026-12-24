@@ -382,6 +382,18 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ok((await p.locator('#made-steps li').count()) === 4 && (await p.locator('#made-steps li.on').count()) === 1 && (await p.locator('.ruler.top i').count()) > 10 && await p.isVisible('#hero-screen'), '홈(' + w + 'px): "이렇게 완성돼요" 폰 + 네 단계(하나만 켜짐) + 눈금자');
       ok(await 넘침(p), '홈(' + w + 'px): 가로 넘침 없음'); await c.close();
     }
+    // [2026-12-24] 저장해 둔 사이트 설정이 있는 상태에서 다시 열어도 화면 스크립트가 멈추지 않는다(로그인 먹통 재발 방지)
+    { const r = await 열기('new.html', 1280, 900), q = r.p;
+      await q.evaluate(() => { const rate = {}; ['이미지 중심', '혼합', '모두 영상'].forEach(m => rate[m] = 111); const t = {}; ['경제형', '표준형', '고급형'].forEach(x => t[x] = [11, 101]);
+        const cfg = { ok: true, price: { base: 31, longPct: 21, trialPct: 26, trialMin: 11, shortSec: 31, shortBase: 11, rate }, long: { mood: t, yadam: t, introPerSec: 0.7, narPerMin: 4, narMin: 4, minPrice: 10, yadamCpm: 390, moodMotionPerScene: 7, yadamVideoPerSec: 0.7, yadamMixPct: 31, yadamMixMax: 170, yadamAllMax: 50 }, limits: { yadam: 170, yl: 170, shortMin: 6, oneLineMax: 11 } };
+        sessionStorage.setItem('rw_site_cfg_v1', JSON.stringify({ at: Date.now(), cfg })); });
+      r.오류.length = 0; await q.reload(); await q.waitForTimeout(1200);
+      ok(r.오류.length === 0, '새 영상 만들기: 저장해 둔 사이트 설정으로 다시 열어도 스크립트 오류 없음 ' + r.오류.join(' | ')); await r.c.close(); }
+    // [2026-12-24] 야담 작업실은 직접 설정하기의 주제·길이·인트로를 이어받는다
+    { const r = await 열기('terms.html', 1280, 900), q = r.p;
+      await q.evaluate(u => { window.__rwYadamBrief = () => ({ topic: '약초꾼 이야기', min: 6, intro: 15 }); const f = document.createElement('iframe'); f.style.cssText = 'width:1200px;height:800px'; f.src = u; document.body.prepend(f); }, 기본 + 'kind=yadam');
+      const fr = await (await q.waitForSelector('iframe')).contentFrame(); await fr.waitForSelector('#pasteBox'); await q.waitForTimeout(500);
+      ok(await fr.evaluate(() => { const v = k => (document.querySelector('#brief [data-sv="' + k + '"]') || {}).value; return v('min') === '6' && v('intro') === '15' && document.getElementById('topicIn').value === '약초꾼 이야기'; }), '대본 작업실(야담): 주문서의 주제·길이·인트로를 이어받음'); await r.c.close(); }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
   // 썸네일 편집 화면(2026-12-06 개편): 도구 3묶음 + 윗줄 하위 메뉴 + 왼쪽 후보 목록, 가짜 서버 응답으로 연다
   { const 편집 = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const jwt = 'x.' + Buffer.from(JSON.stringify({ exp: 9999999999 })).toString('base64') + '.y';
