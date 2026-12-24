@@ -205,6 +205,9 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ok(await p.evaluate(() => { const v = [...document.getElementById('df-fields').children].filter(e => e.offsetParent).map(e => e.id || (e.classList.contains('gn-content') ? 'content' : e.classList.contains('df-extra') ? 'extra' : e.className)); return v.join() === 'content,extra,df-script-card' && document.querySelectorAll('#df-script-card .sc-opts button').length === 3 && !document.getElementById('df-yd-ex') && /효자/.test(document.getElementById('df-topic').placeholder); }), '야담 5단계: 무엇을 만들까요 → 연출 → 대본(맨 아래, 카드 3개), 소재 예시는 입력칸 안'); }
     ok(오류.length === 0, '야담 7단계: 스크립트 오류 없음 ' + 오류.join(' | '));
     await c.close();
+    ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 협업 대본 쓰기는 일반 쇼츠·롱폼 전용 — 야담 작업실에서는 단추가 안 보여야 한다
+    await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwOpenStudio('long', 'mine'); }); await p.waitForTimeout(2000);
+    { const f = p.frames().find(x => /script\.html/.test(x.url())); ok(!!f && await f.evaluate(() => getComputedStyle(document.getElementById('aiMode')).display === 'none'), '야담 대본 작업실: 협업 대본 쓰기 단추 숨김'); } await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); { const 주소 = await p.evaluate(() => { window.RWVoiceEngine = 'gemini'; const v = window.RWVoiceCatalog && RWVoiceCatalog.찾기('Korean_SweetGirl'); return v ? v.샘플 : ''; }); ok(/gemini\/Korean_SweetGirl\.mp3\?v=\d+/.test(주소), '목소리 샘플 주소: Gemini 샘플 + 캐시 버전 ' + 주소); } await c.close();
     ok(/function 기본값샘플\(\)[\s\S]*?Math\.abs\(speedValue\(\) - 1\) > 0\.005[\s\S]*?pitchValue\(\) !== 0/.test(fs.readFileSync(path.join(R, 'assets/voice-panel.js'), 'utf8')), '최종 미리 듣기: 속도 1.0·분위기 보통·음높이 0 이면 고른 목소리 샘플 재생(아니면 새로 만듦)');
     // [12-06] 신청 카드 요약 줄: 일반 영상의 영상 길이(분 숫자)를 '34초'처럼 읽는 글자로 보인다(전엔 0.567 로 나옴)

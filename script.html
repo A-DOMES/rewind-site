@@ -624,6 +624,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 @media (max-width:760px){.sheet{padding:20px 16px 160px}.ttl{font-size:1.25rem}.chap-h h2{font-size:1.3rem}.banner{margin:12px 14px 0;font-size:.95rem}.banner .msg{flex:1 1 100%}.banner .acts{justify-content:flex-start}.rbar{padding:8px 14px}.mobtools button{font-size:.92rem;padding:9px 14px}}
 /* [기획 단계 ③] 같이 기획하고 쓰기 */
 .aimode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.aimode[hidden]{display:none}   /* 지원하지 않는 화면(야담·낭독·상품)에서 display:grid 가 숨김을 덮지 않게 */
 .aimode button{text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--raised);transition:border-color .15s,transform .15s}
 .aimode button:hover{border-color:var(--line2);transform:translateY(-1px)}
 .aimode button.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
