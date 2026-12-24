@@ -16,11 +16,11 @@ function rwYadamPlan(env){
   function box(){
     var o=$('ypOv');if(o)return o;
     o=document.createElement('div');o.className='pl-ov yp-ov';o.id='ypOv';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','야담 협업 대본 쓰기');
-    o.innerHTML='<div class="pl-box"><div class="pl-head"><b>야담 협업 대본 쓰기</b><div class="yp-steps" id="ypSteps"></div><button type="button" class="pl-x" id="ypX" aria-label="닫기">×</button></div>'+
+    o.innerHTML='<div class="pl-box"><div class="pl-head"><b>야담 협업 대본 쓰기</b><button type="button" class="pl-x" id="ypX" aria-label="닫기">×</button></div>'+
       '<div class="pl-tabs" role="tablist"><button type="button" role="tab" data-t="chat" aria-selected="false">대화</button><button type="button" role="tab" data-t="plan" aria-selected="true">설계서 · 장 구성</button></div>'+
-      '<div class="pl-ws" id="ypWs" data-t="plan"><div class="pl-chat"><div class="pl-pt">AI와 대화</div><div class="pl-msgs" id="ypMsgs" aria-live="polite"></div>'+
+      '<div class="pl-ws" id="ypWs" data-t="plan"><div class="pl-chat"><div class="yp-top"><div class="pl-pt">AI와 대화</div><button type="button" class="yp-new" id="ypNew" data-go="new" title="지금 주제·길이로 처음부터 새로 만들어요" hidden>'+ic('<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>')+'처음부터 새로</button></div><div class="pl-msgs" id="ypMsgs" aria-live="polite"></div>'+
       '<div class="pl-in"><input id="ypIn" maxlength="600" placeholder="바꾸고 싶은 점을 말해 주세요" aria-label="기획 대화 입력"><button type="button" id="ypSend">보내기</button></div><div class="pl-turn" id="ypTurn"></div><div class="yp-len" id="ypLen"></div></div>'+
-      '<div class="pl-card"><div class="pl-body" id="ypBody"></div><div class="yp-len yp-len-m" id="ypLenM"></div><div class="pl-foot" id="ypFoot"></div></div></div></div>';
+      '<div class="pl-card"><div class="yp-top yp-top-r"><div class="yp-steps" id="ypSteps"></div><span class="yp-badge" id="ypBadge"></span></div><div class="pl-body" id="ypBody"></div><div class="yp-len yp-len-m" id="ypLenM"></div><div class="pl-foot" id="ypFoot"></div></div></div></div>';
     document.body.appendChild(o);
     o.addEventListener('click',click);
     o.addEventListener('keydown',function(ev){if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Escape'){ev.stopPropagation();close()}else if(ev.key==='Enter'&&ev.target.id==='ypIn'){ev.preventDefault();talk()}});
@@ -120,7 +120,7 @@ function rwYadamPlan(env){
   function missing(){var a=[];S.ch.forEach(function(c,i){if(!done(i))a.push(i)});return a}
   function wHtml(){
     var c=cut();
-    return '<div class="pl-pt">장별 쓰기 · '+count()+'/'+S.ch.length+'장 · 장당 약 '+Math.round(S.min/S.ch.length)+'분</div>'+(S.stale?'<p class="yp-warn">설계서가 장 구성 뒤에 바뀌었어요. 앞으로 쓰는 장에는 새 설계서가 들어가요.</p>':'')+(err?'<p class="yp-warn">'+e(err)+'</p>':'')+
+    return (S.stale?'<p class="yp-warn">설계서가 장 구성 뒤에 바뀌었어요. 앞으로 쓰는 장에는 새 설계서가 들어가요.</p>':'')+(err?'<p class="yp-warn">'+e(err)+'</p>':'')+
       S.ch.map(function(ch,i){
         var w=W(i),on=openCh===i,now=wr&&wr.i===i,st=now?'쓰는 중'+(wr.n>1?' '+(wr.p+1)+'/'+wr.n:''):w.job?'쓰다 멈춤':w.old?'앞 내용이 바뀌었어요':w.text?w.text.length.toLocaleString()+'자':'쓰기 전';
         var h='<div class="yp-card'+(on?' on':'')+'"><button type="button" class="yp-chh" data-open="'+i+'" aria-expanded="'+on+'"><i>'+(i+1)+'</i><span><b>'+e(ch.제목)+'</b><small class="yp-st'+(w.old||w.job?' warn':w.text?' ok':'')+'">'+st+'</small></span></button>';
@@ -167,7 +167,7 @@ function rwYadamPlan(env){
   }
   function planHtml(){
     var P=S.plan;
-    var h='<div class="pl-pt">이야기 설계서 · '+e(P.소재)+' · '+(S.min)+'분</div>'+reviewHtml();
+    var h=reviewHtml();
     var fld=function(f){return '<div class="pl-sec" style="--c:'+f[2]+'"><div class="pl-k yp-k">'+ic(I[f[0]])+f[1]+'</div><textarea class="yp-ta" rows="1" data-p="'+f[0]+'" aria-label="'+f[1]+'">'+e(P[f[0]])+'</textarea></div>'};
     h+=fld(F[0])+'<div class="pl-sec" style="--c:#f2c14e"><div class="pl-k yp-k">'+ic(I.인물)+'인물</div><div class="yp-who">'+P.인물.map(function(p,i){return '<div class="yp-person"><input data-who="'+i+':이름" value="'+e(p.이름)+'" maxlength="20" aria-label="이름"><textarea class="yp-ta" rows="1" data-who="'+i+':바라는것" aria-label="바라는 것">'+e(p.바라는것)+'</textarea><textarea class="yp-ta yp-sub" rows="1" data-who="'+i+':관계" aria-label="관계">'+e(p.관계)+'</textarea></div>'}).join('')+'</div></div>';
     h+=F.slice(1,6).map(fld).join('');
@@ -176,7 +176,7 @@ function rwYadamPlan(env){
   }
   function chHtml(){
     var part=0,many=S.ch.some(function(c){return c.부>1});
-    return '<div class="pl-pt">장 구성 · '+S.ch.length+'장 · 장당 약 '+Math.round(S.min/S.ch.length)+'분</div>'+(S.stale?'<p class="yp-warn">설계서가 바뀌었어요. 장을 다시 짜면 반영돼요.</p>':'')+reviewHtml()+
+    return (S.stale?'<p class="yp-warn">설계서가 바뀌었어요. 장을 다시 짜면 반영돼요.</p>':'')+reviewHtml()+
       S.ch.map(function(c,i){
         var head='';if(many&&c.부!==part){part=c.부;head='<div class="yp-part">'+part+'부</div>'}
         var on=openCh===i,rev=+S.plan.밝히는장===i+1;
@@ -202,7 +202,10 @@ function rwYadamPlan(env){
   function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
   function render(){
     if(!$('ypOv')||$('ypOv').hidden)return;
-    $('ypSteps').innerHTML=['이야기 설계','장 구성','장별 쓰기'].map(function(n,i){var k=i+1;return '<button type="button" data-step="'+k+'" class="'+(S.step===k?'on':'')+'"'+((k===2&&!S.ch)||(k===3&&!(S.ch&&(S.ok||started())))?' disabled':'')+'><i>'+k+'</i>'+n+'</button>'}).join('');
+    $('ypSteps').innerHTML=['이야기 설계','장 구성','장별 쓰기'].map(function(n,i){var k=i+1;var ok=S.step!==k&&(k===1?!!S.ch:k===2?!!(S.ch&&S.ok):!!(S.ch&&!missing().length));return '<button type="button" data-step="'+k+'" class="'+(S.step===k?'on':ok?'done':'')+'"'+((k===2&&!S.ch)||(k===3&&!(S.ch&&(S.ok||started())))?' disabled':'')+'><i>'+(ok?'✓':k)+'</i>'+n+'</button>'}).join('');
+    var bd=!S.plan?S.min+'분':S.step===3&&S.ch?count()+'/'+S.ch.length+'장 · 장당 약 '+Math.round(S.min/S.ch.length)+'분':S.step===2&&S.ch?S.ch.length+'장 · 장당 약 '+Math.round(S.min/S.ch.length)+'분':S.plan.소재+' · '+S.min+'분';
+    $('ypBadge').textContent=S.min?bd:'';
+    $('ypNew').hidden=!(S.plan&&S.step===1);$('ypNew').disabled=busy;
     var ms=$('ypMsgs');
     ms.innerHTML=S.H.map(function(h,i){var last=i===S.H.length-1&&h.role==='ai';return '<div class="pl-m '+(h.role==='ai'?'ai':'me')+'">'+e(h.text)+(last&&h.질문?h.질문.map(function(q){return '<div class="pl-q">'+e(q.말)+'<div class="pl-chips">'+q.보기.map(function(v){return '<button type="button" data-a="'+e(q.말+' → '+v)+'">'+e(v)+'</button>'}).join('')+'</div></div>'}).join(''):'')+'</div>'}).join('')+
       (busy?'<div class="pl-m ai">AI가 쓰고 검토하는 중이에요. 1~2분 걸릴 수 있어요…</div>':'')+(err?'<div class="pl-m ai yp-err">'+e(err)+'</div>':'');
@@ -215,7 +218,7 @@ function rwYadamPlan(env){
     var f=$('ypFoot');
     if(S.step===3&&S.ch)f.innerHTML=wFoot();
     else if(!S.plan)f.innerHTML='<button type="button" class="pl-go" data-go="story"'+(busy?' disabled':'')+'>설계서 만들기</button>';
-    else if(S.step===1)f.innerHTML=(S.ch?'<button type="button" class="yp-ghost" data-go="chapters"'+(busy?' disabled':'')+'>장 다시 짜기</button>':'')+'<button type="button" class="pl-go" data-go="'+(S.ch?'see':'chapters')+'"'+(busy||fatal()?' disabled':'')+'>'+(S.ch?'장 구성 보기':'이 설계서로 장 구성 짜기')+'</button><button type="button" class="yp-link" data-go="new"'+(busy?' disabled':'')+'>처음부터 새로 (지금 주제·길이로)</button>';
+    else if(S.step===1)f.innerHTML=(S.ch?'<button type="button" class="yp-ghost" data-go="chapters"'+(busy?' disabled':'')+'>장 다시 짜기</button>':'')+'<button type="button" class="pl-go" data-go="'+(S.ch?'see':'chapters')+'"'+(busy||fatal()?' disabled':'')+'>'+(S.ch?'장 구성 보기':'이 설계서로 장 구성 짜기')+'</button>';
     else f.innerHTML='<button type="button" class="yp-ghost" data-go="chapters"'+(busy?' disabled':'')+'>장 다시 짜기</button><button type="button" class="pl-go" data-go="ok"'+(busy||fatal()||S.stale?' disabled':'')+'>'+(S.ok?'장별 쓰기로':'이 장 구성으로 확정')+'</button>';
   }
   function input(ev){

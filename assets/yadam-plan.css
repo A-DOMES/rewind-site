@@ -14,14 +14,26 @@
 .yp-bar u{display:block;height:100%;background:#5fd38d;text-decoration:none}
 .yp-bar.off u{background:#e2a23c}
 .yp-len small{display:block;margin-top:4px;color:#e2a23c;font-size:13px}
-.yp-ov .pl-head{gap:12px;flex-wrap:wrap}
-.yp-steps{display:flex;gap:6px;flex-wrap:wrap;flex:1}
-@media (max-width:640px){.yp-steps{order:3;flex-basis:100%}}
-.yp-steps button{border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:13.5px}
-.yp-steps button:hover:not(:disabled){border-color:var(--amber)}
-.yp-steps button.on{border-color:var(--amber);color:var(--amber);font-weight:700}
+.yp-ov .pl-head{justify-content:space-between;align-items:center}
+.yp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+.yp-top .pl-pt{border:0;padding:0;margin:0}
+.yp-ov .pl-chat>.yp-top{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.yp-top-r{padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.yp-badge{color:var(--faint);font-size:13.5px;white-space:nowrap}
+.yp-new{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:99px;padding:6px 14px;font-size:13.5px}
+.yp-new[hidden]{display:none}.yp-new:hover:not(:disabled){border-color:var(--amber);background:var(--wash)}.yp-new:disabled{opacity:.45;cursor:default}
+.yp-steps{display:flex;gap:6px;flex-wrap:wrap}
+.yp-steps button{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:99px;padding:6px 15px 6px 8px;font-size:14.5px;color:var(--faint)}
+.yp-steps button:hover:not(:disabled){border-color:#f2c14e;color:var(--ink)}
+.yp-steps button.on{border-color:#f2c14e;color:var(--ink);font-weight:700}
+.yp-steps button.done{color:var(--ink)}
 .yp-steps button:disabled{opacity:.45;cursor:default}
-.yp-steps i{font-style:normal;margin-right:6px}
+.yp-steps i{font-style:normal;font-size:12px;font-weight:700;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2)}
+.yp-steps button.on i{background:#f2c14e;border-color:#f2c14e;color:#111}
+.yp-steps button.done i{border-color:#f2c14e;color:#f2c14e}
+.yp-ov .pl-foot{display:flex;flex-wrap:wrap;gap:8px}
+.yp-ov .pl-foot>.pl-go{flex:2 1 220px;width:auto}
+.yp-ov .pl-foot>.pl-empty{flex-basis:100%;margin:0}
 .yp-k{display:flex;align-items:center;gap:6px}
 .yp-ov svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .yp-ta,.yp-person input,.yp-num,.yp-chb input{width:100%;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 6px;color:var(--ink);font:inherit;font-size:15.5px;line-height:1.55;resize:none;overflow:hidden}
@@ -48,9 +60,8 @@
 .yp-is{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}.yp-is small{display:block;color:var(--faint)}
 .yp-warn{color:var(--amber);margin:10px 0 0}
 .yp-err{border-left-color:var(--err)!important;color:var(--err)}
-.yp-ghost{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px;margin-bottom:8px}
+.yp-ghost{flex:1 1 130px;border:1px solid var(--line2);border-radius:10px;padding:10px}
 .yp-ghost:hover:not(:disabled){border-color:var(--amber)}
-.yp-link{width:100%;margin-top:8px;color:var(--faint);font-size:13px}.yp-link:hover{color:var(--ink);text-decoration:underline}
 .yp-st{color:var(--faint)}.yp-st.ok{color:#5fd38d}.yp-st.warn{color:#e2a23c}
 .yp-body{border-color:var(--line);line-height:1.75;margin-top:4px}
 #ypRe{width:100%}
