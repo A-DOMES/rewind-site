@@ -66,3 +66,16 @@
 .yp-body{border-color:var(--line);line-height:1.75;margin-top:4px}
 #ypRe{width:100%}
 #ypOpen:disabled{opacity:.4;cursor:not-allowed}
+.yp-pick .pl-chat>:not(.yp-top),.yp-pick #ypSteps{opacity:.35}
+.yp-pick #ypFoot{display:none}
+.yp-pick #ypBody{display:flex;align-items:center;justify-content:center}
+.yp-ch{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.yp-ch>b{font-size:16px;color:var(--text,#fff)}
+.yp-ch button{text-align:left;padding:18px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.yp-ch button:hover{border-color:#f2c14e}
+.yp-ch button.new{border-color:#f2c14e;background:rgba(242,193,78,.12)}
+.yp-ch button.new:hover{background:rgba(242,193,78,.2)}
+.yp-ch strong{font-size:15px}
+.yp-ch button.new strong{color:#f2c14e}
+.yp-ch small{font-size:13px;opacity:.75}
+.yp-ch p{font-size:12px;opacity:.6;margin:0}
