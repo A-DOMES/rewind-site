@@ -402,8 +402,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 탭 = await fr.locator('.paths button:not([hidden])').allInnerTexts();
       ok(r.오류.length === 0 && 탭.length === 4 && /협업 대본 쓰기/.test(탭[2]) && await fr.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '야담 작업실(' + 폭 + '): 시작 방법 4칸(협업은 세 번째), 넘침 없음 ' + r.오류.join(' | '));
       await fr.click('.paths button[data-p="ai"]'); const 빈 = await fr.isDisabled('#aiRun') && /대본 내용을 먼저/.test(await fr.textContent('#aiEst'));
-      await fr.click('#ypOpen'); const 안열림 = !(await fr.locator('#ypOv:not([hidden])').count());
-      await fr.fill('#topicIn', '약초꾼 이야기'); ok(빈 && 안열림 && !(await fr.isDisabled('#aiRun')), '야담 작업실(' + 폭 + '): 대본 내용이 비면 AI 만들기·협업 시작 불가, 적으면 가능');
+      const 안열림 = await fr.isDisabled('#ypOpen');
+      await fr.fill('#topicIn', '약초꾼 이야기'); ok(빈 && 안열림 && !(await fr.isDisabled('#aiRun')) && !(await fr.isDisabled('#ypOpen')), '야담 작업실(' + 폭 + '): 대본 내용이 비면 AI 만들기·협업 시작 불가, 적으면 가능');
       await fr.evaluate(() => localStorage.setItem('rw_yadam_plan', JSON.stringify({ who: 'a@b.c', t: Date.now(), S: { step: 3, min: 10, topic: '약초꾼', ok: true, H: [], issues: [], points: [], plan: { 제목: '산삼', 소재: '은혜', 인물: [], 밝히는장: 2 }, ch: [{ k: 'a', 부: 1, 제목: '산길', 내용: '가' }, { k: 'b', 부: 1, 제목: '정체', 내용: '나' }], w: { a: { text: '가'.repeat(1872) } } } })));
       await fr.click('#ypOpen'); await q.waitForTimeout(400);
       const 막대 = await fr.locator(폭 > 860 ? '#ypLen' : '#ypLenM');

@@ -259,8 +259,9 @@ function rwYadamPlan(env){
     else if(d.rw!=null){var rq=($('ypRe').value||'').trim();if(W(+d.rw).text&&confirm('이 장을 새로 쓸까요? 지금 글(직접 고친 내용 포함)은 바뀌어요.'))write([+d.rw],rq)}
     else if(d.go==='new'){if(confirm('지금 설계서·장 구성·쓴 글을 모두 지우고 새로 만들까요?')){S=blank();openCh=-1;save();render();story('')}}
   }
-  function sync(){var b=$('ypOpen');if(!b)return;b.hidden=!(cfg.kind==='yadam'&&aiCtx()&&admin());b.parentNode.classList.toggle('four',!b.hidden)}
+  function sync(){var b=$('ypOpen');if(!b)return;b.hidden=!(cfg.kind==='yadam'&&aiCtx()&&admin());b.parentNode.classList.toggle('four',!b.hidden);b.disabled=!briefNow().topic;b.title=b.disabled?내용없음:''}
   document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;if(t.closest('#ypOpen'))tryOpen();else if(t.closest('.paths button'))setTimeout(sync,0)});
+  document.addEventListener('input',function(ev){if(ev.target.id==='topicIn')setTimeout(sync,0)});
   setTimeout(sync,0);setTimeout(sync,1500);   /* 이 파일이 화면보다 늦게 실리고, 관리자 확인(포인트 조회)은 더 늦게 올 수 있다 */
   return {sync:sync};
 }

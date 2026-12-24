@@ -65,3 +65,4 @@
 .yp-st{color:var(--faint)}.yp-st.ok{color:#5fd38d}.yp-st.warn{color:#e2a23c}
 .yp-body{border-color:var(--line);line-height:1.75;margin-top:4px}
 #ypRe{width:100%}
+#ypOpen:disabled{opacity:.4;cursor:not-allowed}
