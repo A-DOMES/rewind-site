@@ -2074,7 +2074,7 @@ function aiRefresh(){
   else if(M>AI_MAX_MIN)bad='AI로 쓰기는 '+AI_MAX_MIN+'분까지 쓸 수 있어요. 더 긴 대본은 다른 AI로 쓰기를 이용해 주세요.';
   else if(have!==null&&have<price)bad=(paid?'충전':'체험')+' 포인트가 부족해요. 필요 '+price+'P / 보유 '+have+'P';
   $('aiEst').innerHTML='<span class="lab">사용 예정 포인트 :</span><b class="val">'+price+'P</b><span class="meta">'+(paid?'충전 포인트':'체험 포인트')+'에서 써요'+(have!==null?' (보유 '+have+'P)':'')+' · 분당 '+AI_PM+'P, 최소 '+AI_MIN_P+'P · '+(parts.length>1?'실패한 조각은 차감되지 않아요':'쓰기에 실패하면 차감되지 않아요')+'</span>'+(parts.length>1?'<span class="meta">길어서 '+parts.length+'번에 나눠 써요. 한 번에 30초쯤 걸려요.</span>':'')+(bad?'<span class="meta warn">'+bad+'</span>':'');
-  $('aiRun').disabled=!!bad||aiBusy
+  $('aiRun').disabled=!!bad||aiBusy;aiDraftUi()
   ;if(typeof PL!=='undefined')PL.sync()
 }
 var aiBusy=false,aiStop=false,aiFitted=false,mediaHint='';
@@ -2134,30 +2134,65 @@ function aiApply(texts,charged,m){
   $('aiProg').hidden=true;
   toast((aiFitted?'길이에 맞게 다듬어서 만들었어요':'대본을 만들었어요')+(m?' · 설명·태그도 만들었어요':'')+(charged?' · '+Math.round(charged*10)/10+'P 사용':''));aiFitted=false
 }
-async function aiRun(){
+/* [2026-12-24 야담 협업 ②] 쓰는 중인 AI 대본을 조각마다 이 브라우저에 남긴다(7일). 끊겨도 이어 쓰고, 조각마다 같은 요청번호를 보내 포인트가 두 번 빠지지 않게 */
+var aiDraftNew=false;   /* 이번에 화면을 연 뒤 끝까지 쓴 초안은 다시 권하지 않는다 */
+function aiHash(t){var h=0;t=String(t);for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+function aiDraftKey(){var a=aiCtx(),u='';if(!a)return '';try{u=JSON.parse(atob(a.token().split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch(e){}return 'rw_aidraft:'+aiHash(u)+':'+cfg.kind+':'+cfg.form}
+function aiDraftLoad(){var k=aiDraftKey();if(!k)return null;try{var d=JSON.parse(localStorage.getItem(k)||'null');return d&&d.parts&&d.texts&&Date.now()-d.t<7*864e5?d:null}catch(e){return null}}
+function aiDraftSave(d){var k=aiDraftKey();if(!k)return;d.t=Date.now();try{localStorage.setItem(k,JSON.stringify(d))}catch(e){}}
+function aiDraftDrop(){try{localStorage.removeItem(aiDraftKey())}catch(e){}}
+function aiReqId(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
+function aiDraftBack(d){Object.keys(d.B||{}).forEach(function(k){B[k]=d.B[k]});if($('aiIntro'))$('aiIntro').checked=!!d.intro;renderBrief()}
+function aiDraftUi(){
+  var el=$('aiDraft'),d=aiBusy?null:aiDraftLoad(),n=d?d.texts.length:0;
+  if(d&&d.done&&aiDraftNew)d=null;
+  if(d&&!d.done&&!n&&!(d.ids&&d.ids[0]))d=null;
+  if(!d||!$('aiProg').hidden){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement('div');el.id='aiDraft';el.className=$('aiProg').className;$('aiProg').parentNode.insertBefore(el,$('aiProg'))}
+  el.hidden=false;
+  var topic=String((d.B&&(d.B.topic||d.B.desc))||'').replace(/[<>&]/g,'').slice(0,30);
+  el.innerHTML='<b>'+(d.done?'지난번에 AI가 쓴 대본이 있어요':'쓰다 만 AI 대본이 있어요')+'</b>'+(topic?' · '+topic:'')+(d.parts.length>1?' · '+n+'/'+d.parts.length+' 조각':'')+'<div class="acts">'+(d.done?'':'<button type="button" id="aiDrGo">이어 쓰기</button>')+(n?'<button type="button" id="aiDrUse">쓴 글 불러오기</button>':'')+'<button type="button" id="aiDrDel">지우기</button></div>';
+  if($('aiDrGo'))$('aiDrGo').onclick=function(){aiDraftBack(d);aiRun(d)};
+  if($('aiDrUse'))$('aiDrUse').onclick=function(){aiDraftBack(d);d.done=true;aiDraftSave(d);aiDraftNew=true;el.hidden=true;aiFinish(d.texts.slice(),0,d.meta);aiRefresh()};
+  $('aiDrDel').onclick=function(){if(n&&!confirm('저장해 둔 AI 대본을 지울까요? 되돌릴 수 없어요.'))return;aiDraftDrop();el.hidden=true}
+}
+async function aiRun(resume){
   var a=aiCtx();if(!a||aiBusy)return;
   if(staged&&!confirm('방금 쓴 대본이 아직 시작 전이에요. 새로 쓰면 그 대본은 사라져요. 계속할까요?'))return;
-  var M=aiMinutes(),parts=aiParts(M),withIntro=cfg.kind==='yadam'&&$('aiIntro').checked,texts=[],plot='',tail='',charged=0,gotMeta=null;
+  var M=aiMinutes(),parts=resume?resume.parts:aiParts(M),withIntro=resume?!!resume.intro:cfg.kind==='yadam'&&$('aiIntro').checked;
   var wantMeta=cfg.kind==='gen'&&!narrOn()&&!!$('aiMeta')&&$('aiMeta').checked&&parts.length===1;
-  aiBusy=true;aiStop=false;$('aiRun').disabled=true;
+  mediaHint='';   /* 앞 시도의 사진 설명이 남으면 같은 요청도 다른 요청으로 보여 새 번호가 나간다 */
+  var sig=aiHash(a.mode()+'|'+M+'|'+withIntro+'|'+buildAsk(false)),dr=resume||aiDraftLoad();
+  if(!resume&&dr&&(dr.done||dr.sig!==sig)){
+    if(!dr.done&&dr.texts.length&&!confirm('쓰다 만 AI 대본이 있어요. 새로 쓰면 그 글은 사라져요. 계속할까요?'))return;
+    dr=null}
+  if(!dr)dr={sig:sig,B:JSON.parse(JSON.stringify(B)),parts:parts,intro:withIntro,ids:[],texts:[],plot:'',tail:'',charged:0,meta:null,hint:null,done:false};
+  parts=dr.parts;
+  var texts=dr.texts,plot=dr.plot,tail=dr.tail,charged=dr.charged,gotMeta=dr.meta;
+  aiBusy=true;aiStop=false;$('aiRun').disabled=true;aiDraftUi();
   try{
-    mediaHint='';if(cfg.kind==='gen'&&!narrOn()&&parts.length===1)mediaHint=await mediaHintBuild();
-    for(var i=0;i<parts.length;i++){
+    mediaHint='';if(cfg.kind==='gen'&&!narrOn()&&parts.length===1)mediaHint=dr.hint!==null?dr.hint:await mediaHintBuild();
+    dr.hint=mediaHint;
+    for(var i=texts.length;i<parts.length;i++){
       aiShow('<b>대본을 쓰는 중이에요</b> ('+(i+1)+'/'+parts.length+')<div class="bar"><i></i></div>'+(parts.length>1?'한 조각씩 이어서 써요. 창을 닫지 말아 주세요.':'보통 30초쯤 걸려요. 창을 닫지 말아 주세요.'),parts.length>1&&i>0?'<button type="button" id="aiStopBtn">여기서 멈추기</button>':'');
       var sb=$('aiStopBtn');if(sb)sb.onclick=function(){aiStop=true;this.disabled=true;this.textContent='이 조각까지만 쓰고 멈춰요'};
-      var d=await aiCall(a,aiAsk(i,parts,withIntro,plot,tail),parts[i],i,parts.length);
+      if(!dr.ids[i])dr.ids[i]=aiReqId();aiDraftSave(dr);
+      var d=await aiCall(a,aiAsk(i,parts,withIntro,plot,tail),parts[i],i,parts.length,dr.ids[i]);
       charged+=d.charged||0;if(d.fitted)aiFitted=true;if(d.meta&&wantMeta)gotMeta=d.meta;
       var t=String(d.text||'').trim();
       if(parts.length>1&&i===0){var k=t.search(/#{2,3}\s*줄거리\s*[:：]/);if(k>=0){plot=t.slice(k).replace(/^#{2,3}\s*줄거리\s*[:：]\s*/,'').replace(/\s+/g,' ').trim();t=t.slice(0,k).trim()}}
       texts.push(t);
       tail=t.slice(-700);
+      dr.plot=plot;dr.tail=tail;dr.charged=charged;dr.meta=gotMeta;aiDraftSave(dr);
       if(aiStop&&i<parts.length-1)break
     }
+    dr.done=true;aiDraftSave(dr);aiDraftNew=true;
     aiBusy=false;aiFinish(texts,charged,gotMeta)
   }catch(e){
     aiBusy=false;
     var msg=(e&&e.message)||'AI가 응답하지 못했어요.';
-    if(texts.length){aiShow('<b>'+texts.length+'번째 조각까지 썼어요.</b><br>'+msg,'<button type="button" id="aiUse">쓴 부분으로 시작</button><button type="button" id="aiAgain">다시 시도</button>');$('aiUse').onclick=function(){aiFinish(texts,charged)};$('aiAgain').onclick=function(){$('aiProg').hidden=true;aiRefresh()}}
+    if(e&&e.expired){dr.ids[texts.length]='';aiDraftSave(dr)}
+    if(texts.length){aiShow('<b>'+texts.length+'번째 조각까지 썼어요.</b><br>'+msg,'<button type="button" id="aiUse">쓴 부분으로 시작</button><button type="button" id="aiAgain">다시 시도</button>');$('aiUse').onclick=function(){aiFinish(texts,charged)};$('aiAgain').onclick=function(){$('aiProg').hidden=true;aiRun(dr)}}
     else{aiShow('<b>대본을 만들지 못했어요.</b><br>'+msg,'<button type="button" id="aiAgain">닫기</button>');$('aiAgain').onclick=function(){$('aiProg').hidden=true;aiRefresh()}}
   }
   aiRefresh()
@@ -2166,10 +2201,10 @@ async function aiRun(){
 /* [2026-12-01] AI 쓰기 글자 수 상한 배율: 관리자 설정 AI쓰기_글자상한배율(사이트설정 ai.maxRatio). 못 읽으면 1.03 */
 function aiRatio(){var r=1.03;try{var v=window.parent&&window.parent!==window?Number(window.parent.__rwAiMaxRatio):0;if(v>=1&&v<=1.3)r=v}catch(e){}return r}
 function aiMaxChars(a,minutes,total){if(cfg.kind!=='gen'||total!==1)return 0;var n=Math.round(minutes*PACE*aiRatio());if(a.mode()!=='paid')n=Math.min(n,1080);return n}
-async function aiCall(a,prompt,minutes,idx,total){
-  var r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:a.token(),planMode:a.mode(),kind:cfg.kind,prompt:prompt,minutes:(cfg.kind==='gen'&&!narrOn())?Math.min(6,Math.round(minutes*genSpeed()*100)/100):minutes,partIndex:idx,partTotal:total,maxChars:aiMaxChars(a,minutes,total),withMeta:(cfg.kind==='gen'&&total===1&&!narrOn()&&$('aiMeta')&&$('aiMeta').checked)?true:undefined,form:cfg.kind==='gen'?cfg.form:undefined})});
+async function aiCall(a,prompt,minutes,idx,total,reqId){
+  var r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:a.token(),planMode:a.mode(),kind:cfg.kind,reqId:reqId,prompt:prompt,minutes:(cfg.kind==='gen'&&!narrOn())?Math.min(6,Math.round(minutes*genSpeed()*100)/100):minutes,partIndex:idx,partTotal:total,maxChars:aiMaxChars(a,minutes,total),withMeta:(cfg.kind==='gen'&&total===1&&!narrOn()&&$('aiMeta')&&$('aiMeta').checked)?true:undefined,form:cfg.kind==='gen'?cfg.form:undefined})});
   var d=await r.json().catch(function(){return null});
-  if(!r.ok||!d||!d.ok)throw new Error((d&&d.message)||'AI가 응답하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  if(!r.ok||!d||!d.ok){var er=new Error((d&&d.message)||'AI가 응답하지 못했어요. 잠시 뒤 다시 시도해 주세요.');er.expired=!!(d&&d.expired);throw er}
   return d
 }
 $('aiRun').onclick=function(){if(typeof PL!=='undefined'&&PL.wantOpen()){PL.open();return}aiRun()};
