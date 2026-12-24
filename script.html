@@ -2083,7 +2083,6 @@ function aiRefresh(){
   else if(!paid&&M>AI_TRIAL_MIN)bad='체험은 '+AI_TRIAL_MIN+'분까지 쓸 수 있어요. 길이를 줄이거나 정식 모드로 바꿔 주세요.';
   else if(cfg.kind==='gen'&&!narrOn()&&M>6)bad='AI로 쓰기는 6분까지예요. 더 긴 대본은 직접 쓰거나 붙여넣어 주세요.';
   else if(narrOn()&&M>AI_MAX_MIN)bad='낭독형 AI로 쓰기는 최대 '+AI_MAX_MIN+'분까지예요. 더 긴 글(최대 약 125분)은 직접 쓰거나 다른 AI로 쓴 글을 붙여넣어 주세요.';
-  else if(M>AI_MAX_MIN)bad='AI로 쓰기는 '+AI_MAX_MIN+'분까지 쓸 수 있어요. 더 긴 대본은 다른 AI로 쓰기를 이용해 주세요.';
   else if(have!==null&&have<price)bad=(paid?'충전':'체험')+' 포인트가 부족해요. 필요 '+price+'P / 보유 '+have+'P';
   $('aiEst').innerHTML='<span class="lab">사용 예정 포인트 :</span><b class="val">'+price+'P</b><span class="meta">'+(paid?'충전 포인트':'체험 포인트')+'에서 써요'+(have!==null?' (보유 '+have+'P)':'')+' · 분당 '+AI_PM+'P, 최소 '+AI_MIN_P+'P · '+(parts.length>1?'실패한 조각은 차감되지 않아요':'쓰기에 실패하면 차감되지 않아요')+'</span>'+(parts.length>1?'<span class="meta">길어서 '+parts.length+'번에 나눠 써요. 한 번에 30초쯤 걸려요.</span>':'')+(bad?'<span class="meta warn">'+bad+'</span>':'');
   $('aiRun').disabled=!!bad||aiBusy;aiDraftUi()
