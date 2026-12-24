@@ -16,7 +16,7 @@ function rwYadamPlan(env){
   function box(){
     var o=$('ypOv');if(o)return o;
     o=document.createElement('div');o.className='pl-ov yp-ov';o.id='ypOv';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','야담 협업 대본 쓰기');
-    o.innerHTML='<div class="pl-box"><div class="pl-head"><b>야담 협업 대본 쓰기</b><button type="button" class="pl-x" id="ypX" aria-label="닫기">×</button></div>'+
+    o.innerHTML='<div class="pl-box"><div class="pl-head"><b>야담 협업 대본 쓰기</b><span class="yp-do" id="ypDo"></span><button type="button" class="pl-x" id="ypX" aria-label="닫기">×</button></div>'+
       '<div class="pl-tabs" role="tablist"><button type="button" role="tab" data-t="chat" aria-selected="false">대화</button><button type="button" role="tab" data-t="plan" aria-selected="true">설계서 · 장 구성</button></div>'+
       '<div class="pl-ws" id="ypWs" data-t="plan"><div class="pl-chat"><div class="yp-top"><div class="pl-pt">AI와 대화</div><button type="button" class="yp-new" id="ypNew" data-go="new" title="지금 주제·길이로 처음부터 새로 만들어요" hidden>'+ic('<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>')+'처음부터 새로</button></div><div class="pl-msgs" id="ypMsgs" aria-live="polite"></div>'+
       '<div class="pl-in"><input id="ypIn" maxlength="600" placeholder="바꾸고 싶은 점을 말해 주세요" aria-label="기획 대화 입력"><button type="button" id="ypSend">보내기</button></div><div class="pl-turn" id="ypTurn"></div><div class="yp-len" id="ypLen"></div></div>'+
@@ -212,6 +212,7 @@ function rwYadamPlan(env){
     $('ypBadge').textContent=S.min?bd:'';
     $('ypNew').hidden=pick||!(S.plan&&S.step===1);$('ypWs').classList.toggle('yp-pick',pick);$('ypSteps').inert=pick;
     ['ypMsgs','ypIn','ypSend'].forEach(function(id){$(id).inert=pick});$('ypNew').disabled=busy;
+    $('ypDo').textContent=['대본 계획(설계)서 구상하기','설계서대로 장 나누기','장별로 대본 쓰기'][(S.step===2||S.step===3)&&S.ch?S.step-1:0];
     var ms=$('ypMsgs');
     ms.innerHTML=S.H.map(function(h,i){var last=i===S.H.length-1&&h.role==='ai';return '<div class="pl-m '+(h.role==='ai'?'ai':'me')+'">'+e(h.text)+(last&&h.질문?h.질문.map(function(q){return '<div class="pl-q">'+e(q.말)+'<div class="pl-chips">'+q.보기.map(function(v){return '<button type="button" data-a="'+e(q.말+' → '+v)+'">'+e(v)+'</button>'}).join('')+'</div></div>'}).join(''):'')+'</div>'}).join('')+
       (busy?'<div class="pl-m ai">AI가 쓰고 검토하는 중이에요. 1~2분 걸릴 수 있어요…</div>':'')+(err?'<div class="pl-m ai yp-err">'+e(err)+'</div>':'');

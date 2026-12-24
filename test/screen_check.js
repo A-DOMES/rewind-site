@@ -408,6 +408,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await fr.click('#ypOpen'); await q.waitForTimeout(400);
       ok(await fr.isVisible('[data-go="fresh"]') && await fr.isVisible('[data-go="keep"]'), '협업 창(' + 폭 + '): 대본 내용이 달라지면 새로 만들기 / 이어 쓰기 고르기');
       await fr.click('[data-go="keep"]');
+      ok(/장별로 대본 쓰기/.test(await fr.textContent('#ypDo')), '협업 창(' + 폭 + '): 제목 옆에 지금 할 일');
       const 막대 = await fr.locator(폭 > 860 ? '#ypLen' : '#ypLenM');
       ok(await 막대.isVisible() && /지금 4\.8분 \/ 목표 10분/.test(await 막대.innerText()), '협업 창(' + 폭 + '): 영상 길이 막대 "지금 4.8분 / 목표 10분"');
       if (process.env.SHOT) await q.screenshot({ path: '/tmp/yp_' + 폭 + '.png' });
