@@ -17,7 +17,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     let { c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900);
     ok(오류.length === 0, '대본 작업실(쇼츠): 스크립트 오류 없음 ' + 오류.join(' | '));
     ok(/영상 제목/.test(await p.innerText('.ttl-lb')) && await p.isVisible('#ttlNote'), '대본 작업실(쇼츠): 왼쪽 "영상 제목" + 설명 보임');
-    ok(await p.isVisible('#topicIn') && (await p.locator('.paths button').count()) === 3, '대본 작업실(쇼츠): 주제 칸 + 시작 방법 카드 3개');
+    ok(await p.isVisible('#topicIn') && (await p.locator('.paths button:not([hidden])').count()) === 3, '대본 작업실(쇼츠): 주제 칸 + 시작 방법 카드 3개');
     ok(await p.evaluate(() => { const l = document.querySelector('.lp-head').getBoundingClientRect().top, r = document.querySelector('#topicBar').getBoundingClientRect().top; return Math.abs(l - r) <= 2; }), '대본 작업실(쇼츠): 왼쪽 영상 제목 카드와 오른쪽 대본 내용 카드 윗선이 같음');
     ok(!(await p.isVisible('#ttlAiRow')), '대본 작업실(쇼츠): 대본이 없으면 AI 후크 추천 줄 숨김');
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
@@ -394,6 +394,26 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await q.evaluate(u => { window.__rwYadamBrief = () => ({ topic: '약초꾼 이야기', min: 6, intro: 15 }); const f = document.createElement('iframe'); f.style.cssText = 'width:1200px;height:800px'; f.src = u; document.body.prepend(f); }, 기본 + 'kind=yadam');
       const fr = await (await q.waitForSelector('iframe')).contentFrame(); await fr.waitForSelector('#pasteBox'); await q.waitForTimeout(500);
       ok(await fr.evaluate(() => { const v = k => (document.querySelector('#brief [data-sv="' + k + '"]') || {}).value; return v('min') === '6' && v('intro') === '15' && document.getElementById('topicIn').value === '약초꾼 이야기'; }), '대본 작업실(야담): 주문서의 주제·길이·인트로를 이어받음'); await r.c.close(); }
+    // [2026-12-24] 야담: 내 대본 목표 막대 · 협업 탭(4번째) · 내용 없으면 AI 만들기 비활성 · 협업 창 길이 막대
+    for (const 폭 of [1280, 390]) { const r = await 열기('terms.html', 폭, 900), q = r.p;
+      await q.evaluate(u => { window.__rwYadamBrief = () => ({ topic: '', min: 6, intro: 15 }); window.__rwIsAdmin = () => true; window.__rwYadamCpm = 390; window.__rwAI = { token: () => 'x.' + btoa('{"email":"a@b.c"}') + '.y', mode: () => 'paid', balance: () => 999, url: '/none' };
+        const f = document.createElement('iframe'); f.style.cssText = 'width:100%;height:880px;border:0'; f.src = u; document.body.style.margin = 0; document.body.prepend(f); }, 기본 + 'kind=yadam');
+      const fr = await (await q.waitForSelector('iframe')).contentFrame(); await fr.waitForSelector('#pasteBox'); await q.waitForTimeout(1800);
+      const 탭 = await fr.locator('.paths button:not([hidden])').allInnerTexts();
+      ok(r.오류.length === 0 && 탭.length === 4 && /협업 대본 쓰기/.test(탭[2]) && await fr.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '야담 작업실(' + 폭 + '): 시작 방법 4칸(협업은 세 번째), 넘침 없음 ' + r.오류.join(' | '));
+      await fr.click('.paths button[data-p="ai"]'); const 빈 = await fr.isDisabled('#aiRun') && /대본 내용을 먼저/.test(await fr.textContent('#aiEst'));
+      await fr.click('#ypOpen'); const 안열림 = !(await fr.locator('#ypOv:not([hidden])').count());
+      await fr.fill('#topicIn', '약초꾼 이야기'); ok(빈 && 안열림 && !(await fr.isDisabled('#aiRun')), '야담 작업실(' + 폭 + '): 대본 내용이 비면 AI 만들기·협업 시작 불가, 적으면 가능');
+      await fr.evaluate(() => localStorage.setItem('rw_yadam_plan', JSON.stringify({ who: 'a@b.c', t: Date.now(), S: { step: 3, min: 10, topic: '약초꾼', ok: true, H: [], issues: [], points: [], plan: { 제목: '산삼', 소재: '은혜', 인물: [], 밝히는장: 2 }, ch: [{ k: 'a', 부: 1, 제목: '산길', 내용: '가' }, { k: 'b', 부: 1, 제목: '정체', 내용: '나' }], w: { a: { text: '가'.repeat(1872) } } } })));
+      await fr.click('#ypOpen'); await q.waitForTimeout(400);
+      const 막대 = await fr.locator(폭 > 860 ? '#ypLen' : '#ypLenM');
+      ok(await 막대.isVisible() && /지금 4\.8분 \/ 목표 10분/.test(await 막대.innerText()), '협업 창(' + 폭 + '): 영상 길이 막대 "지금 4.8분 / 목표 10분"');
+      if (process.env.SHOT) await q.screenshot({ path: '/tmp/yp_' + 폭 + '.png' });
+      await fr.click('#ypX'); await fr.click('.paths button[data-p="paste"]'); await fr.fill('#pasteBox', '가'.repeat(2340)); await fr.click('#pasteGo'); await q.waitForTimeout(700);
+      ok(await fr.isVisible('#gauge') || 폭 < 861, '야담 「내 대본」(' + 폭 + '): 목표 길이 막대 보임');
+      if (폭 > 860) ok(/목표 6분와 같아요|목표 6분과 같아요/.test(await fr.textContent('#verdict')), '야담 「내 대본」: 목표 6분과 견줌');
+      if (process.env.SHOT) await q.screenshot({ path: '/tmp/my_' + 폭 + '.png' });
+      await fr.evaluate(() => localStorage.clear()); await r.c.close(); }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
   // 썸네일 편집 화면(2026-12-06 개편): 도구 3묶음 + 윗줄 하위 메뉴 + 왼쪽 후보 목록, 가짜 서버 응답으로 연다
   { const 편집 = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const jwt = 'x.' + Buffer.from(JSON.stringify({ exp: 9999999999 })).toString('base64') + '.y';

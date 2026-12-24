@@ -19,8 +19,8 @@ function rwYadamPlan(env){
     o.innerHTML='<div class="pl-box"><div class="pl-head"><b>야담 협업 대본 쓰기</b><div class="yp-steps" id="ypSteps"></div><button type="button" class="pl-x" id="ypX" aria-label="닫기">×</button></div>'+
       '<div class="pl-tabs" role="tablist"><button type="button" role="tab" data-t="chat" aria-selected="false">대화</button><button type="button" role="tab" data-t="plan" aria-selected="true">설계서 · 장 구성</button></div>'+
       '<div class="pl-ws" id="ypWs" data-t="plan"><div class="pl-chat"><div class="pl-pt">AI와 대화</div><div class="pl-msgs" id="ypMsgs" aria-live="polite"></div>'+
-      '<div class="pl-in"><input id="ypIn" maxlength="600" placeholder="바꾸고 싶은 점을 말해 주세요" aria-label="기획 대화 입력"><button type="button" id="ypSend">보내기</button></div><div class="pl-turn" id="ypTurn"></div></div>'+
-      '<div class="pl-card"><div class="pl-body" id="ypBody"></div><div class="pl-foot" id="ypFoot"></div></div></div></div>';
+      '<div class="pl-in"><input id="ypIn" maxlength="600" placeholder="바꾸고 싶은 점을 말해 주세요" aria-label="기획 대화 입력"><button type="button" id="ypSend">보내기</button></div><div class="pl-turn" id="ypTurn"></div><div class="yp-len" id="ypLen"></div></div>'+
+      '<div class="pl-card"><div class="pl-body" id="ypBody"></div><div class="yp-len yp-len-m" id="ypLenM"></div><div class="pl-foot" id="ypFoot"></div></div></div></div>';
     document.body.appendChild(o);
     o.addEventListener('click',click);
     o.addEventListener('keydown',function(ev){if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Escape'){ev.stopPropagation();close()}else if(ev.key==='Enter'&&ev.target.id==='ypIn'){ev.preventDefault();talk()}});
@@ -47,7 +47,10 @@ function rwYadamPlan(env){
         render()})
       .catch(function(){clearTimeout(tm);busy=false;err='답을 받지 못했어요(시간 초과). 다시 해 주세요.';render()});
   }
+  var 내용없음='대본 내용을 먼저 적어 주세요';
+  function tryOpen(){if(!busy)load();if(!S.plan&&!briefNow().topic){toast(내용없음);$('topicIn').focus();return}open()}
   function story(msg,after){
+    if(!S.plan&&!briefNow().topic){err=내용없음+'. 창을 닫고 「대본 내용」 칸에 적어 주세요.';render();return}
     if(!S.plan){var b=briefNow();S.min=b.min;S.topic=b.topic;S.mood=b.mood}
     call('story',msg,{},function(j){if(!j.설계서)return;S.plan=j.설계서;if(S.ch)S.stale=true;S.ok=false;if(after)after()});
   }
@@ -178,6 +181,20 @@ function rwYadamPlan(env){
             '<div class="yp-tools"><button type="button" data-redo="'+i+'">더 긴장되게</button><button type="button" data-ask="1">원하는 대로 고치기</button><button type="button" data-mv="'+i+':-1"'+(i?'':' disabled')+'>↑ 위로</button><button type="button" data-mv="'+i+':1"'+(i<S.ch.length-1?'':' disabled')+'>↓ 아래로</button></div></div>':'')+'</div>';
       }).join('');
   }
+  /* 영상 길이 막대: 장마다 한 칸, 쓴 글만큼 채운다(작업실과 같은 계산 = 띄어쓰기 뺀 글자 ÷ 분당 글자) */
+  function lenHtml(){
+    var T=+(S.min||brief().min)||0;if(!T)return '';
+    var n=S.ch?S.ch.length:1,per=T/n,sum=0,all=!!S.ch,segs='',r=function(x){return Math.round(x*10)/10};
+    for(var i=0;i<n;i++){
+      var w=S.ch?W(i):{},t=w.text||(w.job?w.job.parts.join(''):''),m=t.replace(/\s/g,'').length/env.cpm();
+      sum+=m;if(!w.text)all=false;
+      segs+='<i title="'+(S.ch?(i+1)+'장 · ':'')+(t?'약 '+r(m):'목표 '+r(per))+'분"><u style="width:'+Math.min(100,m/per*100)+'%"></u></i>';
+    }
+    var off=all&&(sum<T*.9||sum>T*1.1);
+    return '<div class="yp-lr"><span>영상 길이</span><b>'+(sum?'지금 '+r(sum)+'분 / ':'')+'목표 '+r(T)+'분</b></div><div class="yp-bar'+(off?' off':'')+'">'+segs+'</div>'+
+      (off?'<small>목표보다 '+r(Math.abs(sum-T))+'분 '+(sum<T?'짧아요':'길어요')+'</small>':'');
+  }
+  function lenDraw(){var h=lenHtml();$('ypLen').innerHTML=h;$('ypLenM').innerHTML=h}
   function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
   function render(){
     if(!$('ypOv')||$('ypOv').hidden)return;
@@ -187,6 +204,7 @@ function rwYadamPlan(env){
       (busy?'<div class="pl-m ai">AI가 쓰고 검토하는 중이에요. 1~2분 걸릴 수 있어요…</div>':'')+(err?'<div class="pl-m ai yp-err">'+e(err)+'</div>':'');
     ms.scrollTop=ms.scrollHeight;
     $('ypTurn').innerHTML='<span>'+(S.left!=null?'남은 대화 '+S.left+'번':'')+'</span><span>'+(S.step===3?'':S.step===2&&openCh>=0?(openCh+1)+'장을 고쳐요':'설계서를 고쳐요')+'</span>';
+    lenDraw();
     var body=$('ypBody'),top=body.scrollTop;
     body.innerHTML=!S.plan?'<p class="pl-empty">'+(busy?'이야기 설계서를 만들고 있어요…':'설계서를 만들지 못했어요.')+'</p>':(S.step===3&&S.ch?wHtml():S.step===2&&S.ch?chHtml():planHtml());
     body.querySelectorAll('.yp-ta').forEach(fit);body.scrollTop=top;body.inert=busy&&!(wr&&S.step===3);   /* 답을 기다리는 동안 고치면 답이 덮어써서 잠근다 */
@@ -198,7 +216,7 @@ function rwYadamPlan(env){
   }
   function input(ev){
     var t=ev.target,v=t.value,x;
-    if(t.dataset.wt!=null){var i=+t.dataset.wt;W(i).text=v;markOld(i+1);fit(t);save();return}
+    if(t.dataset.wt!=null){var i=+t.dataset.wt;W(i).text=v;markOld(i+1);fit(t);save();lenDraw();return}
     if(t.dataset.p){S.plan[t.dataset.p]=t.dataset.p==='밝히는장'?Math.max(1,Math.min(S.ch?S.ch.length:18,+v||1)):v;if(S.ch)S.stale=true}
     else if(t.dataset.who){x=t.dataset.who.split(':');S.plan.인물[+x[0]][x[1]]=v;if(S.ch)S.stale=true}
     else if(t.dataset.c){x=t.dataset.c.split(':');S.ch[+x[0]][x[1]]=v;markOld(+x[0])}
@@ -234,8 +252,8 @@ function rwYadamPlan(env){
     else if(d.rw!=null){var rq=($('ypRe').value||'').trim();if(W(+d.rw).text&&confirm('이 장을 새로 쓸까요? 지금 글(직접 고친 내용 포함)은 바뀌어요.'))write([+d.rw],rq)}
     else if(d.go==='new'){if(confirm('지금 설계서·장 구성·쓴 글을 모두 지우고 새로 만들까요?')){S=blank();openCh=-1;save();render();story('')}}
   }
-  function sync(){var b=$('ypOpen');if(b)b.hidden=!(cfg.kind==='yadam'&&aiCtx()&&admin())}
-  document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;if(t.closest('#ypOpen'))open();else if(t.closest('.paths button'))setTimeout(sync,0)});
+  function sync(){var b=$('ypOpen');if(!b)return;b.hidden=!(cfg.kind==='yadam'&&aiCtx()&&admin());b.parentNode.classList.toggle('four',!b.hidden)}
+  document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;if(t.closest('#ypOpen'))tryOpen();else if(t.closest('.paths button'))setTimeout(sync,0)});
   setTimeout(sync,0);setTimeout(sync,1500);   /* 이 파일이 화면보다 늦게 실리고, 관리자 확인(포인트 조회)은 더 늦게 올 수 있다 */
   return {sync:sync};
 }
