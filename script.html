@@ -823,7 +823,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
             <div class="dzback" id="dzBack" hidden><span class="held" id="heldBox" hidden><span>쓰던 대본이 보관돼 있어요 · 새로 시작하면 사라져요</span><button type="button" id="heldBack">쓰던 대본으로 돌아가기</button></span></div>
                         <p class="guardnote" id="guardNote" hidden>건강식품·화장품·의료·의약품 관련 대본은 치료·예방·효능을 단정하는 표현을 쓸 수 없어요. 확정하기 전에 이 표현이 있는지 확인해요. 영상 내용의 책임은 올리는 분께 있어요.</p><div class="topicbar" id="topicBar" hidden><label for="topicIn">대본 내용 <small id="topicSm"></small></label><input type="text" id="topicIn" maxlength="120" autocomplete="off"><div class="scrcard" id="scrCard" hidden></div></div><div class="sec-h" id="pathH">대본 작성 방식 선택</div><div class="paths" role="tablist"><button type="button" data-p="paste" class="on"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><b>붙여넣기 · 파일</b><small id="pSub1">이미 쓴 대본이 있어요</small></button><button type="button" data-p="ai" id="aiTab"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>AI로 쓰기</b><small id="pSub2">여기서 바로 Claude가 대본을 써 드려요</small><em id="aiTabNote" hidden>로그인 후</em></button><button type="button" data-p="plan" id="ypOpen" hidden><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M18 9h2v8h-1v3l-4-3h-4"/></svg></span><b>협업 대본 쓰기</b><small>AI와 설계서·장 구성을 함께 정해요 · 관리자 미리보기</small></button><button type="button" data-p="other"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><b>다른 AI로 쓰기</b><small>요청문을 복사해 내가 쓰는 AI에 붙여넣어요</small></button></div>
             <div class="aisoon" id="aiSoon"></div>
-            <div class="askai"><div id="briefHead"></div><div class="brief" id="brief"></div><div class="reqs copyreqs"><button type="button" id="copyAsk" class="main">대본 요청문 복사 (대본만)</button><button type="button" id="copyAskFull" class="main">대본+인트로 요청문 복사</button></div><div class="steps" id="askSteps"></div><div class="aigo" id="aiGo"><label class="aiintro" id="aiIntroWrap"><input type="checkbox" id="aiIntro" checked> 인트로도 함께 만들기</label><div class="opt-card" id="aiMetaCard"><label class="aimetaw" id="aiMetaWrap" style="display:none"><input type="checkbox" id="aiMeta" checked> 유튜브 설명·태그도 함께 만들기</label><p class="aimeta-note" id="aiMetaNote" hidden>영상을 올릴 때 쓰는 설명란 글과 태그를 대본과 같이 써 드려요. 추가 포인트는 없어요. 끄면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 만든 뒤에는 제목 아래 '유튜브 설명·태그'에서 고칠 수 있어요.</p></div><div class="aimode" id="aiMode" hidden role="radiogroup" aria-label="쓰는 방식"><button type="button" role="radio" data-m="quick" aria-checked="true"><b>자동 AI 쓰기</b><small>앞에서 적은 주제로 AI가 바로 써요</small></button><button type="button" role="radio" data-m="plan" aria-checked="false"><b>협업 대본 쓰기</b><small>AI와 기획서를 함께 정한 뒤 써요</small></button></div><div class="aiplan-sum" id="aiPlanSum" hidden></div><div class="aiest" id="aiEst"></div><div class="reqs"><button type="button" id="aiRun" class="main">대본 만들기</button></div><div class="aiprog" id="aiProg" hidden></div></div></div>
+            <div class="askai"><div id="briefHead"></div><div class="brief" id="brief"></div><div class="reqs copyreqs"><button type="button" id="copyAsk" class="main">대본 요청문 복사 (대본만)</button><button type="button" id="copyAskFull" class="main">대본+인트로 요청문 복사</button></div><div class="steps" id="askSteps"></div><div class="aigo" id="aiGo"><label class="aiintro" id="aiIntroWrap"><input type="checkbox" id="aiIntro"> 인트로도 함께 만들기</label><div class="opt-card" id="aiMetaCard"><label class="aimetaw" id="aiMetaWrap" style="display:none"><input type="checkbox" id="aiMeta" checked> 유튜브 설명·태그도 함께 만들기</label><p class="aimeta-note" id="aiMetaNote" hidden>영상을 올릴 때 쓰는 설명란 글과 태그를 대본과 같이 써 드려요. 추가 포인트는 없어요. 끄면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 만든 뒤에는 제목 아래 '유튜브 설명·태그'에서 고칠 수 있어요.</p></div><div class="aimode" id="aiMode" hidden role="radiogroup" aria-label="쓰는 방식"><button type="button" role="radio" data-m="quick" aria-checked="true"><b>자동 AI 쓰기</b><small>앞에서 적은 주제로 AI가 바로 써요</small></button><button type="button" role="radio" data-m="plan" aria-checked="false"><b>협업 대본 쓰기</b><small>AI와 기획서를 함께 정한 뒤 써요</small></button></div><div class="aiplan-sum" id="aiPlanSum" hidden></div><div class="aiest" id="aiEst"></div><div class="reqs"><button type="button" id="aiRun" class="main">대본 만들기</button></div><div class="aiprog" id="aiProg" hidden></div></div></div>
             <div class="paste-wrap"><div class="sec-h sec-h-paste" id="pasteH">대본 작성 &amp; 가져오기</div>
             <div class="paste-card"><h3 id="dzH">대본을 붙여넣거나 파일을 끌어다 놓으세요</h3>
             <p id="dzP">다른 AI로 쓴 글, 시나리오, 자막 파일도 괜찮아요.<br>대본 형식은 자동으로 맞춰 드려요.</p>
@@ -1916,7 +1916,7 @@ function topicBarRefresh(){var k=screenKind(),tb=$('topicBar'),sc=$('scrCard');i
   $('topicIn').value=B.topic||'';$('topicIn').placeholder=cfg.kind==='yadam'?'예: 효심 깊은 나무꾼과 호랑이':'무엇에 대한 영상인가요?';
   $('topicSm').textContent=cfg.kind==='yadam'?'AI로 쓸 때 꼭 필요해요':'어떤 방법으로 시작해도 같이 쓰여요';
   sc.innerHTML='이 대본은 <b>'+(k==='쇼츠'?'세로 9:16 쇼츠':'가로 16:9')+'</b> 화면으로 만들어져요.<small>화면 구성과 자막 위치는 대본을 확정한 뒤 다음 단계에서 고를 수 있어요.</small>'}
-function resetBrief(){B={vf:'',topic:'',mood:'',tone:'',min:(cfg.kind==='gen'?(cfg.form==='롱폼'?5:10):10),intro:10,occ:'',occCustom:'',desc:'',moodDir:'',sec:60}}
+function resetBrief(){B={vf:'',topic:'',mood:'',tone:'',min:(cfg.kind==='gen'?(cfg.form==='롱폼'?5:10):10),intro:0,occ:'',occCustom:'',desc:'',moodDir:'',sec:60}}
 function minList(){return cfg.kind==='gen'?(B.vf==='낭독형'?[2,3,5,7,10,15,20,30,45,60,90,120]:[2,3,5,7,10]):[1,2,3,5,10,15,20,30,45,60,90,120,180]}
 function stpNote(k){return k==='min'?'약 '+Math.round(B.min*PACE).toLocaleString('ko-KR')+'자':k==='sec'?(cfg.kind==='gen'?'약 '+Math.round(B.sec*PACE/60)+'자':'약 '+Math.round(B.sec*6)+'자'):''}   /* renderBrief 의 길이 안내와 같은 식 */
 function stp(k,val,unit,note){return '<div class="stp"><button type="button" data-st="'+k+':-1" aria-label="줄이기">−</button><label class="stp-v"><input type="number" inputmode="numeric" data-sv="'+k+'" value="'+val+'" aria-label="길이 직접 입력">'+unit+'</label><button type="button" data-st="'+k+':1" aria-label="늘리기">＋</button>'+(note?'<small>'+note+'</small>':'')+'</div>'}
@@ -1997,7 +1997,7 @@ function setupKind(){
   if(mood){var mb=null;try{mb=inFrame&&parent.__rwMoodBrief?parent.__rwMoodBrief():null}catch(e){}   /* 직접 설정하기에서 적은 내용을 이어받는다 */
     if(mb){B.sec=Math.min(180,Math.max(15,mb.sec));B.desc=mb.desc;if(MOODS_M.indexOf(mb.mood)>=0)B.mood=mb.mood;else B.moodDir=mb.mood;B.nar=mb.nar;B.vtone=mb.vtone;B.note=mb.note;B.purpose=mb.purpose}}
   if(cfg.kind==='yadam'){var yb=null;try{yb=inFrame&&parent.__rwYadamBrief?parent.__rwYadamBrief():null}catch(e){}   /* 직접 설정하기에서 적은 주제·길이·인트로를 이어받는다 */
-    if(yb){if(yb.topic){B.topic=yb.topic;topicBarRefresh()}if(yb.min>0)B.min=Math.min(180,Math.max(1,yb.min));if(yb.intro>0)B.intro=Math.min(60,Math.max(5,yb.intro))}}
+    if(yb){if(yb.topic){B.topic=yb.topic;topicBarRefresh()}if(yb.min>0)B.min=Math.min(180,Math.max(1,yb.min))}}
   renderBrief()
 }
 function buildAsk(full){
@@ -2011,7 +2011,7 @@ function buildAsk(full){
   if(cfg.kind==='gen'){var 분=cfg.form==='롱폼'?B.min:Math.round(B.sec/60*100)/100,자=Math.round(분*PACE);   /* PACE 에 말 속도가 들어 있다: 빠르게 읽으면 같은 길이에 글자가 더 필요하다 */
     return (cfg.form==='롱폼'?'롱폼':'쇼츠')+' 영상의 나레이션 대본을 써 주세요.\n\n규칙:\n- 영상에서 목소리로 읽을 글만 써요. 장면 설명, 괄호 지시문, 이모지, 해시태그, 제목, 번호는 쓰지 않아요.\n- 첫 문장은 시청자가 계속 보고 싶어지는 한 줄로 시작해요. "안녕하세요 여러분" 같은 인사로 시작하지 않아요.\n- 문장은 짧게, 한 문장에 한 가지 내용만 담아요.\n- 사실이 확실하지 않은 수치·후기·"1위"·"최저가"·"완치" 같은 과장·가격·의료 표현은 쓰지 않아요.\n- 문단은 빈 줄로 나눠요.\n- 길이는 공백 포함 '+lenRange(자).txt+'(약 '+(분<1?Math.round(분*60)+'초':(Math.round(분*10)/10)+'분')+' 분량)로 써요. '+lenRange(자).hi_t+'를 넘기지 말고, '+lenRange(자).lo_t+'보다 짧게 끝내지도 말고, 마무리까지 써요.'+(sentCount(자)?'\n- 글자 수를 직접 세기 어려우니 문장 수로도 맞춰요: 문장은 '+sentCount(자)+'개 안팎, 한 문장은 평균 약 20자(훅이나 마무리는 짧거나 길어도 돼요). 다 쓴 뒤 문장 수를 세어 보고 많으면 첫 문장과 마지막 문장은 남기고 중간에서 줄여요.':'')+'\n\n이번 요청:\n- 주제: '+(B.topic.trim()||'따로 없어요. 직접 골라 주세요')+'\n- 말투: '+((typeof PL!=='undefined'&&PL.tone())||B.tone||'AI가 알아서 정해 주세요')+screenHint()+mediaHint+(typeof PL!=='undefined'?PL.block():'')}
   var base=(full?ASK_FULL:ASK_TEXT).replace(/\n\n마지막에 제가[\s\S]*$/,'').replace(/(3,500|1,750|1,050|350)자/g,function(_,n){var c=yadamCpm(),x={'350':1,'1,050':3,'1,750':5,'3,500':10}[n];return (c*x).toLocaleString('ko-KR')+'자'});
-  return base+'\n\n이번 요청:\n- 주제: '+(B.topic.trim()||'따로 없어요. 직접 골라 주세요')+'\n- 분위기: '+(B.mood||'AI가 알아서 정해 주세요')+screenHint()+'\n- 길이: '+B.min+'분'+(full?'\n- 인트로: '+B.intro+'초':'')
+  return base+'\n\n이번 요청:\n- 주제: '+(B.topic.trim()||'따로 없어요. 직접 골라 주세요')+'\n- 분위기: '+(B.mood||'AI가 알아서 정해 주세요')+screenHint()+'\n- 길이: '+B.min+'분'+(full?'\n- 인트로: '+(B.intro||10)+'초':'')
 }
 $('topicIn').addEventListener('input',function(e){B.topic=e.target.value;if(typeof aiRefresh==='function')aiRefresh()});
 $('brief').addEventListener('input',function(e){var k=e.target.dataset.b;if(k)B[k]=e.target.value;if(k==='desc')aiRefresh()});
@@ -2021,14 +2021,14 @@ $('brief').addEventListener('click',function(e){
     if(k==='vf'){B.vf=v==='낭독형'?'낭독형':'';if(!B.vf&&B.min>10)B.min=10}else B[k]=B[k]===v?'':v;renderBrief()}
   if(b.dataset.st){var q=b.dataset.st.split(':'),d=+q[1];
     if(q[0]==='min'){var L=minList(),nx=d>0?L.filter(function(x){return x>B.min})[0]:L.filter(function(x){return x<B.min}).pop();if(nx!=null)B.min=nx}   /* [2026-11-23] 직접 적은 값(목록 밖)에서도 다음·앞 칸으로(비판자 1) */
-    if(q[0]==='intro')B.intro=Math.min(60,Math.max(5,B.intro+5*d));
+    if(q[0]==='intro')B.intro=d>0?Math.min(60,B.intro+5):(B.intro-5<5?0:B.intro-5);
     if(q[0]==='sec')B.sec=Math.min(180,Math.max(15,B.sec+15*d));   /* 쇼츠 대본은 최대 3분(180초) */
     renderBrief()}
 });
 /* [2026-11-23] 길이 직접 입력(민구 님): 원하는 숫자를 적고 Enter·칸 밖 누르기 → 범위 안으로 맞춤. ＋/− 는 그대로 */
 $('brief').addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.sv)return;var k=t.dataset.sv,v=Math.round(+t.value);
   if(k==='sec')B.sec=isFinite(v)&&v>0?Math.min(180,Math.max(15,v)):B.sec;
-  else if(k==='intro')B.intro=isFinite(v)&&v>0?Math.min(60,Math.max(5,v)):B.intro;
+  else if(k==='intro')B.intro=v===0?0:isFinite(v)&&v>0?Math.min(60,Math.max(5,v)):B.intro;
   else if(k==='min'){var L=minList();B.min=isFinite(v)&&v>0?Math.min(L[L.length-1],Math.max(L[0],v)):B.min}
   t.value=B[k];var sm=t.closest('.stp')&&t.closest('.stp').querySelector('small'),nt=stpNote(k);if(sm&&nt)sm.textContent=nt;   /* 그 자리만 고침 — 다시 그리면 바로 누른 버튼 클릭이 사라짐(비판자 2) */
   if(typeof aiRefresh==='function')aiRefresh()});
@@ -2228,7 +2228,7 @@ async function introAiRun(){
   if(!introAiAsk){introAiAsk=true;renderAll();setTimeout(function(){if(introAiAsk&&!introAiBusy){introAiAsk=false;renderAll()}},5000);return}
   introAiAsk=false;introAiBusy=true;renderAll();
   if(body.length>16000)body=body.slice(0,10000)+'\n…\n'+body.slice(-5000);
-  var prompt=INTRO_TEXT.replace(/\n\n이 요청문 뒤에[\s\S]*$/,'')+'\n\n인트로 길이: '+B.intro+'초\n\n대본:\n'+body;
+  var prompt=INTRO_TEXT.replace(/\n\n이 요청문 뒤에[\s\S]*$/,'')+'\n\n인트로 길이: '+(B.intro||10)+'초\n\n대본:\n'+body;
   try{
     var r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:a.token(),planMode:a.mode(),kind:'intro',prompt:prompt,minutes:0.25,partIndex:0,partTotal:1})});
     var d=await r.json().catch(function(){return null});

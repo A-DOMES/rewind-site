@@ -393,7 +393,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     { const r = await 열기('terms.html', 1280, 900), q = r.p;
       await q.evaluate(u => { window.__rwYadamBrief = () => ({ topic: '약초꾼 이야기', min: 6, intro: 15 }); const f = document.createElement('iframe'); f.style.cssText = 'width:1200px;height:800px'; f.src = u; document.body.prepend(f); }, 기본 + 'kind=yadam');
       const fr = await (await q.waitForSelector('iframe')).contentFrame(); await fr.waitForSelector('#pasteBox'); await q.waitForTimeout(500);
-      ok(await fr.evaluate(() => { const v = k => (document.querySelector('#brief [data-sv="' + k + '"]') || {}).value; return v('min') === '6' && v('intro') === '15' && document.getElementById('topicIn').value === '약초꾼 이야기'; }), '대본 작업실(야담): 주문서의 주제·길이·인트로를 이어받음'); await r.c.close(); }
+      ok(await fr.evaluate(() => { const v = k => (document.querySelector('#brief [data-sv="' + k + '"]') || {}).value; return v('min') === '6' && v('intro') === '0' && document.getElementById('topicIn').value === '약초꾼 이야기'; }), '대본 작업실(야담): 주문서의 주제·길이를 이어받고 인트로는 0초'); await r.c.close(); }
     // [2026-12-24] 야담: 내 대본 목표 막대 · 협업 탭(4번째) · 내용 없으면 AI 만들기 비활성 · 협업 창 길이 막대
     for (const 폭 of [1280, 390]) { const r = await 열기('terms.html', 폭, 900), q = r.p;
       await q.evaluate(u => { window.__rwYadamBrief = () => ({ topic: '', min: 6, intro: 15 }); window.__rwIsAdmin = () => true; window.__rwYadamCpm = 390; window.__rwAI = { token: () => 'x.' + btoa('{"email":"a@b.c"}') + '.y', mode: () => 'paid', balance: () => 999, url: '/none' };
