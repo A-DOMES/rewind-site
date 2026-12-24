@@ -4,10 +4,21 @@ function rwYadamPlan(env){
   var $=env.$,cfg=env.cfg,aiCtx=env.aiCtx,tell=env.tell,toast=env.toast,brief=env.brief;
   var URL_='https://bald-buffalo.pikapod.net/webhook/script-plan',KEY='rw_yadam_plan';
   var S=null,busy=false,err='',openCh=-1,dirty=false;
-  function blank(){return {step:1,plan:null,ch:null,ok:false,H:[],issues:[],points:[],checked:'',left:null,asked:'',min:0,topic:'',mood:'',stale:false}}
+  function blank(){return {id:'',step:1,plan:null,ch:null,ok:false,H:[],issues:[],points:[],checked:'',left:null,asked:'',min:0,topic:'',mood:'',stale:false}}
   function who(){var a=aiCtx();if(!a)return '';try{return JSON.parse(atob(a.token().split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch(e){return ''}}
-  function load(){S=null;try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.who===who()&&Date.now()-o.t<30*864e5)S=o.S}catch(e){}if(!S)S=blank()}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify({who:who(),t:Date.now(),S:S}))}catch(e){}}
+  /* [2026-12-24] 설계서 여러 개(계정마다 최근 10개, 마지막으로 연 지 30일). 한 개만 저장하던 옛 칸(KEY)은 처음 읽을 때 목록으로 옮긴다 */
+  var LIST=KEY+'s',MAX=10;
+  function all(){
+    var a=[];try{a=JSON.parse(localStorage.getItem(LIST)||'[]')}catch(x){}if(!Array.isArray(a))a=[];
+    try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){if(o.S&&o.S.plan){o.S.id=o.S.id||rid();a.unshift(o)}localStorage.setItem(LIST,JSON.stringify(a));localStorage.removeItem(KEY)}}catch(x){}
+    return a.filter(function(o){return o&&o.S&&o.S.plan&&Date.now()-o.t<30*864e5})}
+  function mine(){var w=who();return all().filter(function(o){return o.who===w}).sort(function(a,b){return b.t-a.t})}
+  function put(a){for(;;){try{localStorage.setItem(LIST,JSON.stringify(a));return}catch(x){if(a.length<2)return;a.pop()}}}
+  function load(){var m=mine()[0];S=m?m.S:blank()}
+  function save(){
+    if(!S.plan)return;S.id=S.id||rid();var w=who(),n=0;
+    put([{who:w,t:Date.now(),S:S}].concat(all().filter(function(o){return o.S.id!==S.id}).sort(function(a,b){return b.t-a.t})).filter(function(o){return o.who!==w||++n<=MAX}))}
+  function forget(id){put(all().filter(function(o){return o.S.id!==id}));if(S.id===id){S=blank();openCh=-1}}
   function admin(){try{return !!(window.parent&&window.parent!==window&&window.parent.__rwIsAdmin&&window.parent.__rwIsAdmin())}catch(e){return false}}
   function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function ic(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
@@ -18,7 +29,7 @@ function rwYadamPlan(env){
     o=document.createElement('div');o.className='pl-ov yp-ov';o.id='ypOv';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','야담 협업 대본 쓰기');
     o.innerHTML='<div class="pl-box"><div class="pl-head"><b>야담 협업 대본 쓰기</b><span class="yp-do" id="ypDo"></span><button type="button" class="pl-x" id="ypX" aria-label="닫기">×</button></div>'+
       '<div class="pl-tabs" role="tablist"><button type="button" role="tab" data-t="chat" aria-selected="false">대화</button><button type="button" role="tab" data-t="plan" aria-selected="true">설계서 · 장 구성</button></div>'+
-      '<div class="pl-ws" id="ypWs" data-t="plan"><div class="pl-chat"><div class="yp-top"><div class="pl-pt">AI와 대화</div><button type="button" class="yp-new" id="ypNew" data-go="new" title="지금 주제·길이로 처음부터 새로 만들어요" hidden>'+ic('<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>')+'처음부터 새로</button></div><div class="pl-msgs" id="ypMsgs" aria-live="polite"></div>'+
+      '<div class="pl-ws" id="ypWs" data-t="plan"><div class="pl-chat"><div class="yp-top"><div class="pl-pt">AI와 대화</div><span class="yp-acts"><button type="button" class="yp-new" id="ypList" data-go="list" hidden>'+ic('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>')+'설계서 목록</button><button type="button" class="yp-new" id="ypNew" data-go="new" title="지금 주제·길이로 처음부터 새로 만들어요" hidden>'+ic('<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>')+'처음부터 새로</button></span></div><div class="pl-msgs" id="ypMsgs" aria-live="polite"></div>'+
       '<div class="pl-in"><input id="ypIn" maxlength="600" placeholder="바꾸고 싶은 점을 말해 주세요" aria-label="기획 대화 입력"><button type="button" id="ypSend">보내기</button></div><div class="pl-turn" id="ypTurn"></div><div class="yp-len" id="ypLen"></div></div>'+
       '<div class="pl-card"><div class="yp-top yp-top-r"><div class="yp-steps" id="ypSteps"></div><span class="yp-badge" id="ypBadge"></span></div><div class="pl-body" id="ypBody"></div><div class="yp-len yp-len-m" id="ypLenM"></div><div class="pl-foot" id="ypFoot"></div></div></div></div>';
     document.body.appendChild(o);
@@ -31,9 +42,13 @@ function rwYadamPlan(env){
   /* 지난 설계서가 있는데 지금 「대본 내용」·길이가 다르면 오른쪽에서 먼저 고른다 */
   var pick=false;
   function differs(){var b=briefNow();return !!(S.plan&&b.topic&&(b.topic!==S.topic||b.min!==(S.bmin||S.min)))}
-  function pickHtml(){var b=briefNow(),t=b.topic.length>40?b.topic.slice(0,40)+'…':b.topic;
-    return '<div class="yp-ch"><b>어떤 설계서로 시작할까요?</b><button type="button" class="new" data-go="fresh"><strong>＋ 새 내용으로 설계서 만들기</strong><small>대본 내용: '+e(t)+' · '+b.min+'분</small></button><button type="button" data-go="keep"><strong>↩ 지난 설계서 이어 쓰기</strong><small>'+e(S.plan.제목||S.topic)+' · '+S.min+'분</small></button><p>새로 만들면 지난 설계서·장 구성·쓴 글은 지워져요.</p></div>'}
-  function open(){if(!busy)load();pick=!busy&&differs();box().hidden=false;tell({type:'rw-plan-full',on:true});err='';openCh=-1;if(pick)tab('plan');render();if(!S.plan&&!busy)story('')}
+  function pickHtml(){var b=briefNow(),t=b.topic.length>40?b.topic.slice(0,40)+'…':b.topic,L=mine();
+    return '<div class="yp-ch"><b>어떤 설계서로 시작할까요?</b>'+
+      '<button type="button" class="new" data-go="fresh"'+(b.topic?'':' disabled')+'><strong>'+ic('<path d="M12 5v14M5 12h14"/>')+'새 내용으로 설계서 만들기</strong><small>'+(b.topic?'대본 내용: '+e(t)+' · '+b.min+'분':'「대본 내용」을 먼저 적어 주세요')+'</small></button>'+
+      L.map(function(o){var x=o.S,d=new Date(o.t),on=x.id===S.id;return '<div class="yp-saved'+(on?' on':'')+'"><button type="button" data-use="'+e(x.id)+'"><strong>'+ic(I.소재)+e(x.plan.제목||x.topic)+'</strong><small>'+x.min+'분 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(x.ch?' · '+x.ch.length+'장':'')+(on?' · ✓ 최근':'')+'</small></button>'+
+        '<button type="button" class="del" data-del="'+e(x.id)+'" title="삭제" aria-label="'+e(x.plan.제목||x.topic)+' 삭제">'+ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')+'</button></div>'}).join('')+
+      '<p>설계서는 이 브라우저에 최근 '+MAX+'개까지, 마지막으로 연 지 30일 동안 저장돼요.'+(L.length>=MAX?' 새로 만들면 가장 오래된 것이 지워져요.':'')+'</p></div>'}
+  function open(){if(!busy)load();pick=!busy&&(differs()||mine().length>1);box().hidden=false;tell({type:'rw-plan-full',on:true});err='';openCh=-1;if(pick)tab('plan');render();if(!S.plan&&!busy)story('')}
   function close(){var o=$('ypOv');if(o)o.hidden=true;tell({type:'rw-plan-full',on:false})}
   function tab(t){$('ypWs').dataset.t=t;document.querySelectorAll('#ypOv .pl-tabs [data-t]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.t===t))})}
   function call(mode,msg,extra,done){
@@ -210,7 +225,7 @@ function rwYadamPlan(env){
     $('ypSteps').innerHTML=['이야기 설계','장 구성','장별 쓰기'].map(function(n,i){var k=i+1;var ok=S.step!==k&&(k===1?!!S.ch:k===2?!!(S.ch&&S.ok):!!(S.ch&&!missing().length));return '<button type="button" data-step="'+k+'" class="'+(S.step===k?'on':ok?'done':'')+'"'+((k===2&&!S.ch)||(k===3&&!(S.ch&&(S.ok||started())))?' disabled':'')+'><i>'+(ok?'✓':k)+'</i>'+n+'</button>'}).join('');
     var bd=!S.plan?S.min+'분':S.step===3&&S.ch?count()+'/'+S.ch.length+'장 · 장당 약 '+Math.round(S.min/S.ch.length)+'분':S.step===2&&S.ch?S.ch.length+'장 · 장당 약 '+Math.round(S.min/S.ch.length)+'분':S.plan.소재+' · '+S.min+'분';
     $('ypBadge').textContent=S.min?bd:'';
-    $('ypNew').hidden=pick||!(S.plan&&S.step===1);$('ypWs').classList.toggle('yp-pick',pick);$('ypSteps').inert=pick;
+    $('ypNew').hidden=pick||!(S.plan&&S.step===1);$('ypList').hidden=pick||!S.plan;$('ypList').disabled=busy;$('ypWs').classList.toggle('yp-pick',pick);$('ypSteps').inert=pick;
     ['ypMsgs','ypIn','ypSend'].forEach(function(id){$(id).inert=pick});$('ypNew').disabled=busy;
     $('ypDo').textContent=['대본 계획(설계)서 구상하기','설계서대로 장 나누기','장별로 대본 쓰기'][(S.step===2||S.step===3)&&S.ch?S.step-1:0];
     var ms=$('ypMsgs');
@@ -265,9 +280,11 @@ function rwYadamPlan(env){
     else if(d.res!=null)write([+d.res]);
     else if(d.drop!=null){if(confirm('쓰다 만 부분을 버릴까요? 이미 쓴 포인트는 돌아오지 않아요.')){delete W(+d.drop).job;save();render()}}
     else if(d.rw!=null){var rq=($('ypRe').value||'').trim();if(W(+d.rw).text&&confirm('이 장을 새로 쓸까요? 지금 글(직접 고친 내용 포함)은 바뀌어요.'))write([+d.rw],rq)}
-    else if(d.go==='keep'){pick=false;render()}
-    else if(d.go==='fresh'){if(started()&&!confirm('지난 설계서·장 구성·쓴 글을 지우고 새로 만들까요?'))return;pick=false;S=blank();openCh=-1;save();render();story('')}
-    else if(d.go==='new'){if(confirm('지금 설계서·장 구성·쓴 글을 모두 지우고 새로 만들까요?')){S=blank();openCh=-1;save();render();story('')}}
+    else if(d.go==='list'){if(!busy){save();pick=true;err='';tab('plan');render()}}
+    else if(d.use){var o=mine().filter(function(q){return q.S.id===d.use})[0];if(o){S=o.S;pick=false;openCh=-1;err='';save();render()}else render()}
+    else if(d.del){if(confirm('이 설계서를 삭제할까요? 장 구성과 쓴 글도 함께 지워지고 되돌릴 수 없어요.')){forget(d.del);render()}}
+    else if(d.go==='fresh'){pick=false;S=blank();openCh=-1;err='';render();story('')}
+    else if(d.go==='new'){if(confirm('새 설계서를 만들까요? 지금 것은 「설계서 목록」에 남아요.')){save();S=blank();openCh=-1;render();story('')}}
   }
   function sync(){var b=$('ypOpen');if(!b)return;b.hidden=!(cfg.kind==='yadam'&&aiCtx()&&admin());b.parentNode.classList.toggle('four',!b.hidden);b.disabled=!briefNow().topic;b.title=b.disabled?내용없음:''}
   document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;if(t.closest('#ypOpen'))tryOpen();else if(t.closest('.paths button'))setTimeout(sync,0)});

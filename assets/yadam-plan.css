@@ -71,13 +71,19 @@
 .yp-pick #ypBody{display:flex;align-items:center;justify-content:center}
 .yp-ch{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
 .yp-ch>b{font-size:16px;color:var(--text,#fff)}
-.yp-ch button{text-align:left;padding:18px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px}
-.yp-ch button:hover{border-color:#f2c14e}
+.yp-ch button{text-align:left;padding:16px 18px;border-radius:14px;border:1px solid rgba(242,193,78,.4);background:rgba(242,193,78,.08);color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.yp-ch button:hover:not(:disabled){border-color:#f2c14e;background:rgba(242,193,78,.18)}
+.yp-ch button:disabled{opacity:.45;cursor:default}
 .yp-ch button.new{border-color:#f2c14e;background:rgba(242,193,78,.12)}
-.yp-ch button.new:hover{background:rgba(242,193,78,.2)}
-.yp-ch strong{font-size:15px}
-.yp-ch button.new strong{color:#f2c14e}
+.yp-ch strong{font-size:15px;display:flex;align-items:center;gap:8px}
+.yp-ch strong svg,.yp-ch .del svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.yp-ch button.new strong,.yp-saved strong svg{color:#f2c14e}
 .yp-ch small{font-size:13px;opacity:.75}
+.yp-saved{display:flex;gap:8px;align-items:stretch}
+.yp-saved>button:first-child{flex:1;min-width:0}
+.yp-saved.on>button:first-child{border-color:#f2c14e}
+.yp-saved .del{justify-content:center;align-items:center;padding:0 14px}
+.yp-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .yp-ch p{font-size:12px;opacity:.6;margin:0}
 .yp-ov .pl-head .yp-do{margin-right:auto;margin-left:14px;padding-left:14px;border-left:1px solid rgba(128,128,128,.4);font-size:15px;font-weight:700;color:#f2c14e;line-height:1.3}
 @media(max-width:560px){.yp-ov .pl-head .yp-do{margin-left:8px;padding-left:8px;font-size:12px}}
