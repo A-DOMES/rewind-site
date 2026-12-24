@@ -405,6 +405,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 안열림 = await fr.isDisabled('#ypOpen');
       await fr.locator('#exBtn').dispatchEvent('click'); await fr.locator('#exOv [data-ex]').nth(1).click();
       ok(/누가: 가난한 나무꾼/.test(await fr.inputValue('#topicIn')) && !(await fr.isVisible('#exOv')) && !(await fr.isDisabled('#ypOpen')), '야담 작업실(' + 폭 + '): 예제 창에서 고르면 대본 내용에 들어가고 창이 닫힘');
+      await q.route('**/webhook/order-yadam-ideas', x => x.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, 날짜: '2026-12-24', 표본: 30, 추천: [{ 소재: '도깨비 내기', 까닭: '내기', 내용: '누가: 소금장수\n무슨 일: 도깨비와 내기' }] }) }));
+      await fr.fill('#topicIn', ''); await q.waitForTimeout(2600);   // 적힌 글이 있으면 바꿀지 묻기 때문에 비우고 고른다
+      await fr.locator('#recoBtn').dispatchEvent('click'); await fr.locator('#recoOv [data-reco]').first().click();
+      ok(/누가: 소금장수/.test(await fr.inputValue('#topicIn')) && !(await fr.isVisible('#recoOv')), '야담 작업실(' + 폭 + '): 추천에서 고르면 대본 내용에 들어감');
       await fr.fill('#topicIn', '약초꾼 이야기'); ok(빈 && 안열림 && !(await fr.isDisabled('#aiRun')) && !(await fr.isDisabled('#ypOpen')), '야담 작업실(' + 폭 + '): 대본 내용이 비면 AI 만들기·협업 시작 불가, 적으면 가능');
       await fr.evaluate(() => localStorage.setItem('rw_yadam_plan', JSON.stringify({ who: 'a@b.c', t: Date.now(), S: { step: 3, min: 10, topic: '약초꾼', ok: true, H: [], issues: [], points: [], plan: { 제목: '산삼', 소재: '은혜', 인물: [], 밝히는장: 2 }, ch: [{ k: 'a', 부: 1, 제목: '산길', 내용: '가' }, { k: 'b', 부: 1, 제목: '정체', 내용: '나' }], w: { a: { text: '가'.repeat(1872) } } } })));
       await fr.click('#ypOpen'); await q.waitForTimeout(400);

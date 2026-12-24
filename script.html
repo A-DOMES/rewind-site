@@ -704,6 +704,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 .ex-sub{font-size:13px;color:var(--faint);margin:8px 0 16px}
 .ex-cards{display:flex;flex-wrap:wrap;gap:14px}.ex-card{flex:1 1 240px;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;border:1px solid var(--line)}
 .ex-card.rec{border-color:#f2c14e;background:rgba(242,193,78,.08)}.ex-card h4{margin:0;font-size:14px}.ex-card.rec h4{color:#d9a521}.ex-card h4 small{font-weight:400;font-size:11px;color:var(--faint)}
+.ex-card p.ex-why{flex:none;font-size:12px;color:var(--faint)}
 .ex-card p{margin:0;flex:1;font-size:13px;line-height:1.65;white-space:pre-line}
 .ex-card button{font:600 13px var(--sans);padding:9px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.ex-card button:hover{border-color:#f2c14e}
 .scrcard,.guardnote{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:transparent;border:1px solid var(--line);font-size:.84rem;line-height:1.55;color:var(--dim)}
@@ -834,7 +835,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
         <div class="empty" id="empty">
           <div class="dz" id="dz" data-path="paste">
             <div class="dzback" id="dzBack" hidden><span class="held" id="heldBox" hidden><span>쓰던 대본이 보관돼 있어요 · 새로 시작하면 사라져요</span><button type="button" id="heldBack">쓰던 대본으로 돌아가기</button></span></div>
-                        <p class="guardnote" id="guardNote" hidden>건강식품·화장품·의료·의약품 관련 대본은 치료·예방·효능을 단정하는 표현을 쓸 수 없어요. 확정하기 전에 이 표현이 있는지 확인해요. 영상 내용의 책임은 올리는 분께 있어요.</p><div class="topicbar" id="topicBar" hidden><div class="topichead"><label for="topicIn">대본 내용 <small id="topicSm"></small></label><button type="button" class="exbtn" id="exBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.700.600 1 1.300 1 2.100h5c0-.800.300-1.500 1-2.100A6 6 0 0 0 12 3z"/></svg>예제</button></div><textarea rows="1" id="topicIn" maxlength="120" autocomplete="off"></textarea><div class="scrcard" id="scrCard" hidden></div></div><div class="sec-h" id="pathH">대본 작성 방식 선택</div><div class="paths" role="tablist"><button type="button" data-p="paste" class="on"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><b>붙여넣기 · 파일</b><small id="pSub1">이미 쓴 대본이 있어요</small></button><button type="button" data-p="ai" id="aiTab"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>AI로 쓰기</b><small id="pSub2">여기서 바로 Claude가 대본을 써 드려요</small><em id="aiTabNote" hidden>로그인 후</em></button><button type="button" data-p="plan" id="ypOpen" hidden><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M18 9h2v8h-1v3l-4-3h-4"/></svg></span><b>협업 대본 쓰기</b><small>AI와 설계서·장 구성을 함께 정해요 · 관리자 미리보기</small></button><button type="button" data-p="other"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><b>다른 AI로 쓰기</b><small>요청문을 복사해 내가 쓰는 AI에 붙여넣어요</small></button></div>
+                        <p class="guardnote" id="guardNote" hidden>건강식품·화장품·의료·의약품 관련 대본은 치료·예방·효능을 단정하는 표현을 쓸 수 없어요. 확정하기 전에 이 표현이 있는지 확인해요. 영상 내용의 책임은 올리는 분께 있어요.</p><div class="topicbar" id="topicBar" hidden><div class="topichead"><label for="topicIn">대본 내용 <small id="topicSm"></small></label><button type="button" class="exbtn" id="exBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.700.600 1 1.300 1 2.100h5c0-.800.300-1.500 1-2.100A6 6 0 0 0 12 3z"/></svg>예제</button><button type="button" class="exbtn" id="recoBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>추천</button></div><textarea rows="1" id="topicIn" maxlength="120" autocomplete="off"></textarea><div class="scrcard" id="scrCard" hidden></div></div><div class="sec-h" id="pathH">대본 작성 방식 선택</div><div class="paths" role="tablist"><button type="button" data-p="paste" class="on"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><b>붙여넣기 · 파일</b><small id="pSub1">이미 쓴 대본이 있어요</small></button><button type="button" data-p="ai" id="aiTab"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>AI로 쓰기</b><small id="pSub2">여기서 바로 Claude가 대본을 써 드려요</small><em id="aiTabNote" hidden>로그인 후</em></button><button type="button" data-p="plan" id="ypOpen" hidden><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M18 9h2v8h-1v3l-4-3h-4"/></svg></span><b>협업 대본 쓰기</b><small>AI와 설계서·장 구성을 함께 정해요 · 관리자 미리보기</small></button><button type="button" data-p="other"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><b>다른 AI로 쓰기</b><small>요청문을 복사해 내가 쓰는 AI에 붙여넣어요</small></button></div>
             <div class="aisoon" id="aiSoon"></div>
             <div class="askai"><div id="briefHead"></div><div class="brief" id="brief"></div><div class="reqs copyreqs"><button type="button" id="copyAsk" class="main">대본 요청문 복사 (대본만)</button><button type="button" id="copyAskFull" class="main">대본+인트로 요청문 복사</button></div><div class="steps" id="askSteps"></div><div class="aigo" id="aiGo"><label class="aiintro" id="aiIntroWrap"><input type="checkbox" id="aiIntro"> 인트로도 함께 만들기</label><div class="opt-card" id="aiMetaCard"><label class="aimetaw" id="aiMetaWrap" style="display:none"><input type="checkbox" id="aiMeta" checked> 유튜브 설명·태그도 함께 만들기</label><p class="aimeta-note" id="aiMetaNote" hidden>영상을 올릴 때 쓰는 설명란 글과 태그를 대본과 같이 써 드려요. 추가 포인트는 없어요. 끄면 영상을 만들 때 자동으로 만든 기본 설명과 태그가 들어가요. 만든 뒤에는 제목 아래 '유튜브 설명·태그'에서 고칠 수 있어요.</p></div><div class="aimode" id="aiMode" hidden role="radiogroup" aria-label="쓰는 방식"><button type="button" role="radio" data-m="quick" aria-checked="true"><b>자동 AI 쓰기</b><small>앞에서 적은 주제로 AI가 바로 써요</small></button><button type="button" role="radio" data-m="plan" aria-checked="false"><b>협업 대본 쓰기</b><small>AI와 기획서를 함께 정한 뒤 써요</small></button></div><div class="aiplan-sum" id="aiPlanSum" hidden></div><div class="aiest" id="aiEst"></div><div class="reqs"><button type="button" id="aiRun" class="main">대본 만들기</button></div><div class="aiprog" id="aiProg" hidden></div></div></div>
             <div class="paste-wrap"><div class="sec-h sec-h-paste" id="pasteH">대본 작성 &amp; 가져오기</div>
@@ -924,6 +925,10 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 어디서: 눈 덮인 깊은 산속
 무슨 일: 호랑이를 만나 형님이라 부른다
 결말: 호랑이가 끝까지 어머니를 돌본다</p><button type="button" data-ex>이 예제 넣기</button></div></div>
+</div></div>
+<div class="ex-ov" id="recoOv" hidden role="dialog" aria-modal="true" aria-label="대본 추천"><div class="ex-box">
+  <div class="ex-top"><b>요즘 흐름으로 만든 대본 추천</b><button type="button" class="ex-x" id="recoX" aria-label="닫기">×</button></div>
+  <p class="ex-sub" id="recoSub"></p><div class="ex-cards" id="recoList" aria-live="polite"></div>
 </div></div>
 <div class="pl-ov" id="plOv" hidden role="dialog" aria-modal="true" aria-label="협업 대본 쓰기"><div class="pl-box">
   <div class="pl-head"><b>협업 대본 쓰기</b><small>AI가 초안을 먼저 채웠어요. 오른쪽 기획서는 눌러서 바로 고칠 수 있어요</small><button type="button" class="pl-x" id="plX" aria-label="닫기">×</button></div>
@@ -1935,7 +1940,7 @@ function screenKind(){return cfg.kind==='gen'?(cfg.form==='롱폼'?'롱폼':'쇼
 function screenHint(){var k=screenKind();return k==='쇼츠'?'\n- 화면: 세로 9:16 쇼츠 화면에 자막과 함께 나와요. 한 문장은 짧게, 한눈에 읽히게 써요':(k==='롱폼'?'\n- 화면: 가로 16:9 화면에 나와요':'')}
 function topicBarRefresh(){var k=screenKind(),tb=$('topicBar'),sc=$('scrCard');if(!tb||!sc)return;
   tb.hidden=!(cfg.lite&&k);sc.hidden=tb.hidden;if(tb.hidden)return;
-  var yd=cfg.kind==='yadam',ti=$('topicIn');ti.rows=yd?5:1;ti.maxLength=yd?300:120;$('exBtn').hidden=!yd;
+  var yd=cfg.kind==='yadam',ti=$('topicIn');ti.rows=yd?5:1;ti.maxLength=yd?300:120;$('exBtn').hidden=!yd;recoSync();
   ti.value=B.topic||'';ti.placeholder=yd?'누가, 어디서, 무슨 일인지 적어 주세요.\n\n주제만 적어도 돼요.\n핵심 내용을 적으면 더 잘 만들어져요.':'무엇에 대한 영상인가요?';
   $('topicSm').textContent=cfg.kind==='yadam'?'AI로 쓸 때 꼭 필요해요':'어떤 방법으로 시작해도 같이 쓰여요';
   sc.innerHTML='이 대본은 <b>'+(k==='쇼츠'?'세로 9:16 쇼츠':'가로 16:9')+'</b> 화면으로 만들어져요.<small>화면 구성과 자막 위치는 대본을 확정한 뒤 다음 단계에서 고를 수 있어요.</small>'}
@@ -2045,6 +2050,27 @@ $('exOv').addEventListener('click',function(e){var t=e.target;if(t===$('exOv')||
   var v=t.parentNode.querySelector('p').textContent,ti=$('topicIn'),cur=ti.value.trim();if(cur&&cur!==v&&!confirm('적어 둔 대본 내용을 예제로 바꿀까요?'))return;
   ti.value=v;ti.dispatchEvent(new Event('input',{bubbles:true}));exShow(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('exOv').hidden)exShow(false)});
+/* [2026-12-24] 야담 대본 추천: 최근 조회 흐름으로 만든 새 이야기 5개(서버가 하루 한 번 만든다). 우선 관리자에게만 */
+var RECO_URL='https://bald-buffalo.pikapod.net/webhook/order-yadam-ideas',recoBusy=false,recoData=null;
+function recoAdmin(){try{return !!(window.parent&&window.parent!==window&&window.parent.__rwIsAdmin&&window.parent.__rwIsAdmin())}catch(e){return false}}
+function recoSync(){var b=$('recoBtn');if(b)b.hidden=!(cfg.kind==='yadam'&&aiCtx()&&recoAdmin())}
+setTimeout(recoSync,1500);setTimeout(recoSync,4000);   /* 관리자 확인은 화면보다 늦게 온다 */
+function recoShow(on){$('recoOv').hidden=!on;tell({type:'rw-plan-full',on:on})}
+function recoDraw(msg){
+  var d=recoData;$('recoSub').textContent=msg||(d?d.날짜+' 기준 · 최근 30일 야담 영상 '+d.표본+'편의 흐름으로 새로 만든 이야기예요. 조회수를 보장하지는 않아요.':'');
+  $('recoList').innerHTML=msg||!d?'':d.추천.map(function(x,i){return '<div class="ex-card"><h4>'+esc(x.소재)+'</h4><p>'+esc(x.내용)+'</p><p class="ex-why">'+esc(x.까닭)+'</p><button type="button" data-reco="'+i+'">이 내용 넣기</button></div>'}).join('')}
+function recoOpen(){
+  recoShow(true);if(recoData){recoDraw();return}
+  recoDraw('최근 야담 영상의 흐름을 살피는 중이에요. 처음에는 1분쯤 걸릴 수 있어요…');if(recoBusy)return;var a=aiCtx();if(!a){recoDraw('로그인한 뒤에 쓸 수 있어요.');return}
+  recoBusy=true;var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},150000);
+  fetch(RECO_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify({idToken:a.token()})})
+    .then(function(r){return r.json()}).then(function(j){clearTimeout(tm);recoBusy=false;if(j&&j.ok&&j.추천){recoData=j;recoDraw()}else recoDraw((j&&j.message)||'추천을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')})
+    .catch(function(){clearTimeout(tm);recoBusy=false;recoDraw('추천을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.')})}
+$('recoBtn').addEventListener('click',recoOpen);
+$('recoOv').addEventListener('click',function(e){var t=e.target;if(t===$('recoOv')||t.id==='recoX')return recoShow(false);if(!t.hasAttribute('data-reco')||!recoData)return;
+  var v=recoData.추천[+t.getAttribute('data-reco')].내용,ti=$('topicIn'),cur=ti.value.trim();if(cur&&cur!==v&&!confirm('적어 둔 대본 내용을 추천 내용으로 바꿀까요?'))return;
+  ti.value=v;ti.dispatchEvent(new Event('input',{bubbles:true}));recoShow(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('recoOv').hidden)recoShow(false)});
 /* 제목을 내용에서 만들 때는 「누가:」 같은 머리말을 뺀다 */
 function topicHead(t){return String(t||'').replace(/^\s*(누가|어디서|무슨 일|결말)\s*:\s*/gm,'').replace(/\s+/g,' ').trim()}
 $('brief').addEventListener('input',function(e){var k=e.target.dataset.b;if(k)B[k]=e.target.value;if(k==='desc')aiRefresh()});
