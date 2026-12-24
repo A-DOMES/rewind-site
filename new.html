@@ -2178,6 +2178,7 @@
   html:root[data-theme] body #df-fields#df-fields .df-chipset.yd-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   html:root[data-theme] body #df-fields#df-fields .df-chipset.yd-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 10px; }
   #df-fields .yd-cards label > .tcard { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+  #df-fields .yd-art { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
   #df-fields .yd-mini { width: 64px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   #df-fields .yd-cards input:disabled + .tcard { opacity: .5; cursor: default; }
   #df-fields .df-chipset:has(input[name="df-ytier"]) label > .tcard { flex: 1; width: 100%; }
@@ -2756,7 +2757,7 @@
     topic: '주제', productLink: '제품 링크', productImageUrl: '제품 이미지', productImageCount: '제품 이미지', productMediaCount: '사진·영상', productSeller: '판매 유형', productInfoLen: '제품 내용', target: '타겟', form: '영상 형태', tempo: '말하기 속도',
     voiceGender: '목소리', voiceAge: '목소리 연령대', directorNote: '연출 메모', style: '분위기·스타일', characterUse: '캐릭터 통일',
     driveLink: '드라이브 링크', mediaNote: '분위기 메모', voiceSummary: '목소리·자막',
-    sceneCount: '장면 수', videoLength: '영상 길이', estimatedPrice: '필요 포인트', scriptTitle: '내 대본', narrate: '영상 제작 방식', yadamKind: '야담 방식', yadamMotion: '제작 방식', narration: '말', voiceUrl: '내 목소리 녹음', voiceTone: '목소리 기분', voiceSpeed: '읽는 속도', introSeconds: '인트로 영상', hookText: '화면 상단 문구',
+    sceneCount: '장면 수', videoLength: '영상 길이', estimatedPrice: '필요 포인트', scriptTitle: '내 대본', narrate: '영상 제작 방식', yadamKind: '야담 방식', yadamArt: '화풍', yadamMotion: '제작 방식', narration: '말', voiceUrl: '내 목소리 녹음', voiceTone: '목소리 기분', voiceSpeed: '읽는 속도', introSeconds: '인트로 영상', hookText: '화면 상단 문구',
     layout: '화면 구성', captionPos: '자막 위치', motion: '영상 제작 방식',
     videoType: '영상 종류', tier: '품질 등급', screenMode: '화면 움직임', imageSource: '그림 방식', photoCount: '사진 장수', subtitles: '자막', soundRequest: '소리 요청', sceneSeconds: '그림 바뀌는 간격(초)', soundMode: '소리', musicFolderUrl: '내 음악 폴더'
   };
@@ -4130,6 +4131,9 @@
       if (answers.voiceId) payload.voiceId = answers.voiceId;
       if (answers.directorNote) payload.directorNote = answers.directorNote;
       if (answers.style) payload.style = answers.style;
+      // 야담 화풍 카드: 기본(반실사 회화)은 아무것도 보내지 않고(제작 워크플로의 기본값), 고른 때만 분위기·스타일 칸 앞에 붙인다
+      const 화풍글 = { '영화 실사': '영화 실사 사진풍(photorealistic cinematic film still), 테두리 없음', '수묵·한지': '은은한 수묵·한지 질감의 조선 회화풍, 테두리 없음' }[answers.yadamArt];
+      if (answers.videoType === '야담' && 화풍글) payload.style = [화풍글, answers.style].filter(Boolean).join(' / ').slice(0, 300);
       // [캐릭터 통일 체크는 없앴다] 상품 고정은 상품쇼츠의 상품 이미지로 한다. characterUse 는 보내지 않는다.
       // [썸네일] 정식에서 고객이 원한다고 한 경우에만 만든다 (기본은 만들지 않음). 체험판은 만들지 않는다.
       if (planMode === 'paid' && /^(true|예|네|응|yes|y|1|원해요|만들어)/i.test(String(answers.thumbnail ?? '').trim())) payload.thumbnail = 'TRUE';
@@ -5363,6 +5367,8 @@
   // 내 컴퓨터에서 올린 소리(내 음악·내 목소리). 올리기 부품은 assets/media-input.js(RWMedia.audio)
   function 현재그림() { return document.querySelector('input[name="df-img"]:checked')?.value || '무료사진'; }
   document.addEventListener('change', e => { if (e.target && e.target.name === 'df-ybgm') document.getElementById('df-ybgm-own').classList.toggle('df-hide', e.target.value !== '내음악'); });
+  function 야담화풍() { return (document.querySelector('input[name="df-yart"]:checked') || {}).value || ''; }
+  document.addEventListener('change', e => { if (e.target && e.target.name === 'df-yart') document.getElementById('df-yart-big').src = e.target.closest('label').querySelector('img').getAttribute('src'); });   // 고른 화풍을 크게 보여 준다
   function 야담환경음() { return (document.querySelector('input[name="df-yamb"]:checked') || {}).value || ''; }
   function 야담음악() { return (document.querySelector('input[name="df-ybgm"]:checked') || {}).value || '자동'; }
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
@@ -5754,6 +5760,7 @@
       <div class="df-field df-blk nc-card" id="df-yd-photo-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>내 사진</span><span class="cmb-hint">선택 · 최대 100장</span></div>
         <p class="df-hint">넣으면 AI 그림 대신 올린 순서대로 장면에 써요. 비워 두면 AI 그림으로 만들어요. 인트로 영상은 AI로 만들어요.</p><div id="df-yd-photo-up"></div>
         <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-yd-photoRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 사진의 사용 권리가 본인에게 있음을 확인합니다.</span></label></div>
+      <div class="df-field df-blk nc-card" id="df-yd-art-field" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5h2.5a3.5 3.5 0 0 0 3.5-3.5C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg></span><span>화풍</span></div><div class="df-chipset yd-cards" role="radiogroup" aria-label="화풍"><label><input type="radio" name="df-yart" value="" checked><span class="tcard"><img class="yd-art" src="assets/art-semi.jpg" alt="" width="688" height="384" loading="lazy"><b>반실사 회화</b><small>깊은 색감</small></span></label><label><input type="radio" name="df-yart" value="영화 실사"><span class="tcard"><img class="yd-art" src="assets/art-photo.jpg" alt="" width="688" height="384" loading="lazy"><b>영화 실사</b><small>실제 사진처럼</small></span></label><label><input type="radio" name="df-yart" value="수묵·한지"><span class="tcard"><img class="yd-art" src="assets/art-ink.jpg" alt="" width="688" height="384" loading="lazy"><b>수묵·한지</b><small>은은한 옛 그림</small></span></label></div><img class="yd-art" id="df-yart-big" src="assets/art-semi.jpg" alt="고른 화풍 견본" width="688" height="384" loading="lazy" style="display:block;width:100%;margin-top:8px"><p class="df-hint">AI로 만드는 그림에 적용돼요. 내 사진은 그대로 써요.</p></div>
       <div class="df-field df-blk nc-card" id="df-yd-motion-field" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></span><span>제작 방식</span></div><div class="df-chipset yd-cards" role="radiogroup" aria-label="제작 방식"><label><input type="radio" name="df-ymotion" value="" checked><span class="tcard"><svg class="yd-mini" viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="1" width="62" height="34" rx="5"/><path d="M8 28l12-13 9 9 7-6 12 10"/><circle cx="44" cy="11" r="3.500"/></svg><b>정지 그림</b><small data-ymsub="">그림이 천천히 확대·축소돼요</small></span></label><label><input type="radio" name="df-ymotion" value="혼합"><span class="tcard"><svg class="yd-mini" viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="1" width="62" height="34" rx="5"/><path d="M32 2v32"/><path d="M5 27l8-9 6 6 8-7"/><path d="M43 12l10 6-10 6z"/></svg><b>혼합</b><small data-ymsub="혼합">일부 장면이 AI 영상</small></span></label><label><input type="radio" name="df-ymotion" value="모두 영상"><span class="tcard"><svg class="yd-mini" viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="1" width="62" height="34" rx="5"/><path d="M27 10l14 8-14 8z"/><path d="M8 2v32M56 2v32"/></svg><b>모두 영상</b><small data-ymsub="모두 영상">모든 장면이 AI 영상</small></span></label></div><p class="df-hint" id="df-yd-motion-note"></p></div>
       <div class="df-field df-blk nc-card" id="df-yl-intro-field" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M3 9h4M3 15h4"/><path d="M12 9l5 3-5 3z"/></svg></span><span>인트로 영상</span></div><span class="df-h-opt opt">15초 ~ 60초</span>
         <div class="df-chipset yd-cards two" id="df-yl-onoff" role="radiogroup" aria-label="인트로 영상 넣기"><label><input type="radio" name="df-yintro" value="on" checked><span class="tcard"><svg class="yd-mini" viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="1" width="62" height="34" rx="5"/><path d="M8 11l10 7-10 7z"/><path d="M24 2v32"/><path d="M29 27l8-9 6 6 8-7"/></svg><b>넣기</b><small>움직이는 AI 영상으로 시작</small></span></label><label><input type="radio" name="df-yintro" value="off"><span class="tcard"><svg class="yd-mini" viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="1" width="62" height="34" rx="5"/><path d="M8 28l12-13 9 9 7-6 12 10"/><circle cx="44" cy="11" r="3.500"/></svg><b>넣지 않기</b><small>바로 이야기로 시작</small></span></label></div>
@@ -6785,7 +6792,7 @@
         const 사진수 = 올린소리('df-yd-photo-up').urls.length, 포인트글 = ((document.querySelector('#df-price-amt .val') || {}).textContent || '').trim();
         review.innerHTML = head +
           grp('이야기', PW_ICON[6], '#a78bfa', row('이야기', sr ? 대본제목(sr) + ' (내 대본)' : (gv('df-topic') || '아직 비어 있어요'), 3)) +
-          grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 길이', planMode !== 'paid' ? '3분 (체험판)' : sr ? '대본 길이에 맞춰요 (약 ' + 분표시(sr.minutes) + ')' : 분표시(분), 1) + (long ? row('인트로 길이', 인트로초() > 0 ? 인트로초() + '초' : '없음', 'L') : '') + row('제작 방식', 야담제작() || '정지 그림', 'L') + row('품질 등급', lab('df-ytier'), 'L') + (사진수 ? row('내 사진', 사진수 + '장', 1) : '')) +
+          grp('영상 설정', PW_ICON[0], '#5b9dff', row('영상 길이', planMode !== 'paid' ? '3분 (체험판)' : sr ? '대본 길이에 맞춰요 (약 ' + 분표시(sr.minutes) + ')' : 분표시(분), 1) + (long ? row('인트로 길이', 인트로초() > 0 ? 인트로초() + '초' : '없음', 'L') : '') + row('화풍', 야담화풍() || '반실사 회화', 'L') + row('제작 방식', 야담제작() || '정지 그림', 'L') + row('품질 등급', lab('df-ytier'), 'L') + (사진수 ? row('내 사진', 사진수 + '장', 1) : '')) +
           grp('소리·꾸미기', PW_ICON[4], '#f472b6', row('이야기꾼 목소리', gv('df-yvoice'), 2) + row('배경음악', { '자동': '자동 선택', '끔': '넣지 않기', '내음악': '내 음악' }[야담음악()], 2) + row('환경음', 야담환경음() ? '자동 선택' : '넣지 않기', 2) + row('영상 꾸미기', (document.getElementById('yd-compose-sum') || {}).textContent || '기본 모양', 4)) +
           (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
           `<div class="pw-info">` +
@@ -7534,6 +7541,7 @@
         if (야담사진.length) { answers.customPhotoUrls = 야담사진; answers.photoRights = true; }
         if (야담음악() === '끔') answers.bgm = '끔';
         if (야담환경음()) answers.ambient = '자동';
+        if (야담화풍()) answers.yadamArt = 야담화풍();
         if (야담음악() === '내음악') {
           const 곡 = 올린소리('df-yd-music-up').urls;
           if (소리올림문제('df-yd-music-up')) { alert(소리올림문제('df-yd-music-up')); return; }
