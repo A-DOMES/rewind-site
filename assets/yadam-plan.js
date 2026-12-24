@@ -143,9 +143,13 @@ function rwYadamPlan(env){
     if(!count())return '<button type="button" class="pl-go" data-go="first">1장 먼저 쓰기 · 약 '+cost(0)+'P</button>';
     return '<button type="button" class="pl-go" data-go="all">이대로 계속 — 남은 '+m.length+'장 쓰기 · 약 '+rest()+'P</button>';
   }
+  function planDoc(){   /* 확정 설계서 → 제작에 넘기는 글(그림의 인물·배경·반전 기준). 낭독에는 들어가지 않는다 */
+    var p=S.plan||{},who=(p.인물||[]).map(function(x){return x&&x.이름?'- '+[x.이름,x.바라는것,x.관계].filter(Boolean).join(' / '):''}).filter(Boolean);
+    return [['배경',p.배경],['인물',who.length?'\n'+who.join('\n'):''],['단서',p.단서],['갈등',p.갈등],['반전',p.반전],['결말',p.결말]].filter(function(x){return x[1]}).map(function(x){return x[0]+': '+(x[0]==='인물'?x[1]:String(x[1]).replace(/\s+/g,' ').trim())}).join('\n');
+  }
   function exportW(){
     var t=S.ch.map(function(c,i){return '제'+(i+1)+'장 '+c.제목+'\n\n'+W(i).text}).join('\n\n');
-    close();env.apply(t,String((S.plan&&S.plan.제목)||'').trim());
+    close();env.apply(t,String((S.plan&&S.plan.제목)||'').trim(),planDoc());
   }
   function talk(){
     var v=$('ypIn').value.trim();if(!v||busy)return;$('ypIn').value='';

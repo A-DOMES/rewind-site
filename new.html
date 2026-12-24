@@ -4194,6 +4194,7 @@
         return;
       }
       payload.script = { title: 보관.title || answers.scriptTitle || '', chapters: 보관.chapters.map(c => ({ title: String(c.title || ''), text: String(c.text || '') })) };
+      if (answers.videoType === '야담' && 보관.plan) payload.script.storyPlan = String(보관.plan).slice(0, 2500);
     }
     // [내 대본·일반 영상·상품쇼츠] 쇼츠·롱폼 대본도 제작을 시작하는 이때만 서버로 보낸다
     if (answers.genScriptId && !answers.videoType) {
@@ -7982,7 +7983,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     hub.querySelectorAll('[data-mk]').forEach(function(b){b.onclick=function(){var x=lib()[+b.dataset.mk];window.__rwScript={id:x.id,title:x.title,type:'long',src:'ready',imported:x.imported,minutes:x.minutes};close();if(window.__rwGoYadam)window.__rwGoYadam()}});
     hub.querySelectorAll('[data-mg]').forEach(function(b){b.onclick=function(){var x=lib()[+b.dataset.mg];window.__rwGenScript={id:x.id,title:x.title,hook:String(x.hook||''),form:x.form==='롱폼'?'롱폼':'쇼츠',chars:x.chars,minutes:x.minutes};if(x.form==='롱폼'&&typeof x.narrate==='boolean')window.__rwGenScript.mode=x.narrate?'read':'ai';close();if(window.__rwGoGen)window.__rwGoGen(x.form)}});
     hub.querySelectorAll('[data-mm]').forEach(function(b){b.onclick=function(){var x=lib()[+b.dataset.mm];window.__rwMoodScript={id:x.id,title:x.title,kind:'mood',minutes:x.minutes,occ:x.occ||''};close();if(window.__rwGoMood)window.__rwGoMood()}});
-    hub.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var x=lib()[+b.dataset.open];openFrame('long','mine',null,{title:x.title,chapters:x.chapters,meta:x.meta},x.kind,x.form,typeof x.narrate==='boolean'?x.narrate:undefined)}});
+    hub.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var x=lib()[+b.dataset.open];openFrame('long','mine',null,{title:x.title,chapters:x.chapters,meta:x.meta,plan:x.plan},x.kind,x.form,typeof x.narrate==='boolean'?x.narrate:undefined)}});
     hub.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var x=lib()[+b.dataset.del];saveLib(cache.filter(function(y){return y!==x}));if(window.__rwScript&&x&&window.__rwScript.id===x.id)window.__rwScript=null;if(window.__rwGenScript&&x&&window.__rwGenScript.id===x.id)window.__rwGenScript=null;renderHub()}});
   }
   function openHub(){loadLib(renderHub);renderHub();document.body.classList.remove('studio-focus','plan-full');document.body.classList.add('studio-open','hub-open');crumb('대본 만들기');active(true)}
@@ -8010,7 +8011,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     if(d.type==='rw-plan-full')document.body.classList.toggle('plan-full',!!d.on);
     if(d.type==='rw-studio-approve')close();
     if(d.type==='rw-script-confirm'){
-      var kd=d.kind==='mood'?'mood':d.kind==='gen'?'gen':'yadam';var gf=d.form==='롱폼'?'롱폼':'쇼츠';var a=lib();a.unshift({id:d.scriptId,title:d.title,hook:String(d.hook||''),type:'long',kind:kd,form:kd==='gen'?gf:'',occ:d.occ||'',src:'mine',imported:!!d.imported,chapters:d.chapters,meta:(kd==='gen'&&d.meta&&typeof d.meta==='object')?d.meta:undefined,chars:d.chars,minutes:d.minutes,prod:d.prod,narrate:(kd==='gen'&&gf==='롱폼'&&typeof d.narrate==='boolean')?d.narrate:undefined,at:Date.now()});saveLib(a);
+      var kd=d.kind==='mood'?'mood':d.kind==='gen'?'gen':'yadam';var gf=d.form==='롱폼'?'롱폼':'쇼츠';var a=lib();a.unshift({id:d.scriptId,title:d.title,hook:String(d.hook||''),type:'long',kind:kd,form:kd==='gen'?gf:'',occ:d.occ||'',src:'mine',imported:!!d.imported,chapters:d.chapters,plan:(kd==='yadam'&&d.plan)?String(d.plan):undefined,meta:(kd==='gen'&&d.meta&&typeof d.meta==='object')?d.meta:undefined,chars:d.chars,minutes:d.minutes,prod:d.prod,narrate:(kd==='gen'&&gf==='롱폼'&&typeof d.narrate==='boolean')?d.narrate:undefined,at:Date.now()});saveLib(a);
       if(kd==='gen'){window.__rwGenScript={id:d.scriptId,title:d.title,hook:String(d.hook||''),form:gf,chars:d.chars,minutes:d.minutes};if(gf==='롱폼'&&typeof d.narrate==='boolean')window.__rwGenScript.mode=d.narrate?'read':'ai'}else if(kd==='mood')window.__rwMoodScript={id:d.scriptId,title:d.title,kind:'mood',minutes:d.minutes,occ:d.occ||''};else window.__rwScript={id:d.scriptId,title:d.title,type:'long',src:'ready',imported:!!d.imported,minutes:d.minutes};
       var spn=window.__rwSpecialGo;var from=ret;close();if(spn&&kd==='gen'){try{sessionStorage.setItem('rw_special_noted',JSON.stringify({id:d.scriptId,t:Date.now()}))}catch(e){}}
       if(window.__rwRefreshScriptCard)window.__rwRefreshScriptCard();if(window.__rwRefreshGenCard)window.__rwRefreshGenCard();if(window.__rwFormRedraw)window.__rwFormRedraw();
@@ -8061,7 +8062,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     if(r&&r.src==='ready'){
       host.className='sc-card yd-look ready';
       host.innerHTML='<h4>내 대본으로 만들어요</h4><p class="sc-note">'+esc(r.title)+' · 약 '+r.minutes+'분'+(r.imported?' · 가져온 대본':'')+'. 제작을 시작하면 이 대본이 제작을 위해 서버로 전달되고, 제작이 끝나면 지워져요.</p><div class="sc-opts"><button type="button" id="sc-edit">다시 열기</button><button type="button" id="sc-clear">대본 빼기</button></div>';
-      host.querySelector('#sc-edit').onclick=function(){var x=L.filter(function(y){return y.id===r.id})[0];window.__rwOpenStudio('long','mine',x?{title:x.title,chapters:x.chapters,meta:x.meta}:null)};
+      host.querySelector('#sc-edit').onclick=function(){var x=L.filter(function(y){return y.id===r.id})[0];window.__rwOpenStudio('long','mine',x?{title:x.title,chapters:x.chapters,meta:x.meta,plan:x.plan}:null)};
       host.querySelector('#sc-clear').onclick=function(){window.__rwScript=null;render();redraw()};
       return;
     }

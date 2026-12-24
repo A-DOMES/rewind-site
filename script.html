@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600&display=swap">
 <script src="./theme.js"></script>
 <script src="./assets/script-guard.js?v=20261025"></script>
-<script src="./assets/yadam-plan.js?v=20261224c"></script>
+<script src="./assets/yadam-plan.js?v=20261224d"></script>
 <style>
 :root{
   --bg:#fafafa;--raised:#ffffff;--input:#f2f2f4;--line:#e4e4e7;--line2:#d4d4d8;--side:#f2f2f4;
@@ -1298,7 +1298,7 @@ function init(o){
   else{ch=LONG_AI.map(function(a,i){return C(a[0],a[1])});title='호랑이 고개의 약속'}
   sel=ch[0].id;
   $('ttl').value=title;ttlPickClear();
-  metaSet(o.load&&o.load.meta||null);metaAI=false;
+  metaSet(o.load&&o.load.meta||null);metaAI=false;planDoc=(o.load&&o.load.plan)||'';
   document.body.classList.toggle('short',cfg.type==='short');document.body.classList.toggle('mood',cfg.kind==='mood');
   setupKind();
   $('metaBox').hidden=!(cfg.kind==='gen'&&cfg.mode!=='review');
@@ -2044,6 +2044,12 @@ function aiMinutes(){return cfg.kind==='mood'||(cfg.kind==='gen'&&cfg.form==='�
 function aiParts(M){if(M<=6)return[M];var n=Math.ceil(M/AI_PART),m=Math.round(M/n*10)/10,a=[];for(var i=0;i<n-1;i++)a.push(m);a.push(Math.round((M-m*(n-1))*10)/10);return a}
 function aiPrice(parts){var t=0;parts.forEach(function(m,i){var p=Math.round(m*AI_PM*10)/10;t+=i===0?Math.max(AI_MIN_P,p):p});return Math.round(t*10)/10}
 var meta={description:'',tags:''},metaAI=false;
+var planDoc='';   /* 야담 협업 설계서 — 확정할 때 함께 넘긴다 */
+function planFor(text){   /* 설계서의 인물 이름이 대본에 하나도 없으면 다른 대본으로 바뀐 것 — 넘기지 않는다 */
+  var names=(planDoc.match(/^- [^\/\n]+/gm)||[]).map(function(n){return n.slice(2).replace(/\(.*$/,'').trim()}).filter(Boolean);
+  var hit=names.filter(function(n){return text.indexOf(n)>=0}).length;
+  return cfg.kind==='yadam'&&hit&&hit>=Math.min(2,names.length)?planDoc:'';
+}
 function metaSet(m){
   meta.description=(m&&m.description)?String(m.description):'';
   meta.tags=(m&&m.tags)?(Array.isArray(m.tags)?m.tags.join(', '):String(m.tags)):'';
@@ -2275,7 +2281,7 @@ function renderGuard(){
 $('okyes').onclick=function(){
   if($('okyes').disabled)return;
   var s=stats();closeAll();
-  tell({guard:guardState(),type:cfg.mode==='review'?'rw-studio-approve':'rw-script-confirm',scriptId:'S-'+Date.now().toString(36),title:title,hook:(hookUsed&&cfg.kind==='gen'&&cfg.form==='쇼츠'&&Array.from(String(title||'').trim()).length<=18)?String(title).trim():'',kind:cfg.kind,form:cfg.kind==='gen'?cfg.form:'',occ:cfg.kind==='mood'?occName():'',type2:cfg.type,src:cfg.src,imported:imported,chapters:ch.filter(function(c){return !c.off}).map(function(c){return{title:c.title,text:c.text}}),chars:s.n,minutes:Math.round(s.m*10)/10,prod:s.prod,narrate:(cfg.kind==='gen'&&cfg.form==='롱폼'&&cfg.mode!=='review')?(okVf==='read'):undefined,meta:(cfg.mode==='review'||okVf==='read')?undefined:metaOut()});
+  tell({guard:guardState(),type:cfg.mode==='review'?'rw-studio-approve':'rw-script-confirm',scriptId:'S-'+Date.now().toString(36),title:title,hook:(hookUsed&&cfg.kind==='gen'&&cfg.form==='쇼츠'&&Array.from(String(title||'').trim()).length<=18)?String(title).trim():'',kind:cfg.kind,form:cfg.kind==='gen'?cfg.form:'',occ:cfg.kind==='mood'?occName():'',type2:cfg.type,src:cfg.src,imported:imported,chapters:ch.filter(function(c){return !c.off}).map(function(c){return{title:c.title,text:c.text}}),plan:planFor(ch.filter(function(c){return !c.off}).map(function(c){return c.text}).join(' ')),chars:s.n,minutes:Math.round(s.m*10)/10,prod:s.prod,narrate:(cfg.kind==='gen'&&cfg.form==='롱폼'&&cfg.mode!=='review')?(okVf==='read'):undefined,meta:(cfg.mode==='review'||okVf==='read')?undefined:metaOut()});
   toast(inFrame?'대본을 확정했어요':'시안 화면이라 실제로 확정되지는 않아요');
 };
 
@@ -2389,7 +2395,7 @@ var PL=(function(){
   return {sync:sync,wantOpen:wantOpen,open:open,block:block,tone:tone};
 })();
 
-var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B},cpm:function(){return yadamCpm()},apply:function(x,t){if(t&&!String(title||'').trim()){title=t;$('ttl').value=t}aiFinish([x],0,null)}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */
+var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B},cpm:function(){return yadamCpm()},apply:function(x,t,p){planDoc=p||'';if(t&&!String(title||'').trim()){title=t;$('ttl').value=t}aiFinish([x],0,null)}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */
 
 /* ---------- 시작 ---------- */
 (function(){
