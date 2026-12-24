@@ -4579,6 +4579,7 @@
       LONG_RATE[t]['수면음악'] = mood[t]; LONG_RATE[t]['야담'] = yad[t];
     });
     INTRO_PER_SEC = ip; NAR_PER_MIN = nm; NAR_MIN = nn; LONG_MIN_PRICE = mp;
+    const cp = Number(l.yadamCpm); if (ok(cp, 300, 450)) window.__rwYadamCpm = cp;
     const mm = Number(l.moodMotionPerScene);
     if (ok(mm, 1, 100) && mm !== MOOD_MOTION_P) { MOOD_MOTION_P = mm; changed = true; }
     const yv = Number(l.yadamVideoPerSec), ym = Number(l.yadamMixPct);
@@ -5559,7 +5560,7 @@
     const sr = window.__rwScript; if (!sr || sr.src !== 'ready') return 0;
     const x = (window.__rwScriptLib ? window.__rwScriptLib() : []).find(y => y.id === sr.id);
     const c = x && (x.chapters || []).find(k => /^\s*\[?\s*인트로\s*\]?\s*$/.test(k.title || ''));
-    return c ? Math.max(1, Math.round(String(c.text || '').replace(/\s/g, '').length / (350 / 60))) : 0;
+    return c ? Math.max(1, Math.round(String(c.text || '').replace(/\s/g, '').length / ((window.__rwYadamCpm || 350) / 60))) : 0;
   }
   function 인트로초() {
     if (현재종류() !== '야담' || 야담형식() !== 'long') return 0;
