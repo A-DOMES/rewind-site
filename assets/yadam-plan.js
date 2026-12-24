@@ -1,5 +1,5 @@
 /* [2026-12-24 야담 협업 ③] 야담 협업 대본 — 기획(이야기 설계서) → 장 구성. 창 모양은 협업 대본(.pl-*)을 같이 쓴다.
-   서버 script-plan 의 야담 갈래(대본_기획 v1.2). 장 본문 쓰기(④)는 다음 단계라 지금은 관리자에게만 보인다. 저장은 이 브라우저(localStorage). */
+   서버 script-plan 의 야담 갈래(대본_기획 v1.2). ④ 장별 쓰기: 대본_AI쓰기 v1.20(요청문은 서버). 제작 연결(⑥) 전이라 지금은 관리자에게만 보인다. 저장은 이 브라우저(localStorage). */
 function rwYadamPlan(env){
   var $=env.$,cfg=env.cfg,aiCtx=env.aiCtx,tell=env.tell,toast=env.toast,brief=env.brief;
   var URL_='https://bald-buffalo.pikapod.net/webhook/script-plan',KEY='rw_yadam_plan';
@@ -52,11 +52,101 @@ function rwYadamPlan(env){
     call('story',msg,{},function(j){if(!j.설계서)return;S.plan=j.설계서;if(S.ch)S.stale=true;S.ok=false;if(after)after()});
   }
   function chapters(msg){
-    call('chapters',msg||'',{장:S.ch||[]},function(j){if(!j.장)return;if(!j.검토){S.checked='';S.issues=[];S.points=[]}S.ch=j.장;S.step=2;S.ok=false;S.stale=false;openCh=-1});
+    if(!canDrop())return;
+    call('chapters',msg||'',{장:S.ch||[]},function(j){if(!j.장)return;if(!j.검토){S.checked='';S.issues=[];S.points=[]}S.ch=j.장;S.w={};S.step=2;S.ok=false;S.stale=false;openCh=-1});
   }
-  function redo(i,msg){call('chapter',msg||'이 장을 더 긴장되게',{장:S.ch,번호:i+1},function(j){if(j.장&&S.ch[i]){S.ch[i]=j.장;S.ok=false}})}
+  function redo(i,msg){call('chapter',msg||'이 장을 더 긴장되게',{장:S.ch,번호:i+1},function(j){if(j.장&&S.ch[i]){j.장.k=S.ch[i].k;markOld(i);S.ch[i]=j.장;S.ok=false}})}
+  /* ── ④ 장별 쓰기: 장마다 조각(5분 안팎)으로 쓰고 조각마다 저장. 쓴 글은 장의 k 에 붙어 순서를 바꿔도 따라간다 ── */
+  var wr=null,stopW=false;
+  function rid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(x){}return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
+  function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+  function W(i){S.w=S.w||{};var c=S.ch[i];if(!c.k)c.k=rid();return S.w[c.k]||(S.w[c.k]={})}
+  function done(i){return !!W(i).text}
+  function count(){var n=0;if(S.ch)S.ch.forEach(function(c,i){if(done(i))n++});return n}
+  function started(){return !!S.ch&&S.ch.some(function(c,i){return done(i)||!!W(i).job})}
+  function canDrop(){return !started()||confirm('장 구성이 바뀌면 지금까지 쓴 글이 지워져요. 계속할까요?')}
+  function markOld(from){for(var j=from;j<S.ch.length;j++)if(done(j))W(j).old=true}
+  function cut(){var per=S.min/S.ch.length,n=Math.max(1,Math.ceil(per/5));return {n:n,min:Math.round(per/n*100)/100}}
+  function partIndex(i,p){return i*cut().n+p}
+  function cost(i,again){var c=cut(),sum=0,from=(W(i).job&&W(i).job.parts.length)||0;for(var p=from;p<c.n;p++)sum+=(partIndex(i,p)||again)?c.min*0.3:Math.max(3,c.min*0.3);return Math.round(sum*10)/10}
+  function rest(){var sum=0;S.ch.forEach(function(c,i){if(!done(i))sum+=cost(i)});return Math.round(sum*10)/10}
+  function body(a,i,p,job){
+    var c=cut(),sums=[],facts=[];
+    for(var j=0;j<i;j++){var w=W(j);sums.push(w.sum||'');facts=facts.concat(w.facts||[])}
+    if(p)sums.push(job.sums.join(' '));
+    facts=facts.concat(job.facts);if(facts.length>60)facts=facts.slice(0,30).concat(facts.slice(-30));
+    var prev=p?job.parts[p-1]:(i?W(i-1).text||'':'');
+    return {planMode:a.mode(),kind:'yadam',minutes:c.min,partIndex:partIndex(i,p),partTotal:Math.max(2,S.ch.length*c.n),
+      협업:{설계서:S.plan,장:S.ch.map(function(x){return {부:x.부,제목:x.제목,내용:x.내용,사건:x.사건,관계:x.관계,궁금증:x.궁금증}}),번호:i+1,조각:p+1,다시:job.again,조각수:c.n,요약:sums,확정:facts,앞끝:prev.slice(-700),요청:job.req,분당글자:env.cpm()}};
+  }
+  async function writeOne(i,req){
+    var w=W(i),a=aiCtx();
+    var c=S.ch[i],base=hash(JSON.stringify([S.plan,c.제목,c.내용,c.사건,c.관계,c.궁금증,cut()]));
+    if(w.job&&w.job.base!==base&&w.job.parts.length){if(!confirm((i+1)+'장을 쓰다 멈춘 뒤 내용이 바뀌었어요. 처음부터 다시 쓸까요? 다시 쓰는 만큼 포인트가 들어요.')){stopW=true;return}w.job={req:w.job.req,again:w.job.again,parts:[],sums:[],facts:[],fixes:[],ids:[],sigs:[]}}
+    if(!w.job||(req!=null&&req!==w.job.req))w.job={req:req||'',again:!!w.text,parts:[],sums:[],facts:[],fixes:[],ids:[],sigs:[]};
+    var job=w.job,n=cut().n;job.base=base;
+    for(var p=job.parts.length;p<n;p++){
+      wr={i:i,p:p,n:n};render();
+      var b=body(a,i,p,job),sig=hash(JSON.stringify(b));
+      if(!job.ids[p]||(job.sigs[p]!==sig&&job.lost!==p)){job.ids[p]=rid();job.sigs[p]=sig}
+      save();
+      b.reqId=job.ids[p];b.idToken=a.token();
+      var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},300000),d=null,ok=false;
+      try{var r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify(b)});d=await r.json().catch(function(){return null});ok=r.ok&&d&&d.ok}
+      catch(x){job.lost=p;save();throw new Error('답을 받지 못했어요(연결 끊김·시간 초과). 잠시 뒤 다시 눌러 주세요. 같은 요청은 포인트가 두 번 빠지지 않아요.')}
+      finally{clearTimeout(tm)}
+      delete job.lost;
+      if(!ok){if(d&&d.expired){job.ids[p]='';save()}throw new Error((d&&d.message)||'AI가 응답하지 못했어요. 다시 해 주세요.')}
+      job.parts.push(String(d.text||'').trim());job.sums.push(d.summary||'');job.facts=job.facts.concat(d.facts||[]);job.fixes=job.fixes.concat(d.fixes||[]);save();
+      if(a.refresh)a.refresh();
+    }
+    var again=job.again;
+    w.text=job.parts.join('\n\n');w.sum=job.sums.join(' ').slice(0,900);w.facts=job.facts.slice(0,18);w.fixes=job.fixes;w.old=false;delete w.job;
+    if(again)markOld(i+1);save();
+  }
+  async function write(list,req){
+    if(busy)return;var a=aiCtx();if(!a){toast('로그인한 뒤에 쓸 수 있어요');return}
+    if(a.mode()!=='paid'){toast('장별 쓰기는 정식 모드에서 쓸 수 있어요');return}
+    var need=Math.round(list.reduce(function(t,i){return t+cost(i,done(i))},0)*10)/10,have=a.balance?a.balance():null;
+    if(have!==null&&have<need){toast('포인트가 부족해요. 필요 '+need+'P / 보유 '+have+'P');return}
+    busy=true;err='';stopW=false;var mine=S;
+    try{for(var x=0;x<list.length;x++){await writeOne(list[x],req);if(stopW||mine!==S)break}}
+    catch(x){err=(x&&x.message)||'쓰지 못했어요. 다시 해 주세요.'}
+    busy=false;wr=null;render();if(err)toast(err);
+  }
+  function missing(){var a=[];S.ch.forEach(function(c,i){if(!done(i))a.push(i)});return a}
+  function wHtml(){
+    var c=cut();
+    return '<div class="pl-pt">장별 쓰기 · '+count()+'/'+S.ch.length+'장 · 장당 약 '+Math.round(S.min/S.ch.length)+'분</div>'+(S.stale?'<p class="yp-warn">설계서가 장 구성 뒤에 바뀌었어요. 앞으로 쓰는 장에는 새 설계서가 들어가요.</p>':'')+(err?'<p class="yp-warn">'+e(err)+'</p>':'')+
+      S.ch.map(function(ch,i){
+        var w=W(i),on=openCh===i,now=wr&&wr.i===i,st=now?'쓰는 중'+(wr.n>1?' '+(wr.p+1)+'/'+wr.n:''):w.job?'쓰다 멈춤':w.old?'앞 내용이 바뀌었어요':w.text?w.text.length.toLocaleString()+'자':'쓰기 전';
+        var h='<div class="yp-card'+(on?' on':'')+'"><button type="button" class="yp-chh" data-open="'+i+'" aria-expanded="'+on+'"><i>'+(i+1)+'</i><span><b>'+e(ch.제목)+'</b><small class="yp-st'+(w.old||w.job?' warn':w.text?' ok':'')+'">'+st+'</small></span></button>';
+        if(on){
+          h+='<div class="yp-chb">';
+          if(w.text)h+='<textarea class="yp-ta yp-body" rows="4" data-wt="'+i+'" aria-label="'+(i+1)+'장 본문"'+(busy?' disabled':'')+'>'+e(w.text)+'</textarea>';
+          else h+='<p class="pl-empty">'+e(ch.내용)+'</p>';
+          if(w.fixes&&w.fixes.length)h+='<details class="yp-rv"><summary>비평 AI가 '+w.fixes.length+'곳을 고쳤어요</summary>'+w.fixes.map(function(f){return '<div class="yp-is"><small>'+e(f)+'</small></div>'}).join('')+'</details>';
+          if(w.job&&!now)h+='<div class="yp-tools"><button type="button" data-res="'+i+'"'+(busy?' disabled':'')+'>이어 쓰기 · 약 '+cost(i,w.job.again)+'P</button><button type="button" data-drop="'+i+'"'+(busy?' disabled':'')+'>쓰다 만 것 버리기</button></div>';
+          else if(w.text)h+='<label>다시 쓰기 요청 (한 줄)<input id="ypRe" maxlength="200" placeholder="예: 대화를 늘려 주세요"'+(busy?' disabled':'')+'></label><div class="yp-tools"><button type="button" data-rw="'+i+'"'+(busy?' disabled':'')+'>이 장 다시 쓰기 · 약 '+cost(i,true)+'P</button></div>';
+          h+='</div>';
+        }
+        return h+'</div>';
+      }).join('');
+  }
+  function wFoot(){
+    if(busy)return '<button type="button" class="yp-ghost" data-go="stop"'+(stopW?' disabled':'')+'>'+(stopW?'이 장까지 쓰고 멈춰요':'이 장까지만 쓰고 멈추기')+'</button><button type="button" class="pl-go" disabled>쓰는 중이에요… 창을 닫아도 화면을 벗어나지 않으면 계속 써요</button>';
+    var m=missing();
+    if(!m.length)return '<button type="button" class="pl-go" data-go="export">작업실로 옮기기</button><p class="pl-empty">옮긴 뒤 작업실에서 인트로를 붙이고 확정해 주세요.</p>';
+    if(!count())return '<button type="button" class="pl-go" data-go="first">1장 먼저 쓰기 · 약 '+cost(0)+'P</button>';
+    return '<button type="button" class="pl-go" data-go="all">이대로 계속 — 남은 '+m.length+'장 쓰기 · 약 '+rest()+'P</button>';
+  }
+  function exportW(){
+    var t=S.ch.map(function(c,i){return '제'+(i+1)+'장 '+c.제목+'\n\n'+W(i).text}).join('\n\n');
+    close();env.apply(t);
+  }
   function talk(){
     var v=$('ypIn').value.trim();if(!v||busy)return;$('ypIn').value='';
+    if(S.step===3){toast('글은 장을 펼쳐 「다시 쓰기 요청」에 적어 주세요');return}
     if(S.step===2&&S.ch){if(openCh>=0)redo(openCh,v);else story(v,function(){toast('설계서를 고쳤어요. 장 구성은 "장 다시 짜기"를 눌러야 바뀌어요')})}
     else story(v);
   }
@@ -91,28 +181,30 @@ function rwYadamPlan(env){
   function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
   function render(){
     if(!$('ypOv')||$('ypOv').hidden)return;
-    $('ypSteps').innerHTML=['이야기 설계','장 구성','장별 쓰기 (준비 중)'].map(function(n,i){var k=i+1;return '<button type="button" data-step="'+k+'" class="'+(S.step===k?'on':'')+'"'+(k===3||(k===2&&!S.ch)?' disabled':'')+'><i>'+k+'</i>'+n+'</button>'}).join('');
+    $('ypSteps').innerHTML=['이야기 설계','장 구성','장별 쓰기'].map(function(n,i){var k=i+1;return '<button type="button" data-step="'+k+'" class="'+(S.step===k?'on':'')+'"'+((k===2&&!S.ch)||(k===3&&!(S.ch&&(S.ok||started())))?' disabled':'')+'><i>'+k+'</i>'+n+'</button>'}).join('');
     var ms=$('ypMsgs');
     ms.innerHTML=S.H.map(function(h,i){var last=i===S.H.length-1&&h.role==='ai';return '<div class="pl-m '+(h.role==='ai'?'ai':'me')+'">'+e(h.text)+(last&&h.질문?h.질문.map(function(q){return '<div class="pl-q">'+e(q.말)+'<div class="pl-chips">'+q.보기.map(function(v){return '<button type="button" data-a="'+e(q.말+' → '+v)+'">'+e(v)+'</button>'}).join('')+'</div></div>'}).join(''):'')+'</div>'}).join('')+
       (busy?'<div class="pl-m ai">AI가 쓰고 검토하는 중이에요. 1~2분 걸릴 수 있어요…</div>':'')+(err?'<div class="pl-m ai yp-err">'+e(err)+'</div>':'');
     ms.scrollTop=ms.scrollHeight;
-    $('ypTurn').innerHTML='<span>'+(S.left!=null?'남은 대화 '+S.left+'번':'')+'</span><span>'+(S.step===2&&openCh>=0?(openCh+1)+'장을 고쳐요':'설계서를 고쳐요')+'</span>';
+    $('ypTurn').innerHTML='<span>'+(S.left!=null?'남은 대화 '+S.left+'번':'')+'</span><span>'+(S.step===3?'':S.step===2&&openCh>=0?(openCh+1)+'장을 고쳐요':'설계서를 고쳐요')+'</span>';
     var body=$('ypBody'),top=body.scrollTop;
-    body.innerHTML=!S.plan?'<p class="pl-empty">'+(busy?'이야기 설계서를 만들고 있어요…':'설계서를 만들지 못했어요.')+'</p>':(S.step===2&&S.ch?chHtml():planHtml());
-    body.querySelectorAll('.yp-ta').forEach(fit);body.scrollTop=top;body.inert=busy;   /* 답을 기다리는 동안 고치면 답이 덮어써서 잠근다 */
+    body.innerHTML=!S.plan?'<p class="pl-empty">'+(busy?'이야기 설계서를 만들고 있어요…':'설계서를 만들지 못했어요.')+'</p>':(S.step===3&&S.ch?wHtml():S.step===2&&S.ch?chHtml():planHtml());
+    body.querySelectorAll('.yp-ta').forEach(fit);body.scrollTop=top;body.inert=busy&&!(wr&&S.step===3);   /* 답을 기다리는 동안 고치면 답이 덮어써서 잠근다 */
     var f=$('ypFoot');
-    if(!S.plan)f.innerHTML='<button type="button" class="pl-go" data-go="story"'+(busy?' disabled':'')+'>설계서 만들기</button>';
+    if(S.step===3&&S.ch)f.innerHTML=wFoot();
+    else if(!S.plan)f.innerHTML='<button type="button" class="pl-go" data-go="story"'+(busy?' disabled':'')+'>설계서 만들기</button>';
     else if(S.step===1)f.innerHTML=(S.ch?'<button type="button" class="yp-ghost" data-go="chapters"'+(busy?' disabled':'')+'>장 다시 짜기</button>':'')+'<button type="button" class="pl-go" data-go="'+(S.ch?'see':'chapters')+'"'+(busy||fatal()?' disabled':'')+'>'+(S.ch?'장 구성 보기':'이 설계서로 장 구성 짜기')+'</button><button type="button" class="yp-link" data-go="new"'+(busy?' disabled':'')+'>처음부터 새로 (지금 주제·길이로)</button>';
-    else f.innerHTML='<button type="button" class="yp-ghost" data-go="chapters"'+(busy?' disabled':'')+'>장 다시 짜기</button><button type="button" class="pl-go" data-go="ok"'+(busy||fatal()||S.stale||S.ok?' disabled':'')+'>'+(S.ok?'장 구성 확정됨 · 장별 쓰기는 준비 중이에요':'이 장 구성으로 확정')+'</button>';
+    else f.innerHTML='<button type="button" class="yp-ghost" data-go="chapters"'+(busy?' disabled':'')+'>장 다시 짜기</button><button type="button" class="pl-go" data-go="ok"'+(busy||fatal()||S.stale?' disabled':'')+'>'+(S.ok?'장별 쓰기로':'이 장 구성으로 확정')+'</button>';
   }
   function input(ev){
     var t=ev.target,v=t.value,x;
+    if(t.dataset.wt!=null){var i=+t.dataset.wt;W(i).text=v;markOld(i+1);fit(t);save();return}
     if(t.dataset.p){S.plan[t.dataset.p]=t.dataset.p==='밝히는장'?Math.max(1,Math.min(S.ch?S.ch.length:18,+v||1)):v;if(S.ch)S.stale=true}
     else if(t.dataset.who){x=t.dataset.who.split(':');S.plan.인물[+x[0]][x[1]]=v;if(S.ch)S.stale=true}
-    else if(t.dataset.c){x=t.dataset.c.split(':');S.ch[+x[0]][x[1]]=v}
+    else if(t.dataset.c){x=t.dataset.c.split(':');S.ch[+x[0]][x[1]]=v;markOld(+x[0])}
     else return;
     if(t.classList.contains('yp-ta'))fit(t);S.ok=false;save();
-    var go=document.querySelector('#ypFoot [data-go=ok]');if(go){go.disabled=busy||fatal()||S.stale;go.textContent='이 장 구성으로 확정'}
+    var go=document.querySelector('#ypFoot [data-go=ok]');if(go){go.disabled=busy||fatal()||S.stale;go.textContent=S.ok?'장별 쓰기로':'이 장 구성으로 확정'}
   }
   function click(ev){
     var t=ev.target.closest('button');if(!t||t.disabled)return;var d=t.dataset,x;
@@ -123,17 +215,24 @@ function rwYadamPlan(env){
     else if(d.a){if(!busy)story(d.a)}
     else if(d.ab){if(busy)return;x=d.ab.split(':');var p=S.points[+x[0]],msg=p.말+' → '+p[x[1]]+' 쪽으로 해 주세요';
       var clear=function(){S.points=S.points.filter(function(q){return q!==p})};   /* 새 검토 결과가 온 뒤에는 그대로 둔다 */
-      if(S.step===2&&S.ch)call('chapters',msg,{장:S.ch},function(j){if(!j.장)return;clear();S.ch=j.장;S.ok=false});
+      if(S.step===2&&S.ch){if(canDrop())call('chapters',msg,{장:S.ch},function(j){if(!j.장)return;clear();S.ch=j.장;S.w={};S.ok=false})}
       else story(msg,clear)}
     else if(d.open!=null){openCh=openCh===+d.open?-1:+d.open;render()}
     else if(d.redo!=null){if(!busy)redo(+d.redo)}
     else if(d.ask){tab('chat');$('ypIn').focus()}
-    else if(d.mv){x=d.mv.split(':');var i=+x[0],j=i+(+x[1]),c=S.ch.splice(i,1)[0];S.ch.splice(j,0,c);openCh=j;S.ok=false;save();render()}
+    else if(d.mv){x=d.mv.split(':');var i=+x[0],j=i+(+x[1]),c=(markOld(Math.min(i,j)),S.ch.splice(i,1)[0]);S.ch.splice(j,0,c);openCh=j;S.ok=false;save();render()}
     else if(d.go==='story')story('');
     else if(d.go==='chapters'){if(!S.ch||confirm('장 구성을 새로 짤까요? 직접 고친 장 내용은 바뀔 수 있어요.'))chapters('')}
     else if(d.go==='see'){S.step=2;save();render()}
-    else if(d.go==='ok'){S.ok=true;save();render();toast('장 구성을 저장했어요')}
-    else if(d.go==='new'){if(confirm('지금 설계서와 장 구성을 지우고 새로 만들까요?')){S=blank();openCh=-1;save();render();story('')}}
+    else if(d.go==='ok'){S.ok=true;S.step=3;openCh=-1;err='';save();render()}
+    else if(d.go==='first'){openCh=0;write([0])}
+    else if(d.go==='all')write(missing())
+    else if(d.go==='stop'){stopW=true;render()}
+    else if(d.go==='export')exportW();
+    else if(d.res!=null)write([+d.res]);
+    else if(d.drop!=null){if(confirm('쓰다 만 부분을 버릴까요? 이미 쓴 포인트는 돌아오지 않아요.')){delete W(+d.drop).job;save();render()}}
+    else if(d.rw!=null){var rq=($('ypRe').value||'').trim();if(W(+d.rw).text&&confirm('이 장을 새로 쓸까요? 지금 글(직접 고친 내용 포함)은 바뀌어요.'))write([+d.rw],rq)}
+    else if(d.go==='new'){if(confirm('지금 설계서·장 구성·쓴 글을 모두 지우고 새로 만들까요?')){S=blank();openCh=-1;save();render();story('')}}
   }
   function sync(){var b=$('ypOpen');if(b)b.hidden=!(cfg.kind==='yadam'&&aiCtx()&&admin())}
   document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;if(t.closest('#ypOpen'))open();else if(t.closest('.paths button'))setTimeout(sync,0)});

@@ -2385,7 +2385,7 @@ var PL=(function(){
   return {sync:sync,wantOpen:wantOpen,open:open,block:block,tone:tone};
 })();
 
-var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */
+var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B},cpm:function(){return yadamCpm()},apply:function(x){aiFinish([x],0,null)}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */
 
 /* ---------- 시작 ---------- */
 (function(){

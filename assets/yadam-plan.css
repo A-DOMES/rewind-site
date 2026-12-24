@@ -40,3 +40,6 @@
 .yp-ghost{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px;margin-bottom:8px}
 .yp-ghost:hover:not(:disabled){border-color:var(--amber)}
 .yp-link{width:100%;margin-top:8px;color:var(--faint);font-size:13px}.yp-link:hover{color:var(--ink);text-decoration:underline}
+.yp-st{color:var(--faint)}.yp-st.ok{color:#5fd38d}.yp-st.warn{color:#e2a23c}
+.yp-body{border-color:var(--line);line-height:1.75;margin-top:4px}
+#ypRe{width:100%}
