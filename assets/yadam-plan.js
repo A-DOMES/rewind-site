@@ -43,7 +43,7 @@ function rwYadamPlan(env){
   var pick=false;
   function differs(){var b=briefNow();return !!(S.plan&&b.topic&&(b.topic!==S.topic||b.min!==(S.bmin||S.min)))}
   function pickHtml(){var b=briefNow(),t=b.topic.length>40?b.topic.slice(0,40)+'…':b.topic,L=mine();
-    return '<div class="yp-ch"><b>어떤 설계서로 시작할까요?</b>'+
+    return '<div class="yp-ch"><b>'+ic('<path d="M3 6h7l2 2h9v11H3z"/>')+'어떤 설계서로 시작할까요?</b>'+
       '<button type="button" class="new" data-go="fresh"'+(b.topic?'':' disabled')+'><strong>'+ic('<path d="M12 5v14M5 12h14"/>')+'새 내용으로 설계서 만들기</strong><small>'+(b.topic?'대본 내용: '+e(t)+' · '+b.min+'분':'「대본 내용」을 먼저 적어 주세요')+'</small></button>'+
       L.map(function(o){var x=o.S,d=new Date(o.t),on=x.id===S.id;return '<div class="yp-saved'+(on?' on':'')+'"><button type="button" data-use="'+e(x.id)+'"><strong>'+ic(I.소재)+e(x.plan.제목||x.topic)+'</strong><small>'+x.min+'분 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일'+(x.ch?' · '+x.ch.length+'장':'')+(on?' · ✓ 최근':'')+'</small></button>'+
         '<button type="button" class="del" data-del="'+e(x.id)+'" title="삭제" aria-label="'+e(x.plan.제목||x.topic)+' 삭제">'+ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')+'</button></div>'}).join('')+
