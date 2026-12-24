@@ -412,8 +412,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await fr.fill('#topicIn', '약초꾼 이야기'); ok(빈 && 안열림 && !(await fr.isDisabled('#aiRun')) && !(await fr.isDisabled('#ypOpen')), '야담 작업실(' + 폭 + '): 대본 내용이 비면 AI 만들기·협업 시작 불가, 적으면 가능');
       await fr.evaluate(() => localStorage.setItem('rw_yadam_plan', JSON.stringify({ who: 'a@b.c', t: Date.now(), S: { step: 3, min: 10, topic: '약초꾼', ok: true, H: [], issues: [], points: [], plan: { 제목: '산삼', 소재: '은혜', 인물: [], 밝히는장: 2 }, ch: [{ k: 'a', 부: 1, 제목: '산길', 내용: '가' }, { k: 'b', 부: 1, 제목: '정체', 내용: '나' }], w: { a: { text: '가'.repeat(1872) } } } })));
       await fr.click('#ypOpen'); await q.waitForTimeout(400);
-      ok(await fr.isVisible('[data-go="fresh"]') && await fr.isVisible('[data-go="keep"]'), '협업 창(' + 폭 + '): 대본 내용이 달라지면 새로 만들기 / 이어 쓰기 고르기');
-      await fr.click('[data-go="keep"]');
+      ok(await fr.isVisible('[data-go="fresh"]') && await fr.isVisible('[data-use]'), '협업 창(' + 폭 + '): 대본 내용이 달라지면 새로 만들기 / 저장한 설계서 고르기');
+      await fr.click('[data-use]');
       ok(/장별로 대본 쓰기/.test(await fr.textContent('#ypDo')), '협업 창(' + 폭 + '): 제목 옆에 지금 할 일');
       const 막대 = await fr.locator(폭 > 860 ? '#ypLen' : '#ypLenM');
       ok(await 막대.isVisible() && /지금 4\.8분 \/ 목표 10분/.test(await 막대.innerText()), '협업 창(' + 폭 + '): 영상 길이 막대 "지금 4.8분 / 목표 10분"');
