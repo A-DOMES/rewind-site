@@ -2655,7 +2655,7 @@
         <p class="sub">길이로 정해져요. 말 넣기(AI 목소리)는 분당 <span data-nar-per-min>3</span>P가 더해져요.</p>
         <table class="price-table" id="pm-mood"></table></div>
         <div class="pm-sec"><h3 class="pm-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg></span>야담</h3>
-        <p class="sub">기본 10P + 시간 요금 + 그림 요금이에요. 그림은 경제형 30초·표준형 18초·고급형 10초마다 한 장이 들어가요. 인트로 영상(15초부터, 넣지 않아도 돼요)은 1초당 <span data-intro-per-sec>0.6</span>P가 따로 더해져요. 아래는 인트로 없이 계산한 금액이에요. 체험은 3분 · 그림 6장 · 인트로 5초로 만들어져요.</p>
+        <p class="sub">기본 10P + 시간 요금 + 그림 요금이에요. 그림은 경제형 30초·표준형 <span data-yl-std>18</span>초·고급형 10초마다 한 장이 들어가요. 인트로 영상(15초부터, 넣지 않아도 돼요)은 1초당 <span data-intro-per-sec>0.6</span>P가 따로 더해져요. 아래는 인트로 없이 계산한 금액이에요. 체험은 3분 · 그림 6장 · 인트로 5초로 만들어져요.</p>
         <table class="price-table" id="pm-yl"></table></div>
         <div class="pm-sec"><h3 class="pm-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 9.5l4.5 2.5-4.5 2.5z"/></svg></span>영상 중심 롱폼 (3~10분)</h3>
         <p class="sub">쇼츠와 같은 영상 제작 방식 요금이에요.</p>
@@ -4587,6 +4587,8 @@
     });
     INTRO_PER_SEC = ip; NAR_PER_MIN = nm; NAR_MIN = nn; LONG_MIN_PRICE = mp;
     const cp = Number(l.yadamCpm); if (ok(cp, 220, 450)) window.__rwYadamCpm = cp;
+    const ys = Number(l.yadamStdSec);   // 야담 표준형 그림 간격(설정 야담_표준_그림간격초)
+    if (ok(ys, 8, 30)) { document.querySelectorAll('[data-yl-std]').forEach(el => { el.textContent = String(ys); }); if (ys !== YL.간격['표준형']) { YL.간격['표준형'] = ys; changed = true; } }
     const mm = Number(l.moodMotionPerScene);
     if (ok(mm, 1, 100) && mm !== MOOD_MOTION_P) { MOOD_MOTION_P = mm; changed = true; }
     const yv = Number(l.yadamVideoPerSec), ym = Number(l.yadamMixPct);
@@ -7391,7 +7393,7 @@
       document.querySelectorAll('[data-yd-max]').forEach(el => { el.textContent = hourLabel(LONG_MAX_MIN['야담']); });
       document.querySelectorAll('[data-yl-max]').forEach(el => { el.textContent = hourLabel(YL_MAX_MIN); });
       // 등급 카드: 방식별 그림 간격과 기준 요금
-      const 간격 = 긴 ? { '경제형': '30초마다 그림', '표준형': '18초마다 그림', '고급형': '10초마다 그림' } : { '경제형': '45초마다 그림', '표준형': '30초마다 그림', '고급형': '20초마다 그림' };
+      const 간격 = 긴 ? { '경제형': '30초마다 그림', '표준형': YL.간격['표준형'] + '초마다 그림', '고급형': '10초마다 그림' } : { '경제형': '45초마다 그림', '표준형': '30초마다 그림', '고급형': '20초마다 그림' };
       document.querySelectorAll('.yts').forEach(el => { el.textContent = 간격[el.dataset.t]; });
       document.querySelectorAll('.ytp').forEach(el => { el.textContent = (긴 ? '1시간 ' : '10분 ') + (긴 ? ylPrice(el.dataset.t, 60, 0) : longPrice('야담', el.dataset.t, 10, 0, false, false)).toLocaleString('ko-KR') + 'P'; });
       // 길이 칸 값 맞추기
