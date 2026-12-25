@@ -123,12 +123,12 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 열기꾸(); await p.locator(크기).evaluate(e => { e.value = '20'; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }); await 적용();
       await 열기꾸(); const 남은크기 = await p.inputValue(크기); await p.locator(크기).evaluate(e => { e.value = '0'; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }); await 적용(); ok(남은크기 === '20', '분위기 꾸미기: 내 사진 크기·위치 ' + 남은크기);
       // [2026-12-22] 꾸미기 「파일 → 내 미디어」 = 2단계 「내 사진」에 추가
-      await 열기꾸(); const 전수 = await p.locator('.cz-wb-t').count(); await p.click('.cz-fm-b'); const 메뉴 = await p.evaluate(() => [...document.querySelectorAll('.cz-fm-i')].slice(0, 2).map(b => b.disabled).join());
+      await 열기꾸(); const 전수 = await p.locator('.cz-wb-t').count(); await p.click('.cz-fm-b'); const 메뉴 = await p.evaluate(() => [...document.querySelectorAll('.cz-fm-i')].map(b => b.textContent.trim() + (b.disabled ? '!' : '')).join());
       const [고르개] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.locator('.cz-fm-i').first().click()]);
       await 고르개.setFiles({ name: 'c.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmLJwAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(900);
       const 후수 = await p.locator('.cz-wb-t').count(), 단계수 = await p.locator('#df-photo-up .mm-au-li').count(), 조각수 = await p.locator('.cz-t-clip').count();
       await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300);
-      ok(메뉴 === 'false,true' && 후수 === 전수 + 1 && 단계수 === 후수 && 조각수 === 후수, '분위기 꾸미기 「내 미디어」: 2단계 내 사진에 추가되고 타임라인에 보임 ' + [메뉴, 전수, 후수, 단계수, 조각수].join(' / '));
+      ok(메뉴 === '내 미디어,처음 모양으로,저장하고 나가기' && 후수 === 전수 + 1 && 단계수 === 후수 && 조각수 === 후수, '분위기 꾸미기 「내 미디어」: 2단계 내 사진에 추가되고 타임라인에 보임 ' + [메뉴, 전수, 후수, 단계수, 조각수].join(' / '));
       await p.locator('#df-photo-up .mm-au-li').last().locator('.mm-au-x').click(); await p.waitForTimeout(200);
       // [2026-12-22] 「글자」 페이지(글꼴·읽는 글자 효과). 음악만 쓰는 분위기 영상은 자막·글자 페이지 없음
       const 쪽 = () => p.evaluate(() => [...document.querySelectorAll('.cz-page')].map(b => b.dataset.k).join());
@@ -205,6 +205,16 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.evaluate(() => { const a = [...document.querySelectorAll('#df-yamb input')]; return a.length === 2 && a[0].checked && a[0].value === '' && !!a[1].closest('label').offsetParent; }), '야담 4단계: 환경음 카드, 기본은 넣지 않기');
     { for (let i = 0; i < 1; i++) await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(600);
       ok(await p.evaluate(() => { const v = [...document.getElementById('df-fields').children].filter(e => e.offsetParent).map(e => e.id || (e.classList.contains('gn-content') ? 'content' : e.classList.contains('df-extra') ? 'extra' : e.className)); return v.join() === 'content,extra,df-script-card' && document.querySelectorAll('#df-script-card .sc-opts button').length === 3 && !document.getElementById('df-yd-ex') && /효자/.test(document.getElementById('df-topic').placeholder); }), '야담 5단계: 무엇을 만들까요 → 연출 → 대본(맨 아래, 카드 3개), 소재 예시는 입력칸 안'); }
+    // [12-25] 야담 꾸미기 「파일 → 내 미디어」 = 2단계 「내 사진」(같은 목록)
+    { const 그림 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmLJwAAAABJRU5ErkJggg==', 파일 = n => ({ name: n, mimeType: 'image/png', buffer: Buffer.from(그림, 'base64') });
+      await p.setInputFiles('#df-yd-photo-up .mm-file', 파일('y1.png')); await p.waitForTimeout(700);
+      await p.evaluate(() => document.getElementById('yd-compose-open').click()); await p.waitForTimeout(900);
+      const 전 = await p.locator('.cz-wb-t').count(); await p.click('.cz-fm-b');
+      const [고르개] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.locator('.cz-fm-i', { hasText: '내 미디어' }).click()]);
+      await 고르개.setFiles(파일('y2.png')); await p.waitForTimeout(900);
+      const 후 = await p.locator('.cz-wb-t').count(), 단계 = await p.locator('#df-yd-photo-up .mm-au-li').count();
+      await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300);
+      ok(전 === 1 && 후 === 2 && 단계 === 2, '야담 꾸미기 「내 미디어」: 2단계 내 사진과 같은 목록 ' + [전, 후, 단계].join(' / ')); }
     ok(오류.length === 0, '야담 7단계: 스크립트 오류 없음 ' + 오류.join(' | '));
     await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));   // 협업 대본 쓰기는 일반 쇼츠·롱폼 전용 — 야담 작업실에서는 단추가 안 보여야 한다

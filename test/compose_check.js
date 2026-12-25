@@ -369,6 +369,15 @@ const srv = http.createServer((q, r) => {
       const r = await y.evaluate(() => ({ 선: document.querySelectorAll('.cz-g').length, 칸: [...document.querySelectorAll('.cz-ov label')].some(e => e.offsetParent && /유튜브 영역/.test(e.textContent)), 경고: /유튜브가 쓰는 자리/.test((document.querySelector('.cz-warn') || {}).textContent || ''), 말: (document.querySelector('.cz-vnote') || {}).textContent }));
       ok(안내 ? (r.선 > 0 && r.칸 && /제목은/.test(r.말)) : (r.선 === 0 && !r.칸 && !r.경고 && !/제목/.test(r.말)), 이름 + ' 가로: 유튜브 영역 안내 ' + (안내 ? '있음' : '없음') + ' ' + JSON.stringify(r)); await y.close();
     }
+    // [12-25] 가로 화면: 재생 단추가 결과 화면 아래 가운데 · 가져올 수 없는 창(야담 사진 미연결·일반 롱폼)은 「내 미디어」「웹 주소」를 숨김
+    {
+      const y = await c.newPage(); y.on('pageerror', e => 오류.push(String(e).slice(0, 160))); await y.setViewportSize({ width: 1366, height: 860 }); await y.goto(base + '/__h'); await y.waitForSelector('.cz-tl-edit', { timeout: 8000 });
+      await y.evaluate(() => { document.querySelectorAll('.cz-ov').forEach(e => e.remove()); RWCompose.open({ 종류: '야담', 이름표: '롱폼', 타임라인: { 길이초: 60, 사진: [], 사진수: 0, 소리: '' }, 화면: '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 샘플: '샘플 문장', 값: {}, onDone() {} }); }); await y.waitForTimeout(700);
+      const 어긋남 = await y.evaluate(() => { const m = e => { const r = e.getBoundingClientRect(); return r.x + r.width / 2; }; const 칸 = document.querySelector('.cz-pane-r'), tp = [...칸.querySelectorAll('.cz-tp')].find(e => e.offsetParent), ph = 칸.querySelector('.cz-phone'); return tp && ph ? Math.round(m(tp.parentElement) - m(ph)) + ',' + Math.round(m(tp) - m(ph)) : '없음'; });
+      ok(어긋남 !== '없음' && Math.abs(Number(어긋남.split(',')[1])) <= 60, '가로 화면: 재생 단추·시간이 결과 화면 가운데 (어긋남 px ' + 어긋남 + ')');
+      await y.click('.cz-fm-b'); const 메뉴 = await y.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].map(b => b.textContent.trim()).join() + '|' + document.querySelectorAll('.cz-fm-hr').length);
+      ok(메뉴 === '처음 모양으로,저장하고 나가기|0', '일반 롱폼 파일 메뉴: 가져오기 항목 숨김 ' + 메뉴); await y.close();
+    }
     ok(오류.length === 0, '꾸미기 창: 시험 중 오류 없음 ' + 오류.join(' | '));
     await c.close();
   } finally { await b.close(); srv.close(); fs.rmSync(임시, { recursive: true, force: true }); }

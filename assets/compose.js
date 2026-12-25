@@ -400,6 +400,7 @@
         // [이름, 아이콘, 동작, 끔, 닫은 뒤 단추로 포커스 돌리기, 추가 클래스]
         var 구성 = [['내 미디어', 아이콘.미디어, function () { 파일동작.컴퓨터(); }, !파일동작.컴퓨터, true], ['웹 주소', 아이콘.웹, function () { 파일동작.주소(); }, !파일동작.주소, false], null,
           ['처음 모양으로', 아이콘.처음, function () { reset.click(); }, false, true], ['저장하고 나가기', 아이콘.저장, function () { ok.click(); }, ok.disabled, true, 'cz-fm-save']];
+        if (!파일동작.컴퓨터 && !파일동작.주소) 구성.splice(0, 3); else 구성 = 구성.filter(function (d) { return !d || !((d[0] === '내 미디어' && !파일동작.컴퓨터) || (d[0] === '웹 주소' && !파일동작.주소)); });   // [12-25] 이 창에서 쓸 수 없는 가져오기는 흐리게 두지 않고 숨긴다
         구성.forEach(function (d) {
           if (!d) { 상자.appendChild(el('hr', 'cz-fm-hr')); return; }
           var b = el('button', 'cz-fm-i' + (d[5] ? ' ' + d[5] : '')); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !!d[3];
