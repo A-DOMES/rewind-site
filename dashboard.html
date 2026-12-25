@@ -591,7 +591,6 @@
     const data = decodeJwt(response.credential);
     if (!data) return;
     sessionStorage.setItem('rw_id_token', response.credential);
-    try { localStorage.removeItem('rw_logged_out'); } catch (e) {}
     showSignedIn(data);
     loadProjects(response.credential);
     scheduleTokenRefresh(data.exp);
@@ -827,7 +826,7 @@
     const menu = document.getElementById('account-menu');
     if (menu && !menu.contains(e.target)) document.getElementById('account-dropdown').classList.remove('open');
   });
-  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {} try { sessionStorage.clear(); localStorage.removeItem('rw_full_account'); localStorage.setItem('rw_logged_out', '1'); } catch (e) {} location.replace('./index.html'); });
+  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {} try { sessionStorage.clear(); localStorage.removeItem('rw_full_account'); } catch (e) {} location.replace('./index.html'); });
 
   function init() {
     if (window.google && google.accounts && google.accounts.id) {
@@ -844,8 +843,6 @@
           return;
         }
       }
-      let 로그아웃함 = false; try { 로그아웃함 = localStorage.getItem('rw_logged_out') === '1'; } catch (e) {}
-      if (!로그아웃함) google.accounts.id.prompt();
     } else {
       setTimeout(init, 200);
     }
