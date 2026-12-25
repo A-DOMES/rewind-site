@@ -532,6 +532,14 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(야담열.오류.length === 0 && a.챕터 && a.인트로 && !b.챕터 && !b.인트로, '야담 대본 화면: 챕터 추가·인트로 붙이기 보임 / 쇼츠 화면: 둘 다 숨김 ' + JSON.stringify([a, b]));
     await 야담열.c.close(); await 쇼츠열.c.close();
   }
+  // [2026-12-26] 일반 롱폼 「내 미디어」: 2단계 칸이 보이고, 꾸미기 창 「파일」에 「내 미디어」가 있다
+  {
+    const 열 = await 열기('new.html', 1280, 900);
+    await 열.p.evaluate(f => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen(f); }, decodeURIComponent(롱폼)); await 열.p.waitForTimeout(900);
+    const r = await 열.p.evaluate(async () => { const s = document.querySelector('.gn-mymedia'), 보임 = !!s && !s.classList.contains('gn-mm-off'); const b = document.getElementById('df-compose-open'); if (b) b.click(); await new Promise(x => setTimeout(x, 800)); const 글 = document.body.innerText; return { 보임, 창: !!document.querySelector('[class*="cz-"]'), 메뉴: /내 미디어 추가/.test(글) }; });
+    ok(열.오류.length === 0 && r.보임 && r.창 && r.메뉴, '일반 롱폼: 「내 사진·영상」 칸 · 꾸미기 창 「내 미디어 추가」 ' + JSON.stringify(r) + ' ' + 열.오류.join(' | '));
+    await 열.c.close();
+  }
   // [2026-12-20] 일반 쇼츠 2단계 길이: 자주 쓰는 길이·길이 세밀하게·직접 입력이 카드 3장(아이콘 칸 포함)으로 보이고 입력 칸이 막대 카드 밖에 있다
   {
     const 열 = await 열기('new.html', 1280, 900);
