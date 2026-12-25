@@ -826,10 +826,7 @@
     const menu = document.getElementById('account-menu');
     if (menu && !menu.contains(e.target)) document.getElementById('account-dropdown').classList.remove('open');
   });
-  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {}
-    sessionStorage.removeItem('rw_id_token');
-    location.reload();
-  });
+  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {} try { sessionStorage.clear(); localStorage.removeItem('rw_full_account'); } catch (e) {} location.replace('./index.html'); });
 
   function init() {
     if (window.google && google.accounts && google.accounts.id) {
