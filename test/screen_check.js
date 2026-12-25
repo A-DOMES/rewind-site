@@ -72,6 +72,20 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
+    // [2026-12-26] 「내 미디어」 앨범 화면: 관리자에게만 (1단계 영상 모양·참고 영상, 2단계 파노라마 미리보기)
+    for (const 관리 of [false, true]) {
+      ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
+      await p.evaluate(a => { window.__rwIsAdmin = () => a; document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }, 관리); await p.waitForTimeout(900);
+      await p.evaluate(() => { const r = document.querySelector('input[name="df-type"][value="내자료"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(1200);
+      if (관리) {
+        await p.click('.al-shape [data-f="롱폼"]');
+        ok(await p.isVisible('.al-shape') && await p.isChecked('input[name="df-mdForm"][value="롱폼"]'), '내 미디어 1단계(관리자): 영상 모양 카드 = 신청 값(df-mdForm)');
+        await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(1200);
+        await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
+        ok(오류.length === 0 && await p.locator('.al-th').count() === 1 && await p.locator('#al-stage .al-cell').count() === 1, '내 미디어 2단계(관리자): 올린 사진이 미리보기·사진 줄에 ' + 오류.join(' | '));
+      } else ok(오류.length === 0 && await p.locator('#al-root, .al-shape').count() === 0, '내 미디어(일반 계정): 앨범 화면 없음');
+      await c.close();
+    }
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
