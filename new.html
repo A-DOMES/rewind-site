@@ -6688,12 +6688,13 @@
     const agree0 = fields.querySelector('.pd-agree'); if (agree0) fields.appendChild(agree0);   // 요약 아래에 동의 칸이 오게 맨 뒤로 옮긴다
     const reviewTail = document.createElement('section'); reviewTail.className = 'df-sec pw-review pw-tail df-hide'; reviewTail.style.setProperty('--c', '#7bc58a'); fields.appendChild(reviewTail);   // 상품쇼츠: 「꼭 확인」 아래의 포인트·안내 카드
     // 분위기·야담 영상 1단계 '영상 모양': 일반 쇼츠의 「어떤 모양으로 만들까요」 카드와 같은 모양 (종류 카드 바로 다음). 야담은 가로로 정해져 있어 켜 둔 채 비활성
-    for (const [이름, 클래스, 말] of [['df-sl-shape', 'df-moform', '롱폼은 가로로 길게, 쇼츠는 세로로 짧게 만들어요'], ['df-yd-shape', 'df-yaform df-shape', '야담 영상은 롱폼(가로)으로 만들어요']]) {
-      const r = fields.querySelector('input[name="' + 이름 + '"]'), 옛 = r && r.closest('.df-shape'), 종류칸 = fields.querySelector('input[name="df-type"]').closest('.df-sec'); if (!옛 || !종류칸) continue;
+    for (const [이름, 클래스, 말] of [['df-sl-shape', 'df-moform', '롱폼은 가로로 길게, 쇼츠는 세로로 짧게 만들어요'], ['df-yd-shape', 'df-yaform df-shape', '야담 영상은 롱폼(가로)으로 만들어요'], ['df-mdForm', 'df-mdform', '롱폼은 가로로 길게, 쇼츠는 세로로 짧게 만들어요']]) {
+      const r = fields.querySelector('input[name="' + 이름 + '"]'), 옛 = r && r.closest(이름 === 'df-mdForm' ? '.df-field' : '.df-shape'), 종류칸 = fields.querySelector('input[name="df-type"]').closest('.df-sec'); if (!옛 || !종류칸) continue;
       const 새 = document.createElement('section'); 새.className = 'df-sec ' + 클래스 + ' df-hide'; 새.style.setProperty('--c', '#74b6ff');
       새.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><div><h3>어떤 모양으로 만들까요</h3><p>' + 말 + '</p></div></div>';
       새.appendChild(옛.querySelector('.df-types')); 종류칸.after(새); 옛.remove();
-      const 설명 = { '가로': '가로 16:9', '세로': '세로 9:16' };
+      const 설명 = { '가로': '가로 16:9', '세로': '세로 9:16', '롱폼': '가로 16:9', '쇼츠': '세로 9:16' };
+      if (이름 === 'df-mdForm') { const 첫 = 새.querySelector('input[value="롱폼"]').parentNode; 첫.parentNode.prepend(첫); }   // 다른 종류처럼 롱폼이 왼쪽
       새.querySelectorAll('input').forEach(x => { x.parentNode.querySelector('small').textContent = 설명[x.value]; }); }
     // 분위기 영상은 「이야기·분위기」 칸 안에 쓰임새별 짧은 예·긴 예를 보여 준다 (다른 종류는 원래 예문)
     const MO_EX = {
@@ -6754,7 +6755,7 @@
       });
     }
     const secsLong = () => [[typeSec(), q(MO() ? '.df-moform' : '.df-yaform'), refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-extra'), MO() ? q('.sc-card.gn-script') : null], [q(MO() ? '.df-sleep' : '.df-yadam'), MO() ? q('.gn-thumb') : null], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
-    const secsMd = () => [[typeSec(), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
+    const secsMd = () => [[typeSec(), q('.df-mdform'), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
     const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree'), reviewTail]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
     const partsOf = () => MD() ? PARTS_MD : MO() ? PARTS_MO : YD() ? PARTS_YD : GN() ? PARTS_GN : PARTS_PD;
@@ -7039,8 +7040,9 @@
       { const l = document.querySelector('label[for="df-topic"]') || (document.getElementById('df-topic') || {}).previousElementSibling, t = l && [...l.childNodes].find(n => n.nodeType === 3 && /대본 내용|이야기·분위기/.test(n.textContent)); if (t) t.textContent = MO() ? '이야기·분위기 ' : '대본 내용 '; }
       fields.querySelectorAll('.df-moform').forEach(e => e.classList.toggle('df-hide', !MO()));
       fields.querySelectorAll('.df-yaform').forEach(e => e.classList.toggle('df-hide', !YD()));
+      fields.querySelectorAll('.df-mdform').forEach(e => e.classList.toggle('df-hide', !MD()));
       분위기예문();
-      { const 자리폼 = { '상품쇼츠': '상품쇼츠', '야담': '야담', '수면음악': '분위기영상' }[현재종류()], 자리 = active && !!자리폼; refSec.classList.toggle('df-hide', !자리); if (window.RWReference && RWReference.move) { if (자리) RWReference.move(refSec, 자리폼); else if (gnForm()) RWReference.move(gnForm(), ''); } }
+      { const 자리폼 = { '상품쇼츠': '상품쇼츠', '야담': '야담', '수면음악': '분위기영상', '내자료': '분위기영상' }[현재종류()], 자리 = active && !!자리폼; refSec.classList.toggle('df-hide', !자리); if (window.RWReference && RWReference.move) { if (자리) RWReference.move(refSec, 자리폼); else if (gnForm()) RWReference.move(gnForm(), ''); } }
       { const gf = gnForm(); if (gf) { gf.classList.toggle('df-hide', !(active && GN())); const sel = document.getElementById('df-form'), want = sel && sel.value === '롱폼' ? '롱폼' : '쇼츠'; const rd = gf.querySelector(`input[name="gn-form"][value="${want}"]`); if (rd) rd.checked = true; } }
       const confirmBtn = document.getElementById('df-confirm');
       if (!active) { fields.removeAttribute('data-pwstep'); fields.querySelectorAll('[data-pw-t]').forEach(h => { h.textContent = h.dataset.pwT; }); fields.querySelectorAll('.pw-cur').forEach(e => e.classList.remove('pw-cur')); if (confirmBtn) { confirmBtn.style.display = ''; confirmBtn.removeAttribute('aria-disabled'); confirmBtn.classList.remove('is-blocked'); } return; }
@@ -8292,7 +8294,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226b"></script>
+<script src="./assets/album.js?v=20261226c"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.
@@ -8327,6 +8329,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   }
   function 채우기(fill, look) {
     되돌리기();
+    if (종류() === '내자료') return;   // 내 미디어는 참고 값을 아직 쓰지 않는다 → 감춰진 일반 영상 칸을 채우지 않는다
     if (look && look.layout) fill = Object.assign({}, fill && typeof fill === 'object' ? fill : {}, { layout: look.layout });   // [분석 v1.7] 모양 분석의 화면 구성(가운데영상형·제목고정형·전체화면형)을 먼저 쓴다
     const 라벨 = [], 상품 = 상품쇼츠(), 롱폼 = !상품 && (document.getElementById('df-form') || {}).value === '롱폼', 쓰는 = 이름();
     넣음.이름 = 쓰는;

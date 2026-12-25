@@ -76,8 +76,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await p.waitForTimeout(900);
     await p.evaluate(() => { const r = document.querySelector('input[name="df-type"][value="내자료"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(1200);
-    await p.click('.al-shape [data-f="롱폼"]');
-    ok(await p.isVisible('.al-shape') && await p.isChecked('input[name="df-mdForm"][value="롱폼"]'), '내 미디어 1단계: 영상 모양 카드 = 신청 값(df-mdForm)');
+    await p.click('.df-mdform label:has(input[value="롱폼"])');
+    ok(await p.isVisible('.df-mdform') && await p.isChecked('input[name="df-mdForm"][value="롱폼"]') && await p.locator('.pd-refsec:not(.df-hide) .rf-box').count() === 1, '내 미디어 1단계: 야담과 같은 모양 카드 + 참고 영상 칸');
     await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(1200);
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     ok(오류.length === 0 && await p.locator('.al-th').count() === 1 && await p.locator('#al-stage .al-cell').count() === 1, '내 미디어 2단계: 올린 사진이 미리보기·사진 줄에 ' + 오류.join(' | '));
@@ -494,7 +494,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(오류.length === 0 && 막대, '내 자료: 종류 카드를 고르면 7단계 막대가 보임 ' + 오류.join(' | '));
     await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
     ok(await 칸('df-driveLink') && !(await 칸('df-mediaNote')), '내 자료: 2단계에는 드라이브 폴더 링크 칸만 보임');
-    ok(await p.evaluate(() => { const r = document.querySelector('input[name="df-mdForm"][value="롱폼"]'); return !!r && !!document.querySelector('input[name="df-mdForm"][value="쇼츠"]:checked') && !!document.querySelector('.al-shape [data-f="쇼츠"].on'); }), '내 자료: 영상 모양 쇼츠(기본)·롱폼 (카드는 1단계)');
+    ok(await p.evaluate(() => { const r = document.querySelector('input[name="df-mdForm"][value="롱폼"]'); return !!r && !!document.querySelector('input[name="df-mdForm"][value="쇼츠"]:checked') }), '내 자료: 영상 모양 쇼츠(기본)·롱폼 (카드는 1단계)');
     await p.fill('#df-driveLink', 'abc'); await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
     ok(await 칸('df-driveLink'), '내 자료: 폴더 링크가 아니면 다음 단계로 넘어가지 않음');
     await c.close();

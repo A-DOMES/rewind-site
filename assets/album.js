@@ -6,7 +6,7 @@
   // 테마·디자인은 여기 한 곳에 (지금은 추모 파노라마만. 다른 테마는 화면 확정 뒤 추가)
   var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.012, 초: 6, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
   var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모' };
-  var root = null, shape = null, ui = {};
+  var root = null, ui = {};
 
   var type = function () { var r = document.querySelector('input[name="df-type"]:checked'); return r ? r.value : ''; };
   var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
@@ -19,8 +19,6 @@
     color: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/>',
     date: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
-    wide: '<rect x="2.5" y="7" width="19" height="10" rx="2.5"/>',
-    tall: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/>',
     play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M8 5v14M16 5v14"/>'
   };
 
@@ -224,39 +222,22 @@
     layout(); thumbs();
   }
 
-  function buildShape(after) {
-    var b = function (v, t, s, i) { return '<button type="button" class="al-b" data-f="' + v + '">' + ico(i) + '<b>' + t + '</b><span style="color:var(--ink-dim)">' + s + '</span></button>'; };
-    shape = el('<section class="df-sec al-shape df-hide" style="--c:#74b6ff"><div class="al-h">' + ico(I.frame) + '<span>영상 모양</span></div><div class="al-row">' + b('롱폼', '롱폼', '가로 16:9', I.wide) + b('쇼츠', '쇼츠', '세로 9:16', I.tall) + '</div></section>');
-    after.insertAdjacentElement('afterend', shape);
-    shape.addEventListener('click', function (e) {   // 고른 값은 기존 신청 칸(df-mdForm)에 그대로 넣는다
-      var x = e.target.closest('button[data-f]'); if (!x) return;
-      var r = document.querySelector('input[name="df-mdForm"][value="' + x.dataset.f + '"]'); if (!r) return;
-      r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); readForm();
-    });
-    readForm();
-  }
+  // 영상 모양은 1단계의 기존 카드(df-mdForm)를 따른다
   function readForm() {
     var r = document.querySelector('input[name="df-mdForm"]:checked'), f = r ? r.value : '쇼츠';
     if (f !== S.form) { S.form = f; play(false); layout(); }
-    drawShape();
   }
-  function drawShape() { shape.querySelectorAll('button[data-f]').forEach(function (b) { b.classList.toggle('on', b.dataset.f === S.form); b.setAttribute('aria-pressed', String(b.dataset.f === S.form)); }); }
+  document.addEventListener('change', function (e) { if (e.target && e.target.name === 'df-mdForm') readForm(); });
 
   function sync() {
     var fields = document.getElementById('df-fields'); if (!fields) return;
     var on = type() === '내자료' && fields.classList.contains('pw-on');
     if (on) {
       if (!document.getElementById('al-style')) { var st = document.createElement('style'); st.id = 'al-style'; st.textContent = CSS; document.head.appendChild(st); }
-      var host = fields.querySelector('.df-mymedia'), types = document.getElementById('df-types');
+      var host = fields.querySelector('.df-mymedia');
       if (host && !host.querySelector('#al-root')) build(host);
-      if (types && !fields.querySelector('.al-shape')) buildShape(types.closest('.df-sec'));
-      shape = fields.querySelector('.al-shape') || shape;
-      var dup = document.getElementById('df-mdForms'); if (dup && dup.closest('.df-field')) dup.closest('.df-field').style.display = 'none';   // 1단계로 옮겼다
-      if (shape) readForm();
+      readForm();
     }
-    var s1 = on && fields.dataset.pwstep === '1';
-    var sh = fields.querySelector('.al-shape');
-    if (sh) { if (sh.classList.contains('df-hide') === s1) sh.classList.toggle('df-hide', !s1); if (sh.classList.contains('pw-cur') !== s1) sh.classList.toggle('pw-cur', s1); }
     var r = fields.querySelector('#al-root');
     if (r && r.classList.contains('df-hide') === on) r.classList.toggle('df-hide', !on);
     if (S.play && !(on && fields.dataset.pwstep === '2')) play(false);
