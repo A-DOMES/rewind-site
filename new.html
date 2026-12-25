@@ -7764,7 +7764,7 @@
   function initGate() {
     if (window.google && google.accounts && google.accounts.id) {
       google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: window.handleGoogleSignIn, auto_select: true });
-      google.accounts.id.renderButton(document.getElementById('gsi-area'), { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill' });
+      google.accounts.id.renderButton(document.getElementById('gsi-area'), { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', click_listener: () => { try { google.accounts.id.cancel(); } catch (e) {} } });
       // 동의 창: 이미 동의한 브라우저에서는 보이지 않는다. 아직이면 버튼을 잠그고 세 항목을 모두 체크해야 열린다.
       (function () {
         const box = document.getElementById('rwc-gate'), wrap = document.getElementById('gsi-wrap'), lock = document.getElementById('gsi-lock');
