@@ -4343,7 +4343,7 @@
     btn.addEventListener('click', () => { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1800); });
   });
 
-  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {} try { sessionStorage.clear(); localStorage.removeItem('rw_full_account'); } catch (e) {} location.replace('./index.html'); });
+  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {} try { sessionStorage.clear(); localStorage.removeItem('rw_full_account'); localStorage.setItem('rw_logged_out', '1'); } catch (e) {} location.replace('./index.html'); });
 
   /* ===================== 직접 설정하기 (채팅 대신 폼으로) ===================== */
   // ───── 요금 (모든 화면·챗봇·서버가 같은 공식을 쓴다: 전체 상담 Agent v5, 웹 신청 접수 v3.2) ─────
@@ -7740,6 +7740,7 @@
     // 동의 없이는 로그인을 마치지 않는다 (자동 로그인·원탭 포함). 이미 동의한 브라우저(RWConsent.has)는 그대로 통과.
     if (!RWConsent.has() && !RWConsent.ok()) { RWConsent.nudge(); return; }
     sessionStorage.setItem('rw_id_token', response.credential);
+    try { localStorage.removeItem('rw_logged_out'); } catch (e) {}
     const data = decodeJwt(response.credential);
     // 이미 같은 계정으로 쓰는 중이면(토큰 갱신) 화면은 그대로 두고 토큰만 바꾼다. 화면을 다시 그리면 하던 일이 사라진다
     const 같은계정 = !!(googleIdToken && data && data.email && String(window.__rwEmail || '').toLowerCase() === String(data.email).toLowerCase() && document.getElementById('app').style.display === 'block');
@@ -7760,6 +7761,8 @@
       try { google.accounts.id.prompt(); } catch (e) {}
     }, 대기시간);
   }
+
+  const 로그아웃함 = () => { try { return localStorage.getItem('rw_logged_out') === '1'; } catch (e) { return false; } };
 
   function initGate() {
     if (window.google && google.accounts && google.accounts.id) {
@@ -7784,7 +7787,7 @@
           return;
         }
         try { google.accounts.id.prompt(); } catch (e) {}
-      } else if (RWConsent.has()) {   // 전에 동의한 브라우저: 단추를 누르지 않아도 자동 로그인을 바로 부른다(로그아웃한 뒤에는 저절로 고르지 않음)
+      } else if (RWConsent.has() && !로그아웃함()) {   // 로그아웃한 뒤에는 카드 없이 단추 하나만   // 전에 동의한 브라우저: 단추를 누르지 않아도 자동 로그인을 바로 부른다(로그아웃한 뒤에는 저절로 고르지 않음)
         try { google.accounts.id.prompt(); } catch (e) {}
       }
     } else {

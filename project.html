@@ -1717,6 +1717,7 @@
     const data = decodeJwt(response.credential);
     if (!data) return;
     sessionStorage.setItem('rw_id_token', response.credential);
+    try { localStorage.removeItem('rw_logged_out'); } catch (e) {}
     document.getElementById('gate').style.display = 'none';
     loadProject(response.credential);
     scheduleTokenRefresh(data.exp);
