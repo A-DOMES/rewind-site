@@ -826,7 +826,7 @@
     const menu = document.getElementById('account-menu');
     if (menu && !menu.contains(e.target)) document.getElementById('account-dropdown').classList.remove('open');
   });
-  document.getElementById('logout-btn').addEventListener('click', () => {
+  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {}
     sessionStorage.removeItem('rw_id_token');
     location.reload();
   });

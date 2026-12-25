@@ -4343,7 +4343,7 @@
     btn.addEventListener('click', () => { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1800); });
   });
 
-  document.getElementById('logout-btn').addEventListener('click', () => { sessionStorage.removeItem('rw_id_token'); try { localStorage.removeItem('rw_full_account'); } catch (e) {} location.reload(); });
+  document.getElementById('logout-btn').addEventListener('click', () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {} sessionStorage.removeItem('rw_id_token'); try { localStorage.removeItem('rw_full_account'); } catch (e) {} location.reload(); });
 
   /* ===================== 직접 설정하기 (채팅 대신 폼으로) ===================== */
   // ───── 요금 (모든 화면·챗봇·서버가 같은 공식을 쓴다: 전체 상담 Agent v5, 웹 신청 접수 v3.2) ─────
@@ -7783,6 +7783,8 @@
           scheduleTokenRefresh(profile.exp);
           return;
         }
+        try { google.accounts.id.prompt(); } catch (e) {}
+      } else if (RWConsent.has()) {   // 전에 동의한 브라우저: 단추를 누르지 않아도 자동 로그인을 바로 부른다(로그아웃한 뒤에는 저절로 고르지 않음)
         try { google.accounts.id.prompt(); } catch (e) {}
       }
     } else {
