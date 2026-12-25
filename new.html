@@ -541,6 +541,8 @@
   html:root body .df-price .mb-row .v { min-width: 3.6em; text-align: center; padding: 3px 10px; border-radius: 9px; font-size: .98rem; font-weight: 700; color: var(--ink);
     background: color-mix(in srgb, var(--mc, var(--amber)) 18%, transparent); border: 1px solid color-mix(in srgb, var(--mc, var(--amber)) 45%, transparent); }
   @media (max-width: 760px) { html:root body .df-price .mb-row { grid-template-columns: 6.6em 1fr auto; font-size: .92rem; gap: 9px; } html:root body .df-price .mb-row .v { font-size: .9rem; padding: 2px 8px; } }
+  .df-price .mb-row[data-motion] { cursor: pointer; border-radius: 9px; }
+  html:root body .df-price .mb-row[data-motion]:hover, .df-price .mb-row[data-motion]:focus-visible { background: color-mix(in srgb, var(--mc) 12%, transparent); }
   .chat-price { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 8px; background: var(--bg-raised); overflow-x: auto; }
   .chat-price .price-table { font-size: 0.8rem; min-width: 300px; }
   .chat-price .price-table th, .chat-price .price-table td { padding: 6px 5px; }
@@ -2931,7 +2933,7 @@
     const 최고 = computePrice(len, '모두 영상');
     const 막대 = (dfMode === 'media' || 상품) ? '' : '<div class="mb-chart">' + MOTION_LIST.map(m => {
       const v = computePrice(len, m);
-      return `<div class="mb-row ${MOTION_CLS[m]}${m === 고른 ? ' on' : ''}"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`;
+      return `<div class="mb-row ${MOTION_CLS[m]}${m === 고른 ? ' on' : ''}" data-motion="${m}" role="button" tabindex="0"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`;
     }).join('') + '</div>';
     // [2026-12-07] 목소리를 '자동'으로 두고 대본을 고른 경우: 남성·여성 목소리는 말 속도가 달라 길이·요금이 조금 다르다(예: 41초·105P ↔ 46초·114P) → 어느 쪽이 뽑혀도 안내와 어긋나지 않게 범위로 보여 준다
     const 범위 = (() => { try {
@@ -2943,12 +2945,21 @@
     // [2026-12-14] 제작 방식(구성 단계)을 고르기 전에는 한 가지 금액(자동=혼합 기준)을 크게 보이지 않고, 방식별 범위와 막대만 안내한다. 고른 뒤에는 '사용 예정 포인트 : 약 N P'(만드는 동안 달라질 수 있음)
     if (!상품 && dfMode !== 'media' && !(window.__rwNarrateOn && window.__rwNarrateOn()) && !motionPicked && !(window.__pwMotionSeen && window.__pwMotionSeen())) {
       const 낮 = computePrice(len, '이미지 중심'), 높 = computePrice(len, '모두 영상');
-      const 안내막대 = '<div class="mb-chart">' + MOTION_LIST.map(m => { const v = computePrice(len, m); return `<div class="mb-row ${MOTION_CLS[m]}"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`; }).join('') + '</div>';
+      const 안내막대 = '<div class="mb-chart">' + MOTION_LIST.map(m => { const v = computePrice(len, m); return `<div class="mb-row ${MOTION_CLS[m]}" data-motion="${m}" role="button" tabindex="0"><span>${m}</span><span class="mb-bar"><span class="mb-fill" style="width:${Math.round(v / 최고 * 100)}%;display:block"></span></span><span class="v">${pt(v)}</span></div>`; }).join('') + '</div>';
       priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val rng">${pt(낮)}~${pt(높)}</b></div><p>${lenLabel(len)} 영상 기준 · 길이와 제작 방식에 따라 달라져요 · 장면 수는 요금과 무관</p>${안내막대}`;
       return;
     }
     priceBox.innerHTML = `<div class="amt" id="df-price-amt"><span class="lab">사용 예정 포인트 :</span> <b class="val">약 ${범위 ? pt(범위.낮) + '~' + pt(범위.높) : pt(computePrice(len, 고른))}</b></div><p>${lenLabel(len)}${lenInput && lenInput.value ? '' : '(기본)'} · ${상품 ? '상품쇼츠 · ' + 고른 : 고른} 기준 필요 포인트 · 장면 수는 요금과 무관${범위 ? ' · 목소리를 자동으로 두면 뽑힌 목소리에 따라 달라져요' : ''}</p>${pointLine(범위 ? 범위.높 : computePrice(len, 고른))}${막대}`;
   }
+  // [2026-12-25] 가격 막대 줄을 누르면 그 제작 방식을 고른다. 제작 방식 칸을 대신 눌러 줄 뿐이라 잠긴 방식은 그대로 잠겨 있다
+  const 막대고르기 = e => {
+    const 줄 = e.target.closest && e.target.closest('.df-price .mb-row[data-motion]');
+    if (!줄 || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    const r = document.querySelector(`input[name="df-motion"][value="${줄.dataset.motion}"]`);
+    if (r) r.click();
+  };
+  document.addEventListener('click', 막대고르기); document.addEventListener('keydown', 막대고르기);
   function refreshDirectFormIfOpen() {
     updatePrice(); // 폼이 안 열려있으면 updatePrice 안에서 조용히 무시됨
   }
@@ -4587,6 +4598,7 @@
     });
     INTRO_PER_SEC = ip; NAR_PER_MIN = nm; NAR_MIN = nn; LONG_MIN_PRICE = mp;
     const cp = Number(l.yadamCpm); if (ok(cp, 220, 450)) window.__rwYadamCpm = cp;
+    const cr = Number(l.collabPerMin); if (ok(cr, 0.1, 5)) window.__rwCollabRate = cr;   // 협업 대본 분당 요금(설정 롱폼_야담_협업_분당P)
     const ys = Number(l.yadamStdSec);   // 야담 표준형 그림 간격(설정 야담_표준_그림간격초)
     if (ok(ys, 8, 30)) { document.querySelectorAll('[data-yl-std]').forEach(el => { el.textContent = String(ys); }); if (ys !== YL.간격['표준형']) { YL.간격['표준형'] = ys; changed = true; } }
     const mm = Number(l.moodMotionPerScene);
