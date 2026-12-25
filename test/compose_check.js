@@ -362,6 +362,13 @@ const srv = http.createServer((q, r) => {
       const q3 = await c.newPage(); await q3.goto(base + '/__h?g=' + encodeURIComponent('제목고정형')); await q3.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await q3.locator('.cz-pages button', { hasText: '제목' }).first().click();
       ok(await q3.locator('.cz-chip', { hasText: '장면마다 바뀜' }).count() === 0, '기능이 닫혀 있으면(제목방식쓰기 없음) 제목 방식 칸이 안 보임'); await q3.close();
     }
+    // [12-25] 야담·분위기 가로: 유튜브 영역 안내·겹침 경고 없음(일반 롱폼·쇼츠는 그대로)
+    for (const [이름, 옵션, 안내] of [['야담', { 종류: '야담', 화면: '가로' }, false], ['분위기', { 종류: '수면', 화면: '가로' }, false], ['일반 롱폼', { 종류: '야담', 이름표: '롱폼', 화면: '가로' }, true]]) {
+      const y = await c.newPage(); y.on('pageerror', e => 오류.push(String(e).slice(0, 160))); await y.goto(base + '/__h'); await y.waitForSelector('.cz-tl-edit', { timeout: 8000 });
+      await y.evaluate(o => { document.querySelectorAll('.cz-ov').forEach(e => e.remove()); RWCompose.open(Object.assign({ 타임라인: { 길이초: 60, 사진: [], 사진수: 0, 소리: '' }, 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 샘플: '샘플 문장', 값: {}, onDone() {} }, o)); }, 옵션); await y.waitForTimeout(500);
+      const r = await y.evaluate(() => ({ 선: document.querySelectorAll('.cz-g').length, 칸: [...document.querySelectorAll('.cz-ov label')].some(e => e.offsetParent && /유튜브 영역/.test(e.textContent)), 경고: /유튜브가 쓰는 자리/.test((document.querySelector('.cz-warn') || {}).textContent || ''), 말: (document.querySelector('.cz-vnote') || {}).textContent }));
+      ok(안내 ? (r.선 > 0 && r.칸 && /제목은/.test(r.말)) : (r.선 === 0 && !r.칸 && !r.경고 && !/제목/.test(r.말)), 이름 + ' 가로: 유튜브 영역 안내 ' + (안내 ? '있음' : '없음') + ' ' + JSON.stringify(r)); await y.close();
+    }
     ok(오류.length === 0, '꾸미기 창: 시험 중 오류 없음 ' + 오류.join(' | '));
     await c.close();
   } finally { await b.close(); srv.close(); fs.rmSync(임시, { recursive: true, force: true }); }

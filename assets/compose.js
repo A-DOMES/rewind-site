@@ -301,7 +301,8 @@
     var ctrb = el('div', 'cz-ctrb'); phone.insertBefore(ctrb, gbox); var ctr = el('div', 'cz-ctr'); ctr.style.display = 'none'; phone.insertBefore(ctr, gbox); if (그림주소) ctr.style.background = '#222 center / cover no-repeat url("' + 그림주소 + '")';   // ctrb: 가운데 칸 뒤의 흐린 같은 그림
     var 칸손잡이 = el('div', 'cz-bandh'); 칸손잡이.style.display = 'none'; phone.appendChild(칸손잡이); var 칸상태 = { 위: 0.235, 아래: 0.595 };
     var sub = el('div', 'cz-sub'); phone.appendChild(sub); var blk = el('div'); blk.style.cssText = 'position:absolute;inset:0;pointer-events:none'; phone.appendChild(blk);
-    var tools = el('div', 'cz-pvtools'); var gl = el('label'); var gc = el('input'); gc.type = 'checkbox'; gc.checked = true; gl.appendChild(gc); gl.appendChild(document.createTextNode(' 유튜브 영역')); gl.title = '유튜브가 쓰는 오른쪽·아래 자리를 점선으로 보여 줘요'; tools.appendChild(gl);
+    var 유튜브안내 = !(가로 && (종류 === '야담' || 종류 === '수면') && opt.이름표 !== '롱폼');   // [12-25] 야담·분위기 가로 화면에는 유튜브 영역 안내·겹침 경고를 두지 않는다(재생 막대는 잠깐만 나옴)
+    var tools = el('div', 'cz-pvtools'); var gl = el('label'); if (!유튜브안내) gl.style.display = 'none'; var gc = el('input'); gc.type = 'checkbox'; gc.checked = true; gl.appendChild(gc); gl.appendChild(document.createTextNode(' 유튜브 영역')); gl.title = '유튜브가 쓰는 오른쪽·아래 자리를 점선으로 보여 줘요'; tools.appendChild(gl);
     var 다시 = el('button', 'cz-btn'); 다시.type = 'button'; 다시.textContent = '▶ 읽는 효과 다시 보기'; 다시.style.cssText = 'min-height:44px;display:none'; tools.appendChild(다시);
     var 재생줄 = el('div', 'cz-tp'); 재생줄.setAttribute('role', 'group'); 재생줄.setAttribute('aria-label', '재생');
     var 처음버튼 = el('button', 'cz-tpb', '⏮'), 재생버튼 = el('button', 'cz-tpb cz-tpb-main', '▶'), 끝버튼 = el('button', 'cz-tpb', '⏭'), 재생시간 = el('span', 'cz-tpt', '0:00');
@@ -310,7 +311,7 @@
     var 위치옮김 = function () {}, 재생중 = false, 재생틀 = 0, 재생전 = 0;
     var warn = el('ul', 'cz-warn'); warn.setAttribute('aria-live', 'polite');
     var 머리비 = 0, 뷰시각 = el('small', 'cz-vt', ''), 클립목록 = [], 효과조각 = [];   // 재생 위치(0~1)와 미리보기 위쪽 줄의 시각 글자
-    var 뷰머리 = el('div', 'cz-vhead'); 뷰머리.appendChild(el('b', '', '미리보기')); var 뷰비 = el('span', '', 가로 ? '16:9 가로' : '9:16 세로'); 뷰비.appendChild(뷰시각); 뷰머리.appendChild(el('span', 'cz-vnote', '제목·자막·문구는 끌어서 옮겨요 · 제목은 두 번 눌러 고쳐요')); 뷰머리.appendChild(뷰비); pv.appendChild(뷰머리);   // 리졸브의 뷰어 머리줄
+    var 뷰머리 = el('div', 'cz-vhead'); 뷰머리.appendChild(el('b', '', '미리보기')); var 뷰비 = el('span', '', 가로 ? '16:9 가로' : '9:16 세로'); 뷰비.appendChild(뷰시각); 뷰머리.appendChild(el('span', 'cz-vnote', 유튜브안내 ? '제목·자막·문구는 끌어서 옮겨요 · 제목은 두 번 눌러 고쳐요' : '자막·문구는 끌어서 옮겨요')); 뷰머리.appendChild(뷰비); pv.appendChild(뷰머리);   // 리졸브의 뷰어 머리줄
     // 미리보기 둘: 왼쪽 「편집」(점선·끌기·선택 테두리) · 오른쪽 「결과」(같은 화면을 복제해 깨끗하게 보여 줌). 그리는 코드는 하나뿐이고, 편집 쪽이 바뀌면 결과가 따라 바뀐다(읽는 효과 움직임도 같이)
     var 넓은화면 = window.matchMedia ? window.matchMedia('(min-width: 901px)') : { matches: true };
     var stage = el('div', 'cz-stage'), 편집칸 = el('div', 'cz-pane cz-pane-e'), 결과칸 = el('div', 'cz-pane cz-pane-r'), 보기 = (가로 && 넓은화면.matches) ? '나란히' : '편집';
@@ -485,7 +486,7 @@
       var 보임샘플 = (v.줄수 === 1 && /[.!?]/.test(샘플)) ? 샘플.slice(0, 샘플.search(/[.!?]/) + 1) : 샘플; var 줄 = 보임샘플.split(/(\s+)/); var 강조 = false;
       var 단어칸 = []; 줄.forEach(function (w, i) { var s = el('span', '', w); if (핵색 && i === 2) s.style.color = 핵색; 글줄.appendChild(s); if (w.trim()) 단어칸.push({ s: s, 처음색: s.style.color }); }); 읽는단어 = 단어칸;
       gbox.textContent = '';
-      if (가이드켜짐) RWLayout.가이드(W, H).forEach(function (g) { var d = el('div', 'cz-g'); d.style.cssText = 'left:' + (g.x / W * 100) + '%;top:' + (g.y / H * 100) + '%;width:' + (g.w / W * 100) + '%;height:' + (g.h / H * 100) + '%'; if (g.w < g.h * 0.5) d.classList.add('cz-g-v'); else if (가로) d.classList.add('cz-g-h'); d.appendChild(el('span', '', g.이름)); gbox.appendChild(d); });
+      if (가이드켜짐 && 유튜브안내) RWLayout.가이드(W, H).forEach(function (g) { var d = el('div', 'cz-g'); d.style.cssText = 'left:' + (g.x / W * 100) + '%;top:' + (g.y / H * 100) + '%;width:' + (g.w / W * 100) + '%;height:' + (g.h / H * 100) + '%'; if (g.w < g.h * 0.5) d.classList.add('cz-g-v'); else if (가로) d.classList.add('cz-g-h'); d.appendChild(el('span', '', g.이름)); gbox.appendChild(d); });
       blk.textContent = '';
       var 문제들 = 블록검사(), 블록경고 = [];
       블록목록().forEach(function (b, i) {
@@ -495,7 +496,7 @@
         blk.appendChild(d);
         if (Array.isArray(b.장면)) { d.dataset.scenes = b.장면.join(','); if (!장면보임(b, 편집장)) d.classList.add('cz-off'); }   // 다른 장면의 문구: 편집 화면에서는 흐리게, 결과 화면에서는 그 장면에만
         d.dataset.블록 = String(i); 끌기(d, function (dx, dy) { b.위치.가로 = 한계(b.위치.가로 + dx, 0, 1); if (b.위치.기준 !== '가운데') b.위치.거리 = 한계(b.위치.거리 + (b.위치.기준 === '위' ? dy : -dy), 0, 0.45); }, '문구 ' + (i + 1), function (n, t) { if (t === 'click') 선택하기('블록', i); });
-        if (RWLayout.가이드(W, H).some(function (g) { return RWLayout.겹침비(bs, g) > 0.1; })) 블록경고.push('문구 ' + (i + 1) + '번이 유튜브가 쓰는 자리와 겹쳐요. 그대로 만들 수 있어요');
+        if (유튜브안내 && RWLayout.가이드(W, H).some(function (g) { return RWLayout.겹침비(bs, g) > 0.1; })) 블록경고.push('문구 ' + (i + 1) + '번이 유튜브가 쓰는 자리와 겹쳐요. 그대로 만들 수 있어요');
       });
       (선택.그림 || []).forEach(function (g, i) {   // 그림 문구: 서버와 같은 자리 규칙(위·아래 = 가장자리에서 거리, 가운데 = 가운데에서 거리만큼 아래)
         var im = el('img', 'cz-ovimg'); im.alt = ''; im.src = g.주소; im.draggable = false; var 위 = g.위치;
@@ -511,7 +512,7 @@
       if (!opt.자막없음 && 헥스.test(v.자막색 || '') && 겉.bg) { var 박스 = /^#[0-9a-f]{3}$/i.test(겉.bg) ? '#' + 겉.bg.slice(1).replace(/./g, '$&$&') : (/^#[0-9a-f]{6}$/i.test(겉.bg) ? 겉.bg : '#000000'), 큰 = Math.max(밝기(박스), 밝기(v.자막색)) + 0.05, 작 = Math.min(밝기(박스), 밝기(v.자막색)) + 0.05; if (큰 / 작 < 3) 글.push('자막 글자색이 박스 색과 비슷해서 잘 안 보일 수 있어요'); }
       if (제목형 || 가운데형) { var 띠색 = 헥스.test(v.제목띠색 || '') ? v.제목띠색 : '#15110e', 제글색 = 헥스.test(v.제목글자색 || '') ? v.제목글자색 : '#fff200', 밝 = Math.max(밝기(띠색), 밝기(제글색)) + 0.05, 어 = Math.min(밝기(띠색), 밝기(제글색)) + 0.05; if (밝 / 어 < 3) 글.push('제목 글자색과 띠 색이 비슷해서 제목이 잘 안 보일 수 있어요'); }
       if (!opt.자막없음 && v.읽는효과 && v.읽는효과 !== '끔') { var 읽색 = 헥스.test(v.읽는색 || '') ? v.읽는색 : ((핵심들.find(function (h) { return h[0] === v.읽는색; }) || [])[2] || ''); if (읽색 && 밝기(읽색) < 0.12) 글.push('읽는 글자 색이 어두워서 어두운 장면에서는 잘 안 보일 수 있어요'); }
-      var 겹친 = RWLayout.가이드(W, H).filter(function (g) { return RWLayout.겹침비(box, g) > 0.1; }).map(function (g) { return g.이름; });
+      var 겹친 = (유튜브안내 ? RWLayout.가이드(W, H) : []).filter(function (g) { return RWLayout.겹침비(box, g) > 0.1; }).map(function (g) { return g.이름; });
       if (!opt.자막없음 && 겹친.length) 글.push('자막이 유튜브가 쓰는 자리(' + 겹친.join('·') + ')와 겹쳐요. 그대로 만들 수 있어요');
       글.forEach(function (t) { warn.appendChild(el('li', '', t)); });
       선택클래스();
