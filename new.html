@@ -1374,6 +1374,7 @@
     .pw-st { min-height: 58px; padding: 6px 2px; }
     .pw-fr.cur .pw-st small { font-size: .7rem; }
   }
+  .pw-nav .pw-next:disabled { opacity: .35; cursor: not-allowed; }
   .pw-nav .pw-next.is-blocked, #df-confirm.is-blocked { background: var(--line); color: var(--ink-dim); border: 1px solid var(--line-strong, var(--line)); }
   /* ===== 값 조절 모양: 막대 / 다이얼 ===== */
   .rwctl-wrap { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -5103,7 +5104,7 @@
       `<label class="lp-opt"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}><span class="lp-card">${svg}<b>${value}</b><small>${sub}</small></span></label>`;
     const 현재구성 = () => document.querySelector('input[name="df-layout"]:checked')?.value || '자동';
     const 현재자막 = () => document.querySelector('input[name="df-captionPos"]:checked')?.value || '자동';
-    const 가로형 = () => !!formSel && formSel.value === '롱폼';
+    const 가로형 = () => (document.querySelector('input[name="df-type"]:checked') || {}).value === '내자료' ? (document.querySelector('input[name="df-mdForm"]:checked') || {}).value === '롱폼' : !!formSel && formSel.value === '롱폼';   // 내 미디어는 1단계의 모양 카드를 따른다
     function drawLayout(selected) {
       const 옵션 = LAYOUT_OPTS.concat([['가운데영상형', '영상은 가운데에만']]);   // 쇼츠 · 상품쇼츠 모두 고를 수 있다(롱폼은 아래에서 막힌다)
       if (!옵션.some(([v]) => v === selected)) selected = '자동';
@@ -5114,7 +5115,7 @@
       capBox.innerHTML = CAPTION_OPTS.map(([v, sub]) => opt('df-captionPos', v, sub, phoneSvg(구성, v === '자동' ? '하단' : v, v === '자동', 가로형()), v === selected)).join('');
     }
     function applyForm() {
-      const 롱폼 = formSel && formSel.value === '롱폼';
+      const 롱폼 = 가로형();
       // 쇼츠(세로)/롱폼(가로)에 맞는 화면 그림으로 다시 그린다 (고른 값은 그대로 유지)
       if (layBox.dataset.shape !== (롱폼 ? 'land' : 'port')) {
         const 구성 = 현재구성(), 자막 = 현재자막();
@@ -5141,6 +5142,7 @@
     layBox.addEventListener('change', () => { if (formSel.value !== '롱폼') 쇼츠때구성 = 현재구성(); drawCaption(현재자막()); applyForm(); });
     capBox.addEventListener('change', () => { const keep = 현재구성(); drawLayout(keep); applyForm(); });
     formSel.addEventListener('change', applyForm);
+    document.addEventListener('change', e => { if (e.target && e.target.name === 'df-mdForm') applyForm(); });
   }
 
   // [신규] 영상 길이 빠르게 고르기 - 누르면 길이 칸이 채워지고 요금이 바로 바뀐다
@@ -5743,17 +5745,12 @@
   function mediaSectionHtml() {
     const ico = d => `<span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span>`;
     return `<section class="df-sec df-mymedia df-hide" style="--c:#74b6ff"><div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><h3>내 자료</h3><p>구글 드라이브 폴더에 담은 사진·영상으로 영상을 만들어요</p></div></div>
-      <div class="df-field df-blk" data-pw="2"><div class="df-h">${ico('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span>자료 폴더</span></div>
-        <label style="font-weight:400">구글 드라이브 폴더 링크 <em class="req">*</em></label><input type="url" id="df-driveLink" placeholder="https://drive.google.com/drive/folders/...">
-        <div class="df-guide"><b>폴더 공유 방법</b><ol><li>구글 드라이브에서 폴더를 만들고 쓸 사진·영상을 넣어요.</li><li>폴더에서 마우스 오른쪽 버튼 → <b>공유</b>를 눌러요.</li><li><b>일반 액세스</b>를 <b>링크가 있는 모든 사용자</b>, 역할을 <b>뷰어</b>로 바꿔요.</li><li><b>링크 복사</b>를 눌러 위 칸에 붙여넣어요.</li></ol></div></div>
+      <div class="df-field df-blk nc-card" id="df-md-drive-field" data-pw="2"><div class="df-h">${ico('<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>')}<span>구글 드라이브 폴더 링크</span></div>
+        <input type="url" id="df-driveLink" aria-label="구글 드라이브 폴더 링크" placeholder="https://drive.google.com/drive/folders/..."><button type="button" class="al-b" id="al-driveload">폴더 불러오기</button><p class="df-hint" id="al-drivemsg" role="status"></p>
+        <div class="al-bar" id="al-drivebar" hidden><button type="button" class="al-b" data-all="1">모두 고르기</button><button type="button" class="al-b" data-all="0">모두 빼기</button><small></small></div><div class="al-grid" id="al-drivegrid"></div>
+        <details class="pd-how"><summary>폴더 공유 방법</summary><div class="df-guide"><b>폴더 공유 방법</b><ol><li>구글 드라이브에서 폴더를 만들고 쓸 사진·영상을 넣어요.</li><li>폴더에서 마우스 오른쪽 버튼 → <b>공유</b>를 눌러요.</li><li><b>일반 액세스</b>를 <b>링크가 있는 모든 사용자</b>, 역할을 <b>뷰어</b>로 바꿔요.</li><li><b>링크 복사</b>를 눌러 위 칸에 붙여넣어요.</li></ol></div></details></div>
       <div class="df-field df-blk" data-pw="2"><div class="df-h">${ico('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>')}<span>영상 모양</span></div>
         <div class="df-types gn-two" id="df-mdForms" role="radiogroup" aria-label="영상 모양"><label><input type="radio" name="df-mdForm" value="쇼츠" checked><span class="tcard"><i class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></i><span class="tt"><b>쇼츠</b><small>세로 9:16</small></span></span></label><label><input type="radio" name="df-mdForm" value="롱폼"><span class="tcard"><i class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="2.5"/><path d="M18 12h.01"/></svg></i><span class="tt"><b>롱폼</b><small>가로 16:9</small></span></span></label></div></div>
-      <p class="df-hint" data-pw="3">내 미디어 영상은 구성을 따로 정하지 않아요. AI가 자료를 보고 알맞게 만들어요. 다음 단계로 넘어가 주세요.</p>
-      <div class="df-field df-blk" data-pw="4"><div class="df-h">${ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}<span>목소리</span></div>
-        <div class="df-grid2"><div class="df-field"><label>목소리</label><select id="df-mdVoiceGender"><option value="">자동</option><option value="여성">여성</option><option value="남성">남성</option></select></div><div class="df-field"><label>목소리 연령대</label><select id="df-mdVoiceAge">${ageOptions()}</select></div></div>
-        <p class="df-hint">비워 두면 내용에 맞게 골라 드려요</p></div>
-      <div class="df-field df-blk" data-pw="4"><div class="df-h">${ico('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>')}<span>배경음악</span></div>
-        <div class="df-comp" role="radiogroup" aria-label="배경음악" id="df-md-bgm"><label><input type="radio" name="df-md-bgm" value="넣기" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>넣기</b><small>영상 분위기에 맞는 곡이 깔려요</small></span></label><label><input type="radio" name="df-md-bgm" value="끄기"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>목소리만 들려줘요</small></span></label></div><p class="df-hint">내 음악을 따로 넣었다면 그 음악이 먼저 쓰여요</p></div>
       <div class="df-field df-blk" data-pw="5"><div class="df-h">${ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/>')}<span>이야기·분위기</span></div>
         <label style="font-weight:400">어떤 이야기·분위기로 만들지 <span class="opt">선택 · 500자</span></label><textarea id="df-mediaNote" maxlength="500"></textarea></div>
       <p class="df-hint" data-pw="6">내 미디어 영상은 꾸미기를 따로 정하지 않아요. 다음 단계로 넘어가 주세요.</p></section>`;
@@ -5784,6 +5781,7 @@
         <input type="checkbox" id="df-yl-nointro" hidden>
         <div class="len-read" id="df-yl-intro-read"></div><p class="df-hint" id="df-yl-intro-note"></p></div>
       <div class="df-field df-blk nc-card" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.800 6.400.700-4.800 4.300 1.300 6.200L12 16.800 6.500 20l1.300-6.200L3 9.500l6.400-.700z"/></svg></span><span>품질 등급</span></div><div class="df-chipset" role="radiogroup" aria-label="품질 등급">${tier('경제형')}${tier('표준형')}${tier('고급형')}</div></div>
+      <p class="df-hint df-md-only df-hide" data-pw="4">내 미디어는 지금 목소리와 배경음악 넣기·빼기만 반영돼요(배경음악 곡은 영상 분위기에 맞춰 골라요). 내 음악·환경음은 연결 준비 중이에요.</p>
       <div class="df-field" data-pw="4"><label>이야기꾼 목소리</label><select id="df-yvoice"><option value="남성">남성 · 차분한 이야기꾼</option><option value="여성">여성 · 부드러운 이야기꾼</option></select></div>
       <div class="df-field df-blk nc-card" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><span>배경음악</span></div>
         <div class="df-comp" role="radiogroup" aria-label="배경음악" id="df-ybgm"><label><input type="radio" name="df-ybgm" value="자동" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><b>자동 선택</b><small>이야기에 맞는 국악</small></span></label><label><input type="radio" name="df-ybgm" value="끔"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>목소리만 들려줘요</small></span></label><label><input type="radio" name="df-ybgm" value="내음악"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>내 음악</b><small>올린 곡 1개를 써요</small></span></label></div>
@@ -6032,10 +6030,11 @@
   }
   // ===== [내 자료] 단계 화면에서 쓰는 값 읽기·검사. 신청 데이터는 만들지 않는다 =====
   function readMedia() {
-    const el = document.getElementById('df-driveLink'), v = el ? el.value.trim() : '';
-    const probs = [];
-    if (!v) probs.push({ part: 'screen', label: '자료 폴더', msg: '드라이브 폴더 링크를 입력해 주세요.', el });
-    else if (!/drive\.google\.com\/\S*(folders\/|id=)[A-Za-z0-9_-]{10,}/.test(v)) probs.push({ part: 'screen', label: '자료 폴더', msg: '구글 드라이브 폴더 링크를 붙여넣어 주세요. (https://drive.google.com/drive/folders/… 모양이에요)', el });
+    const el = document.getElementById('df-driveLink'), v = el ? el.value.trim() : '', A = window.RWAlbum;
+    const probs = [], 링크맞음 = /drive\.google\.com\/\S*(folders\/|id=)[A-Za-z0-9_-]{10,}/.test(v);
+    if (A && A.count()) { if (v && !링크맞음) probs.push({ part: 'screen', label: '자료', msg: '구글 드라이브 폴더 링크 모양이 아니에요. 고치거나 지워 주세요.', el }); }
+    else if (v && !링크맞음) probs.push({ part: 'screen', label: '자료', msg: '구글 드라이브 폴더 링크를 붙여넣어 주세요. (https://drive.google.com/drive/folders/… 모양이에요)', el });
+    else if (A || !v) probs.push({ part: 'screen', label: '자료', msg: (A && A.driveMsg()) || '사진·영상을 하나 이상 골라 주세요. (내 컴퓨터 또는 드라이브 폴더)', el });
     const first = probs[0];
     return { probs, err: first ? first.msg : '', el: first ? first.el : null, part: first ? first.part : '' };
   }
@@ -6663,10 +6662,11 @@
   const PW_NAMES_GN = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 쇼츠·롱폼: 소리(길이·속도)가 정해진 뒤에 대본을 만들고, 그 제목이 꾸미기로 이어진다
   const PW_NAMES_LONG = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 분위기 영상·야담: 쇼츠·롱폼과 같은 7단계 (구성 = 영상 구성·그림 방식·품질 등)
   const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '화면 모양과 문구를 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
-  const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상이 든 드라이브 폴더를 알려 주세요', '이 영상은 구성을 따로 정하지 않아요 (다음으로 넘어가 주세요)', '목소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 적어 주세요 (비워 두어도 돼요)', '이 영상은 꾸미기를 따로 정하지 않아요 (다음으로 넘어가 주세요)', '내용을 확인하고 신청해 주세요'];
+  const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상을 골라 주세요 (내 컴퓨터 또는 드라이브 폴더)', '화면 구성을 정해 주세요 (그대로 두어도 돼요)', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 적어 주세요 (비워 두어도 돼요)', '이 영상은 꾸미기를 따로 정하지 않아요 (다음으로 넘어가 주세요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '영상 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '대본 내용을 적고 대본 방식을 골라 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
     '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['화면 꾸미기', '화면 모양과 문구 · 그대로 두어도 괜찮아요'] },
+    '내자료': { 4: ['소리', '목소리·배경음악·환경음을 정해 주세요'] },
     '야담': { 2: ['길이와 사진', '영상 길이를 정하고 사진이 있으면 올려 주세요'], 3: ['인트로와 품질', '인트로 영상과 품질을 정해 주세요'], 4: ['이야기꾼 목소리', '목소리를 골라 주세요'], 5: ['무엇을 만들까요', '대본 내용과 연출을 적고 대본 방식을 골라요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] } };
   const PW_ICON = ['M4 5h12v10H4z M7 5v10 M13 5v10 M4 8h3 M4 12h3 M13 8h3 M13 12h3', 'M4 16l1-4 8-8 3 3-8 8z M12 5l3 3', 'M3 4h14v12H3z M3 14l4-4 3 3 3-3 4 4 M13 7.5h.01', 'M4 8v4h3l4 3V5L7 8z M14 7a4 4 0 010 6', 'M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8z', 'M4 10.5l4 4 8-9', 'M5 3h7l3 3v11H5z M8 9h4 M8 12h4', 'M5 2.5h10a1.5 1.5 0 011.5 1.5v12A1.5 1.5 0 0115 17.5H5A1.5 1.5 0 013.5 16V4A1.5 1.5 0 015 2.5z M3.5 7.5h13 M3.5 13h13'];
   const PW_OK = 'M4 10.5l4 4 8-9', PW_LOCK = 'M5 9h10v7H5z M7 9V7a3 3 0 016 0v2';
@@ -6720,7 +6720,7 @@
     { const gf0 = gnForm(); if (gf0) gf0.insertAdjacentElement('afterend', refSec); }
     // 「구성」 단계(쇼츠·상품쇼츠): 화면 구성과 영상 제작 방식을 꾸미기 창에서 이 단계로 옮겼다. 칸은 그대로(아이디 유지)이고 자리만 옮기며, 고른 구성은 오른쪽 미리보기로 바로 보인다
     const layoutSec = document.createElement('section'); layoutSec.className = 'df-sec gn-layout df-hide'; layoutSec.style.setProperty('--c', '#b99bff');
-    layoutSec.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 16h16"/></svg></span><div><h3>화면 구성</h3><p>영상이 놓이는 모양과 만드는 방식을 정해 주세요. 그대로 두어도 괜찮아요</p></div></div><div class="gl-body"><div class="gl-fields"></div><div class="gl-pv" role="img" aria-label="고른 화면 구성 미리보기"></div></div>';
+    layoutSec.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 16h16"/></svg></span><div><h3>화면 구성</h3><p>영상이 놓이는 모양과 만드는 방식을 정해 주세요. 그대로 두어도 괜찮아요</p></div></div><p class="df-hint gl-md df-hide">내 미디어에서 고른 화면 구성은 제작 연결 뒤에 반영돼요.</p><div class="gl-body"><div class="gl-fields"></div><div class="gl-pv" role="img" aria-label="고른 화면 구성 미리보기"></div></div>';
     fields.appendChild(layoutSec);
     { const slot = layoutSec.querySelector('.gl-fields');
       const mv = (el, cls) => { if (!el) return; el.classList.remove('df-hide'); el.classList.add(cls); slot.appendChild(el); };
@@ -6755,7 +6755,7 @@
       });
     }
     const secsLong = () => [[typeSec(), q(MO() ? '.df-moform' : '.df-yaform'), refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-extra'), MO() ? q('.sc-card.gn-script') : null], [q(MO() ? '.df-sleep' : '.df-yadam'), MO() ? q('.gn-thumb') : null], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
-    const secsMd = () => [[typeSec(), q('.df-mdform'), refSec], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 같은 카드(.df-mymedia)가 2~6단계에 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
+    const secsMd = () => [[typeSec(), q('.df-mdform'), refSec], [q('.df-mymedia')], [layoutSec], [q('.df-yadam')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 구성 = 일반 영상의 화면 구성 카드, 소리 = 야담의 소리 칸, 나머지는 .df-mymedia (data-pw 로 단계별)
     const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree'), reviewTail]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
     const partsOf = () => MD() ? PARTS_MD : MO() ? PARTS_MO : YD() ? PARTS_YD : GN() ? PARTS_GN : PARTS_PD;
@@ -6824,9 +6824,10 @@
     function buildReviewMd() {
       const gv = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
       const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
-      const 목소리 = [gv('df-mdVoiceGender'), gv('df-mdVoiceAge')].filter(Boolean).join(' · ') || '자동';
+      const 목소리 = gv('df-yvoice') || '자동', A = window.RWAlbum, 아직 = A ? A.cannotSubmit() : '';
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
-        row('영상 종류', '내 미디어', 0) + row('자료 폴더', gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + row('목소리', 목소리, 3) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4);
+        row('영상 종류', '내 미디어', 0) + row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2) + row('목소리', 목소리, 3) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4) +
+        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·화면 구성은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
     }
     // 일반 영상 요약: 고른 것을 한눈에 보고, 고칠 곳은 "고치기"로 그 단계에 돌아간다
     function buildReviewGn() {
@@ -6943,7 +6944,7 @@
       if (hint.dataset.h !== html) { hint.dataset.h = html; hint.innerHTML = html; }
       const next = nav.querySelector('.pw-next'), confirmBtn = document.getElementById('df-confirm');
       const blocked = pr.length > 0;
-      next.setAttribute('aria-disabled', blocked ? 'true' : 'false'); next.classList.toggle('is-blocked', blocked);
+      next.setAttribute('aria-disabled', blocked ? 'true' : 'false'); next.classList.toggle('is-blocked', blocked); next.disabled = blocked && MD() && step === 1;   // 내 미디어 2단계: 자료를 하나라도 골라야 눌린다
       if (confirmBtn) { if (step === LAST) { confirmBtn.setAttribute('aria-disabled', blocked ? 'true' : 'false'); confirmBtn.classList.toggle('is-blocked', blocked); } else { confirmBtn.removeAttribute('aria-disabled'); confirmBtn.classList.remove('is-blocked'); } }
       drawBar();
     }
@@ -7012,7 +7013,7 @@
     }
     function drawLayoutPv() {   // 「구성」 단계 오른쪽: 고른 화면 구성을 큰 그림으로 보인다
       const box = layoutSec.querySelector('.gl-pv'); if (!box) return;
-      const 롱폼 = (document.getElementById('df-form') || {}).value === '롱폼' && GN();
+      const 롱폼 = GN() ? (document.getElementById('df-form') || {}).value === '롱폼' : MD() && (document.querySelector('input[name="df-mdForm"]:checked') || {}).value === '롱폼';
       box.hidden = 롱폼; if (롱폼) { box.innerHTML = ''; return; }
       const vv = (window.RWVoice && RWVoice.value()) || {}, lay = (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', cap = (document.querySelector('input[name="df-captionPos"]:checked') || {}).value || '자동', hook = ((document.getElementById('df-hookText') || {}).value || '').trim();
       const 숨김 = gnHookShow === '0s' && !(document.querySelector('input[name="df-type"]:checked') || {}).value?.startsWith('상품');   // [제목 숨기기]
@@ -7035,7 +7036,7 @@
       if (active) cardify();
       fields.classList.toggle('pw-on', active); fields.classList.toggle('pw-gn', active && GN()); fields.classList.toggle('pw-pd', active && 현재종류() === '상품쇼츠');
       bar.hidden = nav.hidden = hint.hidden = !active;
-      layoutSec.classList.toggle('df-hide', !active || LONGN()); layoutSec.querySelectorAll('.gl-pd').forEach(e => e.classList.toggle('df-hide', GN())); layoutSec.querySelectorAll('.gl-gn').forEach(e => e.classList.toggle('df-hide', !GN()));
+      layoutSec.classList.toggle('df-hide', !active || LONGK()); layoutSec.querySelectorAll('.gl-pd').forEach(e => e.classList.toggle('df-hide', GN() || MD())); layoutSec.querySelectorAll('.gl-gn').forEach(e => e.classList.toggle('df-hide', !GN())); layoutSec.querySelector('.gl-md').classList.toggle('df-hide', !MD()); fields.querySelectorAll('.df-md-only').forEach(e => e.classList.toggle('df-hide', !MD()));
       review.classList.toggle('df-hide', !active); reviewTail.classList.toggle('df-hide', !active);
       { const l = document.querySelector('label[for="df-topic"]') || (document.getElementById('df-topic') || {}).previousElementSibling, t = l && [...l.childNodes].find(n => n.nodeType === 3 && /대본 내용|이야기·분위기/.test(n.textContent)); if (t) t.textContent = MO() ? '이야기·분위기 ' : '대본 내용 '; }
       fields.querySelectorAll('.df-moform').forEach(e => e.classList.toggle('df-hide', !MO()));
@@ -7064,7 +7065,7 @@
         if (T) [q(MO() ? '.df-sleep' : '.df-yadam')].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출', '원하는 장면이 있으면 적어 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : MO() && step + 1 === 6 && document.getElementById('df-ck-sub')?.checked ? ['화면 꾸미기', '화면 모양, 자막 위치 · 그대로 두어도 괜찮아요'] : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });
         drawNoSound();
       }
-      if (namesOf()[step] === '구성' && !LONGN()) drawLayoutPv();
+      if (namesOf()[step] === '구성' && !LONGK()) drawLayoutPv();
       if (GN() && namesOf()[step] === '꾸미기') syncHook();
       if (step === LAST) buildReview();
       nav.querySelector('.pw-prev').style.visibility = step === 0 ? 'hidden' : '';
@@ -7152,7 +7153,7 @@
     if (window.RWVoice) RWVoice.attach();   // 상품쇼츠는 접힌 "자세히"를 꾸미기 단계로 옮겨 펼쳐 보인다
    // [목소리·자막] 지금은 상품쇼츠에만 붙인다 (다른 영상은 서버 연결 후)
     document.querySelectorAll('#df-fields .df-sleep').forEach(el => el.classList.toggle('df-hide', 종류 !== '수면음악'));
-    document.querySelectorAll('#df-fields .df-yadam').forEach(el => el.classList.toggle('df-hide', 종류 !== '야담'));
+    document.querySelectorAll('#df-fields .df-yadam').forEach(el => el.classList.toggle('df-hide', 종류 !== '야담' && 종류 !== '내자료'));   // 내 미디어 4단계는 야담의 소리 칸을 같이 쓴다
     document.querySelectorAll('#df-fields .df-mymedia').forEach(el => el.classList.toggle('df-hide', 종류 !== '내자료'));
     const topic = document.getElementById('df-topic');
     if (topic) topic.placeholder = 종류 === '수면음악' ? '예: 비 오는 밤 작은 오두막의 빗소리 · 공부할 때 듣는 조용한 카페' : 종류 === '야담' ? '예: 욕심 많은 부자가 도깨비와 내기를 하는 이야기\n예: 산길에서 호랑이를 만난 효자 이야기\n예: 마을의 억울한 일을 지혜롭게 풀어 주는 사또 이야기' : 종류 === '상품쇼츠' ? '예: 접이식 미니 선풍기 소개 · 가볍고 조용해서 출퇴근길에 쓰기 좋아요' : '짧은 예: 아침에 하면 좋은 스트레칭 3가지\n긴 예: 바쁜 아침 5분으로 하루 종일 몸이 가벼워지는 초보자용 스트레칭 루틴';
@@ -7531,11 +7532,13 @@
       if (isMedia) {
         if (window.__pwOn && window.__pwOn()) { const mr = readMedia(); if (mr.err) { window.__pwGo(1); pdShowErr(mr.err, mr.el); return; } }   // 단계 화면에서는 막힌 단계로 돌려보낸다
         else if (!val('df-driveLink')) { alert('드라이브 링크를 입력해주세요.'); return; }
+        const 아직 = (window.RWAlbum && RWAlbum.cannotSubmit()) || ((document.querySelector('input[name="df-ybgm"]:checked') || {}).value === '내음악' ? '내 음악은 아직 연결 전이에요. 4단계에서 「자동 선택」이나 「넣지 않기」를 골라 주세요.' : (document.querySelector('input[name="df-yamb"]:checked') || {}).value ? '환경음은 아직 연결 전이에요. 4단계에서 「넣지 않기」를 골라 주세요.' : '');
+        if (아직) { alert(아직); return; }
         answers = { driveLink: val('df-driveLink') };
         if (val('df-mediaNote')) answers.mediaNote = val('df-mediaNote');
-        if (val('df-mdVoiceGender')) answers.voiceGender = val('df-mdVoiceGender');
-        if (val('df-mdVoiceAge')) answers.voiceAge = val('df-mdVoiceAge');
-        if ((document.querySelector('input[name="df-md-bgm"]:checked') || {}).value === '끄기') answers.bgm = '끔';
+        if (val('df-yvoice')) answers.voiceGender = val('df-yvoice');   // 4단계(야담과 같은 소리 칸)
+        { const v = window.__rwVP && __rwVP.야담 && __rwVP.야담.값(); if (v) answers.voiceId = v; }   // 고른 목소리(내 자료 렌더링이 Voice_ID 를 쓴다)
+        if ((document.querySelector('input[name="df-ybgm"]:checked') || {}).value === '끔') answers.bgm = '끔';
         answers.form = (document.querySelector('input[name="df-mdForm"]:checked') || {}).value === '롱폼' ? '롱폼' : '쇼츠';   // 접수 v3.116 이 Form·Ratio 로 적는다
         if (answers.form === '롱폼') answers.videoLength = String(defaultLen('롱폼'));   // 서버 요금 길이(롱폼 3분)와 화면 요금을 같게 — 쇼츠는 예전 그대로 보내지 않는다
         formPin = { form: answers.form, videoLength: answers.videoLength || '' };   // 챗봇이 돌려줘도 입력 화면 값을 따른다
@@ -8294,7 +8297,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226c"></script>
+<script src="./assets/album.js?v=20261226e"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

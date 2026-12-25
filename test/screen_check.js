@@ -79,8 +79,26 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('.df-mdform label:has(input[value="롱폼"])');
     ok(await p.isVisible('.df-mdform') && await p.isChecked('input[name="df-mdForm"][value="롱폼"]') && await p.locator('.pd-refsec:not(.df-hide) .rf-box').count() === 1, '내 미디어 1단계: 야담과 같은 모양 카드 + 참고 영상 칸');
     await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(1200);
+    ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && await p.isVisible('#al-root') && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     ok(오류.length === 0 && await p.locator('.al-th').count() === 1 && await p.locator('#al-stage .al-cell').count() === 1, '내 미디어 2단계: 올린 사진이 미리보기·사진 줄에 ' + 오류.join(' | '));
+    ok(!(await p.isDisabled('.pw-next')), '내 미디어 2단계: 하나 고르면 「다음: 구성」 열림');
+    await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
+    ok(await p.isDisabled('.pw-next') && await p.locator('.al-th').count() === 0, '내 미디어 2단계: 빼면 미리보기에서 빠지고 다시 잠김');
+    await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
+    await p.click('.pw-next'); await p.waitForTimeout(500);
+    ok(await p.isVisible('.gn-layout #df-layout') && !(await p.isVisible('#df-motion')), '내 미디어 3단계: 일반 영상의 화면 구성 카드(제작 방식은 없음)');
+    await p.click('.pw-next'); await p.waitForTimeout(500);
+    ok((await p.locator('#df-yvoice').count()) === 1 && await p.isVisible('#df-ybgm') && await p.isVisible('#df-yamb') && !(await p.isVisible('#df-yd-len-field')), '내 미디어 4단계: 야담의 소리 칸');
+    for (let i = 0; i < 3; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
+    ok(오류.length === 0 && await p.isVisible('.pw-review') && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
+    await p.route('**/webhook/drive-list', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, files: [{ id: 'f1', name: '1.jpg', type: 'image' }, { id: 'f2', name: '2.mp4', type: 'video' }] }) }));
+    await p.route('https://drive.google.com/thumbnail**', r => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }));
+    await p.evaluate(() => { window.__rwAI.token = () => 't'; window.__pwGo(0, true); window.__pwGo(1, true); }); await p.waitForTimeout(600);
+    await p.fill('#df-driveLink', 'https://drive.google.com/drive/folders/abcdefghij12345'); await p.waitForTimeout(1500);
+    ok(await p.locator('#al-drivegrid .al-tile.on').count() === 2 && await p.locator('.al-th').count() === 3, '내 미디어 드라이브: 폴더 안 자료가 보이고 고른 상태');
+    await p.locator('#al-drivegrid .al-tile').first().click(); await p.waitForTimeout(300);
+    ok(await p.locator('#al-drivegrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 2, '내 미디어 드라이브: 눌러서 빼기');
     await c.close();
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)
@@ -493,7 +511,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     const 막대 = await p.evaluate(() => { const b = document.querySelector('.pw-bar'); return !!(b && !b.hidden && b.offsetParent) && /7/.test((document.querySelector('.pw-pos') || {}).textContent || ''); });
     ok(오류.length === 0 && 막대, '내 자료: 종류 카드를 고르면 7단계 막대가 보임 ' + 오류.join(' | '));
     await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
-    ok(await 칸('df-driveLink') && !(await 칸('df-mediaNote')), '내 자료: 2단계에는 드라이브 폴더 링크 칸만 보임');
+    ok(await 칸('df-driveLink') && !(await 칸('df-mediaNote')), '내 자료: 2단계에 드라이브 폴더 링크 칸 (이야기 칸은 5단계)');
     ok(await p.evaluate(() => { const r = document.querySelector('input[name="df-mdForm"][value="롱폼"]'); return !!r && !!document.querySelector('input[name="df-mdForm"][value="쇼츠"]:checked') }), '내 자료: 영상 모양 쇼츠(기본)·롱폼 (카드는 1단계)');
     await p.fill('#df-driveLink', 'abc'); await p.evaluate(() => document.querySelector('.pw-next').click()); await p.waitForTimeout(450);
     ok(await 칸('df-driveLink'), '내 자료: 폴더 링크가 아니면 다음 단계로 넘어가지 않음');
@@ -529,9 +547,9 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 끔 = [값('쇼츠'), 값('상품쇼츠')], 숨김 = [값('야담'), 값('수면음악')];
       const 칸숨음 = (() => { RWVoice.setKind('야담'); const e = document.querySelector('[data-vp="bgm"]'); return !!e && e.hidden; })();
       const 구역숨김 = (() => { RWVoice.setKind('쇼츠'); const sec = document.querySelector('.df-voicesec'); const 전 = RWVoice.bgmOff(); sec.classList.add('df-hide'); const 후 = RWVoice.bgmOff(); sec.classList.remove('df-hide'); return 전 === true && 후 === false; })();
-      return { 처음, 끔, 숨김, 칸숨음, 구역숨김, 내자료칸: !!document.querySelector('input[name="df-md-bgm"][value="끄기"]') && document.querySelector('input[name="df-md-bgm"][value="넣기"]').checked };
+      return { 처음, 끔, 숨김, 칸숨음, 구역숨김, 내자료칸: !document.querySelector('input[name="df-md-bgm"]') && !!document.querySelector('input[name="df-ybgm"][value="끔"]') };
     });
-    ok(오류.length === 0 && 결과.처음.every(v => v === false) && 결과.끔.every(v => v === true) && 결과.숨김.every(v => v === false) && 결과.칸숨음 && 결과.구역숨김 && 결과.내자료칸, '배경음악 선택: 기본 넣기 · 쇼츠·상품쇼츠에서 끄기 · 야담·분위기 영상은 숨김 · 내 자료 칸 ' + JSON.stringify(결과) + 오류.join('|'));
+    ok(오류.length === 0 && 결과.처음.every(v => v === false) && 결과.끔.every(v => v === true) && 결과.숨김.every(v => v === false) && 결과.칸숨음 && 결과.구역숨김 && 결과.내자료칸, '배경음악 선택: 기본 넣기 · 쇼츠·상품쇼츠에서 끄기 · 야담·분위기 영상은 숨김 · 내 자료는 야담 소리 칸 ' + JSON.stringify(결과) + 오류.join('|'));
     await c.close();
   }
   // [2026-12-20] 야담 대본 화면(새로 만들기 안, lite)에는 '+ 챕터 추가'와 '+ 인트로 붙이기'가 보이고, 쇼츠에는 둘 다 없다
