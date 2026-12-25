@@ -1,4 +1,4 @@
-// 「내 미디어」 앨범 화면 ①(1·2단계) — 관리자에게만. 설계: 본부 docs/내미디어_설계_v1.md
+// 「내 미디어」 앨범 화면 ①(1·2단계). 설계: 본부 docs/내미디어_설계_v1.md
 // 사진·영상은 이 브라우저에서 미리 보기만 한다(올리지 않음). 신청 데이터(payload)에는 아무것도 넣지 않는다.
 (function () {
   'use strict';
@@ -9,7 +9,6 @@
   var root = null, shape = null, ui = {};
 
   var type = function () { var r = document.querySelector('input[name="df-type"]:checked'); return r ? r.value : ''; };
-  var isOn = function () { return !!(window.__rwIsAdmin && window.__rwIsAdmin()); };
   var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
   var ico = function (d) { return '<svg class="al-i" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
   var I = {
@@ -245,7 +244,7 @@
 
   function sync() {
     var fields = document.getElementById('df-fields'); if (!fields) return;
-    var on = isOn() && type() === '내자료' && fields.classList.contains('pw-on');
+    var on = type() === '내자료' && fields.classList.contains('pw-on');
     if (on) {
       if (!document.getElementById('al-style')) { var st = document.createElement('style'); st.id = 'al-style'; st.textContent = CSS; document.head.appendChild(st); }
       var host = fields.querySelector('.df-mymedia'), types = document.getElementById('df-types');
@@ -265,6 +264,5 @@
   var queued = 0;
   var soon = function () { if (!queued) queued = requestAnimationFrame(function () { queued = 0; sync(); }); };
   new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-pwstep'] });
-  setInterval(sync, 1000);   // 관리자 여부는 로그인 조회 뒤에 늦게 정해진다
 
 })();
