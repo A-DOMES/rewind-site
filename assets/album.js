@@ -367,6 +367,8 @@
       add: function () { ui.file.click(); },
       move: function (from, to) { move(at(from), at(to)); },
       remove: function (id) { var it = S.items[at(id)]; if (it && sel().length > 1) { it.off = true; if (S.sel === id) S.sel = null; draw(); } },
+      partial: function () { return S.items.some(function (i) { return i.src === 'drive' && i.off; }); },
+      restore: function (id) { var it = S.items[at(id)]; if (it) { it.off = false; draw(); } },
       apply: function (r) {
         S.style = r.style;
         S.items.forEach(function (it) {

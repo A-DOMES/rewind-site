@@ -140,7 +140,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 전 = await p.textContent('#ae-tm'); await p.click('#ae-pl'); await p.waitForTimeout(900); await p.click('#ae-pl'); const 후 = await p.textContent('#ae-tm');
       ok(초 === '4초' && 전 !== 후, '꾸미기 창: 1초 늘리기 · 재생하면 시간이 감 ' + [초, 전, 후].join(' '));
       if (process.env.SHOT6) await p.screenshot({ path: process.env.SHOT6 });
+      { ok(await p.isVisible('#ae-nc'), '꾸미기 창: 「연결 전」 배지');
+        { const 원래 = p.viewportSize(); await p.setViewportSize({ width: 360, height: 780 }); await p.waitForTimeout(200); const r = await p.locator('#ae [data-act="close"]').boundingBox(); ok(r && r.x + r.width <= 360, '꾸미기 창: 좁은 휴대폰에서도 닫기 단추가 화면 안'); await p.setViewportSize(원래); await p.waitForTimeout(200); }
+        await p.hover('#ae [data-act="close"]'); const 말 = await p.textContent('.rwu-tip');
+        await p.click('#ae [data-act="close"]'); const 물음 = await p.isVisible('.rwu-box'); await p.keyboard.press('Escape');
+        ok(말 === '닫기' && 물음 && await p.locator('.rwu-box').count() === 0 && await p.locator('#ae').count() === 1, '꾸미기 창: 툴팁 · 닫기 전에 확인창, Esc 면 계속 고치기'); }
       await p.click('#ae .btn.main'); await p.waitForTimeout(500);
+      ok(/적용했어요/.test(await p.textContent('.rwu-toast')), '꾸미기 창: 적용 토스트');
       ok(await p.locator('#ae').count() === 0 && !(await p.textContent('#al-sum')).includes('기본') && await p.textContent('#al-posstage .ae-tx[data-k="c"]') === '새 멘트 <b>', '꾸미기 창: 적용하면 6단계에 반영');
       await p.click('#al-compose-open'); await p.click('#ae .btn.rs'); await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '바닷가'); await p.click('#ae .btn.main'); await p.waitForTimeout(500);
       ok((await p.textContent('#al-sum')).includes('기본'), '꾸미기 창: 처음 모양으로 → 기본');
