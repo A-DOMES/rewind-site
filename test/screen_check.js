@@ -126,9 +126,22 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     { const c = '#al-slist input[data-k="cap"]'; const 전 = await p.inputValue(c), 소 = await p.inputValue('#al-slist input[data-k="title"]'); await p.fill(c, '고친 멘트'); await p.locator(c).blur(); await p.click('#al-slist .al-sth'); const 창 = await p.inputValue('.al-pop .al-c'); await p.fill('.al-pop .al-c', 전); await p.click('.al-pop [data-go="0"]'); ok(전 === '바닷가' && 소 === '어린 시절' && 창 === '고친 멘트' && await p.inputValue(c) === 전, '내 미디어 5단계: 화면 멘트 목록이 연필 창과 같은 값'); }
     await p.fill('#df-mdTitle', '가을 운동회');
     ok(/시작 제목·끝 인사말/.test(await p.evaluate(() => window.RWAlbum.cannotSubmit.toString())), '내 미디어 5단계: 제목을 넣으면 연결 전 안내');
-    { await p.evaluate(() => window.__pwGo(4, true)); await p.waitForTimeout(500); const 줄 = () => p.evaluate(() => ['.al-title', '.al-cap'].map(c => document.querySelector('.al-poscell ' + c).style.top + '/' + document.querySelector('.al-poscell ' + c).style.bottom + '/' + document.querySelector('.al-poscell ' + c).style.textAlign).join());
-      const 처음 = await 줄(); await p.click('#al-tpos button[title="하 좌"]'); const 바뀜 = await 줄(); if (process.env.SHOT6) await p.screenshot({ path: process.env.SHOT6 }); await p.click('#al-tpos button[title="상 중"]');
-      ok(await p.isVisible('#al-posstage img') && await p.locator('#al-tpos button').count() === 9 && 처음 === '0px/auto/center,auto/0px/center' && 바뀜 === 'auto/0px/left,0px/auto/center' && await 줄() === 처음, '내 미디어 6단계: 소제목·멘트 9칸 위치 · 같은 줄이면 자리 바꿈 ' + 바뀜); await p.evaluate(() => window.__pwGo(3, true)); await p.waitForTimeout(500); }
+    { await p.evaluate(() => window.__pwGo(4, true)); await p.waitForTimeout(500);
+      ok(await p.isVisible('#al-compose-open') && await p.isVisible('#al-posstage img') && (await p.textContent('#al-sum')).includes('추모'), '내 미디어 6단계: 꾸미기 카드 + 미리보기 한 장');
+      await p.click('#al-compose-open'); await p.waitForTimeout(500);
+      ok(오류.length === 0 && await p.isVisible('#ae #ae-E .ae-tx') && await p.isVisible('#ae #ae-R') && await p.locator('#ae [data-st]').count() === 4, '꾸미기 창: 편집·결과 화면 + 스타일 4종 ' + 오류.join(' | '));
+      await p.click('#ae [data-p="lay"]'); ok(await p.locator('#ae [data-l]').count() === 7 && await p.isVisible('#ae [data-l="pano"].on'), '꾸미기 창: 장면 모양 7 · 추모 기본은 파노라마');
+      await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '새 멘트 <b>'); await p.click('#ae [data-o="0"]');
+      ok(await p.textContent('#ae-E .ae-tx[data-k="c"]') === '새 멘트 <b>' && await p.textContent('#ae-R .ae-tx[data-k="c"]') === '새 멘트 <b>', '꾸미기 창: 글자를 고치면 편집·결과에 같이(태그는 글자 그대로)');
+      await p.click('#ae [data-p="time"]'); await p.click('#ae [data-d="1"]'); const 초 = await p.textContent('#ae .sec output');
+      const 전 = await p.textContent('#ae-tm'); await p.click('#ae-pl'); await p.waitForTimeout(900); await p.click('#ae-pl'); const 후 = await p.textContent('#ae-tm');
+      ok(초 === '4초' && 전 !== 후, '꾸미기 창: 1초 늘리기 · 재생하면 시간이 감 ' + [초, 전, 후].join(' '));
+      if (process.env.SHOT6) await p.screenshot({ path: process.env.SHOT6 });
+      await p.click('#ae .btn.main'); await p.waitForTimeout(500);
+      ok(await p.locator('#ae').count() === 0 && !(await p.textContent('#al-sum')).includes('기본') && await p.textContent('#al-posstage .ae-tx[data-k="c"]') === '새 멘트 <b>', '꾸미기 창: 적용하면 6단계에 반영');
+      await p.click('#al-compose-open'); await p.click('#ae .btn.rs'); await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '바닷가'); await p.click('#ae .btn.main'); await p.waitForTimeout(500);
+      ok((await p.textContent('#al-sum')).includes('기본'), '꾸미기 창: 처음 모양으로 → 기본');
+      await p.evaluate(() => window.__pwGo(3, true)); await p.waitForTimeout(500); }
     for (let i = 0; i < 2; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
     ok(오류.length === 0 && await p.isVisible('.pw-review') && /가을 운동회/.test(await p.textContent('.pw-review')) && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
     // 쇼츠: 화면 구성 카드는 그대로, 그 아래에 파노라마 미리보기 카드

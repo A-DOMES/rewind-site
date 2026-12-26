@@ -1,16 +1,16 @@
 // 「내 미디어」 2단계(자료 고르기) · 3단계(파노라마 미리보기 · 예상 길이). 설계: 본부 docs/내미디어_설계_v1.md
 // 카드 모양은 야담 2단계와 같은 기존 명함카드(nc-card). 내 컴퓨터 파일은 미리 보기만 하고(올리지 않음),
-// 드라이브 폴더는 목록·작은 그림만 불러온다. 신청 데이터(payload)에는 아무것도 넣지 않는다.
+// 드라이브 폴더는 목록·작은 그림만 불러온다. 6단계 꾸미기 창은 album-editor.js. 신청 데이터(payload)에는 아무것도 넣지 않는다.
 (function () {
   'use strict';
   var MAX = 200;
   // 테마·디자인은 여기 한 곳에 (지금은 추모 파노라마만. 다른 테마는 화면 확정 뒤 추가)
   var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.012, 초: 3, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
-  var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모', tpos: 1, cpos: 7 };
+  var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모', style: '추모' };
   var LIST_URL = 'https://bald-buffalo.pikapod.net/webhook/drive-list';
   var D = { id: '', state: '', msg: '', seq: 0 };   // 드라이브: state = '' | loading | ok | whole(목록을 못 봐 폴더 전체) | error
   var sel = function () { return S.items.filter(function (i) { return !i.off; }); };
-  var root = null, ui = {}, memo = {}, tmemo = {};   // memo·tmemo: 드라이브 자료의 멘트·소제목 (폴더를 다시 불러와도 남긴다)
+  var root = null, ui = {}, memo = {}, tmemo = {}, emo = {};   // memo·tmemo: 드라이브 자료의 멘트·소제목 (폴더를 다시 불러와도 남긴다)
 
   var type = function () { var r = document.querySelector('input[name="df-type"]:checked'); return r ? r.value : ''; };
   var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
@@ -72,7 +72,7 @@
     '.al-th i{position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center;cursor:pointer}.al-th i:hover{background:#c0392b}',
     '.al-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 12px;font:inherit}',
     '.al-note{font-size:.78rem;color:var(--ink-dim);margin:8px 0 0}',
-    '.al-posstage{container-type:size;height:240px;background:#000;border-radius:10px;display:grid;place-items:center}.al-posstage.tall{height:360px}.al-poscell{position:relative;width:min(100cqw,calc(100cqh * var(--r)));aspect-ratio:var(--r);font-family:\'Nanum Myeongjo\',\'Noto Serif KR\',serif;font-size:max(12px,5cqmin)}.al-poscell img,.al-poscell video{display:block;width:100%;height:100%}.al-poscell .al-title{font-size:1.3em}',
+    '.al-posstage{container-type:size;height:240px;background:#000;border-radius:10px;display:grid;place-items:center}.al-posstage.tall{height:360px}',
     '.al-posgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
     '.al-slist{max-height:420px;overflow-y:auto;display:grid;gap:8px;margin-top:8px;padding:2px}.al-sr{display:flex;gap:10px;align-items:flex-start}.al-sf{flex:1;min-width:0;display:grid;gap:6px}',
     '.al-sth{position:relative;flex:none;width:72px;height:72px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.al-sth:hover{border-color:#e2a23c}.al-sth img,.al-sth video{width:100%;height:100%;object-fit:contain;pointer-events:none}.al-sth span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}'
@@ -163,11 +163,12 @@
       var k = Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
       var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; c.appendChild(it.node);
       var fs = Math.max(11, Math.round(Math.min(W, H) * 0.045));   // 글자는 사진 안에: 소제목 = 상단 가운데, 멘트 = 하단 가운데 (영상 길이는 늘지 않는다)
-      [['al-title', it.title, fs * 1.3], ['al-cap', it.cap, fs]].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'); d.textContent = t[1]; d.style.cssText = 'font-family:' + th.글꼴 + ';font-size:' + Math.round(t[2]) + 'px'; place(d, t[0] === 'al-title' ? S.tpos : S.cpos); c.appendChild(d); });
+      var lk = E() && E().look(S.style, it.ed);
+      [['al-title', it.title, fs * 1.3, 't'], ['al-cap', it.cap, fs, 'c']].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'), x = lk && lk[t[3]]; d.textContent = t[1]; d.style.cssText = 'font-family:' + (x ? E().글꼴[x.font] : th.글꼴) + ';font-size:' + Math.round(t[2] * (x ? 1 + x.size / 60 : 1)) + 'px' + (x ? ';color:' + x.color + (x.bg ? ';background-color:' + x.bg : '') : ''); place(d, x ? x.pos : (t[3] === 't' ? 1 : 7)); c.appendChild(d); });
       ui.strip.appendChild(c);
       var mid = x + w / 2 - W / 2, cell = { it: it, mid: mid, from: null, to: null };
       if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); t += v + 2; }
-      else { key(t + S.sec / 2, mid); t += S.sec; }
+      else { var sec = (it.ed && it.ed.sec) || S.sec; key(t + sec / 2, mid); t += sec; }
       P.cells.push(cell); x += w + gap;
     });
     P.total = t;
@@ -323,8 +324,7 @@
       ui.slist.appendChild(row);
     });
   }
-  // 6단계: 소제목·멘트 위치(9칸, 모든 사진에 같게). 둘은 같은 줄에 두지 않는다(글이 겹친다)
-  var POS = ['상 좌', '상 중', '상 우', '중 좌', '가운데', '중 우', '하 좌', '하 중', '하 우'];
+  // 3단계 파노라마의 글 자리(9칸)
   function place(d, n) {
     var r = Math.floor(n / 3);
     d.style.textAlign = ['left', 'center', 'right'][n % 3];
@@ -332,23 +332,55 @@
     d.style.bottom = r === 2 ? '0' : 'auto';
     d.style.transform = 'translate(-50%,' + (r === 1 ? '-50%' : '0') + ')';
   }
-  function setPos(k, n) {
-    var other = k === 'tpos' ? 'cpos' : 'tpos', row = function (v) { return Math.floor(v / 3); };
-    if (row(S[other]) === row(n)) S[other] = row(S[k]) * 3 + S[other] % 3;   // 같은 줄이면 상대를 내가 있던 줄로
-    S[k] = n; layout(); position();
+  // 6단계: 「영상 꾸미기」 카드 + 미리보기 한 장. 고르는 일은 꾸미기 창(album-editor.js)에서 한다
+  var E = function () { return window.RWAlbumEditor; };
+  // 꾸미기에서 기본 모양과 달라진 것이 있는지 (지금 고른 자료 기준)
+  function changed() {
+    var list = sel();
+    if (!E() || !list.length) return false;
+    if (S.style !== '추모') return true;
+    var base = JSON.stringify(E().look('추모'));
+    return list.some(function (it) { var v = E().look('추모', it.ed); if (v.sec === S.sec) v.sec = 0; return JSON.stringify(v) !== base; });
   }
+  var summaryLine = function () { return (E() ? E().이름(S.style) : '') + (changed() ? '' : ' (기본)'); };
   function position() {
     var box = ui.posstage, list = sel(), it = list.filter(function (i) { return i.cap || i.title; })[0] || list[0];
     box.textContent = ''; box.className = 'al-posstage' + (S.form === '쇼츠' ? ' tall' : '');
-    ['tpos', 'cpos'].forEach(function (k) { Array.prototype.forEach.call(ui[k].children, function (b, n) { b.classList.toggle('on', S[k] === n); b.setAttribute('aria-pressed', S[k] === n); }); });
+    ui.sum.textContent = summaryLine();
+    ui.open.disabled = !it;
     if (!it) return box.appendChild(el('<p class="al-note">2단계에서 사진을 고르면 여기에 보여요.</p>'));
-    var c = el('<div class="al-poscell"></div>'); c.style.setProperty('--r', String(it.w / it.h)); c.appendChild(media(it));
-    [['al-title', it.title || '소제목 예시', S.tpos], ['al-cap', it.cap || '멘트 예시', S.cpos]].forEach(function (t) { var d = el('<div class="' + t[0] + '"></div>'); d.textContent = t[1]; place(d, t[2]); c.appendChild(d); });
+    if (!E()) return;
+    E().assets();
+    var c = el('<div class="ae-mini' + (S.form === '쇼츠' ? ' tall' : '') + '"></div>');
+    c.innerHTML = E().still(list, list.indexOf(it), { style: S.style, color: S.color, tall: S.form === '쇼츠' });
     box.appendChild(c);
+  }
+  var input = function (id) { return document.getElementById(id); };
+  function openEditor() {
+    if (!E() || !sel().length) return;
+    play(false);
+    E().open({
+      items: sel, sec: S.sec, color: S.color, style: S.style, tall: S.form === '쇼츠',
+      title: input('df-mdTitle').value, ending: input('df-mdEnding').value,
+      music: function () { var r = document.querySelector('input[name="df-ybgm"]:checked'), v = r ? r.value : ''; return v === '내음악' ? '내 음악' : /없/.test(v) ? '음악 없음' : '배경음악'; },
+      add: function () { ui.file.click(); },
+      move: function (from, to) { move(at(from), at(to)); },
+      remove: function (id) { var it = S.items[at(id)]; if (it && sel().length > 1) { it.off = true; if (S.sel === id) S.sel = null; draw(); } },
+      apply: function (r) {
+        S.style = r.style;
+        S.items.forEach(function (it) {
+          var t = r.text[it.id]; if (!t) return;
+          it.title = t.title.trim(); it.cap = t.cap.trim(); it.ed = r.ed[it.id];
+          if (it.src === 'drive') { tmemo[it.url] = it.title; memo[it.url] = it.cap; emo[it.url] = it.ed; }
+        });
+        [['df-mdTitle', r.title], ['df-mdEnding', r.ending]].forEach(function (p) { var e = input(p[0]); if (e.value.trim() !== p[1]) { e.value = p[1]; e.dispatchEvent(new Event('input', { bubbles: true })); } });
+        draw();
+      }
+    });
   }
   function draw(keepScript) {
     if (!root) return;
-    S.items.forEach(function (i) { if (i.src === 'drive') { i.cap = memo[i.url] || ''; i.title = tmemo[i.url] || ''; } });
+    S.items.forEach(function (i) { if (i.src === 'drive') { i.cap = memo[i.url] || ''; i.title = tmemo[i.url] || ''; i.ed = emo[i.url]; } });
     tiles(ui.localgrid, 'local'); tiles(ui.drivegrid, 'drive');
     bulk(ui.localbar, 'local'); bulk(ui.drivebar, 'drive');
     ui.drivemsg.textContent = D.msg;
@@ -357,6 +389,7 @@
     layout(); thumbs();
     if (keepScript !== true) script();
     position();
+    if (E()) E().refresh();
     ui.drivemsg.dispatchEvent(new Event('change', { bubbles: true }));   // 마법사가 「다음」 버튼을 다시 판단한다
   }
 
@@ -381,17 +414,16 @@
     var cuts = el('<div class="df-field df-blk nc-card" data-pw="5" id="al-script">' + head('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', '화면 멘트', '<span class="cmb-hint" id="al-scount"></span>')
       + '<p class="df-hint">영상 순서대로예요. 사진을 누르면 크게 보고 소제목도 넣을 수 있어요.</p><div class="al-slist" id="al-slist"></div></div>');
     var ending = host.querySelector('#df-mdEnding').closest('.df-field'); ending.parentNode.insertBefore(cuts, ending);
-    var six = function (id, inner) { var c = el('<div class="df-field df-blk nc-card" data-pw="6" id="' + id + '">' + inner + '</div>'); host.appendChild(c); return c; };
-    six('al-pos', head(I.frame, '글자 위치 미리보기') + '<div class="al-posstage" id="al-posstage"></div><p class="al-note">고른 위치는 모든 사진에 똑같이 적용돼요. 소제목과 멘트는 같은 줄에 두지 않아요.</p>');
-    [['tpos', I.text, '소제목 위치'], ['cpos', I.pen, '멘트 위치']].forEach(function (p) {
-      var g = six('al-' + p[0] + '-card', head(p[1], p[2]) + '<div class="al-posgrid" id="al-' + p[0] + '" role="group" aria-label="' + p[2] + '"></div>').querySelector('.al-posgrid');
-      ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'].forEach(function (a, n) { var b = el('<button type="button" class="len-chip" aria-label="' + POS[n] + '" title="' + POS[n] + '">' + a + '</button>'); b.addEventListener('click', function () { setPos(p[0], n); }); g.appendChild(b); });
-    });
+    var six = el('<div class="df-field df-blk nc-card" data-pw="6" id="al-pos"><div class="cz-entry"><i class="cz-entry-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h10M7 15h5"/><path d="M17.5 14.2l.6 1.2 1.2.6-1.2.6-.6 1.2-.6-1.2-1.2-.6 1.2-.6z"/></svg></i><div class="cz-entry-txt"><b>영상 꾸미기</b><small>스타일 · 장면 모양 · 글자 · 시간</small><span class="cz-sum" id="al-sum" aria-live="polite"></span></div><button type="button" class="cz-btn" id="al-compose-open">꾸미기</button></div><div class="al-posstage" id="al-posstage"></div></div>');
+    host.appendChild(six);
+    six.querySelector('#al-compose-open').addEventListener('click', openEditor);
+    if (E()) E().assets();
     var drive = host.querySelector('#df-md-drive-field'), pv = document.querySelector('#df-fields .df-mypv');
     host.insertBefore(photo, drive); pv.appendChild(preview); pv.appendChild(len);
     root = len;
     var q = function (s) { return document.querySelector('#df-fields ' + s); };
-    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone', 'sec', 'sechint', 'scount', 'slist', 'posstage', 'tpos', 'cpos'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone', 'sec', 'sechint', 'scount', 'slist', 'posstage', 'sum'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    ui.open = q('#al-compose-open');
     q('#al-pick').addEventListener('click', function () { ui.file.click(); });
     ui.file.addEventListener('change', function (e) { e.stopPropagation(); add(ui.file.files); ui.file.value = ''; });
     var hasFiles = function (e) { return Array.prototype.indexOf.call((e.dataTransfer && e.dataTransfer.types) || [], 'Files') >= 0; };
@@ -408,6 +440,7 @@
     ui.sec.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       play(false); S.sec = +b.dataset.n; S.t = 0;
+      S.items.forEach(function (i) { if (i.ed) delete i.ed.sec; });
       ui.sec.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       layout();
     });
@@ -426,7 +459,7 @@
   window.RWAlbum = {
     count: function () { var v = document.getElementById('df-driveLink'), same = folderId(v ? v.value : '') === D.id; return sel().filter(function (i) { return same || i.src !== 'drive'; }).length + (D.state === 'whole' && same ? 1 : 0); },
     driveMsg: function () { return D.state === 'error' || D.state === 'loading' ? D.msg : ''; },
-    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 멘트 ' + caps() + '개' : '') + (n ? ' · 사진 한 장 ' + S.sec + '초' : '') + (sel().some(function (i) { return i.cap || i.title; }) ? ' · 소제목 ' + POS[S.tpos] + ' · 멘트 ' + POS[S.cpos] : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
+    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 멘트 ' + caps() + '개' : '') + (n ? ' · 사진 한 장 ' + S.sec + '초' : '') + (n && S.edited ? ' · 꾸미기 ' + summaryLine() : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
     cannotSubmit: function () {
       var v = document.getElementById('df-driveLink');
       if (sel().some(function (i) { return i.src === 'local'; })) return '내 컴퓨터에서 고른 자료로 만드는 기능은 아직 연결 전이에요. 지금 신청하려면 드라이브 폴더 자료만 골라 주세요.';
@@ -434,6 +467,7 @@
       if (S.items.some(function (i) { return i.src === 'drive' && i.off; })) return '폴더에서 일부만 골라 만드는 기능은 아직 연결 전이에요. 모두 고르거나, 쓸 파일만 담은 폴더 링크를 넣어 주세요.';
       if (sel().some(function (i) { return i.cap || i.title; })) return '소제목·멘트를 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 2단계에서 소제목·멘트를 비워 주세요.';
       if (['df-mdTitle', 'df-mdEnding'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); })) return '시작 제목·끝 인사말을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 5단계에서 비워 주세요.';
+      if (changed()) return '꾸미기에서 고른 모양을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 6단계 꾸미기에서 「처음 모양으로」를 누르고 적용해 주세요.';
       return '';
     }
   };
@@ -456,6 +490,7 @@
     }
     ['#al-root', '#al-photo', '#al-preview'].forEach(function (s) { var r = fields.querySelector(s); if (r && r.classList.contains('df-hide') === on) r.classList.toggle('df-hide', !on); });
     if (S.play && !(on && fields.dataset.pwstep === '3')) play(false);
+    if (!on && E()) E().close();
   }
   var queued = 0;
   var soon = function () { if (!queued) queued = requestAnimationFrame(function () { queued = 0; sync(); }); };
