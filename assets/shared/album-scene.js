@@ -126,9 +126,9 @@
     var 종이판 = !!장수[l];
     var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (종이판 ? 종이 : d.bg) + '"></div>';
     // 액자: 사진 비율 그대로, 주어진 칸(x·y·w·h, 화면의 %) 안에서 가장 크게
-    // 액자 한 장 = 화면 가득. 비율이 비슷하면 사진을 채우고, 많이 다르면(가로 영상의 세로 사진) 자르지 않고 여백(매트)을 둔다
+    // 액자 한 장 = 화면 가득. 비율이 거의 같을 때만 채우고, 다르면 자르지 않고 여백(매트)을 둔다
     var 꽉액자 = function (x, live) {
-      var R = o.tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, 맞음 = Math.max(r / R, R / r) <= 1.35;
+      var R = o.tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, 맞음 = Math.max(r / R, R / r) <= 1.03;
       return 칸(채움, 칸(맞음 ? 채움 : 'inset:2%', m(x, 맞음 ? 'cover' : 'contain', '', live)) + 모서리들(), 'box-sizing:border-box;' + (테CSS[v.fr] || 테CSS[0]) + ';background:' + 종이);
     };
     var 모서리들 = function () {
