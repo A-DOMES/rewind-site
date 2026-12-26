@@ -79,20 +79,27 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('.df-mdform label:has(input[value="롱폼"])');
     ok(await p.isVisible('.df-mdform') && await p.isChecked('input[name="df-mdForm"][value="롱폼"]') && await p.locator('.pd-refsec:not(.df-hide) .rf-box').count() === 1, '내 미디어 1단계: 야담과 같은 모양 카드 + 참고 영상 칸');
     await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(1200);
-    ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && !(await p.isVisible('#al-root')) && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
+    ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && !(await p.isVisible('#al-root')) && !(await p.isVisible('.df-price')) && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
-    ok(오류.length === 0 && await p.locator('.al-th').count() === 1 && await p.locator('#al-stage .al-cell').count() === 1, '내 미디어 2단계: 올린 사진이 미리보기·사진 줄에 ' + 오류.join(' | '));
-    ok(await p.isVisible('#al-root') && (await p.textContent('#al-len')) === '6초', '내 미디어 2단계: 미리보기 아래 예상 길이 막대');
+    ok(오류.length === 0 && await p.locator('#al-localgrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 1, '내 미디어 2단계: 올린 사진이 자료 칸·사진 줄에 ' + 오류.join(' | '));
+    ok(!(await p.isVisible('#al-preview')) && !(await p.isVisible('#al-root')), '내 미디어 2단계: 미리보기·길이는 3단계에');
     ok(!(await p.isDisabled('.pw-next')), '내 미디어 2단계: 하나 고르면 「다음: 구성」 열림');
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
     ok(await p.isDisabled('.pw-next') && await p.locator('.al-th').count() === 0, '내 미디어 2단계: 빼면 미리보기에서 빠지고 다시 잠김');
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
     await p.click('.pw-next'); await p.waitForTimeout(500);
-    ok(await p.isVisible('.gn-layout #df-layout') && !(await p.isVisible('#df-motion')), '내 미디어 3단계: 일반 영상의 화면 구성 카드(제작 방식은 없음)');
+    ok(!(await p.isVisible('.gn-layout')) && await p.isVisible('.df-mypv #al-stage .al-cell') && (await p.textContent('#al-len')) === '6초' && (await p.textContent('.df-mypv h3')) === '화면 구성', '내 미디어 3단계 롱폼: 구성 카드 대신 파노라마 미리보기·예상 길이');
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok((await p.locator('#df-yvoice').count()) === 1 && await p.isVisible('#df-ybgm') && await p.isVisible('#df-yamb') && !(await p.isVisible('#df-yd-len-field')), '내 미디어 4단계: 야담의 소리 칸');
     for (let i = 0; i < 3; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
     ok(오류.length === 0 && await p.isVisible('.pw-review') && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
+    // 쇼츠: 화면 구성 카드는 그대로, 그 아래에 파노라마 미리보기 카드
+    await p.evaluate(() => window.__pwGo(0, true)); await p.waitForTimeout(500);
+    await p.click('.df-mdform label:has(input[value="쇼츠"])');
+    for (let i = 0; i < 2; i++) { await p.click('.pw-next'); await p.waitForTimeout(700); }
+    const 자리 = await p.evaluate(() => { const a = document.querySelector('.gn-layout').getBoundingClientRect(), b = document.querySelector('.df-mypv').getBoundingClientRect(); return { 아래: a.height > 0 && b.top >= a.bottom, 폭: document.documentElement.scrollWidth <= innerWidth }; });
+    ok(오류.length === 0 && 자리.아래 && 자리.폭 && await p.isVisible('.gn-layout #df-layout') && !(await p.isVisible('#df-motion')) && await p.isVisible('.df-mypv #al-stage.tall .al-cell'), '내 미디어 3단계 쇼츠: 화면 구성 카드 아래에 파노라마 미리보기 ' + JSON.stringify(자리));
+    await p.click('.pw-prev'); await p.waitForTimeout(500);
     await p.route('**/webhook/drive-list', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, files: [{ id: 'f1', name: '1.jpg', type: 'image' }, { id: 'f2', name: '2.mp4', type: 'video' }] }) }));
     await p.route('https://drive.google.com/thumbnail**', r => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }));
     await p.evaluate(() => { window.__rwAI.token = () => 't'; window.__pwGo(0, true); window.__pwGo(1, true); }); await p.waitForTimeout(600);

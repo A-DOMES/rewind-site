@@ -6666,7 +6666,7 @@
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '영상 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '대본 내용을 적고 대본 방식을 골라 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
     '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['화면 꾸미기', '화면 모양과 문구 · 그대로 두어도 괜찮아요'] },
-    '내자료': { 2: ['길이와 사진·영상', '영상 길이를 정하고 사진·영상을 올려 주세요'], 4: ['소리', '목소리·배경음악·환경음을 정해 주세요'], 5: ['이야기·분위기', '어떤 이야기·분위기로 만들지 적어 주세요 (비워 두어도 돼요)'], 6: ['영상 꾸미기', '따로 정하지 않아요'] },
+    '내자료': { 2: ['사진·영상', '영상에 쓸 사진·영상을 올려 주세요'], 4: ['소리', '목소리·배경음악·환경음을 정해 주세요'], 5: ['이야기·분위기', '어떤 이야기·분위기로 만들지 적어 주세요 (비워 두어도 돼요)'], 6: ['영상 꾸미기', '따로 정하지 않아요'] },
     '야담': { 2: ['길이와 사진', '영상 길이를 정하고 사진이 있으면 올려 주세요'], 3: ['인트로와 품질', '인트로 영상과 품질을 정해 주세요'], 4: ['이야기꾼 목소리', '목소리를 골라 주세요'], 5: ['무엇을 만들까요', '대본 내용과 연출을 적고 대본 방식을 골라요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] } };
   const PW_ICON = ['M4 5h12v10H4z M7 5v10 M13 5v10 M4 8h3 M4 12h3 M13 8h3 M13 12h3', 'M4 16l1-4 8-8 3 3-8 8z M12 5l3 3', 'M3 4h14v12H3z M3 14l4-4 3 3 3-3 4 4 M13 7.5h.01', 'M4 8v4h3l4 3V5L7 8z M14 7a4 4 0 010 6', 'M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8z', 'M4 10.5l4 4 8-9', 'M5 3h7l3 3v11H5z M8 9h4 M8 12h4', 'M5 2.5h10a1.5 1.5 0 011.5 1.5v12A1.5 1.5 0 0115 17.5H5A1.5 1.5 0 013.5 16V4A1.5 1.5 0 015 2.5z M3.5 7.5h13 M3.5 13h13'];
   const PW_OK = 'M4 10.5l4 4 8-9', PW_LOCK = 'M5 9h10v7H5z M7 9V7a3 3 0 016 0v2';
@@ -6726,9 +6726,14 @@
       mv(document.getElementById('df-layout') && document.getElementById('df-layout').closest('.df-field'), 'gl-lay');
       mv(fields.querySelector('.gn-motion'), 'gl-gn');
       mv(document.getElementById('pd-motion') && document.getElementById('pd-motion').closest('.df-field'), 'gl-pd'); }
+    // 「내 미디어」 3단계: 파노라마 미리보기 카드 (쇼츠 = 화면 구성 아래, 롱폼 = 화면 구성 대신). 안의 칸은 album.js 가 채운다
+    const pvSec = document.createElement('section'); pvSec.className = 'df-sec df-mypv df-hide'; pvSec.style.setProperty('--c', '#b99bff');
+    pvSec.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14"/></svg></span><div><h3></h3><p></p></div></div><p class="df-hint" id="al-pvnone" hidden>여기서 미리 볼 수 있는 사진·영상이 아직 없어요.</p>';
+    fields.appendChild(pvSec);
+    const 롱미디어 = () => MD() && (document.querySelector('input[name="df-mdForm"]:checked') || {}).value === '롱폼';
     const 구성번호 = () => (GN() || LONGN()) ? 2 : 3;   // 「구성」 단계 번호(0부터)
     const 새번호 = g => g === 'L' ? 구성번호() : (g >= 구성번호() ? g + 1 : g);   // 예전 번호(구성 단계가 없던 때)로 쓴 곳을 새 번호로 바꾼다
-    const todoOf = i => MO() && i === 5 && document.getElementById('df-ck-sub')?.checked ? '화면 모양과 자막 위치를 정해 주세요 (그대로 두어도 돼요)' : (GN() ? PW_TODO_GN : MD() ? PW_TODO_MD : MO() ? PW_TODO_MO : YD() ? PW_TODO_YD : PW_TODO)[i];
+    const todoOf = i => MO() && i === 5 && document.getElementById('df-ck-sub')?.checked ? '화면 모양과 자막 위치를 정해 주세요 (그대로 두어도 돼요)' : 롱미디어() && i === 2 ? '사진 순서와 색을 확인해 주세요 (그대로 두어도 돼요)' : (GN() ? PW_TODO_GN : MD() ? PW_TODO_MD : MO() ? PW_TODO_MO : YD() ? PW_TODO_YD : PW_TODO)[i];
     const typeSec = () => { const t = document.getElementById('df-types'); return t ? t.closest('.df-sec') : null; };
     const q = sel => fields.querySelector(sel);
     const secsGn = () => [[typeSec(), gnForm()], [q('.gn-screen'), q('.gn-mymedia')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.gn-content'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review]];
@@ -6754,7 +6759,7 @@
       });
     }
     const secsLong = () => [[typeSec(), q(MO() ? '.df-moform' : '.df-yaform'), refSec], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam')], [q(MO() ? '.df-sleep' : '.df-yadam'), q('.df-voicesec')], [q('.sc-card:not(.gn-script)'), q('.gn-content'), MO() ? q('.df-sleep') : q('.df-extra'), MO() ? q('.sc-card.gn-script') : null], [q(MO() ? '.df-sleep' : '.df-yadam'), MO() ? q('.gn-thumb') : null], [review]];   // 같은 카드(.df-sleep/.df-yadam)가 2·3·4·5·6단계에 모두 들어가고, 안의 블록은 data-pw 로 단계별로 나뉜다
-    const secsMd = () => [[typeSec(), q('.df-mdform'), refSec], [q('.df-mymedia')], [layoutSec], [q('.df-yadam')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 구성 = 일반 영상의 화면 구성 카드, 소리 = 야담의 소리 칸, 나머지는 .df-mymedia (data-pw 로 단계별)
+    const secsMd = () => [[typeSec(), q('.df-mdform'), refSec], [q('.df-mymedia')], 롱미디어() ? [pvSec] : [layoutSec, pvSec], [q('.df-yadam')], [q('.df-mymedia')], [q('.df-mymedia')], [review]];   // 구성 = 일반 영상의 화면 구성 카드, 소리 = 야담의 소리 칸, 나머지는 .df-mymedia (data-pw 로 단계별)
     const secs = () => MD() ? secsMd() : LONGK() ? secsLong() : GN() ? secsGn() : [[typeSec(), refSec], [q('.pd-content')], [q('.pd-media')], [layoutSec], [q('.df-voicesec'), q('.df-gender')], [q('.pd-moodsec'), q('.df-extra'), q('.sc-card.gn-script')], [q('.gn-style'), q('.gn-thumb')], [review, q('.pd-agree'), reviewTail]];   // 한 단계에 섹션이 둘 이상일 수 있다 (기존 옵션을 숨기지 않으려고)
     const PARTS_PD = { 1: 'content', 2: 'media', 3: 'layout', 5: 'script', 6: 'style', 7: 'agree' }, PARTS_GN = { 0: 'kind', 1: 'screen', 2: 'layout', 4: 'content', 5: 'style' }, PARTS_MO = { 1: 'screen', 3: 'sound', 4: 'content' }, PARTS_YD = { 1: 'screen', 4: 'content' }, PARTS_MD = { 1: 'screen' };
     const partsOf = () => MD() ? PARTS_MD : MO() ? PARTS_MO : YD() ? PARTS_YD : GN() ? PARTS_GN : PARTS_PD;
@@ -6825,7 +6830,7 @@
       const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
       const 목소리 = gv('df-yvoice') || '자동', A = window.RWAlbum, 아직 = A ? A.cannotSubmit() : '';
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
-        row('영상 종류', '내 미디어', 0) + row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2) + row('목소리', 목소리, 3) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4) +
+        row('영상 종류', '내 미디어', 0) + row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + (롱미디어() ? '' : row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2)) + row('목소리', 목소리, 3) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4) +
         (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·화면 구성은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
     }
     // 일반 영상 요약: 고른 것을 한눈에 보고, 고칠 곳은 "고치기"로 그 단계에 돌아간다
@@ -7036,6 +7041,9 @@
       fields.classList.toggle('pw-on', active); fields.classList.toggle('pw-gn', active && GN()); fields.classList.toggle('pw-pd', active && 현재종류() === '상품쇼츠');
       bar.hidden = nav.hidden = hint.hidden = !active;
       layoutSec.classList.toggle('df-hide', !active || LONGK()); layoutSec.querySelectorAll('.gl-pd').forEach(e => e.classList.toggle('df-hide', GN() || MD())); layoutSec.querySelectorAll('.gl-gn').forEach(e => e.classList.toggle('df-hide', !GN())); layoutSec.querySelector('.gl-md').classList.toggle('df-hide', !MD()); fields.querySelectorAll('.df-md-only').forEach(e => e.classList.toggle('df-hide', !MD()));
+      pvSec.classList.toggle('df-hide', !active || !MD()); price.classList.toggle('df-hide', active && MD());   // 내 미디어: 제작 연결 전에는 포인트 상자를 숨긴다
+      { const 롱 = 롱미디어(); pvSec.querySelector('h3').textContent = 롱 ? '화면 구성' : '파노라마 미리보기'; pvSec.querySelector('.df-sec-head p').textContent = 롱 ? '영상이 이렇게 흘러가요. 색과 순서를 정해 주세요' : '올린 사진이 이렇게 흘러가요'; pvSec.classList.toggle('al-long', 롱);
+        const p = layoutSec.querySelector('.df-sec-head p'); if (!p.dataset.t0) p.dataset.t0 = p.textContent; p.textContent = MD() ? '영상이 놓이는 모양을 정해 주세요. 그대로 두어도 괜찮아요' : p.dataset.t0; }
       review.classList.toggle('df-hide', !active); reviewTail.classList.toggle('df-hide', !active);
       { const l = document.querySelector('label[for="df-topic"]') || (document.getElementById('df-topic') || {}).previousElementSibling, t = l && [...l.childNodes].find(n => n.nodeType === 3 && /대본 내용|이야기·분위기/.test(n.textContent)); if (t) t.textContent = MO() ? '이야기·분위기 ' : '대본 내용 '; }
       fields.querySelectorAll('.df-moform').forEach(e => e.classList.toggle('df-hide', !MO()));
@@ -8296,7 +8304,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226g"></script>
+<script src="./assets/album.js?v=20261226h"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

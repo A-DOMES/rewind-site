@@ -1,4 +1,4 @@
-// 「내 미디어」 2단계(자료 고르기 · 파노라마 미리보기). 설계: 본부 docs/내미디어_설계_v1.md
+// 「내 미디어」 2단계(자료 고르기) · 3단계(파노라마 미리보기 · 예상 길이). 설계: 본부 docs/내미디어_설계_v1.md
 // 카드 모양은 야담 2단계와 같은 기존 명함카드(nc-card). 내 컴퓨터 파일은 미리 보기만 하고(올리지 않음),
 // 드라이브 폴더는 목록·작은 그림만 불러온다. 신청 데이터(payload)에는 아무것도 넣지 않는다.
 (function () {
@@ -32,7 +32,7 @@
     '.al-b{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:.86rem;cursor:pointer}',
     '.al-b:hover{border-color:#a58aff;background:rgba(138,99,224,.22)}',
     '.al-b.on{border-color:#e2a23c;box-shadow:0 0 0 1px #e2a23c}.al-b.on::after{content:"✓";color:#e2a23c}',
-    '#al-root[hidden]{display:none!important}.al-lenrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.al-lenrow b{font-size:1.8rem}.al-lenrow span{color:var(--ink-dim);font-size:.86rem}',
+    '#al-root[hidden]{display:none!important}.al-lenrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.al-lenrow b{font-size:1.2rem}.df-mypv:not(.al-long) #al-preview>.df-h{display:none}.al-lenrow span{color:var(--ink-dim);font-size:.86rem}',
     '.al-lenbar{border:1px solid var(--line);border-radius:7px;padding:12px 14px}.al-lenbar div{height:18px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}.al-lenbar i{display:block;height:100%;width:0;background:#ffb347}',
     '.al-ticks{display:flex;justify-content:space-between;color:var(--ink-faint);font-size:.74rem;margin:6px 2px 0}',
     '.al-over{outline:2px dashed #a58aff;outline-offset:3px}',
@@ -135,7 +135,7 @@
   function layout() {
     if (!root) return;
     var st = ui.stage, th = THEMES[S.theme], W = st.clientWidth, H = st.clientHeight;
-    if (!W || !H) return;
+    if (!W || !H) { P.W = 0; return; }   // 안 보일 때 바뀐 내용은 다시 보일 때 그린다
     P.W = W; P.H = H; P.cells = []; P.keys = [];
     ui.strip.textContent = ''; st.style.background = th.바탕;
     st.className = 'al-stage ' + S.color + (S.form === '쇼츠' ? ' tall' : '');
@@ -262,13 +262,14 @@
     bulk(ui.localbar, 'local'); bulk(ui.drivebar, 'drive');
     ui.drivemsg.textContent = D.msg;
     ui.preview.hidden = root.hidden = !sel().length;
+    ui.pvnone.hidden = !!sel().length;
     layout(); thumbs();
     ui.drivemsg.dispatchEvent(new Event('change', { bubbles: true }));   // 마법사가 「다음」 버튼을 다시 판단한다
   }
 
   function build(host) {
     var head = function (i, t, hint) { return '<div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true">' + i + '</svg></span><span>' + t + '</span>' + (hint || '') + '</div>'; };
-    var card = function (id, inner) { return el('<div class="df-field df-blk nc-card" data-pw="2" id="' + id + '">' + inner + '</div>'); };
+    var card = function (id, inner) { return el('<div class="df-field df-blk nc-card" data-pw="' + (id === 'al-photo' ? 2 : 3) + '" id="' + id + '">' + inner + '</div>'); };
     var bar = function (id) { return '<div class="al-bar" id="' + id + '" hidden><button type="button" class="al-b" data-all="1">모두 고르기</button><button type="button" class="al-b" data-all="0">모두 빼기</button><small></small></div>'; };
     var len = card('al-root', head(I.clock, '예상 영상 길이')
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
@@ -285,15 +286,15 @@
       + '<div class="al-thumbs" id="al-thumbs"></div>'
       + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 앞에 넣을 소제목 (예: 어린 시절)"></div>'
       + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요.</p>');
-    var drive = host.querySelector('#df-md-drive-field');
-    host.insertBefore(photo, drive); host.insertBefore(preview, drive.nextSibling); host.insertBefore(len, preview.nextSibling);
+    var drive = host.querySelector('#df-md-drive-field'), pv = document.querySelector('#df-fields .df-mypv');
+    host.insertBefore(photo, drive); pv.appendChild(preview); pv.appendChild(len);
     root = len;
-    var q = function (s) { return host.querySelector(s); };
-    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    var q = function (s) { return document.querySelector('#df-fields ' + s); };
+    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone'].forEach(function (k) { ui[k] = q('#al-' + k); });
     q('#al-pick').addEventListener('click', function () { ui.file.click(); });
     ui.file.addEventListener('change', function (e) { e.stopPropagation(); add(ui.file.files); ui.file.value = ''; });
     var hasFiles = function (e) { return Array.prototype.indexOf.call((e.dataTransfer && e.dataTransfer.types) || [], 'Files') >= 0; };
-    host.addEventListener('dragover', function (e) { if (hasFiles(e) && !host.querySelector('#al-root').classList.contains('df-hide')) { e.preventDefault(); photo.classList.add('al-over'); } });
+    host.addEventListener('dragover', function (e) { if (hasFiles(e) && !photo.classList.contains('df-hide')) { e.preventDefault(); photo.classList.add('al-over'); } });
     host.addEventListener('dragleave', function (e) { if (!host.contains(e.relatedTarget)) photo.classList.remove('al-over'); });
     host.addEventListener('drop', function (e) { photo.classList.remove('al-over'); if (hasFiles(e)) { e.preventDefault(); add(e.dataTransfer.files); } });
     [[ui.localbar, 'local'], [ui.drivebar, 'drive']].forEach(function (p) {
@@ -341,11 +342,11 @@
     if (on) {
       if (!document.getElementById('al-style')) { var st = document.createElement('style'); st.id = 'al-style'; st.textContent = CSS; document.head.appendChild(st); }
       var host = fields.querySelector('.df-mymedia');
-      if (host && !host.querySelector('#al-root')) build(host);
+      if (host && fields.querySelector('.df-mypv') && !host.querySelector('#al-photo')) build(host);
       readForm();
     }
     ['#al-root', '#al-photo', '#al-preview'].forEach(function (s) { var r = fields.querySelector(s); if (r && r.classList.contains('df-hide') === on) r.classList.toggle('df-hide', !on); });
-    if (S.play && !(on && fields.dataset.pwstep === '2')) play(false);
+    if (S.play && !(on && fields.dataset.pwstep === '3')) play(false);
   }
   var queued = 0;
   var soon = function () { if (!queued) queued = requestAnimationFrame(function () { queued = 0; sync(); }); };
