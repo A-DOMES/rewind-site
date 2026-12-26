@@ -356,7 +356,7 @@
     if (!E()) return;
     E().assets();
     var c = el('<div class="ae-mini' + (S.form === '쇼츠' ? ' tall' : '') + '"></div>');
-    c.innerHTML = E().still(list, list.indexOf(it), { style: S.style, film: S.film, color: S.color, tall: S.form === '쇼츠' });
+    c.innerHTML = E().still(list, list.indexOf(it), { style: S.style, film: S.film, band: S.band, color: S.color, tall: S.form === '쇼츠' });
     box.appendChild(c);
   }
   var input = function (id) { return document.getElementById(id); };
@@ -364,7 +364,7 @@
     if (!E() || !sel().length) return;
     play(false);
     E().open({
-      items: sel, sec: S.sec, color: S.color, style: S.style, film: S.film, sub: S.sub, prev: S.prev, tall: S.form === '쇼츠',
+      items: sel, sec: S.sec, color: S.color, style: S.style, film: S.film, band: S.band, sub: S.sub, prev: S.prev, tall: S.form === '쇼츠',
       title: input('df-mdTitle').value, ending: input('df-mdEnding').value,
       music: function () { var r = document.querySelector('input[name="df-ybgm"]:checked'), v = r ? r.value : ''; return v === '내음악' ? '내 음악' : /없/.test(v) ? '음악 없음' : '배경음악'; },
       add: function () { ui.file.click(); },
@@ -373,7 +373,7 @@
       partial: function () { return S.items.some(function (i) { return i.src === 'drive' && i.off; }); },
       restore: function (id) { var it = S.items[at(id)]; if (it) { it.off = false; draw(); } },
       apply: function (r) {
-        S.style = r.style; S.film = r.film; S.sub = r.sub; S.prev = r.prev;
+        S.style = r.style; S.film = r.film; S.band = r.band; S.sub = r.sub; S.prev = r.prev;
         S.items.forEach(function (it) {
           var t = r.text[it.id]; if (!t) return;
           it.title = t.title.trim(); it.cap = t.cap.trim(); it.ed = r.ed[it.id];

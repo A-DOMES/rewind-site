@@ -172,8 +172,8 @@
     if (l === 'full') h += 칸(채움, m(it, 'cover', '', o.live));
     else if (l === 'label') {   // 사진을 자르지 않고, 아래에 이름 띠
       var 띠 = o.tt || o.ct;
-      h += 칸('left:0;right:0;top:0;height:' + (띠 ? (o.tall ? 70 : 62) : 100) + '%', m(it, 'contain', '', o.live));
-      if (띠 && !d.band) h += 칸('left:0;right:0;bottom:0;height:' + (o.tall ? 30 : 38) + '%', '', 'background:rgba(0,0,0,.72);border-top:.7cqw solid #e2a23c');
+      h += 칸(채움, m(it, 'contain', '', o.live));   // 사진은 늘 화면 전체, 글은 그 위에
+      if (띠 && !d.band) h += 칸('left:0;right:0;bottom:0;height:' + (o.tall ? 30 : 42) + '%', '', 'background:linear-gradient(transparent,rgba(0,0,0,.78))');
     }
     else if (l === 'pano' && o.film) h += 필름띠(o, m);
     else if (l === 'pano') {
@@ -193,15 +193,16 @@
       칸들.forEach(function (b, k) { h += 액자(함께[k], b[0], b[1], b[2], b[3], !k && o.live, k); });
     } else h += 칸(채움, m(it, 'cover', 'transform:scale(1.12);filter:blur(2cqw) brightness(.38);'));
     if (d.band && l !== 'card') {
-      if (o.tt) h += '<div style="position:absolute;left:0;right:0;top:0;height:15%;background:#1b3f8f"></div>';
-      if (o.ct) h += '<div style="position:absolute;left:0;right:0;bottom:0;height:15%;background:rgba(6,10,22,.8)"></div>';
+      if (o.tt) h += '<div style="position:absolute;left:0;right:0;top:0;height:15%;background:' + (o.band && o.band.t || '#1b3f8f') + '"></div>';
+      if (o.ct) h += '<div style="position:absolute;left:0;right:0;bottom:0;height:15%;background:' + (o.band && o.band.c || 'rgba(6,10,22,.8)') + '"></div>';
     }
     var tx = function (k, text, base) {
       if (!text) return '';
       var s = v[k], q = 자리값(v, k), b = base * (1 + s.size / 60), ex = '';
       if (l === 'card') { q = k === 't' ? 4 : 7; b *= k === 't' ? 1.7 : 1; }
       var r = Math.floor(q / 3), c = q % 3, y = ['top:4%', 'top:50%', 'bottom:4%'][r], x = ['left:4%', 'left:50%', 'right:4%'][c];
-      if (l === 'label' && r === 2) y = k === 't' ? (o.tall ? 'bottom:18%' : 'bottom:26%') : 'bottom:3%';
+      if (l === 'label' && r === 2) y = k === 't' ? (o.tall ? 'bottom:12%' : 'bottom:17%') : 'bottom:4%';
+      if (d.band && !o.tall && r === 0 && l !== 'card') y = 'top:1.5%';   // 소제목이 위 띠 안에 들어가게
       return '<div class="ae-tx" data-k="' + k + '" style="' + y + ';' + x + ';transform:translate(calc(' + (c === 1 ? '-50%' : '0px') + ' + ' + (s.dx / 4) + 'cqw),calc(' + (r === 1 ? '-50%' : '0px') + ' - ' + (s.dy / 5) + 'cqw));'
         + 'text-align:' + ['left', 'center', 'right'][c] + ';font-family:' + 글꼴[s.font].replace(/"/g, "'") + ';font-size:' + (b * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + (종이판 && !/^#[01]/.test(d.종이 || 종이) && Math.floor(q / 3) !== 1 && !d.band && !v.own[k] && !s.bg && !s.ol ? (ex = 'text-shadow:none;', '#2b2418') : s.color) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
         + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + ex + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';

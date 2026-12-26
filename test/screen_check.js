@@ -147,6 +147,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       { await p.click('#ae [data-p="style"]'); const 키 = await p.locator('#ae [data-compose]').evaluateAll(a => a.map(e => e.dataset.compose)); let 잘 = 0; for (const k of 키) { await p.click('#ae [data-compose="' + k + '"]'); if (await p.locator('#ae [data-compose="' + k + '"].on').count() === 1 && await p.locator('#ae-tk [data-card]').count() === 2) 잘++; } await p.click('#ae [data-uncompose]'); await p.click('#ae [data-p="lay"]'); ok(키.length === 6 && 잘 === 6 && 오류.length === 0, '꾸미기 창: 완성 구성 6가지 ' + 잘 + ' ' + 오류.join(' | ')); }
       { await p.click('#ae [data-lay1="0"]'); await p.click('#ae [data-pano]'); const 전체 = await p.locator('#ae-R .ae-strip').count(); await p.click('#ae [data-lay1="1"]'); await p.click('#ae [data-l="frame"]'); const 한장 = await p.locator('#ae-E .ae-strip').count(); await p.click('#ae [data-lay1="0"]'); await p.click('#ae [data-pano]'); const 다시 = await p.locator('#ae-E .ae-strip').count(); await p.click('#ae [data-film="1"]'); const 필 = await p.locator('#ae-E .ae-strip[data-v]').count(); await p.click('#ae [data-mix]'); ok(전체 === 1 && 한장 === 0 && 다시 === 1 && 필 === 1 && await p.locator('#ae-E .ae-strip').count() === 0 && 오류.length === 0, '꾸미기 창: 전체 파노라마 → 이 장면만 액자 → 다시 전체 · 필름 · 섞기 ' + [전체, 한장, 다시, 필].join(' ') + ' ' + 오류.join(' | ')); }
       { const 켬 = () => p.locator('#ae [data-l="three"].on').count(); await p.click('#ae [data-l="three"]'); await p.click('#ae [data-pano]'); await p.click('#ae [data-r="2"]'); const 되돌림 = await 켬(); await p.click('#ae [data-l="label"]'); await p.click('#ae [data-r="0"]'); ok(되돌림 === 1 && 오류.length === 0, '꾸미기 창: 파노라마를 풀면 원래 모양으로 ' + 되돌림 + ' ' + 오류.join(' | ')); }
+      { const 사진칸높이 = () => p.evaluate(() => { const m = document.querySelector('#ae-E .ae-m'); return Math.round(m.parentElement.getBoundingClientRect().height / document.querySelector('#ae-E').getBoundingClientRect().height * 100); });
+        const 여행 = await 사진칸높이();
+        await p.click('#ae [data-p="style"]'); await p.click('#ae [data-st="행사"]'); await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.click('#ae [data-c="band"]'); await p.click('#ae-cw', { position: { x: 90, y: 52 } });
+        const 띠색 = () => p.evaluate(() => [...document.querySelectorAll('#ae-R div')].filter(d => d.style.height === '15%').map(d => d.style.background).join('|'));
+        const 고른 = await 띠색(); await p.click('#ae [data-none]'); const 처음 = await 띠색();
+        ok(여행 >= 99 && 고른 !== 처음 && /6, 10, 22/.test(처음), '꾸미기 창: 여행은 사진 화면 전체 · 행사 띠 색 고르기 ' + [여행, 고른, 처음].join(' '));
+        await p.click('#ae [data-p="style"]'); await p.click('#ae [data-st="여행"]'); }
       { ok(await p.isVisible('#ae-nc'), '꾸미기 창: 「연결 전」 배지');
         { const 원래 = p.viewportSize(); await p.setViewportSize({ width: 360, height: 780 }); await p.waitForTimeout(200); const r = await p.locator('#ae [data-act="close"]').boundingBox(); ok(r && r.x + r.width <= 360, '꾸미기 창: 좁은 휴대폰에서도 닫기 단추가 화면 안'); await p.setViewportSize(원래); await p.waitForTimeout(200); }
         await p.hover('#ae [data-act="close"]'); const 말 = await p.textContent('.rwu-tip');
@@ -543,7 +550,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       if (폭 > 860) ok(/목표 6분와 같아요|목표 6분과 같아요/.test(await fr.textContent('#verdict')), '야담 「내 대본」: 목표 6분과 견줌');
       if (process.env.SHOT) await q.screenshot({ path: '/tmp/my_' + 폭 + '.png' });
       await fr.evaluate(() => localStorage.clear()); await r.c.close(); }
-  } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 200)); }
+  } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 900)); }
   // 썸네일 편집 화면(2026-12-06 개편): 도구 3묶음 + 윗줄 하위 메뉴 + 왼쪽 후보 목록, 가짜 서버 응답으로 연다
   { const 편집 = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const jwt = 'x.' + Buffer.from(JSON.stringify({ exp: 9999999999 })).toString('base64') + '.y';
       await c.addInitScript(t => { localStorage.setItem('rw_consent', JSON.stringify({ t: 'v2026-10', p: 'v2026-10' })); sessionStorage.setItem('rw_id_token', t); localStorage.setItem('theme', 'dark'); }, jwt);
