@@ -133,9 +133,9 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     { await p.evaluate(() => window.__pwGo(4, true)); await p.waitForTimeout(500);
       ok(await p.isVisible('#al-compose-open') && await p.isVisible('#al-posstage img') && (await p.textContent('#al-sum')).includes('여행'), '내 미디어 6단계: 꾸미기 카드 + 미리보기 한 장');
       await p.click('#al-compose-open'); await p.waitForTimeout(500);
-      ok(오류.length === 0 && await p.isVisible('#ae #ae-E .ae-tx') && await p.isVisible('#ae #ae-R') && await p.locator('#ae [data-st]').count() === 4, '꾸미기 창: 편집·결과 화면 + 스타일 4종 ' + 오류.join(' | '));
-      await p.click('#ae [data-p="lay"]'); ok(await p.locator('#ae [data-l]').count() === 6 && await p.isVisible('#ae [data-l="label"].on'), '꾸미기 창: 장면 모양 6 · 기본은 여행(이름표)');
-      { const n = () => p.locator('#ae-tk [data-s]').count(); const 전 = await n(); await p.click('#ae [data-l="pair"]'); const 후 = await n(); const 테 = await p.locator('#ae [data-fr]').count(); await p.click('#ae [data-l="label"]'); ok(후 === (전 > 1 ? 전 - 1 : 전) && 테 === 4 && await n() === 전, '꾸미기 창: 두 장은 짝 사진을 따로 안 보임 · 테두리 4 ' + [전, 후, 테].join(' ')); }
+      ok(오류.length === 0 && await p.isVisible('#ae #ae-E .ae-tx') && await p.isVisible('#ae #ae-R') && await p.locator('#ae [data-st]').count() === 5, '꾸미기 창: 편집·결과 화면 + 스타일 5종 ' + 오류.join(' | '));
+      await p.click('#ae [data-p="lay"]'); ok(await p.locator('#ae [data-l]').count() === 8 && await p.isVisible('#ae [data-l="label"].on'), '꾸미기 창: 장면 모양 8 · 기본은 여행(이름표)');
+      { const n = () => p.locator('#ae-tk [data-s]').count(); const 전 = await n(); await p.click('#ae [data-l="pair"]'); const 후 = await n(); const 테 = await p.locator('#ae [data-fr]').count(); await p.click('#ae [data-l="label"]'); ok(후 === (전 > 1 ? 전 - 1 : 전) && 테 === 6 && await n() === 전, '꾸미기 창: 두 장은 짝 사진을 따로 안 보임 · 테두리 6 ' + [전, 후, 테].join(' ')); }
       await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '새 멘트 <b>'); await p.click('#ae [data-o="0"]');
       ok(await p.textContent('#ae-E .ae-tx[data-k="c"]') === '새 멘트 <b>' && await p.textContent('#ae-R .ae-tx[data-k="c"]') === '새 멘트 <b>', '꾸미기 창: 글자를 고치면 편집·결과에 같이(태그는 글자 그대로)');
       await p.click('#ae [data-p="time"]'); await p.click('#ae [data-d="1"]'); const 초 = await p.textContent('#ae .sec output');
@@ -143,6 +143,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ok(초 === '4초' && 전 !== 후, '꾸미기 창: 1초 늘리기 · 재생하면 시간이 감 ' + [초, 전, 후].join(' '));
       if (process.env.SHOT6) await p.screenshot({ path: process.env.SHOT6 });
       { const 앞 = await p.textContent('#ae-tm'); await p.click('#ae [data-skip="2"]'); const 뒤 = await p.textContent('#ae-tm'); ok(앞 !== 뒤 && await p.locator('#ae .sz').count() === 3 && await p.isVisible('#ae .head'), '꾸미기 창: 2초 건너뛰기 · 칸 크기 손잡이 3 · 재생 줄'); }
+      { await p.click('#ae [data-p="style"]'); await p.click('#ae [data-compose]'); const 끝 = await p.locator('#ae-tk [data-card]').count(), 장 = await p.locator('#ae-tk [data-ch]').count(), n = await p.locator('#ae-mg .th').count(); await p.click('#ae [data-uncompose]'); ok(끝 === 2 && (n < 3 || 장 > 0) && await p.locator('#ae-tk [data-ch]').count() === 0 && 오류.length === 0, '꾸미기 창: 칠순·환갑 완성 구성(장 제목)과 되돌리기 ' + [n, 장].join(' ') + ' ' + 오류.join(' | ')); await p.click('#ae [data-p="lay"]'); }
       { ok(await p.isVisible('#ae-nc'), '꾸미기 창: 「연결 전」 배지');
         { const 원래 = p.viewportSize(); await p.setViewportSize({ width: 360, height: 780 }); await p.waitForTimeout(200); const r = await p.locator('#ae [data-act="close"]').boundingBox(); ok(r && r.x + r.width <= 360, '꾸미기 창: 좁은 휴대폰에서도 닫기 단추가 화면 안'); await p.setViewportSize(원래); await p.waitForTimeout(200); }
         await p.hover('#ae [data-act="close"]'); const 말 = await p.textContent('.rwu-tip');

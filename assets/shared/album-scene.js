@@ -14,33 +14,42 @@
     기념: { 이름: '기념 · 생일', l: 'full', t: T('굵은 제목', '#ffe08a', 7, 18), c: T('고딕', '#ffffff', 1), bg: '#2a1320' },
     여행: { 이름: '여행 · 일상', l: 'label', t: T('고딕', '#ffffff', 1), c: T('손글씨', '#ffffff', 7, 25), bg: '#0e1a22' },
     행사: { 이름: '행사 · 회사', l: 'full', t: T('고딕', '#ffffff', 1), c: T('고딕', '#ffffff', 7), bg: '#10182c', band: true },
+    잔치: { 이름: '칠순 · 환갑', l: 'frame', t: T('명조', '#ffe7ae', 1), c: T('고딕', '#ffffff', 7), bg: '#1d1309', 잔치: true },
     추모: { 이름: '잔잔 · 추모', l: 'pano', t: T('명조', '#f5ead6', 1), c: T('명조', '#ffffff', 7), bg: '#000000' }
   };
-  var 모양 = { pano: '파노라마', full: '꽉 채우기', frame: '액자', pair: '두 장', label: '이름표', card: '중간 제목' };
+  var 모양 = { pano: '파노라마', full: '꽉 채우기', frame: '액자', pair: '두 장', three: '세 장', four: '네 장', label: '이름표', card: '중간 제목' };
   var 움직임 = ['자동', '확대', '축소', '옆으로'], 전환 = ['없음', '페이드', '밀기', '흐리게', '위로 밀기', '확대', '원형', '닦기', '번쩍', '회전'];
   var 종이 = '#efe8da';   // 액자·두 장 바탕(검정이 보이지 않게)
   var 카드초 = 3;
   var 기본 = '여행';   // 처음 골라져 있는 스타일
-  var 테두리 = ['흰색', '나무', '금색', '폴라로이드'];   // 액자·두 장 (ed.fr 번호)
+  var 테두리 = ['흰색', '나무', '금색', '폴라로이드', '앨범 모서리', '인화사진'];   // 액자·여러 장 (ed.fr 번호)
+  var 장수 = { pair: 2, three: 3, four: 4 };   // 한 화면에 함께 나오는 사진 수
   var 테CSS = ['border:.9cqw solid #fff', 'border:2.4cqw solid;border-image:repeating-linear-gradient(35deg,#8a5a32 0 1.2cqw,#6b4223 1.2cqw 2.4cqw) 1',
-    'border:2cqw solid;border-image:linear-gradient(135deg,#8c6a24,#f6df96,#a97f2c,#fbeab0,#8c6a24) 1', 'border:1.6cqw solid #fff;border-bottom-width:7cqw'];
+    'border:2cqw solid;border-image:linear-gradient(135deg,#8c6a24,#f6df96,#a97f2c,#fbeab0,#8c6a24) 1', 'border:1.6cqw solid #fff;border-bottom-width:7cqw',
+    'border:.5cqw solid #fff', 'border:1.3cqw solid #fbf7ee'];
 
   var copy = function (o) { return JSON.parse(JSON.stringify(o)); };
   // 사진 한 장의 보이는 모습 = 스타일 기본 + 그 사진에서 바꾼 값
   function look(style, ed) {
     ed = ed || {};
     var st = 스타일[ed.st] ? ed.st : style, s = 스타일[st] || 스타일.추모;   // ed.st = 이 장면만 다른 스타일
-    var v = { st: st, fr: ed.fr || 0, own: { t: !!(ed.t && ed.t.color), c: !!(ed.c && ed.c.color) }, moved: { t: !!(ed.t && ed.t.pos != null), c: !!(ed.c && ed.c.pos != null) }, l: ed.l || s.l, t: Object.assign({}, s.t, ed.t), c: Object.assign({}, s.c, ed.c), mv: ed.mv || 0, tr: ed.tr != null ? ed.tr : (ed.l || s.l) === 'pano' ? 0 : 1, sec: ed.sec || 0 };
+    var v = { st: st, fr: ed.fr || 0, own: { t: !!(ed.t && ed.t.color), c: !!(ed.c && ed.c.color) }, moved: { t: !!(ed.t && ed.t.pos != null), c: !!(ed.c && ed.c.pos != null) }, l: ed.l || s.l, t: Object.assign({}, s.t, ed.t), c: Object.assign({}, s.c, ed.c), mv: ed.mv || 0, tr: ed.tr != null ? ed.tr : (ed.l || s.l) === 'pano' ? 0 : 1, sec: ed.sec || 0, ch: (ed.ch || '').trim() };   // ch = 이 사진 앞에 나오는 장 제목
     return v;
   }
   // 이름표: 위치를 직접 고르지 않았으면 글은 아래 이름 띠에
   var 자리값 = function (v, k) { return v.l === 'label' && !v.moved[k] ? 7 : v[k].pos; };
-  // 「두 장」은 다음 사진을 함께 보여 주므로 그 사진은 따로 나오지 않는다. 돌려주는 값 = { 숨는 자리: 함께 보이는 앞 자리 }
+  // 「두 장·세 장·네 장」은 다음 사진들을 함께 보여 주므로 그 사진들은 따로 나오지 않는다. 돌려주는 값 = { 숨는 자리: 함께 보이는 앞 자리 }
   // 글(tx)이 있는 사진은 합치지 않는다(글이 말없이 빠지지 않게). 영상도 합치지 않는다(isVideo = 드라이브 영상)
   var 짝됨 = function (a, b, tx) { return !!(a && b && !a.video && !a.isVideo && !b.video && !b.isVideo && !(tx.title || '').trim() && !(tx.cap || '').trim()); };
+  // i 번과 함께 나오는 사진들. 새 장이 시작되는 사진에서 멈춘다
+  function 짝들(list, i, n, lk, 글) {
+    var out = [];
+    for (var k = 1; k < n; k++) { var b = list[i + k]; if (!b || !짝됨(list[i], b, 글 ? 글(b) : b) || (lk && lk(b).ch)) break; out.push(b); }
+    return out;
+  }
   function 묶음(list, lk, 글) {
     var h = {};
-    list.forEach(function (it, i) { if (h[i] == null && lk(it).l === 'pair' && list[i + 1] && 짝됨(it, list[i + 1], 글 ? 글(list[i + 1]) : list[i + 1])) h[i + 1] = i; });
+    list.forEach(function (it, i) { if (h[i] != null) return; var n = 장수[lk(it).l]; if (n) 짝들(list, i, n, lk, 글).forEach(function (b, k) { h[i + k + 1] = i; }); });
     return h;
   }
   // 영상 속 시간: 사진 = 정한 초, 영상 = 영상 길이 + 2초 (3단계 파노라마 미리보기와 같은 식)
@@ -59,17 +68,71 @@
   }
   var 채움 = 'inset:0';
   var 칸 = function (box, inner, extra) { return '<div style="position:absolute;' + box + ';overflow:hidden;' + (extra || '') + '">' + inner + '</div>'; };
+  // 「칠순·환갑」 표지·장 제목·마무리 (card: 'cover' | 'chapter' | 'end')
+  function 잔치카드(o) {
+    var 금 = '#d9b56a', f = 색필터[o.color] || '', 명 = 글꼴.명조.replace(/"/g, "'"), 고 = 글꼴.고딕.replace(/"/g, "'"), K = o.tall ? 1.6 : 1;
+    var 글 = function (text, size, color, font, extra) { return text ? '<div style="font-family:' + font + ';font-size:' + (size * K).toFixed(2) + 'cqw;color:' + color + ';line-height:1.35;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;' + (extra || '') + '">' + esc(text) + '</div>' : ''; };
+    var 줄 = '<div style="width:14cqw;height:.3cqw;background:' + 금 + ';margin:2cqw auto"></div>';
+    var 글칸 = function (box, inner) { return '<div style="position:absolute;' + box + ';display:flex;flex-direction:column;justify-content:center;text-align:center">' + inner + '</div>'; };
+    var h = '<div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#3a2813,#140c05)"></div>';
+    var 흐림 = function (x) { return pic(x, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(1.6cqw) brightness(.3);'); };
+    if (o.card === 'cover') {
+      var R = o.tall ? 9 / 16 : 16 / 9, x = o.it, r = x && x.w && x.h ? x.w / x.h : 4 / 3, b = o.tall ? [10, 8, 80, 50] : [6, 12, 46, 76], w = b[2], hh = w * R / r;
+      if (hh > b[3]) { hh = b[3]; w = hh * r / R; }
+      h += 칸('left:' + (b[0] + (b[2] - w) / 2) + '%;top:' + (b[1] + (b[3] - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', pic(x, 채움, 'cover', f), 'box-sizing:border-box;border:.5cqw solid ' + 금 + ';outline:.2cqw solid rgba(217,181,106,.6);outline-offset:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)');
+      h += 글칸(o.tall ? 'left:6%;right:6%;top:60%;bottom:5%' : 'left:55%;right:5%;top:10%;bottom:10%', 글(o.tt, 5, '#ffe7ae', 명, 'font-weight:700') + 줄 + 글(o.sub, 2.6, '#f3ead8', 고));
+    } else if (o.card === 'chapter') {
+      h += 흐림(o.it) + 글칸('left:8%;right:8%;top:0;bottom:0', 글(String(o.no || 1), 2.4, 금, 명) + 줄 + 글(o.tt, 6, '#ffe7ae', 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000'));
+    } else {
+      var 모음 = (o.all || [o.it]).filter(function (x) { return x && !x.video; }).slice(0, 8), 열 = o.tall ? 2 : 4, 행 = Math.ceil(모음.length / 열);
+      h += 모음.map(function (x, k) { var 남 = k >= 모음.length - (모음.length % 열 || 열) ? (모음.length % 열 || 열) : 열; return 칸('left:' + (k % 열) * 100 / 남 + '%;top:' + Math.floor(k / 열) * 100 / 행 + '%;width:' + 100 / 남 + '%;height:' + 100 / 행 + '%', pic(x, 채움, 'cover', f + 'filter:brightness(.34);'), 'box-sizing:border-box;border:.25cqw solid #140c05'); }).join('');
+      h += 글칸('left:8%;right:8%;top:0;bottom:0', 글(o.tt, 5, '#ffe7ae', 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000') + 줄 + 글(o.sub, 2.4, '#f3ead8', 고, 'text-shadow:0 .2cqw .6cqw #000'));
+    }
+    return h;
+  }
+
+  // 「칠순·환갑」 완성 구성: 순서를 고르게 장으로 나누고, 배치를 섞는다. 돌려주는 값 = 사진마다의 ed (list 순서)
+  var 장이름 = [[], ['소중한 날들'], ['지난 날', '우리 가족'], ['젊은 날', '우리 가족', '오늘'], ['어린 시절', '젊은 날', '우리 가족', '오늘']];
+  var 배치순 = ['frame', 'full', 'three', 'frame', 'pair', 'full', 'four', 'frame'];
+  function 잔치구성(list, tall, sec, 글) {
+    var n = list.length, 장 = Math.min(4, Math.floor(n / 3)), 시작 = {}, out = [], p = 0, 움 = 0;
+    for (var c = 0; c < 장; c++) 시작[Math.round(c * n / 장)] = 장이름[장][c];
+    for (var i = 0; i < n; i++) out.push(시작[i] ? { ch: 시작[i] } : {});
+    for (i = 0; i < n; ) {
+      var it = list[i], e = out[i], r = it.w && it.h ? it.w / it.h : 4 / 3, t = 글 ? 글(it) : it;
+      var 꽉 = tall ? r <= 0.75 : r >= 1.45, 끝 = i + 1;
+      while (끝 < n && !out[끝].ch && 짝됨(it, list[끝], 글 ? 글(list[끝]) : list[끝])) 끝++;
+      var 있음 = 끝 - i, l = 배치순[p++ % 배치순.length];
+      if (it.video || it.isVideo) l = 꽉 ? 'full' : 'label';
+      else if ((t.title || '').trim() || (t.cap || '').trim()) l = 'frame';
+      else {
+        if (장수[l] > 있음) l = 있음 >= 3 ? 'three' : 있음 === 2 ? 'pair' : 'frame';
+        if (l === 'full' && !꽉) l = !tall && r < 1 && 있음 >= 2 ? 'pair' : 'frame';
+      }
+      e.l = l;
+      if (l === 'frame' || 장수[l]) e.fr = l === 'frame' ? [2, 4, 0][p % 3] : l === 'four' ? 0 : 5;
+      if (장수[l]) e.sec = Math.min(7, sec + (l === 'pair' ? 1 : 2));
+      else e.mv = 1 + (움++ % 2);
+      i += 장수[l] || 1;
+    }
+    return out;
+  }
+
   // o = { it, prev, next, v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
   function scene(o) {
+    if (o.card && o.card !== true && (스타일[o.v.st] || {}).잔치) return 잔치카드(o);
     var v = o.v, d = 스타일[v.st] || 스타일.추모, it = o.it, f = 색필터[o.color] || '', l = o.card ? 'card' : v.l;
     var m = function (x, fit, extra, live) { return pic(x, 채움, fit, f + (extra || ''), live); };
-    var 종이판 = l === 'frame' || l === 'pair';
+    var 종이판 = l === 'frame' || !!장수[l];
     var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (종이판 ? 종이 : d.bg) + '"></div>';
     // 액자: 사진 비율 그대로, 주어진 칸(x·y·w·h, 화면의 %) 안에서 가장 크게
-    var 액자 = function (x, bx, by, bw, bh, live) {   // 테두리 = v.fr
+    var 액자 = function (x, bx, by, bw, bh, live, 기울기) {   // 테두리 = v.fr
       var R = o.tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, w = bw, hh = w * R / r;
       if (hh > bh) { hh = bh; w = hh * r / R; }
-      return 칸('left:' + (bx + (bw - w) / 2) + '%;top:' + (by + (bh - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', m(x, 'cover', '', live), 'box-sizing:border-box;' + (테CSS[v.fr] || 테CSS[0]) + ';background:#fff;box-shadow:0 .8cqw 2.4cqw rgba(40,28,10,.35)');
+      var 인화 = v.fr === 5 ? 'transform:rotate(' + (기울기 % 2 ? 2 : -2) + 'deg);' : '';
+      var 모서리 = v.fr !== 4 ? '' : ['left:0;top:0;clip-path:polygon(0 0,100% 0,0 100%)', 'right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%)', 'left:0;bottom:0;clip-path:polygon(0 0,100% 100%,0 100%)', 'right:0;bottom:0;clip-path:polygon(100% 0,100% 100%,0 100%)']
+        .map(function (p) { return '<div style="position:absolute;width:3.6cqw;height:3.6cqw;background:#3a2a18;' + p + '"></div>'; }).join('');
+      return 칸('left:' + (bx + (bw - w) / 2) + '%;top:' + (by + (bh - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', m(x, 'cover', '', live) + 모서리, 'box-sizing:border-box;' + 인화 + (테CSS[v.fr] || 테CSS[0]) + ';background:#fff;box-shadow:0 .8cqw 2.4cqw rgba(40,28,10,.35)');
     };
     if (l === 'full') h += 칸(채움, m(it, 'cover', '', o.live));
     else if (l === 'label') {   // 사진을 자르지 않고, 아래에 이름 띠
@@ -85,10 +148,13 @@
       h += '<div class="ae-strip" data-a="' + 거리(o.prev) + '" data-b="' + 거리(o.next) + '" style="position:absolute;inset:0">' + 하나(o.prev, 왼 - 틈 - 폭(o.prev), 폭(o.prev)) + 하나(it, 왼, w, o.live) + 하나(o.next, 왼 + w + 틈, 폭(o.next)) + (o.film ? 필름(0) + 필름(1) : '') + '</div>';
     }
     else if (l === 'frame') h += 액자(it, 9, 13, 82, 72, o.live);
-    else if (l === 'pair') {
-      var 둘 = o.mate;
-      if (!둘) h += 액자(it, 9, 13, 82, 72, o.live);   // 함께 보일 사진이 없으면 한 장 액자
-      else h += o.tall ? 액자(it, 6, 9, 88, 39, o.live) + 액자(둘, 6, 52, 88, 39) : 액자(it, 3, 14, 45, 70, o.live) + 액자(둘, 52, 14, 45, 70);
+    else if (장수[l]) {
+      var 함께 = [it].concat(o.mate || []).slice(0, 장수[l]), n = 함께.length;   // 함께 보일 사진이 모자라면 있는 만큼
+      var 칸들 = n === 1 ? [[9, 13, 82, 72]]
+        : n === 2 ? (o.tall ? [[6, 9, 88, 39], [6, 52, 88, 39]] : [[3, 14, 45, 70], [52, 14, 45, 70]])
+        : n === 3 ? (o.tall ? [[6, 7, 88, 44], [4, 54, 45, 33], [51, 54, 45, 33]] : [[3, 10, 56, 80], [62, 10, 35, 38], [62, 52, 35, 38]])
+        : (o.tall ? [[4, 12, 45, 36], [51, 12, 45, 36], [4, 51, 45, 36], [51, 51, 45, 36]] : [[4, 8, 44, 40], [52, 8, 44, 40], [4, 52, 44, 40], [52, 52, 44, 40]]);
+      칸들.forEach(function (b, k) { h += 액자(함께[k], b[0], b[1], b[2], b[3], !k && o.live, k); });
     } else h += 칸(채움, m(it, 'cover', 'transform:scale(1.12);filter:blur(2cqw) brightness(.38);'));
     if (d.band && l !== 'card') {
       if (o.tt) h += '<div style="position:absolute;left:0;right:0;top:0;height:15%;background:#1b3f8f"></div>';
@@ -136,6 +202,6 @@
   // 장면 그림에 필요한 CSS (무대 .ae-mini 또는 꾸미기 창 #ae)
   var 무대CSS = '.ae-mini{position:relative;overflow:hidden;background:#000;container-type:inline-size;border-radius:8px;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;text-align:left}.ae-mini.tall{width:min(100cqw,calc(100cqh * 9 / 16));aspect-ratio:9/16}.ae-mini img,#ae img{display:block;max-width:none;margin:0;border:0;border-radius:0}', 글자CSS = '.ae-mini .ae-tx,#ae .ae-tx{position:absolute;width:max-content;max-width:92%;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.75),0 0 2cqw rgba(0,0,0,.45)}';
 
-  var api = { 글꼴: 글꼴, 스타일: 스타일, 모양: 모양, 움직임: 움직임, 전환: 전환, 종이: 종이, 카드초: 카드초, 기본: 기본, 테두리: 테두리, copy: copy, esc: esc, look: look, 자리값: 자리값, 짝됨: 짝됨, 묶음: 묶음, 길이: 길이, pic: pic, 색필터: 색필터, 채움: 채움, scene: scene, 넘김: 넘김, 넘김CSS: 넘김CSS, 무대CSS: 무대CSS, 글자CSS: 글자CSS };
+  var api = { 글꼴: 글꼴, 스타일: 스타일, 모양: 모양, 움직임: 움직임, 전환: 전환, 종이: 종이, 카드초: 카드초, 기본: 기본, 테두리: 테두리, 장수: 장수, 짝들: 짝들, 잔치구성: 잔치구성, copy: copy, esc: esc, look: look, 자리값: 자리값, 짝됨: 짝됨, 묶음: 묶음, 길이: 길이, pic: pic, 색필터: 색필터, 채움: 채움, scene: scene, 넘김: 넘김, 넘김CSS: 넘김CSS, 무대CSS: 무대CSS, 글자CSS: 글자CSS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWAlbumScene = api;
 })(this);
