@@ -46,7 +46,7 @@
       배치: ['full', 'three', 'frame', 'pair', 'full', 'four'], 액자: [0], 전환: 7, 글: { title: '함께 만든 시간', ending: '감사합니다. 앞으로도 함께해요' },
       카드: C('linear-gradient(135deg,#1b2b52,#080d1c)', '#6fb3ff', '#ffffff', '#c9dcf5', '고딕', '#ffffff') }
   };
-  var 모양 = { pano: '파노라마', full: '꽉 채우기', frame: '액자', pair: '두 장', three: '세 장', four: '네 장', label: '이름표', card: '중간 제목' };
+  var 모양 = { pano: '파노라마', full: '꽉 채우기', frame: '액자', side: '사진+글', pair: '두 장', three: '세 장', four: '네 장', label: '이름표', card: '중간 제목' };
   var 움직임 = ['자동', '확대', '축소', '옆으로'], 전환 = ['없음', '페이드', '밀기', '흐리게', '위로 밀기', '확대', '원형', '닦기', '번쩍', '회전', '책장', '커튼', '블라인드', '뒤집기'];
   var 종이 = '#efe8da';   // 액자·두 장 바탕(검정이 보이지 않게)
   var 카드초 = 3;
@@ -63,6 +63,9 @@
     ed = ed || {};
     var st = 스타일[ed.st] ? ed.st : style, s = 스타일[st] || 스타일.추모;   // ed.st = 이 장면만 다른 스타일
     var v = { st: st, fr: ed.fr || 0, own: { t: !!(ed.t && ed.t.color), c: !!(ed.c && ed.c.color) }, moved: { t: !!(ed.t && ed.t.pos != null), c: !!(ed.c && ed.c.pos != null) }, l: ed.l || s.l, t: Object.assign({}, s.t, ed.t), c: Object.assign({}, s.c, ed.c), mv: ed.mv || 0, tr: ed.tr != null ? ed.tr : (ed.l || s.l) === 'pano' ? 0 : 1, sec: ed.sec || 0, ch: (ed.ch || '').trim() };   // ch = 이 사진 앞에 나오는 장 제목
+    // 「사진+글」 값은 그 모양일 때만 (다른 모양으로 돌아가면 「꾸민 모양」으로 남지 않게)
+    var 옆글 = v.l === 'side' ? ed : {};
+    v.sw = 옆글.sw ? 1 : 0; v.ul = 옆글.ul === 0 ? 0 : 1; v.uw = 옆글.uw || 0; v.ulen = 옆글.ulen || 0;
     return v;
   }
   // 이름표: 위치를 직접 고르지 않았으면 글은 아래 이름 띠에
@@ -106,9 +109,8 @@
     var h = '<div style="position:absolute;inset:0;background:' + T0.바탕 + '"></div>';
     var 흐림 = function (x) { return pic(x, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(1.6cqw) brightness(.3);'); };
     if (o.card === 'cover') {
-      var R = o.tall ? 9 / 16 : 16 / 9, x = o.it, r = x && x.w && x.h ? x.w / x.h : 4 / 3, b = o.tall ? [10, 8, 80, 50] : [6, 12, 46, 76], w = b[2], hh = w * R / r;
-      if (hh > b[3]) { hh = b[3]; w = hh * r / R; }
-      h += 칸('left:' + (b[0] + (b[2] - w) / 2) + '%;top:' + (b[1] + (b[3] - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', pic(x, 채움, 'cover', f), 'box-sizing:border-box;border:.5cqw solid ' + 금 + ';outline:.2cqw solid ' + 금 + '99;outline-offset:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)');
+      var x = o.it;
+      h += 금테칸(x, o.tall ? [10, 8, 80, 50] : [6, 12, 46, 76], o.tall, 금, pic(x, 채움, 'cover', f));
       h += 글칸(o.tall ? 'left:6%;right:6%;top:60%;bottom:5%' : 'left:55%;right:5%;top:10%;bottom:10%', 글(o.tt, 5, T0.제, 명, 'font-weight:700') + 줄 + 글(o.sub, 2.6, T0.글, 고));
     } else if (o.card === 'chapter') {
       h += 흐림(o.it) + 글칸('left:8%;right:8%;top:0;bottom:0', 글(String(o.no || 1), 2.4, 금, 명) + 줄 + 글(o.tt, 6, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000'));
@@ -118,6 +120,35 @@
       h += 글칸('left:8%;right:8%;top:0;bottom:0', 글(o.tt, 5, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000') + 줄 + 글(o.sub, 2.4, '#f3ead8', 고, 'text-shadow:0 .2cqw .6cqw #000'));
     }
     return h;
+  }
+
+  // 금색 이중 테두리 사진: 칸 b=[x,y,w,h](%) 안에서 사진 비율 그대로 가장 크게
+  function 금테칸(x, b, tall, 금, inner) {
+    var R = tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, w = b[2], hh = w * R / r;
+    if (hh > b[3]) { hh = b[3]; w = hh * r / R; }
+    return 칸('left:' + (b[0] + (b[2] - w) / 2) + '%;top:' + (b[1] + (b[3] - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', inner, 'box-sizing:border-box;border:.5cqw solid ' + 금 + ';outline:.2cqw solid ' + 금 + '99;outline-offset:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)');
+  }
+
+  // 사진+글: 한쪽에 사진, 다른 쪽에 소제목 · 밑줄 · 멘트 (세로 영상은 위아래). v.sw = 자리 바꿈, v.uw·v.ulen = 밑줄 두께·길이(-50~50, 0 = 기본)
+  function 사진글(o) {
+    var v = o.v, d = 스타일[v.st] || 스타일.추모, T0 = 구성[v.st] && 구성[v.st].카드, 금 = T0 ? T0.선 : '#d9b56a';
+    var b = o.tall ? [10, v.sw ? 42 : 8, 80, 50] : [v.sw ? 48 : 6, 12, 46, 76];
+    var 글자리 = o.tall ? (v.sw ? 'left:6%;right:6%;top:5%;bottom:62%' : 'left:6%;right:6%;top:62%;bottom:5%') : (v.sw ? 'left:5%;right:55%;top:10%;bottom:10%' : 'left:55%;right:5%;top:10%;bottom:10%');
+    var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (T0 ? T0.바탕 : d.bg) + '"></div>'
+      + 금테칸(o.it, b, o.tall, 금, pic(o.it, 채움, 'cover', 색필터[o.color] || '', o.live));
+    var 색 = function (k) { return !T0 || v.own[k] ? v[k].color : k === 't' ? T0.제 : T0.글; };
+    var tx = function (k, text, base) {
+      if (!text) return '';
+      var s = v[k];
+      return '<div class="ae-tx" data-k="' + k + '" style="position:relative;transform:translate(' + (s.dx / 4) + 'cqw,' + (-s.dy / 5) + 'cqw);text-align:center;font-family:' + 글꼴[s.font].replace(/"/g, "'")
+        + ';font-size:' + (base * (1 + s.size / 60) * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + 색(k) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
+        + (T0 && !v.own[k] && /^#[0-8]/.test(T0.제) ? 'text-shadow:none;' : '')   // 밝은 바탕의 어두운 글은 그림자 없이
+        + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
+    };
+    var 줄 = v.ul && (o.tt || o.ct) ? '<div class="ae-ul" style="flex:none;width:' + (14 * (1 + v.ulen / 55)).toFixed(2) + 'cqw;max-width:100%;height:' + (0.3 * Math.pow(4, v.uw / 50)).toFixed(3) + 'cqw;background:' + 색('t') + ';margin:1.2cqw 0"></div>' : '';
+    var 안 = tx('t', o.tt, 5) + 줄 + tx('c', o.ct, 3);
+    if (!안 && o.hint) 안 = '<div style="font-size:' + (o.tall ? 4 : 2.4) + 'cqw;color:#ffffff;opacity:.5;text-align:center">글 탭에서 글을 적으세요</div>';
+    return h + '<div style="position:absolute;' + 글자리 + ';display:flex;flex-direction:column;justify-content:center;align-items:center">' + 안 + '</div>';
   }
 
   // 완성 구성: 순서를 고르게 장으로 나누고, 배치를 섞는다. 돌려주는 값 = 사진마다의 ed (list 순서)
@@ -149,6 +180,7 @@
   // o = { it, prev, next, v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
   function scene(o) {
     if (o.card && o.card !== true && 구성[o.v.st]) return 잔치카드(o);
+    if (!o.card && o.v.l === 'side') return 사진글(o);
     var v = o.v, d = 스타일[v.st] || 스타일.추모, it = o.it, f = 색필터[o.color] || '', l = o.card ? 'card' : v.l;
     var m = function (x, fit, extra, live) { return pic(x, 채움, fit, f + (extra || ''), live); };
     var 종이판 = !!장수[l];
@@ -181,7 +213,11 @@
       var 폭 = function (x) { if (!x || !x.w || !x.h) return 80; var box = o.tall ? 9 / 16 : 16 / 9; return Math.min(94, (x.w / x.h) / box * 86); };
       var 틈 = 3.5, w = 폭(it), 왼 = (100 - w) / 2, 거리 = function (x) { return x ? w / 2 + 틈 + 폭(x) / 2 : 0; };
       var 하나 = function (x, left, wd, live) { return x ? 칸('left:' + left + '%;top:7%;width:' + wd + '%;height:86%', m(x, 'contain', '', live)) : ''; };
-      h += '<div class="ae-strip" data-a="' + 거리(o.prev) + '" data-b="' + 거리(o.next) + '" style="position:absolute;inset:0">' + 하나(o.prev, 왼 - 틈 - 폭(o.prev), 폭(o.prev)) + 하나(it, 왼, w, o.live) + 하나(o.next, 왼 + w + 틈, 폭(o.next)) + '</div>';
+      var 앞들 = o.befores || [o.prev], 뒤들 = o.afters || [o.next], 줄 = 하나(it, 왼, w, o.live), 끝 = 왼;
+      앞들.forEach(function (x) { if (x && 끝 > -50) { 끝 -= 틈 + 폭(x); 줄 = 하나(x, 끝, 폭(x)) + 줄; } });
+      끝 = 왼 + w;
+      뒤들.forEach(function (x) { if (x && 끝 < 150) { 줄 += 하나(x, 끝 + 틈, 폭(x)); 끝 += 틈 + 폭(x); } });
+      h += '<div class="ae-strip" data-a="' + 거리(o.prev) + '" data-b="' + 거리(o.next) + '" style="position:absolute;inset:0">' + 줄 + '</div>';
     }
     else if (l === 'frame') h += 꽉액자(it, o.live);
     else if (장수[l]) {
@@ -196,6 +232,7 @@
       if (o.tt) h += '<div style="position:absolute;left:0;right:0;top:0;height:15%;background:' + (o.band && o.band.t || '#1b3f8f') + '"></div>';
       if (o.ct) h += '<div style="position:absolute;left:0;right:0;bottom:0;height:15%;background:' + (o.band && o.band.c || 'rgba(6,10,22,.8)') + '"></div>';
     }
+    var 쌓기 = l === 'label' && o.tt && o.ct && !v.moved.t && !v.moved.c;
     var tx = function (k, text, base) {
       if (!text) return '';
       var s = v[k], q = 자리값(v, k), b = base * (1 + s.size / 60), ex = '';
@@ -203,10 +240,12 @@
       var r = Math.floor(q / 3), c = q % 3, y = ['top:4%', 'top:50%', 'bottom:4%'][r], x = ['left:4%', 'left:50%', 'right:4%'][c];
       if (l === 'label' && r === 2) y = k === 't' ? (o.tall ? 'bottom:12%' : 'bottom:17%') : 'bottom:4%';
       if (d.band && !o.tall && r === 0 && l !== 'card') y = 'top:1.5%';   // 소제목이 위 띠 안에 들어가게
-      return '<div class="ae-tx" data-k="' + k + '" style="' + y + ';' + x + ';transform:translate(calc(' + (c === 1 ? '-50%' : '0px') + ' + ' + (s.dx / 4) + 'cqw),calc(' + (r === 1 ? '-50%' : '0px') + ' - ' + (s.dy / 5) + 'cqw));'
+      if (쌓기) { y = 'position:relative'; x = 'flex:none'; }
+      return '<div class="ae-tx" data-k="' + k + '" style="' + y + ';' + x + ';transform:translate(calc(' + (c === 1 && !쌓기 ? '-50%' : '0px') + ' + ' + (s.dx / 4) + 'cqw),calc(' + (r === 1 ? '-50%' : '0px') + ' - ' + (s.dy / 5) + 'cqw));'
         + 'text-align:' + ['left', 'center', 'right'][c] + ';font-family:' + 글꼴[s.font].replace(/"/g, "'") + ';font-size:' + (b * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + (종이판 && !/^#[01]/.test(d.종이 || 종이) && Math.floor(q / 3) !== 1 && !d.band && !v.own[k] && !s.bg && !s.ol ? (ex = 'text-shadow:none;', '#2b2418') : s.color) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
         + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + ex + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
     };
+    if (쌓기) return h + '<div style="position:absolute;left:0;right:0;bottom:4%;display:flex;flex-direction:column;align-items:center;gap:1cqw">' + tx('t', o.tt, 5.6) + tx('c', o.ct, 4) + '</div>';
     return h + tx('t', o.tt, 5.6) + tx('c', o.ct, 4);
   }
 
@@ -226,7 +265,10 @@
       return '<div style="position:absolute;' + (세로 ? (끝 ? 'right:' : 'left:') + 곳 + '%;width:' + 구멍폭 * 0.45 + '%;top:-150%;bottom:-150%' : (끝 ? 'bottom:' : 'top:') + 곳 + '%;height:' + 구멍폭 * 0.45 + '%;left:-150%;right:-150%') + ';background:' + 무늬 + '"></div>';
     };
     var 바탕 = '<div style="position:absolute;' + (세로 ? 'left:' + (50 - 띠 / 2) + '%;width:' + 띠 + '%;top:-150%;bottom:-150%' : 'top:' + (50 - 띠 / 2) + '%;height:' + 띠 + '%;left:-150%;right:-150%') + ';background:#111013;box-shadow:0 0 3cqw rgba(0,0,0,.6)"></div>';
-    var 번 = o.no;
+    var 번 = o.no, 칸들 = 칸하나(o.it, 시작, 번, o.live), 끝 = 시작;
+    (o.befores || [o.prev]).forEach(function (x, k) { if (x && 끝 > -50) { 끝 -= 틈 + 길(x); 칸들 = 칸하나(x, 끝, 번 ? 번 - 1 - k : null) + 칸들; } });
+    끝 = 시작 + L;
+    (o.afters || [o.next]).forEach(function (x, k) { if (x && 끝 < 150) { 칸들 += 칸하나(x, 끝 + 틈, 번 ? 번 + 1 + k : null); 끝 += 틈 + 길(x); } });
     // 필름통: 첫 사진 앞에만 (상표 없는 우리 그림)
     var 통 = '';
     if (!o.prev) {
@@ -246,7 +288,7 @@
       }
     }
     return '<div class="ae-strip" data-v="' + (세로 ? 1 : '') + '" data-a="' + 거리(o.prev) + '" data-b="' + 거리(o.next) + '" style="position:absolute;inset:0">' + 바탕 + 구멍(0) + 구멍(1) + 통
-      + 칸하나(o.prev, 시작 - 틈 - 길(o.prev), 번 ? 번 - 1 : null) + 칸하나(o.it, 시작, 번, o.live) + 칸하나(o.next, 시작 + L + 틈, 번 ? 번 + 1 : null) + '</div>';
+      + 칸들 + '</div>';
   }
   // 화면 넘김: k = 0(시작) → 1(끝). 결과 화면과 견본 카드가 같은 식을 쓴다
   function 넘김(n, k) {
@@ -254,7 +296,7 @@
     o.transformOrigin = n === 10 ? 'left center' : '';
     if (n === 1) o.opacity = k;
     else if (n === 2) o.transform = 'translateX(' + r * 100 + '%)';
-    else if (n === 3) { o.opacity = k; o.filter = k < 1 ? 'blur(' + r * 12 + 'px)' : ''; }
+    else if (n === 3) { o.opacity = k; o.filter = k < 1 ? 'blur(' + r * 1.6 + 'cqw)' : ''; }
     else if (n === 4) o.transform = 'translateY(' + r * 100 + '%)';
     else if (n === 5) { o.opacity = k; o.transform = 'scale(' + (1 + r * 0.5) + ')'; }
     else if (n === 6) o.clipPath = k < 1 ? 'circle(' + k * 75 + '% at 50% 50%)' : '';
@@ -273,7 +315,7 @@
   }
   var 넘김CSS = 전환.map(function (x, n) {
     if (!n) return '';
-    var f = function (k) { var o = 넘김(n, k); return 'opacity:' + o.opacity + ';transform:' + (o.transform || 'none') + ';filter:' + (o.filter || 'none').replace('12px', '6px') + ';clip-path:' + (o.clipPath || 'none') + (o.transformOrigin ? ';transform-origin:' + o.transformOrigin : ''); };
+    var f = function (k) { var o = 넘김(n, k); return 'opacity:' + o.opacity + ';transform:' + (o.transform || 'none') + ';filter:' + (o.filter || 'none').replace('1.6cqw', '6px') + ';clip-path:' + (o.clipPath || 'none') + (o.transformOrigin ? ';transform-origin:' + o.transformOrigin : ''); };
     var mid = function (k) { var o = 넘김(n, k); return 'opacity:' + o.opacity + ';transform:' + (o.transform || (n === 10 || n === 13 ? 'perspective(1600px) rotateY(0deg)' : 'none')) + ';filter:' + (o.filter || (n === 10 ? 'brightness(1)' : 'blur(0px)')) + ';clip-path:' + (n === 12 ? 넘김(12, 0.999).clipPath : o.clipPath || (n === 6 ? 'circle(75% at 50% 50%)' : 'inset(0 0 0 0)')) + (o.transformOrigin ? ';transform-origin:' + o.transformOrigin : ''); };
     return '@keyframes ae-tr' + n + '{0%{' + f(0) + '}45%{' + mid(0.999) + '}100%{' + mid(0.999) + '}}#ae .tr' + n + '{animation:ae-tr' + n + ' 2s ease-out infinite}';
   }).join('') + '@media (prefers-reduced-motion:reduce){#ae [class^="tr"]{animation:none}}';

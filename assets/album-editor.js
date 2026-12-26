@@ -124,10 +124,11 @@
   var seekTo = function (id) { var r = plan().rows.filter(function (x) { return x.kind === 'item' && x.it.id === id; })[0]; if (r) U.time = r.from + Math.min(0.6, r.len / 2); };
   var mmss = function (s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
+  var 여럿 = function (list, h, i, d) { var out = []; for (var j = i + d; list[j] && out.length < 3; j += d) if (h[j] == null) out.push(list[j]); return out; };
   // 고른 사진 한 장(편집·견본용)
   function itemScene(i, over) {
     var list = items(), it = list[i], tx = text(it), h = 숨김(list);
-    return scene(Object.assign({ no: i + 1, it: it, prev: 옆(list, h, i, -1), next: 옆(list, h, i, 1), mate: 짝(list, i, over && over.v && over.v.l), v: lookOf(it), tt: tx.title, ct: tx.cap, style: D.style, color: D.color, tall: api.tall, film: D.film, band: D.band }, over || {}));
+    return scene(Object.assign({ no: i + 1, it: it, prev: 옆(list, h, i, -1), next: 옆(list, h, i, 1), befores: 여럿(list, h, i, -1), afters: 여럿(list, h, i, 1), mate: 짝(list, i, over && over.v && over.v.l), v: lookOf(it), tt: tx.title, ct: tx.cap, style: D.style, color: D.color, tall: api.tall, film: D.film, band: D.band }, over || {}));
   }
   function cardScene(end, style) {
     var list = items(), it = end ? list[list.length - 1] : list[0], s = style || D.style;
@@ -160,6 +161,25 @@
   // 그림이 그대로면 다시 만들지 않는다(영상 요소가 처음으로 되돌아가지 않게)
   function setStage(el, html) { if (el.__h !== html) { el.__h = html; el.innerHTML = html; } }
 
+  // 움직임(사진 겹만)과 파노라마 흐름
+  function 움직이기(el, mv, p) {
+    var move = mv === 1 ? 'scale(' + (1 + 0.1 * p) + ')' : mv === 2 ? 'scale(' + (1.1 - 0.1 * p) + ')' : mv === 3 ? 'scale(1.08) translateX(' + (3 - 6 * p) + '%)' : '';
+    el.querySelectorAll('.ae-m').forEach(function (m) { if (!/blur|scale\(1\.1[25]\)/.test(m.getAttribute('style'))) m.style.transform = move; });
+  }
+  function 흘리기(strip, f) { strip.style.transform = (strip.getAttribute('data-v') ? 'translateY(' : 'translateX(') + (-(f - 0.5) * +strip.getAttribute(f < 0.5 ? 'data-a' : 'data-b')) + '%)'; }
+  // 넘김 바탕에 깔리는 앞 장면 = 그 장면이 끝난 모습 그대로
+  function 마지막모습(el, r) {
+    if (r.kind !== 'item') return;
+    움직이기(el, lookOf(r.it).mv, 1);
+    var strip = el.querySelector('.ae-strip');
+    if (strip) 흘리기(strip, 1);
+    el.querySelectorAll('video').forEach(function (vd) {
+      var 끝 = function () { vd.currentTime = Math.max(0.1, (r.it.dur || 0) - 0.05); };
+      if (vd.__end) return; vd.__end = 1;
+      if (vd.readyState) 끝(); else vd.addEventListener('loadedmetadata', 끝, { once: true });
+    });
+  }
+
   // ── 결과 화면(재생 위치) ──
   function result() {
     var P = plan(), R = q('#ae-R');
@@ -176,14 +196,14 @@
     setStage(R, under + '<div class="ae-fx" style="position:absolute;inset:0">' + html + '</div>');
     var fx = R.lastChild;
     // 움직임은 사진 겹에만, 장면 전환은 화면 전체에 (멈춰 있을 때는 원래 모습)
-    var move = !U.play ? '' : v.mv === 1 ? 'scale(' + (1 + 0.1 * p) + ')' : v.mv === 2 ? 'scale(' + (1.1 - 0.1 * p) + ')' : v.mv === 3 ? 'scale(1.08) translateX(' + (3 - 6 * p) + '%)' : '';
-    fx.querySelectorAll('.ae-m').forEach(function (m) { if (!/blur|scale\(1\.1[25]\)/.test(m.getAttribute('style'))) m.style.transform = move; });
+    움직이기(fx, U.play ? v.mv : 0, p);
+    if (앞) 마지막모습(R.firstChild, 앞);
     var strip = fx.querySelector('.ae-strip');
     if (strip) {   // 앞 사진과의 가운데 → 이 사진 → 다음 사진과의 가운데. 영상은 재생하는 동안 멈춘다
       var f = p;
       if (r.it.video) { var 끝 = 1 + (r.it.dur || 0); f = into < 1 ? into / 2 : into < 끝 ? 0.5 : 0.5 + Math.min(1, into - 끝) / 2; }
       if (!U.play) f = 0.5;
-      strip.style.transform = (strip.getAttribute('data-v') ? 'translateY(' : 'translateX(') + (-(f - 0.5) * +strip.getAttribute(f < 0.5 ? 'data-a' : 'data-b')) + '%)';
+      흘리기(strip, f);
     }
     Object.assign(fx.style, 넘김(v.tr, k));
     fx.querySelectorAll('video.ae-live').forEach(function (vd) {
@@ -258,6 +278,12 @@
       h += card('lay', '장면 모양', '<div class="g2">' + Object.keys(모양).filter(function (k) { return k !== 'pano'; }).map(function (k) {
         return '<div class="op' + on(v.l === k) + '" role="button" tabindex="0" data-l="' + k + '"><div class="st">' + itemScene(i, { v: Object.assign({}, v, { l: k }), tt: tx.title || '소제목' }) + '</div>' + 모양[k] + '</div>';
       }).join('') + '</div>', U.lay1 ? '사진 ' + (i + 1) : '영상 전체');
+      if (v.l === 'side') {
+        var 고름 = function (라벨, 아이콘, k, val, list) { return '<div class="sg" aria-label="' + 라벨 + '">' + list.map(function (a) { return '<button type="button" class="' + on(val === a[1]).trim() + '" data-' + k + '="' + a[1] + '">' + ic(아이콘) + a[0] + '</button>'; }).join('') + '</div>'; };
+        h += card('photo', '사진+글', 고름('사진 자리', 'photo', 'sw', v.sw, api.tall ? [['사진 위', 0], ['사진 아래', 1]] : [['사진 왼쪽', 0], ['사진 오른쪽', 1]])
+          + 고름('밑줄', 'txt', 'ul', v.ul, [['밑줄 끄기', 0], ['밑줄 켜기', 1]])
+          + (v.ul ? '<div class="fd">' + [['uw', '두께'], ['ulen', '길이']].map(function (a) { return '<div><output>' + (v[a[0]] > 0 ? '+' : '') + v[a[0]] + '</output><input class="v" type="range" min="-50" max="50" value="' + v[a[0]] + '" id="ae-f' + a[0] + '" data-ul="' + a[0] + '"><label for="ae-f' + a[0] + '">' + ic('sl') + a[1] + '</label></div>'; }).join('') + '</div>' : ''), U.lay1 ? '사진 ' + (i + 1) : '영상 전체');
+      }
       h += card('film', '장 제목', '<input class="in" id="ae-ch" type="text" maxlength="20" aria-label="장 제목" placeholder="이 사진부터 새 장이면 적어 주세요" value="' + esc(ed(it).ch || '') + '">', '3초');
       if (v.l === 'frame' || 장수[v.l]) h += card('photo', '테두리', '<div class="g2">' + 테두리.map(function (k, n) {
         return '<div class="op f' + on(v.fr === n) + '" role="button" tabindex="0" data-fr="' + n + '" style="line-height:38px">' + k + '</div>';
@@ -270,7 +296,7 @@
       h = '<div class="sg"><button type="button" class="' + on(w === 't') + '" data-w="t">' + ic('txt') + '소제목</button><button type="button" class="' + on(w === 'c') + '" data-w="c">' + ic('cc') + '멘트</button></div>'
         + '<input class="in" id="ae-tv" type="text" maxlength="' + (w === 't' ? 20 : 40) + '" aria-label="' + (w === 't' ? '소제목' : '멘트') + '" placeholder="' + (w === 't' ? '새 묶음이 시작될 때만 적어 주세요' : '비워 두면 사진만 나와요') + '" value="' + esc(w === 't' ? tx.title : tx.cap) + '">'
         + card('txt', '글꼴', '<div class="g4">' + Object.keys(글꼴).map(function (k) { return '<div class="op f' + on(o.font === k) + '" role="button" tabindex="0" data-f="' + k + '" style="font-family:' + esc(글꼴[k]) + ';font-size:' + (/글씨/.test(k) ? 25 : k.length > 3 ? 16 : 19) + 'px;line-height:38px">' + k + '</div>'; }).join('') + '</div>')
-        + '<div class="two">' + card('pos', '위치', '<div class="p9">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<button type="button" class="' + on(자리값(v, w) === n).trim() + '" data-o="' + n + '" data-tip="' + 자리(n) + '" aria-label="' + 자리(n) + '"><i></i></button>'; }).join('') + '</div>')
+        + '<div' + (v.l === 'side' ? '' : ' class="two"') + '>' + (v.l === 'side' ? '' : card('pos', '위치', '<div class="p9">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<button type="button" class="' + on(자리값(v, w) === n).trim() + '" data-o="' + n + '" data-tip="' + 자리(n) + '" aria-label="' + 자리(n) + '"><i></i></button>'; }).join('') + '</div>'))
         + card('pal', '색', '<div class="wh"><div><div class="cw" id="ae-cw" role="slider" tabindex="0" aria-label="색상환"></div><input class="br" type="range" min="10" max="100" value="' + U.bri + '" id="ae-bri" aria-label="밝기"></div><div class="ck">'
           + [['color', '글자'], ['bg', '배경'], ['ol', '테두리']].map(function (a) { return '<button type="button" class="' + on(U.ck === a[0]).trim() + '" data-c="' + a[0] + '"><i style="background:' + (o[a[0]] || 'linear-gradient(135deg,transparent 46%,#ff5a4d 46% 54%,transparent 54%)') + '"></i>' + a[1] + '</button>'; }).join('')
           + (띠 ? '<button type="button" class="' + on(U.ck === 'band').trim() + '" data-c="band"><i style="background:' + (D.band[w] || (w === 't' ? '#1b3f8f' : '#060a16')) + '"></i>띠</button>' : '')
@@ -351,13 +377,13 @@
     q('#ae-vw').querySelectorAll('button').forEach(function (b, n) { b.classList.toggle('on', U.view === n); b.setAttribute('aria-pressed', U.view === n); });
     q('.pv').classList.toggle('one', U.view > 0); q('.pn.e').classList.toggle('off', U.view === 2); q('.pn.r').classList.toggle('off', U.view === 1);
     var E = q('#ae-E');
-    setStage(E, U.page === 'card' ? cardScene(!!U.card) : itemScene(i, { p: null }));
+    setStage(E, U.page === 'card' ? cardScene(!!U.card) : itemScene(i, { p: null, hint: true }));
     q('#ae-el').textContent = U.page === 'card' ? (U.card ? '끝 화면' : '시작 화면') : '사진 ' + (i + 1) + ' / ' + items().length;
     q('#ae-pg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === U.page); b.setAttribute('aria-pressed', b.dataset.p === U.page); });
     media(); timeline(); inspector(); result(); badge();
   }
   // 값만 바뀔 때(끌기·페이더·글 입력): 조작 중인 칸은 다시 만들지 않는다
-  function preview() { var i = cur(); setStage(q('#ae-E'), U.page === 'card' ? cardScene(!!U.card) : itemScene(i)); result(); badge(); }
+  function preview() { var i = cur(); setStage(q('#ae-E'), U.page === 'card' ? cardScene(!!U.card) : itemScene(i, { hint: true })); result(); badge(); }
 
   function patch(o) {
     if ('band' in o) { D.band = Object.assign({}, D.band); D.band[U.who] = o.band; return; }   // 띠 색은 영상 전체
@@ -481,6 +507,8 @@
     }
     else if (d.pano) 대상().forEach(파노라마넣기);
     else if (d.mix) { items().forEach(function (it, n) { setTr(it, 섞기순[n % 섞기순.length]); }); 필름정리(); window.RWUI.toast('장면마다 다른 전환을 넣었어요'); }
+    else if (d.sw != null) 대상().forEach(function (it) { ed(it).sw = +d.sw; });
+    else if (d.ul != null) 대상().forEach(function (it) { ed(it).ul = +d.ul; });
     else if (d.fr != null) 대상().forEach(function (it) { ed(it).fr = +d.fr; });
     else if (d.c) U.ck = d.c;
     else if (d.none) { var o = {}; o[U.ck] = ''; patch(o); }
@@ -502,6 +530,7 @@
     var t = e.target;
     if (t.id === 'ae-seek') { var 값 = +t.value; play(false); U.time = 값; return result(); }
     if (t.dataset.v) { var o = {}; o[t.dataset.v] = +t.value; patch(o); t.previousElementSibling.textContent = (t.value > 0 ? '+' : '') + t.value; }
+    else if (t.dataset.ul) { 대상().forEach(function (it) { ed(it)[t.dataset.ul] = +t.value; }); t.previousElementSibling.textContent = (t.value > 0 ? '+' : '') + t.value; }
     else if (t.id === 'ae-bri') { U.bri = +t.value; paintColor(); }
     else if (t.id === 'ae-tv') { text(items()[cur()])[U.who === 't' ? 'title' : 'cap'] = t.value; timeline(); }
     else if (t.id === 'ae-cardtx') { D[U.card ? 'ending' : 'title'] = t.value; timeline(); }
