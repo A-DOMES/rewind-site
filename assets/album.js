@@ -51,6 +51,8 @@
     '.al-lab{display:flex;gap:7px;align-items:center;margin-top:10px;font-size:.86rem}',
     '.al-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.al-bar[hidden]{display:none}.al-bar small{margin-left:auto;color:var(--ink-dim)}',
     '#df-md-drive-field .al-b{margin-top:8px}',
+    '#df-fields #al-photo .df-h{flex-wrap:wrap;align-items:center}#df-fields #al-photo .df-h .mm-pick{margin:0 0 0 auto;width:auto}',
+    '.al-foot{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font-size:.78rem;color:var(--ink-dim);opacity:.8;margin-top:12px}',
     '.al-stage{position:relative;overflow:hidden;background:#000;border:1px solid var(--line);border-radius:12px;margin:0 auto;width:100%;aspect-ratio:16/9}',
     '.al-stage.tall{width:min(100%,300px);aspect-ratio:9/16}',
     '.al-strip{position:absolute;left:0;top:0;height:100%;will-change:transform}',
@@ -311,10 +313,9 @@
     var len = card('al-root', head(I.clock, '예상 영상 길이')
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
       + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
-    var photo = card('al-photo', head(I.photo, '내 사진·영상', '<span class="cmb-hint">선택 · 최대 ' + MAX + '개</span>')
-      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼요. 연필을 누르면 멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
-      + '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>'
-      + '<p class="df-hint">사진·영상 · 최대 ' + MAX + '개 · 이 칸에 끌어다 놓아도 돼요</p><p class="al-note" id="al-note" role="status"></p>'
+    var photo = card('al-photo', head(I.photo, '내 미디어', '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>')
+      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼고, 연필로 멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
+      + '<div class="al-foot"><span>사진·영상 · 최대 ' + MAX + '개</span><span>선택 · 이 칸에 끌어다 놓아도 돼요</span></div><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
     var preview = card('al-preview', head(I.frame, '파노라마 미리보기')
       + '<div class="al-stage" id="al-stage"><div class="al-strip" id="al-strip"></div></div>'
