@@ -118,6 +118,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('label:has(input[name="df-mread"][value=""])');
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok(await p.isVisible('#df-mdTitle') && await p.isVisible('#df-mdEnding') && await p.isVisible('#df-mediaNote'), '내 미디어 5단계: 시작 제목·끝 인사말·이야기 칸');
+    { const c = '#al-slist input[data-k="cap"]'; const 전 = await p.inputValue(c), 소 = await p.inputValue('#al-slist input[data-k="title"]'); await p.fill(c, '고친 멘트'); await p.locator(c).blur(); await p.click('#al-slist .al-sth'); const 창 = await p.inputValue('.al-pop .al-c'); await p.fill('.al-pop .al-c', 전); await p.click('.al-pop [data-go="0"]'); ok(전 === '바닷가' && 소 === '어린 시절' && 창 === '고친 멘트' && await p.inputValue(c) === 전, '내 미디어 5단계: 화면 멘트 목록이 연필 창과 같은 값'); }
     await p.fill('#df-mdTitle', '가을 운동회');
     ok(/시작 제목·끝 인사말/.test(await p.evaluate(() => window.RWAlbum.cannotSubmit.toString())), '내 미디어 5단계: 제목을 넣으면 연결 전 안내');
     for (let i = 0; i < 2; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }

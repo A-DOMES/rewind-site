@@ -71,7 +71,9 @@
     '.al-th span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}',
     '.al-th i{position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center;cursor:pointer}.al-th i:hover{background:#c0392b}',
     '.al-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 12px;font:inherit}',
-    '.al-note{font-size:.78rem;color:var(--ink-dim);margin:8px 0 0}'
+    '.al-note{font-size:.78rem;color:var(--ink-dim);margin:8px 0 0}',
+    '.al-slist{max-height:420px;overflow-y:auto;display:grid;gap:8px;margin-top:8px;padding:2px}.al-sr{display:flex;gap:10px;align-items:flex-start}.al-sf{flex:1;min-width:0;display:grid;gap:6px}',
+    '.al-sth{position:relative;flex:none;width:72px;height:72px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.al-sth:hover{border-color:#e2a23c}.al-sth img,.al-sth video{width:100%;height:100%;object-fit:contain;pointer-events:none}.al-sth span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}'
   ].join('');
 
   // ── 촬영 날짜(JPEG EXIF DateTimeOriginal). 없으면 파일 수정 시각 ──
@@ -293,7 +295,28 @@
       ui.thumbs.appendChild(b);
     });
   }
-  function draw() {
+  // 5단계 「화면 멘트」: 고른 사진의 글을 영상 순서대로 읽고 고친다(2단계 연필 창과 같은 값)
+  function counted() { var n = sel().length; ui.scount.textContent = n ? caps() + ' / ' + n + '장 작성' : ''; }
+  function script() {
+    var list = sel(); ui.slist.textContent = ''; counted();
+    if (!list.length) return ui.slist.appendChild(el('<p class="al-note">2단계에서 사진을 고르면 여기에 모여요.</p>'));
+    list.forEach(function (it, i) {
+      var row = el('<div class="al-sr"><button type="button" class="al-sth" aria-label="' + (i + 1) + '번 장면 꾸미기" title="크게 보고 소제목 넣기"><span>' + (i + 1) + (it.video || it.isVideo ? ' 영상' : '') + '</span></button><div class="al-sf"></div></div>');
+      var b = row.firstChild, box = row.lastChild, m = media(it); if (!it.video) m.loading = 'lazy';
+      b.insertBefore(m, b.firstChild);
+      b.addEventListener('click', function () { play(false); caption(it.id); });
+      [['title', 20, '소제목', tmemo], ['cap', 40, '멘트', memo]].forEach(function (f) {
+        if (f[0] === 'title' && !it.title) return;   // 소제목은 있는 장면만(새로 넣을 때는 사진을 눌러서)
+        var inp = el('<input type="text" class="al-in" data-k="' + f[0] + '" maxlength="' + f[1] + '" aria-label="' + (i + 1) + '번 ' + f[2] + '" placeholder="' + (f[0] === 'cap' ? '비워 두면 사진만 나와요' : '소제목') + '">');
+        inp.value = it[f[0]];
+        inp.addEventListener('input', function () { it[f[0]] = inp.value.trim(); if (it.src === 'drive') f[3][it.url] = it[f[0]]; counted(); });
+        inp.addEventListener('change', function () { draw(true); });   // 목록은 다시 그리지 않는다(다음 칸의 커서 유지)
+        box.appendChild(inp);
+      });
+      ui.slist.appendChild(row);
+    });
+  }
+  function draw(keepScript) {
     if (!root) return;
     S.items.forEach(function (i) { if (i.src === 'drive') { i.cap = memo[i.url] || ''; i.title = tmemo[i.url] || ''; } });
     tiles(ui.localgrid, 'local'); tiles(ui.drivegrid, 'drive');
@@ -302,6 +325,7 @@
     ui.preview.hidden = root.hidden = !sel().length;
     ui.pvnone.hidden = !!sel().length;
     layout(); thumbs();
+    if (keepScript !== true) script();
     ui.drivemsg.dispatchEvent(new Event('change', { bubbles: true }));   // 마법사가 「다음」 버튼을 다시 판단한다
   }
 
@@ -323,11 +347,14 @@
       + '<div class="al-bar"><div class="al-row" id="al-color">' + ['원본', '흑백', '세피아'].map(function (c) { return '<button type="button" class="al-b" data-c="' + c + '">' + ico(I.color) + c + '</button>'; }).join('') + '</div><button type="button" class="al-b" id="al-bydate">' + ico(I.date) + '촬영 날짜순</button></div>'
       + '<div class="al-thumbs" id="al-thumbs"></div>'
       + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요. ×를 누르면 빠지고, 2단계에서 다시 고를 수 있어요.</p>');
+    var cuts = el('<div class="df-field df-blk nc-card" data-pw="5" id="al-script">' + head('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', '화면 멘트', '<span class="cmb-hint" id="al-scount"></span>')
+      + '<p class="df-hint">영상 순서대로예요. 사진을 누르면 크게 보고 소제목도 넣을 수 있어요.</p><div class="al-slist" id="al-slist"></div></div>');
+    var ending = host.querySelector('#df-mdEnding').closest('.df-field'); ending.parentNode.insertBefore(cuts, ending);
     var drive = host.querySelector('#df-md-drive-field'), pv = document.querySelector('#df-fields .df-mypv');
     host.insertBefore(photo, drive); pv.appendChild(preview); pv.appendChild(len);
     root = len;
     var q = function (s) { return document.querySelector('#df-fields ' + s); };
-    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone', 'sec', 'sechint'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone', 'sec', 'sechint', 'scount', 'slist'].forEach(function (k) { ui[k] = q('#al-' + k); });
     q('#al-pick').addEventListener('click', function () { ui.file.click(); });
     ui.file.addEventListener('change', function (e) { e.stopPropagation(); add(ui.file.files); ui.file.value = ''; });
     var hasFiles = function (e) { return Array.prototype.indexOf.call((e.dataTransfer && e.dataTransfer.types) || [], 'Files') >= 0; };
