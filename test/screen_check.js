@@ -133,7 +133,12 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     { await p.evaluate(() => window.__pwGo(4, true)); await p.waitForTimeout(500);
       ok(await p.isVisible('#al-compose-open') && await p.isVisible('#al-posstage img') && (await p.textContent('#al-sum')).includes('여행'), '내 미디어 6단계: 꾸미기 카드 + 미리보기 한 장');
       await p.click('#al-compose-open'); await p.waitForTimeout(500);
-      ok(오류.length === 0 && await p.isVisible('#ae #ae-E .ae-tx') && await p.isVisible('#ae #ae-R') && await p.locator('#ae [data-st]').count() === 5, '꾸미기 창: 편집·결과 화면 + 스타일 5종 ' + 오류.join(' | '));
+      ok(오류.length === 0 && await p.isVisible('#ae #ae-E .ae-tx') && await p.isVisible('#ae #ae-R') && await p.locator('#ae [data-st]').count() === 4 && await p.locator('#ae [data-compose]').count() === 4, '꾸미기 창: 편집·결과 화면 + 스타일·완성 구성 4개만 ' + 오류.join(' | '));
+      { const 수 = k => p.locator('#ae [data-' + k + ']').count(), 더 = k => p.click('#ae [data-more="' + k + '"]');
+        await 더('st'); const 폄 = await 수('st'); await p.click('#ae [data-st="추모"]'); await 더('st'); const 접음 = await p.locator('#ae [data-st]').evaluateAll(a => a.map(e => e.dataset.st + (e.classList.contains('on') ? '✓' : ''))); await p.click('#ae [data-st="여행"]');
+        await 더('compose'); const 구성 = await 수('compose'); await p.click('#ae [data-p="lay"]'); await p.click('#ae [data-lay1="0"]'); const 전환 = [await 수('pano') + await 수('r'), await 수('l'), await 수('mix')]; await 더('tr'); await 더('l');
+        const 펼침 = [await 수('pano') + await 수('r'), await 수('l'), await 수('mix')]; await p.click('#ae [data-p="style"]');
+        ok(오류.length === 0 && 폄 === 5 && 접음.length === 4 && 접음[3] === '추모✓' && 구성 === 6 && 전환.join() === '4,4,0' && 펼침.join() === '15,8,1' && await 수('compose') === 6, '꾸미기 창: 목록 4개 + 더 보기(고른 것은 늘 보임 · 펼친 상태 기억) ' + [폄, 접음, 구성, 전환, 펼침].join(' ')); }
       await p.click('#ae [data-p="lay"]'); ok(await p.locator('#ae [data-l]').count() === 8 && await p.isVisible('#ae [data-l="label"].on'), '꾸미기 창: 장면 모양 8 · 기본은 여행(이름표)');
       { const n = () => p.locator('#ae-tk [data-s]').count(); const 전 = await n(); await p.click('#ae [data-lay1="1"]'); await p.click('#ae [data-l="pair"]'); const 후 = await n(); const 테 = await p.locator('#ae [data-fr]').count(); await p.click('#ae [data-l="label"]'); ok(후 === (전 > 1 ? 전 - 1 : 전) && 테 === 6 && await n() === 전, '꾸미기 창: 두 장은 짝 사진을 따로 안 보임 · 테두리 6 ' + [전, 후, 테].join(' ')); }
       await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '새 멘트 <b>'); await p.click('#ae [data-o="0"]');
