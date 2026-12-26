@@ -6858,7 +6858,7 @@
       const 목소리 = document.querySelector('input[name="df-mread"][value="글자만"]:checked') ? '읽지 않음 (글자만)' : gv('df-yvoice') || '자동', A = window.RWAlbum, 아직 = A ? A.cannotSubmit() : '';
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
         row('영상 종류', '내 미디어', 0) + row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + (롱미디어() ? '' : row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2)) + row('목소리', 목소리, 3) + row('시작 제목', gv('df-mdTitle') || '비워 둠', 4) + row('끝 인사말', gv('df-mdEnding') || '비워 둠', 4) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4) +
-        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·멘트·화면 구성은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
+        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·멘트·화면 구성·사진 시간은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
     }
     // 일반 영상 요약: 고른 것을 한눈에 보고, 고칠 곳은 "고치기"로 그 단계에 돌아간다
     function buildReviewGn() {
@@ -8332,7 +8332,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226l"></script>
+<script src="./assets/album.js?v=20261226m"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

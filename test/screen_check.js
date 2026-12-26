@@ -98,7 +98,12 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok((await p.textContent('.al-cap')) === '바닷가', '내 미디어 3단계: 멘트가 사진 아래에');
-    ok(!(await p.isVisible('.gn-layout')) && await p.isVisible('.df-mypv #al-stage .al-cell') && (await p.textContent('#al-len')) === '6초' && (await p.textContent('.df-mypv h3')) === '화면 구성', '내 미디어 3단계 롱폼: 구성 카드 대신 파노라마 미리보기·예상 길이');
+    ok(!(await p.isVisible('.gn-layout')) && await p.isVisible('.df-mypv #al-stage .al-cell') && (await p.textContent('#al-len')) === '3초' && (await p.textContent('.df-mypv h3')) === '화면 구성', '내 미디어 3단계 롱폼: 구성 카드 대신 파노라마 미리보기·예상 길이');
+    ok(await p.locator('#al-sec button').count() === 7 && (await p.textContent('#al-sec .on')) === '3초' && await p.isVisible('#al-sechint'), '내 미디어 3단계: 사진 시간 1~7초 · 기본 3초 · 멘트 안내');
+    await p.click('#al-sec button[data-n="6"]'); await p.waitForTimeout(200);
+    ok((await p.textContent('#al-len')) === '6초' && !(await p.isVisible('#al-sechint')), '내 미디어 3단계: 6초를 고르면 길이가 늘고 안내 사라짐');
+    await p.click('#al-sec button[data-n="3"]');
+    if (process.env.SHOT) await p.locator('#al-preview').screenshot({ path: process.env.SHOT });
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok((await p.locator('#df-yvoice').count()) === 1 && await p.isVisible('#df-ybgm') && await p.isVisible('#df-yamb') && !(await p.isVisible('#df-yd-len-field')), '내 미디어 4단계: 야담의 소리 칸');
     ok(await p.isVisible('#df-mread-field') && await p.isDisabled('input[name="df-ybgm"][value="내음악"]') && await p.isDisabled('input[name="df-yamb"][value="자동"]') && !/야담|이야기꾼/.test(await p.innerText('#df-fields')), '내 미디어 4단계: 멘트 선택 · 준비 중 잠김 · 야담 문구 없음');
@@ -108,7 +113,6 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok(await p.isVisible('#df-mdTitle') && await p.isVisible('#df-mdEnding') && await p.isVisible('#df-mediaNote'), '내 미디어 5단계: 시작 제목·끝 인사말·이야기 칸');
     await p.fill('#df-mdTitle', '가을 운동회');
-    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
     ok(/시작 제목·끝 인사말/.test(await p.evaluate(() => window.RWAlbum.cannotSubmit.toString())), '내 미디어 5단계: 제목을 넣으면 연결 전 안내');
     for (let i = 0; i < 2; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
     ok(오류.length === 0 && await p.isVisible('.pw-review') && /가을 운동회/.test(await p.textContent('.pw-review')) && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
@@ -130,7 +134,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     const 눈금 = () => p.$$eval('#al-ticks span', e => e.map(x => x.textContent).join(' '));
     ok(await p.locator('.al-th i').count() === 2 && await 눈금() === '0분 20초 40초 1분', '내 미디어 3단계: 사진 줄에 × · 짧으면 막대 끝 1분 ' + await 눈금());
     await p.locator('.al-th i').first().click(); await p.waitForTimeout(300);
-    ok(await p.locator('.al-th').count() === 1 && await p.locator('.al-th i').count() === 0 && (await p.textContent('#al-len')) === '6초', '내 미디어 3단계: ×로 빼면 길이가 줄고 마지막 하나는 못 뺌');
+    ok(await p.locator('.al-th').count() === 1 && await p.locator('.al-th i').count() === 0 && (await p.textContent('#al-len')) === '3초', '내 미디어 3단계: ×로 빼면 길이가 줄고 마지막 하나는 못 뺌');
     await c.close();
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)

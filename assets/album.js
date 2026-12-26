@@ -5,7 +5,7 @@
   'use strict';
   var MAX = 200;
   // 테마·디자인은 여기 한 곳에 (지금은 추모 파노라마만. 다른 테마는 화면 확정 뒤 추가)
-  var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.012, 초: 6, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
+  var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.012, 초: 3, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
   var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모' };
   var LIST_URL = 'https://bald-buffalo.pikapod.net/webhook/drive-list';
   var D = { id: '', state: '', msg: '', seq: 0 };   // 드라이브: state = '' | loading | ok | whole(목록을 못 봐 폴더 전체) | error
@@ -34,6 +34,7 @@
     '.al-b:hover{border-color:#a58aff;background:rgba(138,99,224,.22)}',
     '.al-b.on{border-color:#e2a23c;box-shadow:0 0 0 1px #e2a23c}.al-b.on::after{content:"✓";color:#e2a23c}',
     '#al-root[hidden]{display:none!important}.al-lenrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.al-lenrow b{font-size:1.2rem}.df-mypv:not(.al-long) #al-preview>.df-h{display:none}.al-lenrow span{color:var(--ink-dim);font-size:.86rem}',
+    '#al-sec{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:1 1 100%}#df-fields #al-sec .len-chip{padding-left:0;padding-right:0;min-width:0}',
     '.al-lenbar{border:1px solid var(--line);border-radius:7px;padding:12px 14px}.al-lenbar div{height:18px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}.al-lenbar i{display:block;height:100%;width:0;background:#ffb347}',
     '.al-ticks{display:flex;justify-content:space-between;color:var(--ink-faint);font-size:.74rem;margin:6px 2px 0}',
     '.al-over{outline:2px dashed #a58aff;outline-offset:3px}',
@@ -179,6 +180,7 @@
     ui.fill.style.width = (t / max * 100) + '%';
     ui.ticks.innerHTML = Array.apply(null, Array(n3 + 1)).map(function (_, n) { var v = Math.round(max * n / n3); return '<span>' + (v && v < 60 ? v + '초' : Math.round(v / 60) + '분') + '</span>'; }).join('');
     ui.note.textContent = S.msg;
+    ui.sechint.hidden = !(capped && S.sec < 4);
     paint(true);
   }
   function posAt(t) {
@@ -320,6 +322,7 @@
     var preview = card('al-preview', head(I.frame, '파노라마 미리보기')
       + '<div class="al-stage" id="al-stage"><div class="al-strip" id="al-strip"></div></div>'
       + '<div class="al-ctl"><button type="button" class="al-b" id="al-play">' + ico(I.play) + '재생</button><input type="range" id="al-seek" min="0" max="1" step="0.1" value="0" aria-label="재생 위치"><span class="al-time" id="al-time">0:00 / 0:00</span></div>'
+      + '<div class="al-bar">' + ico(I.clock) + '<span>사진 한 장</span><div class="len-chips" id="al-sec" role="group" aria-label="사진 한 장 시간">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button type="button" class="len-chip' + (n === S.sec ? ' on' : '') + '" aria-pressed="' + (n === S.sec) + '" data-n="' + n + '">' + n + '초</button>'; }).join('') + '</div></div><p class="al-note" id="al-sechint" hidden>멘트가 길면 4초 이상을 권장해요.</p>'
       + '<div class="al-bar"><div class="al-row" id="al-color">' + ['원본', '흑백', '세피아'].map(function (c) { return '<button type="button" class="al-b" data-c="' + c + '">' + ico(I.color) + c + '</button>'; }).join('') + '</div><button type="button" class="al-b" id="al-bydate">' + ico(I.date) + '촬영 날짜순</button></div>'
       + '<div class="al-thumbs" id="al-thumbs"></div>'
       + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 앞에 넣을 소제목 (예: 어린 시절)"></div>'
@@ -328,7 +331,7 @@
     host.insertBefore(photo, drive); pv.appendChild(preview); pv.appendChild(len);
     root = len;
     var q = function (s) { return document.querySelector('#df-fields ' + s); };
-    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone', 'sec', 'sechint'].forEach(function (k) { ui[k] = q('#al-' + k); });
     q('#al-pick').addEventListener('click', function () { ui.file.click(); });
     ui.file.addEventListener('change', function (e) { e.stopPropagation(); add(ui.file.files); ui.file.value = ''; });
     var hasFiles = function (e) { return Array.prototype.indexOf.call((e.dataTransfer && e.dataTransfer.types) || [], 'Files') >= 0; };
@@ -342,6 +345,12 @@
     inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { loadDrive(); }, 500); });
     q('#al-driveload').addEventListener('click', function () { loadDrive(true); });
     ui.play.addEventListener('click', function () { play(!S.play); });
+    ui.sec.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      play(false); S.sec = +b.dataset.n; S.t = 0;
+      ui.sec.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      layout();
+    });
     ui.seek.addEventListener('input', function () { play(false); S.t = +ui.seek.value; paint(true); });
     var colors = function () { q('#al-color').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === S.color); b.setAttribute('aria-pressed', String(b.dataset.c === S.color)); }); };
     colors();
@@ -357,7 +366,7 @@
   window.RWAlbum = {
     count: function () { var v = document.getElementById('df-driveLink'), same = folderId(v ? v.value : '') === D.id; return sel().filter(function (i) { return same || i.src !== 'drive'; }).length + (D.state === 'whole' && same ? 1 : 0); },
     driveMsg: function () { return D.state === 'error' || D.state === 'loading' ? D.msg : ''; },
-    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 멘트 ' + caps() + '개' : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
+    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 멘트 ' + caps() + '개' : '') + (n ? ' · 사진 한 장 ' + S.sec + '초' : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
     cannotSubmit: function () {
       var v = document.getElementById('df-driveLink');
       if (sel().some(function (i) { return i.src === 'local'; })) return '내 컴퓨터에서 고른 자료로 만드는 기능은 아직 연결 전이에요. 지금 신청하려면 드라이브 폴더 자료만 골라 주세요.';
