@@ -203,11 +203,22 @@
     if (카드 === 'mix') return 대상.forEach(function (e, n) { delete e.own.tr; e.auto.tr = 섞기순[n % 섞기순.length]; });
     // 함께 나오는 사진의 원래 장면에도 같이(배치를 풀었을 때 옛 값이 나오지 않게)
     var 모두 = []; 대상.forEach(function (e) { 모두.push(e); e.p.forEach(function (x) { if (x.원) 모두.push(x.원); }); });
+    // 「그대로 두기」한 장면: 영상 전체 값이 바뀌어도 지금 모습 그대로이게 장면에 적어 둔다
+    var 둔 = [];
+    al.tl.forEach(function (e) { if (장면인가(e) && 대상.indexOf(e) < 0) { 둔.push(e); e.p.forEach(function (x) { if (x.원) 둔.push(x.원); }); } });
     if (카드 === 'st') {
+      둔.forEach(function (e) {
+        if (e.own.st || v.st === al.all.st) return;
+        e.own.st = al.all.st;
+        ['t', 'c'].forEach(function (k) { if (al.all[k]) e.auto[k] = Object.assign({}, al.all[k], e.auto[k]); });
+        if (al.all.tr !== undefined && e.auto.tr === undefined) e.auto.tr = al.all.tr;
+      });
       al.all.st = v.st; ['t', 'c', 'tr'].forEach(function (k) { delete al.all[k]; });
       return 모두.forEach(function (e) { 스타일비우기(e); });
     }
+    var 둔전 = 둔.map(function (e) { return 값(al, e); });
     var 글자 = 글자카드[카드], 칸 = function (o) { if (!글자) return o; o[who] = Object.assign({}, o[who]); return o[who]; }, 정리 = function (o) { if (글자 && !있나(o[who])) delete o[who]; };
+    var 읽기 = function (w, k) { return 글자 ? w[who][k] : w[k]; }, 같음 = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
     카드값[카드].forEach(function (k) {
       var 지금값 = 글자 ? v[who][k] : v[k], 고른 = [지금.own, 지금.auto].concat(지금.own.st ? [] : [al.all]).some(function (o) { return (글자 ? o[who] || {} : o)[k] !== undefined; });
       var 넣기 = 고른 || !!지금.own.st && (글자 || !!스타일따름[k]);   // 스타일의 처음 값 그대로면 따로 적지 않고 비운다
@@ -216,8 +227,13 @@
       정리(al.all);
       모두.forEach(function (e) {
         delete 칸(e.own)[k]; delete 칸(e.auto)[k];
-        if (넣기 && e.own.st && (글자 || 스타일따름[k])) 칸(e.auto)[k] = 지금값;
+        // 장면 스타일이 영상 전체 값을 가리거나, 비운 뒤의 값이 지금 장면과 다르면 장면에 적는다
+        if ((넣기 && e.own.st && (글자 || 스타일따름[k])) || (지금값 !== undefined && !같음(읽기(값(al, e), k), 지금값))) 칸(e.auto)[k] = 지금값;
         정리(e.own); 정리(e.auto);
+      });
+      둔.forEach(function (e, n) {
+        var 옛 = 읽기(둔전[n], k);
+        if (옛 !== undefined && !같음(읽기(값(al, e), k), 옛)) 칸(e.auto)[k] = 옛;
       });
     });
     if (카드 === 'pos') {   // 소제목과 멘트가 같은 줄이면 다른 쪽을 옮긴다(글이 겹친다)
