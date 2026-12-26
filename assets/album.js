@@ -32,6 +32,9 @@
     '.al-b{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:.86rem;cursor:pointer}',
     '.al-b:hover{border-color:#a58aff;background:rgba(138,99,224,.22)}',
     '.al-b.on{border-color:#e2a23c;box-shadow:0 0 0 1px #e2a23c}.al-b.on::after{content:"✓";color:#e2a23c}',
+    '#al-root[hidden]{display:none!important}.al-lenrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.al-lenrow b{font-size:1.8rem}.al-lenrow span{color:var(--ink-dim);font-size:.86rem}',
+    '.al-lenbar{border:1px solid var(--line);border-radius:7px;padding:12px 14px}.al-lenbar div{height:18px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}.al-lenbar i{display:block;height:100%;width:0;background:#ffb347}',
+    '.al-ticks{display:flex;justify-content:space-between;color:var(--ink-faint);font-size:.74rem;margin:6px 2px 0}',
     '.al-over{outline:2px dashed #a58aff;outline-offset:3px}',
     '.al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow-y:auto;padding:2px}.al-grid:empty{display:none}',
     '.al-tile{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#000;cursor:pointer;padding:0}',
@@ -158,8 +161,11 @@
     if (P.keys.length) { key(t, P.keys[P.keys.length - 1][1]); P.keys.unshift([0, P.keys[0][1]]); }
     S.t = Math.min(S.t, t);
     var v = list.filter(function (i) { return i.video || i.isVideo; }).length;
-    ui.len.textContent = list.length ? mmss(t) : '0:00';
-    ui.count.textContent = '사진 ' + (list.length - v) + ' · 영상 ' + v;
+    var max = Math.max(1800, Math.ceil(t / 600) * 600), s = Math.round(t);   // 막대 끝 30분, 넘으면 10분 단위로 늘린다
+    ui.len.textContent = (s >= 60 ? Math.floor(s / 60) + '분 ' : '') + (s % 60) + '초';
+    ui.count.textContent = '사진 ' + (list.length - v) + '장 · 영상 ' + v + '개';
+    ui.fill.style.width = (t / max * 100) + '%';
+    ui.ticks.innerHTML = [0, 1, 2, 3].map(function (n) { return '<span>' + Math.round(max * n / 3 / 60) + '분</span>'; }).join('');
     ui.note.textContent = S.msg;
     paint(true);
   }
@@ -255,7 +261,7 @@
     tiles(ui.localgrid, 'local'); tiles(ui.drivegrid, 'drive');
     bulk(ui.localbar, 'local'); bulk(ui.drivebar, 'drive');
     ui.drivemsg.textContent = D.msg;
-    ui.preview.hidden = !sel().length;
+    ui.preview.hidden = root.hidden = !sel().length;
     layout(); thumbs();
     ui.drivemsg.dispatchEvent(new Event('change', { bubbles: true }));   // 마법사가 「다음」 버튼을 다시 판단한다
   }
@@ -264,14 +270,9 @@
     var head = function (i, t, hint) { return '<div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true">' + i + '</svg></span><span>' + t + '</span>' + (hint || '') + '</div>'; };
     var card = function (id, inner) { return el('<div class="df-field df-blk nc-card" data-pw="2" id="' + id + '">' + inner + '</div>'); };
     var bar = function (id) { return '<div class="al-bar" id="' + id + '" hidden><button type="button" class="al-b" data-all="1">모두 고르기</button><button type="button" class="al-b" data-all="0">모두 빼기</button><small></small></div>'; };
-    var sv = function (d) { return '<i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24">' + d + '</svg></i>'; };
-    var len = card('al-root', head(I.clock, '영상 길이') + '<span class="df-h-opt">사진 한 장 3초 ~ 9초</span>'
-      + '<div class="df-sublab">' + sv('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>') + '<span>빠른 선택</span></div>'
-      + '<div class="len-chips" id="al-chips">' + [4, 5, 6, 8].map(function (n) { return '<button type="button" class="len-chip" data-s="' + n + '">' + n + '초</button>'; }).join('') + '</div>'
-      + '<div class="yd-inrow"><div class="df-sublab">' + sv('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>') + '<span>직접 입력</span></div><div class="len-read">총 <b id="al-len">0:00</b> <span class="len-sub" id="al-count"></span></div></div>'
-      + '<div class="rwctl"><input type="range" id="al-sec" min="3" max="9" step="0.5" aria-label="사진 한 장 보이는 시간"></div>'
-      + '<div class="len-pick"><div class="len-box"><button type="button" data-d="-0.5" aria-label="0.5초 줄이기">−</button><input type="number" id="al-secn" inputmode="decimal" min="3" max="9" step="0.5" aria-label="초"><button type="button" data-d="0.5" aria-label="0.5초 늘리기">＋</button></div><span class="len-unit">초</span></div>'
-      + '<p class="df-hint" id="al-secnote">사진 한 장이 보이는 시간이에요. 영상은 끝까지 재생돼요.</p>');
+    var len = card('al-root', head(I.clock, '예상 영상 길이')
+      + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
+      + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
     var photo = card('al-photo', head(I.photo, '내 사진·영상', '<span class="cmb-hint">선택 · 최대 ' + MAX + '개</span>')
       + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
       + '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>'
@@ -285,10 +286,10 @@
       + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 앞에 넣을 소제목 (예: 어린 시절)"></div>'
       + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요.</p>');
     var drive = host.querySelector('#df-md-drive-field');
-    host.insertBefore(len, drive); host.insertBefore(photo, drive); host.insertBefore(preview, drive.nextSibling);
+    host.insertBefore(photo, drive); host.insertBefore(preview, drive.nextSibling); host.insertBefore(len, preview.nextSibling);
     root = len;
     var q = function (s) { return host.querySelector(s); };
-    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'sec', 'secn', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview'].forEach(function (k) { ui[k] = q('#al-' + k); });
     q('#al-pick').addEventListener('click', function () { ui.file.click(); });
     ui.file.addEventListener('change', function (e) { e.stopPropagation(); add(ui.file.files); ui.file.value = ''; });
     var hasFiles = function (e) { return Array.prototype.indexOf.call((e.dataTransfer && e.dataTransfer.types) || [], 'Files') >= 0; };
@@ -301,15 +302,6 @@
     var inp = q('#df-driveLink'), tm = 0;
     inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { loadDrive(); }, 500); });
     q('#al-driveload').addEventListener('click', function () { loadDrive(true); });
-    var showSec = function () {
-      ui.sec.value = ui.secn.value = String(S.sec); ui.sec.style.setProperty('--p', (S.sec - 3) / 6);
-      q('#al-chips').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.s === S.sec); b.setAttribute('aria-pressed', String(+b.dataset.s === S.sec)); });
-    };
-    var setSec = function (v) { play(false); if (isFinite(v)) S.sec = Math.max(3, Math.min(9, Math.round(v * 2) / 2)); showSec(); layout(); };
-    showSec();
-    ui.sec.addEventListener('input', function () { setSec(+ui.sec.value); });
-    ui.secn.addEventListener('change', function (e) { e.stopPropagation(); setSec(parseFloat(ui.secn.value)); });
-    len.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSec(b.dataset.s ? +b.dataset.s : S.sec + +b.dataset.d); });
     ui.play.addEventListener('click', function () { play(!S.play); });
     ui.seek.addEventListener('input', function () { play(false); S.t = +ui.seek.value; paint(true); });
     var colors = function () { q('#al-color').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === S.color); b.setAttribute('aria-pressed', String(b.dataset.c === S.color)); }); };

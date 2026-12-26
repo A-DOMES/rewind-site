@@ -79,9 +79,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('.df-mdform label:has(input[value="롱폼"])');
     ok(await p.isVisible('.df-mdform') && await p.isChecked('input[name="df-mdForm"][value="롱폼"]') && await p.locator('.pd-refsec:not(.df-hide) .rf-box').count() === 1, '내 미디어 1단계: 야담과 같은 모양 카드 + 참고 영상 칸');
     await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(1200);
-    ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && await p.isVisible('#al-root') && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
+    ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && !(await p.isVisible('#al-root')) && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     ok(오류.length === 0 && await p.locator('.al-th').count() === 1 && await p.locator('#al-stage .al-cell').count() === 1, '내 미디어 2단계: 올린 사진이 미리보기·사진 줄에 ' + 오류.join(' | '));
+    ok(await p.isVisible('#al-root') && (await p.textContent('#al-len')) === '6초', '내 미디어 2단계: 미리보기 아래 예상 길이 막대');
     ok(!(await p.isDisabled('.pw-next')), '내 미디어 2단계: 하나 고르면 「다음: 구성」 열림');
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
     ok(await p.isDisabled('.pw-next') && await p.locator('.al-th').count() === 0, '내 미디어 2단계: 빼면 미리보기에서 빠지고 다시 잠김');
