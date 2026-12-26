@@ -367,7 +367,7 @@
     var len = card('al-root', head(I.clock, '예상 영상 길이')
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
       + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
-    var photo = card('al-photo', head(I.photo, '내 미디어', '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>')
+    var photo = card('al-photo', head(I.photo, '내 미디어', '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 가져오기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>')
       + '<p class="df-hint">올린 순서대로 영상에 나와요. 번호가 영상 순서예요. 끌어서 바꾸고, 눌러서 고르고 빼요. 연필로 소제목·멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
       + '<div class="al-foot"><span>사진·영상 · 최대 ' + MAX + '개</span><span>선택 · 이 칸에 끌어다 놓아도 돼요</span></div><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
