@@ -9,7 +9,7 @@
   var 글꼴 = A.글꼴, 스타일 = A.스타일, 모양 = A.모양, 움직임 = A.움직임, 전환 = A.전환, 카드초 = A.카드초, 기본 = A.기본, 테두리 = A.테두리,
     copy = A.copy, esc = A.esc, look = A.look, 자리값 = A.자리값, 짝됨 = A.짝됨, 묶음 = A.묶음, 길이 = A.길이, scene = A.scene, 넘김 = A.넘김,
     pic = A.pic, 색필터 = A.색필터, 채움 = A.채움,
-    장수 = A.장수, 짝들 = A.짝들, 잔치구성 = A.잔치구성;
+    장수 = A.장수, 짝들 = A.짝들, 잔치구성 = A.잔치구성, 구성 = A.구성;
 
   var I = {
     file: 'M4 6h6l2 2h8v11H4z', wand: 'M5 19 15 9M14 5l1-2 1 2 2 1-2 1-1 2-1-2-2-1zM19 12l.6 1.4L21 14l-1.4.6L19 16l-.6-1.4L17 14l1.4-.6z', undo: 'M4 9h10a5 5 0 0 1 0 10h-3M4 9l4-4M4 9l4 4', x: 'M6 6l12 12M18 6 6 18',
@@ -135,23 +135,23 @@
   }
   function chapterScene(r) { return scene({ it: r.it, v: look(D.style), tt: ed(r.it).ch, ct: '', style: D.style, color: D.color, tall: api.tall, card: 'chapter', no: r.no }); }
   var rowScene = function (r) { return r.kind === 'item' ? itemScene(r.i) : r.kind === 'chapter' ? chapterScene(r) : cardScene(r.kind === 'end'); };
-  var 자동글 = { title: '우리의 소중한 날들', ending: '사랑합니다. 늘 건강하세요' };
-  // 「칠순·환갑」 완성 구성 (누르기 전 모습은 D.prev 에 두어 되돌릴 수 있게)
-  function compose() {
+  // 구성이 넣어 준 글인지(직접 쓴 글은 건드리지 않는다)
+  var 자동글인가 = function (k, v) { return Object.keys(구성).some(function (n) { return 구성[n].글[k] === v; }); };
+  // 완성 구성 (누르기 전 모습은 D.prev 에 두어 되돌릴 수 있게)
+  function compose(key) {
     var list = items(), keep = {};
     list.forEach(function (it) { keep[it.id] = copy(ed(it)); });
     if (!D.prev) D.prev = { style: D.style, film: D.film, title: D.title, ending: D.ending, sub: D.sub, ed: keep };
-    D.style = '잔치'; D.film = 0;
-    잔치구성(list, api.tall, api.sec, text).forEach(function (e, i) { D.ed[list[i].id] = e; });
-    if (!D.title.trim()) D.title = 자동글.title;
-    if (!D.ending.trim()) D.ending = 자동글.ending;
+    D.style = key; D.film = 0;
+    잔치구성(list, api.tall, api.sec, text, key).forEach(function (e, i) { D.ed[list[i].id] = e; });
+    ['title', 'ending'].forEach(function (k) { if (!D[k].trim() || 자동글인가(k, D[k])) D[k] = 구성[key].글[k]; });
     U.cur = list[0].id; U.time = 0;
     window.RWUI.toast('표지·장·마무리까지 구성했어요. 글은 눌러서 고치세요');
   }
   function uncompose() {
     var p = D.prev; if (!p) return;
     D.style = p.style; D.film = p.film; D.prev = null;
-    ['title', 'ending'].forEach(function (k) { if (D[k] === 자동글[k]) D[k] = p[k]; });   // 직접 쓴 글은 그대로 둔다
+    ['title', 'ending'].forEach(function (k) { if (자동글인가(k, D[k])) D[k] = p[k]; });   // 직접 쓴 글은 그대로 둔다
     Object.keys(p.ed).forEach(function (id) { D.ed[id] = p.ed[id]; });
     items().forEach(function (it) { if (!p.ed[it.id]) D.ed[it.id] = {}; });
     seekTo(U.cur);
@@ -237,9 +237,11 @@
     var i = cur(), it = items()[i], v = lookOf(it), tx = text(it), page = U.page, h = '';
     var H = { time: ['clk', '장면 시간'], style: ['pal', '스타일'], lay: ['lay', '장면 모양'], txt: ['txt', '글자'], card: ['film', '시작·끝 화면'] }[page];
     if (page === 'style') {
-      h = card('wand', '완성 구성', '<div class="g2"><div class="op' + on(D.style === '잔치') + '" role="button" tabindex="0" data-compose="1"><div class="st">' + scene({ it: items()[0], v: look('잔치'), tt: D.title || '우리의 소중한 날들', sub: D.sub, style: '잔치', color: D.color, tall: api.tall, card: 'cover' }) + '</div>칠순 · 환갑</div></div>'
+      h = card('wand', '완성 구성', '<div class="g2">' + Object.keys(구성).map(function (k) {
+          return '<div class="op' + on(D.style === k) + '" role="button" tabindex="0" data-compose="' + k + '"><div class="st">' + scene({ it: items()[0], v: look(k), tt: 구성[k].글.title, sub: D.sub, style: k, color: D.color, tall: api.tall, card: 'cover' }) + '</div>' + 스타일[k].이름 + '</div>';
+        }).join('') + '</div>'
         + (D.prev ? '<button type="button" class="btn" data-uncompose="1" style="width:100%;margin-top:8px">' + ic('undo') + '구성 전으로</button>' : ''), '표지부터 마무리까지');
-      h += card('pal', '스타일', '<div class="sg" style="margin-bottom:10px">' + [['전체', 0, 'film'], ['이 장면만', 1, 'photo']].map(function (a) { return '<button type="button" class="' + on(!!U.one === !!a[1]).trim() + '" data-one="' + a[1] + '">' + ic(a[2]) + a[0] + '</button>'; }).join('') + '</div><div class="g2">' + Object.keys(스타일).map(function (k) {
+      h += card('pal', '스타일', '<div class="sg" style="margin-bottom:10px">' + [['전체', 0, 'film'], ['이 장면만', 1, 'photo']].map(function (a) { return '<button type="button" class="' + on(!!U.one === !!a[1]).trim() + '" data-one="' + a[1] + '">' + ic(a[2]) + a[0] + '</button>'; }).join('') + '</div><div class="g2">' + Object.keys(스타일).filter(function (k) { return !스타일[k].구성만 || k === D.style; }).map(function (k) {
         return '<div class="op' + on((U.one ? v.st : D.style) === k) + '" role="button" tabindex="0" data-st="' + k + '"><div class="st">' + scene({ it: it, prev: items()[i - 1], next: items()[i + 1], mate: 짝(items(), i, look(k, ed(it)).l), v: look(k), tt: tx.title || '소제목', ct: tx.cap || '멘트', style: k, color: D.color, tall: api.tall, film: D.film }) + '</div>' + 스타일[k].이름 + '</div>';
       }).join('') + '</div>', U.one ? '사진 ' + (i + 1) : '영상 전체');
       h += card('film', '시작과 끝', '<div class="g2">' + [0, 1].map(function (e) {
@@ -277,7 +279,7 @@
     } else {
       var end = U.card;
       h = card('film', end ? '끝 인사말' : '시작 제목', '<input class="in" id="ae-cardtx" type="text" maxlength="' + (end ? 40 : 30) + '" aria-label="' + (end ? '끝 인사말' : '시작 제목') + '" placeholder="비워 두면 ' + (end ? '끝' : '시작') + ' 화면이 없어요" value="' + esc(end ? D.ending : D.title) + '">'
-        + (D.style === '잔치' ? '<input class="in" id="ae-sub" type="text" maxlength="40" aria-label="이름과 날짜" placeholder="이름 · 날짜 (시작·끝 화면에 함께 나와요)" value="' + esc(D.sub) + '" style="margin-top:8px">' : ''), '3초');
+        + (구성[D.style] ? '<input class="in" id="ae-sub" type="text" maxlength="40" aria-label="이름과 날짜" placeholder="이름 · 날짜 (시작·끝 화면에 함께 나와요)" value="' + esc(D.sub) + '" style="margin-top:8px">' : ''), '3초');
     }
     q('#ae-ih').innerHTML = ic(H[0]) + H[1] + '<small>' + (page === 'card' ? '' : '사진 ' + (i + 1) + ' / ' + items().length) + '</small>';
     var pb = q('#ae-pb'), 위 = pb.scrollTop, 같은 = pb.__page === page;
@@ -413,7 +415,7 @@
     if (back && back.isConnected) back.focus();
   }
   function reset() { D.style = 기본; D.film = 0; D.sub = ''; D.prev = null;
-    ['title', 'ending'].forEach(function (k) { if (D[k] === 자동글[k]) D[k] = ''; }); items().forEach(function (it) { D.ed[it.id] = {}; }); draw(); }
+    ['title', 'ending'].forEach(function (k) { if (자동글인가(k, D[k])) D[k] = ''; }); items().forEach(function (it) { D.ed[it.id] = {}; }); draw(); }
 
   function key(e) {
     if (!root) return;
@@ -453,7 +455,7 @@
     play(false);
     if (d.view) U.view = +d.view;
     else if (d.p) U.page = d.p;
-    else if (d.compose) compose();
+    else if (d.compose) compose(d.compose);
     else if (d.uncompose) uncompose();
     else if (d.s) { U.cur = +d.s; U.lay1 = 1; seekTo(U.cur); if (d.ch) { U.page = 'lay'; var 장줄 = plan().rows.filter(function (x) { return x.kind === 'chapter' && x.it.id === U.cur; })[0]; if (장줄) U.time = 장줄.from + 0.6; } else if (d.w) { U.who = d.w; U.page = 'txt'; } else if (U.page === 'card') U.page = 'lay'; }
     else if (d.card != null) { U.page = 'card'; U.card = +d.card; var r = plan().rows.filter(function (x) { return x.kind === (U.card ? 'end' : 'start'); })[0]; if (r) U.time = r.from + 0.6; }

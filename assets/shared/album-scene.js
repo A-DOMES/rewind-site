@@ -15,7 +15,36 @@
     여행: { 이름: '여행 · 일상', l: 'label', t: T('고딕', '#ffffff', 1), c: T('손글씨', '#ffffff', 7, 25), bg: '#0e1a22' },
     행사: { 이름: '행사 · 회사', l: 'full', t: T('고딕', '#ffffff', 1), c: T('고딕', '#ffffff', 7), bg: '#10182c', band: true },
     잔치: { 이름: '칠순 · 환갑', l: 'frame', t: T('명조', '#ffe7ae', 1), c: T('고딕', '#ffffff', 7), bg: '#1d1309', 잔치: true },
-    추모: { 이름: '잔잔 · 추모', l: 'pano', t: T('명조', '#f5ead6', 1), c: T('명조', '#ffffff', 7), bg: '#000000' }
+    추모: { 이름: '잔잔 · 추모', l: 'pano', t: T('명조', '#f5ead6', 1), c: T('명조', '#ffffff', 7), bg: '#000000' },
+    // 아래 다섯은 「완성 구성」 전용(스타일 목록에는 안 나온다)
+    추모식: { 이름: '추모', 구성만: true, l: 'frame', t: T('명조', '#f5ead6', 1), c: T('명조', '#ffffff', 7), bg: '#0b0b0d', 종이: '#141417' },
+    돌: { 이름: '돌잔치', 구성만: true, l: 'frame', t: T('주아체', '#fff3c4', 1), c: T('손글씨', '#ffffff', 7, 25), bg: '#3a2226', 종이: '#fbe3dc' },
+    결혼: { 이름: '결혼', 구성만: true, l: 'frame', t: T('명조', '#fff1d6', 1), c: T('고운바탕', '#ffffff', 7), bg: '#221d16', 종이: '#f8f3e8' },
+    운동회: { 이름: '운동회', 구성만: true, l: 'frame', t: T('굵은 제목', '#ffd23f', 1, 16), c: T('고딕', '#ffffff', 7), bg: '#0d3f86', 종이: '#cfe6ff' },
+    회사: { 이름: '회사 행사', 구성만: true, l: 'frame', t: T('고딕', '#ffffff', 1), c: T('고딕', '#ffffff', 7), bg: '#0a1022', 종이: '#17233f' }
+  };
+  // 완성 구성: 장 이름(장 수별) · 배치 순서 · 액자 테두리 · 전환 · 자동 글 · 표지 색
+  // 카드: 바탕(표지) · 선(강조색) · 제(표지 제목색) · 글(표지 작은 글색) · 글꼴 · 밝(장·마무리의 제목색, 어두운 사진 위)
+  var C = function (바탕, 선, 제, 글, 글꼴, 밝) { return { 바탕: 바탕, 선: 선, 제: 제, 글: 글, 글꼴: 글꼴, 밝: 밝 }; };
+  var 구성 = {
+    잔치: { 장: [['소중한 날들'], ['지난 날', '우리 가족'], ['젊은 날', '우리 가족', '오늘'], ['어린 시절', '젊은 날', '우리 가족', '오늘']],
+      배치: ['frame', 'full', 'three', 'frame', 'pair', 'full', 'four', 'frame'], 액자: [2, 4, 0], 글: { title: '우리의 소중한 날들', ending: '사랑합니다. 늘 건강하세요' },
+      카드: C('radial-gradient(120% 90% at 50% 40%,#3a2813,#140c05)', '#d9b56a', '#ffe7ae', '#f3ead8', '명조', '#ffe7ae') },
+    추모식: { 장: [['소중한 기억'], ['지난 날', '함께한 시간'], ['젊은 날', '함께한 시간', '영원한 기억'], ['어린 시절', '젊은 날', '함께한 시간', '영원한 기억']],
+      배치: ['frame', 'full', 'frame', 'pair', 'frame', 'full'], 액자: [0], 전환: 3, 글: { title: '그리운 마음을 담아', ending: '영원히 기억하겠습니다' },
+      카드: C('radial-gradient(120% 90% at 50% 40%,#1d1d22,#000)', '#bdb6a6', '#f5ead6', '#d8d3c8', '명조', '#f5ead6') },
+    돌: { 장: [['우리 아기'], ['태어난 날', '첫 생일'], ['태어난 날', '쑥쑥 자라요', '첫 생일'], ['태어난 날', '백일', '쑥쑥 자라요', '첫 생일']],
+      배치: ['frame', 'pair', 'full', 'three', 'frame', 'four'], 액자: [3, 0], 전환: 5, 글: { title: '첫 번째 생일', ending: '건강하게 자라 주렴' },
+      카드: C('radial-gradient(120% 90% at 50% 40%,#fff8ef,#f7d5cd)', '#e08a7a', '#8a3b3b', '#7a5550', '주아체', '#fff3c4') },
+    결혼: { 장: [['우리 이야기'], ['첫 만남', '약속'], ['첫 만남', '함께한 날들', '약속'], ['첫 만남', '함께한 날들', '프러포즈', '약속']],
+      배치: ['frame', 'full', 'pair', 'frame', 'full', 'three'], 액자: [0, 2], 전환: 1, 글: { title: '두 사람의 시작', ending: '함께해 주셔서 감사합니다' },
+      카드: C('radial-gradient(120% 90% at 50% 40%,#fffdf8,#ece0cb)', '#b59a6a', '#4a3b2a', '#6d5d48', '명조', '#fff1d6') },
+    운동회: { 장: [['우리 모두'], ['준비 운동', '응원'], ['준비 운동', '경기', '응원'], ['입장', '경기', '응원', '시상']],
+      배치: ['four', 'full', 'three', 'pair', 'frame', 'four'], 액자: [3, 0], 전환: 2, 글: { title: '신나는 운동회', ending: '모두 수고했어요' },
+      카드: C('radial-gradient(120% 90% at 50% 40%,#2585e8,#0b3a80)', '#ffd23f', '#ffffff', '#eaf4ff', '굵은 제목', '#ffd23f') },
+    회사: { 장: [['함께한 순간'], ['첫걸음', '성과'], ['첫걸음', '함께', '성과'], ['첫걸음', '과정', '함께', '성과']],
+      배치: ['full', 'three', 'frame', 'pair', 'full', 'four'], 액자: [0], 전환: 7, 글: { title: '함께 만든 시간', ending: '감사합니다. 앞으로도 함께해요' },
+      카드: C('linear-gradient(135deg,#1b2b52,#080d1c)', '#6fb3ff', '#ffffff', '#c9dcf5', '고딕', '#ffffff') }
   };
   var 모양 = { pano: '파노라마', full: '꽉 채우기', frame: '액자', pair: '두 장', three: '세 장', four: '네 장', label: '이름표', card: '중간 제목' };
   var 움직임 = ['자동', '확대', '축소', '옆으로'], 전환 = ['없음', '페이드', '밀기', '흐리게', '위로 밀기', '확대', '원형', '닦기', '번쩍', '회전', '책장', '커튼', '블라인드', '뒤집기'];
@@ -68,41 +97,39 @@
   }
   var 채움 = 'inset:0';
   var 칸 = function (box, inner, extra) { return '<div style="position:absolute;' + box + ';overflow:hidden;' + (extra || '') + '">' + inner + '</div>'; };
-  // 「칠순·환갑」 표지·장 제목·마무리 (card: 'cover' | 'chapter' | 'end')
+  // 완성 구성의 표지·장 제목·마무리 (card: 'cover' | 'chapter' | 'end')
   function 잔치카드(o) {
-    var 금 = '#d9b56a', f = 색필터[o.color] || '', 명 = 글꼴.명조.replace(/"/g, "'"), 고 = 글꼴.고딕.replace(/"/g, "'"), K = o.tall ? 1.6 : 1;
+    var T0 = 구성[o.v.st].카드, 금 = T0.선, f = 색필터[o.color] || '', 명 = 글꼴[T0.글꼴].replace(/"/g, "'"), 고 = 글꼴.고딕.replace(/"/g, "'"), K = o.tall ? 1.6 : 1;
     var 글 = function (text, size, color, font, extra) { return text ? '<div style="font-family:' + font + ';font-size:' + (size * K).toFixed(2) + 'cqw;color:' + color + ';line-height:1.35;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;' + (extra || '') + '">' + esc(text) + '</div>' : ''; };
     var 줄 = '<div style="width:14cqw;height:.3cqw;background:' + 금 + ';margin:2cqw auto"></div>';
     var 글칸 = function (box, inner) { return '<div style="position:absolute;' + box + ';display:flex;flex-direction:column;justify-content:center;text-align:center">' + inner + '</div>'; };
-    var h = '<div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#3a2813,#140c05)"></div>';
+    var h = '<div style="position:absolute;inset:0;background:' + T0.바탕 + '"></div>';
     var 흐림 = function (x) { return pic(x, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(1.6cqw) brightness(.3);'); };
     if (o.card === 'cover') {
       var R = o.tall ? 9 / 16 : 16 / 9, x = o.it, r = x && x.w && x.h ? x.w / x.h : 4 / 3, b = o.tall ? [10, 8, 80, 50] : [6, 12, 46, 76], w = b[2], hh = w * R / r;
       if (hh > b[3]) { hh = b[3]; w = hh * r / R; }
-      h += 칸('left:' + (b[0] + (b[2] - w) / 2) + '%;top:' + (b[1] + (b[3] - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', pic(x, 채움, 'cover', f), 'box-sizing:border-box;border:.5cqw solid ' + 금 + ';outline:.2cqw solid rgba(217,181,106,.6);outline-offset:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)');
-      h += 글칸(o.tall ? 'left:6%;right:6%;top:60%;bottom:5%' : 'left:55%;right:5%;top:10%;bottom:10%', 글(o.tt, 5, '#ffe7ae', 명, 'font-weight:700') + 줄 + 글(o.sub, 2.6, '#f3ead8', 고));
+      h += 칸('left:' + (b[0] + (b[2] - w) / 2) + '%;top:' + (b[1] + (b[3] - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', pic(x, 채움, 'cover', f), 'box-sizing:border-box;border:.5cqw solid ' + 금 + ';outline:.2cqw solid ' + 금 + '99;outline-offset:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)');
+      h += 글칸(o.tall ? 'left:6%;right:6%;top:60%;bottom:5%' : 'left:55%;right:5%;top:10%;bottom:10%', 글(o.tt, 5, T0.제, 명, 'font-weight:700') + 줄 + 글(o.sub, 2.6, T0.글, 고));
     } else if (o.card === 'chapter') {
-      h += 흐림(o.it) + 글칸('left:8%;right:8%;top:0;bottom:0', 글(String(o.no || 1), 2.4, 금, 명) + 줄 + 글(o.tt, 6, '#ffe7ae', 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000'));
+      h += 흐림(o.it) + 글칸('left:8%;right:8%;top:0;bottom:0', 글(String(o.no || 1), 2.4, 금, 명) + 줄 + 글(o.tt, 6, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000'));
     } else {
       var 모음 = (o.all || [o.it]).filter(function (x) { return x && !x.video; }).slice(0, 8), 열 = o.tall ? 2 : 4, 행 = Math.ceil(모음.length / 열);
       h += 모음.map(function (x, k) { var 남 = k >= 모음.length - (모음.length % 열 || 열) ? (모음.length % 열 || 열) : 열; return 칸('left:' + (k % 열) * 100 / 남 + '%;top:' + Math.floor(k / 열) * 100 / 행 + '%;width:' + 100 / 남 + '%;height:' + 100 / 행 + '%', pic(x, 채움, 'cover', f + 'filter:brightness(.34);'), 'box-sizing:border-box;border:.25cqw solid #140c05'); }).join('');
-      h += 글칸('left:8%;right:8%;top:0;bottom:0', 글(o.tt, 5, '#ffe7ae', 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000') + 줄 + 글(o.sub, 2.4, '#f3ead8', 고, 'text-shadow:0 .2cqw .6cqw #000'));
+      h += 글칸('left:8%;right:8%;top:0;bottom:0', 글(o.tt, 5, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000') + 줄 + 글(o.sub, 2.4, '#f3ead8', 고, 'text-shadow:0 .2cqw .6cqw #000'));
     }
     return h;
   }
 
-  // 「칠순·환갑」 완성 구성: 순서를 고르게 장으로 나누고, 배치를 섞는다. 돌려주는 값 = 사진마다의 ed (list 순서)
-  var 장이름 = [[], ['소중한 날들'], ['지난 날', '우리 가족'], ['젊은 날', '우리 가족', '오늘'], ['어린 시절', '젊은 날', '우리 가족', '오늘']];
-  var 배치순 = ['frame', 'full', 'three', 'frame', 'pair', 'full', 'four', 'frame'];
-  function 잔치구성(list, tall, sec, 글) {
-    var n = list.length, 장 = Math.min(4, Math.floor(n / 3)), 시작 = {}, out = [], p = 0, 움 = 0;
-    for (var c = 0; c < 장; c++) 시작[Math.round(c * n / 장)] = 장이름[장][c];
+  // 완성 구성: 순서를 고르게 장으로 나누고, 배치를 섞는다. 돌려주는 값 = 사진마다의 ed (list 순서)
+  function 잔치구성(list, tall, sec, 글, key) {
+    var K = 구성[key] || 구성.잔치, n = list.length, 장 = Math.min(4, Math.floor(n / 3)), 시작 = {}, out = [], p = 0, 움 = 0;
+    for (var c = 0; c < 장; c++) 시작[Math.round(c * n / 장)] = K.장[장 - 1][c];
     for (var i = 0; i < n; i++) out.push(시작[i] ? { ch: 시작[i] } : {});
     for (i = 0; i < n; ) {
       var it = list[i], e = out[i], r = it.w && it.h ? it.w / it.h : 4 / 3, t = 글 ? 글(it) : it;
       var 꽉 = tall ? r <= 0.75 : r >= 1.45, 끝 = i + 1;
       while (끝 < n && !out[끝].ch && 짝됨(it, list[끝], 글 ? 글(list[끝]) : list[끝])) 끝++;
-      var 있음 = 끝 - i, l = 배치순[p++ % 배치순.length];
+      var 있음 = 끝 - i, l = K.배치[p++ % K.배치.length];
       if (it.video || it.isVideo) l = 꽉 ? 'full' : 'label';
       else if ((t.title || '').trim() || (t.cap || '').trim()) l = 'frame';
       else {
@@ -110,7 +137,8 @@
         if (l === 'full' && !꽉) l = !tall && r < 1 && 있음 >= 2 ? 'pair' : 'frame';
       }
       e.l = l;
-      if (l === 'frame' || 장수[l]) e.fr = l === 'frame' ? [2, 4, 0][p % 3] : l === 'four' ? 0 : 5;
+      if (K.전환 != null) e.tr = K.전환;
+      if (l === 'frame' || 장수[l]) e.fr = l === 'frame' ? K.액자[p % K.액자.length] : l === 'four' ? 0 : 5;
       if (장수[l]) e.sec = Math.min(7, sec + (l === 'pair' ? 1 : 2));
       else e.mv = 1 + (움++ % 2);
       i += 장수[l] || 1;
@@ -120,16 +148,16 @@
 
   // o = { it, prev, next, v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
   function scene(o) {
-    if (o.card && o.card !== true && (스타일[o.v.st] || {}).잔치) return 잔치카드(o);
+    if (o.card && o.card !== true && 구성[o.v.st]) return 잔치카드(o);
     var v = o.v, d = 스타일[v.st] || 스타일.추모, it = o.it, f = 색필터[o.color] || '', l = o.card ? 'card' : v.l;
     var m = function (x, fit, extra, live) { return pic(x, 채움, fit, f + (extra || ''), live); };
     var 종이판 = !!장수[l];
-    var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (종이판 ? 종이 : d.bg) + '"></div>';
+    var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (종이판 ? d.종이 || 종이 : d.bg) + '"></div>';
     // 액자: 사진 비율 그대로, 주어진 칸(x·y·w·h, 화면의 %) 안에서 가장 크게
     // 액자 한 장 = 화면 가득. 비율이 거의 같을 때만 채우고, 다르면 자르지 않고 여백(매트)을 둔다
     var 꽉액자 = function (x, live) {
       var R = o.tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, 맞음 = Math.max(r / R, R / r) <= 1.03;
-      return 칸(채움, 칸(맞음 ? 채움 : 'inset:2%', m(x, 맞음 ? 'cover' : 'contain', '', live)) + 모서리들(), 'box-sizing:border-box;' + (테CSS[v.fr] || 테CSS[0]) + ';background:' + 종이);
+      return 칸(채움, 칸(맞음 ? 채움 : 'inset:2%', m(x, 맞음 ? 'cover' : 'contain', '', live)) + 모서리들(), 'box-sizing:border-box;' + (테CSS[v.fr] || 테CSS[0]) + ';background:' + (d.종이 || 종이));
     };
     var 모서리들 = function () {
       return v.fr !== 4 ? '' : ['left:0;top:0;clip-path:polygon(0 0,100% 0,0 100%)', 'right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%)', 'left:0;bottom:0;clip-path:polygon(0 0,100% 100%,0 100%)', 'right:0;bottom:0;clip-path:polygon(100% 0,100% 100%,0 100%)']
@@ -175,7 +203,7 @@
       var r = Math.floor(q / 3), c = q % 3, y = ['top:4%', 'top:50%', 'bottom:4%'][r], x = ['left:4%', 'left:50%', 'right:4%'][c];
       if (l === 'label' && r === 2) y = k === 't' ? (o.tall ? 'bottom:18%' : 'bottom:26%') : 'bottom:3%';
       return '<div class="ae-tx" data-k="' + k + '" style="' + y + ';' + x + ';transform:translate(calc(' + (c === 1 ? '-50%' : '0px') + ' + ' + (s.dx / 4) + 'cqw),calc(' + (r === 1 ? '-50%' : '0px') + ' - ' + (s.dy / 5) + 'cqw));'
-        + 'text-align:' + ['left', 'center', 'right'][c] + ';font-family:' + 글꼴[s.font].replace(/"/g, "'") + ';font-size:' + (b * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + (종이판 && Math.floor(q / 3) !== 1 && !d.band && !v.own[k] && !s.bg && !s.ol ? (ex = 'text-shadow:none;', '#2b2418') : s.color) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
+        + 'text-align:' + ['left', 'center', 'right'][c] + ';font-family:' + 글꼴[s.font].replace(/"/g, "'") + ';font-size:' + (b * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + (종이판 && !/^#[01]/.test(d.종이 || 종이) && Math.floor(q / 3) !== 1 && !d.band && !v.own[k] && !s.bg && !s.ol ? (ex = 'text-shadow:none;', '#2b2418') : s.color) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
         + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + ex + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
     };
     return h + tx('t', o.tt, 5.6) + tx('c', o.ct, 4);
@@ -252,6 +280,6 @@
   // 장면 그림에 필요한 CSS (무대 .ae-mini 또는 꾸미기 창 #ae)
   var 무대CSS = '.ae-mini{position:relative;overflow:hidden;background:#000;container-type:inline-size;border-radius:8px;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;text-align:left}.ae-mini.tall{width:min(100cqw,calc(100cqh * 9 / 16));aspect-ratio:9/16}.ae-mini img,#ae img{display:block;max-width:none;margin:0;border:0;border-radius:0}', 글자CSS = '.ae-mini .ae-tx,#ae .ae-tx{position:absolute;width:max-content;max-width:92%;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.75),0 0 2cqw rgba(0,0,0,.45)}';
 
-  var api = { 글꼴: 글꼴, 스타일: 스타일, 모양: 모양, 움직임: 움직임, 전환: 전환, 종이: 종이, 카드초: 카드초, 기본: 기본, 테두리: 테두리, 장수: 장수, 짝들: 짝들, 잔치구성: 잔치구성, copy: copy, esc: esc, look: look, 자리값: 자리값, 짝됨: 짝됨, 묶음: 묶음, 길이: 길이, pic: pic, 색필터: 색필터, 채움: 채움, scene: scene, 넘김: 넘김, 넘김CSS: 넘김CSS, 무대CSS: 무대CSS, 글자CSS: 글자CSS };
+  var api = { 글꼴: 글꼴, 스타일: 스타일, 모양: 모양, 움직임: 움직임, 전환: 전환, 종이: 종이, 카드초: 카드초, 기본: 기본, 테두리: 테두리, 장수: 장수, 짝들: 짝들, 잔치구성: 잔치구성, 구성: 구성, copy: copy, esc: esc, look: look, 자리값: 자리값, 짝됨: 짝됨, 묶음: 묶음, 길이: 길이, pic: pic, 색필터: 색필터, 채움: 채움, scene: scene, 넘김: 넘김, 넘김CSS: 넘김CSS, 무대CSS: 무대CSS, 글자CSS: 글자CSS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWAlbumScene = api;
 })(this);
