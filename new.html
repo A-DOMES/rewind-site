@@ -5387,6 +5387,27 @@
   document.addEventListener('change', e => { if (e.target && e.target.name === 'df-ybgm') document.getElementById('df-ybgm-own').classList.toggle('df-hide', e.target.value !== '내음악'); });
   function 야담화풍() { return (document.querySelector('input[name="df-yart"]:checked') || {}).value || ''; }
   document.addEventListener('change', e => { if (e.target && e.target.name === 'df-yart') document.getElementById('df-yart-big').src = e.target.closest('label').querySelector('img').getAttribute('src'); });   // 고른 화풍을 크게 보여 준다
+  // 「내 미디어」 4단계: 야담의 소리 칸을 같이 쓰되 문구·아이콘·고를 수 있는 것만 바꾼다 (야담으로 돌아가면 원래대로)
+  function 내미디어소리() {
+    const md = 현재종류() === '내자료', 글자만 = md && !!document.querySelector('input[name="df-mread"][value="글자만"]:checked');
+    document.querySelectorAll('#df-fields .df-md-only').forEach(e => { e.classList.toggle('df-hide', !md); e.style.display = md ? '' : 'none'; });
+    const 바꿈 = (el, v) => { if (!el) return; if (el.dataset.yd === undefined) el.dataset.yd = el.innerHTML; const h = md ? v : el.dataset.yd; if (el.innerHTML !== h) el.innerHTML = h; };
+    const yv = document.getElementById('df-yvoice'), 칸 = yv && yv.closest('.df-field');
+    if (칸) { 바꿈(칸.querySelector('label'), '목소리'); 칸.style.display = 글자만 ? 'none' : ''; }
+    const vp = window.__rwVP && __rwVP.야담, 종류 = md ? '내 미디어' : '야담';
+    if (vp && vp.__종류 !== 종류) { vp.__종류 = 종류; vp.종류설정(종류); }
+    바꿈(document.querySelector('.df-yadam .df-sec-ico'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>');
+    바꿈(document.querySelector('input[name="df-ybgm"][value="자동"] + .ccard small'), '영상 분위기에 맞는 음악');
+    [['df-ybgm', '내음악', '자동'], ['df-yamb', '자동', '']].forEach(([이름, 값, 대신]) => {
+      const r = document.querySelector(`input[name="${이름}"][value="${값}"]`); if (!r) return;
+      const 고르기 = x => { x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); };
+      if (md && r.checked) { r.dataset.kept = '1'; 고르기(document.querySelector(`input[name="${이름}"][value="${대신}"]`)); }
+      else if (!md && r.dataset.kept) { delete r.dataset.kept; r.disabled = false; 고르기(r); }   // 야담에서 골라 둔 값을 되돌린다
+      r.disabled = md; r.closest('label').style.opacity = md ? '.4' : '';
+      바꿈(r.parentNode.querySelector('.ccard small'), '준비 중');
+    });
+  }
+  document.addEventListener('change', e => { if (e.target && e.target.name === 'df-mread') 내미디어소리(); });
   function 야담환경음() { return (document.querySelector('input[name="df-yamb"]:checked') || {}).value || ''; }
   function 야담음악() { return (document.querySelector('input[name="df-ybgm"]:checked') || {}).value || '자동'; }
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
@@ -5781,7 +5802,9 @@
         <input type="checkbox" id="df-yl-nointro" hidden>
         <div class="len-read" id="df-yl-intro-read"></div><p class="df-hint" id="df-yl-intro-note"></p></div>
       <div class="df-field df-blk nc-card" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.800 6.400.700-4.800 4.300 1.300 6.200L12 16.800 6.500 20l1.300-6.200L3 9.500l6.400-.700z"/></svg></span><span>품질 등급</span></div><div class="df-chipset" role="radiogroup" aria-label="품질 등급">${tier('경제형')}${tier('표준형')}${tier('고급형')}</div></div>
-      <p class="df-hint df-md-only df-hide" data-pw="4">내 미디어는 지금 목소리와 배경음악 넣기·빼기만 반영돼요(배경음악 곡은 영상 분위기에 맞춰 골라요). 내 음악·환경음은 연결 준비 중이에요.</p>
+      <p class="df-hint df-md-only df-hide" data-pw="4">목소리·배경음악 넣기·빼기가 반영돼요. 내 음악·환경음·글자만은 준비 중이에요.</p>
+      <div class="df-field df-blk nc-card df-md-only df-hide" id="df-mread-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><span>멘트</span></div>
+        <div class="df-comp" role="radiogroup" aria-label="멘트"><label><input type="radio" name="df-mread" value="" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></span><b>읽어 주기</b><small>글자를 보이고 목소리로 읽어요</small></span></label><label><input type="radio" name="df-mread" value="글자만"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><b>글자만</b><small>목소리 없이 글자만 보여요</small></span></label></div></div>
       <div class="df-field" data-pw="4"><label>이야기꾼 목소리</label><select id="df-yvoice"><option value="남성">남성 · 차분한 이야기꾼</option><option value="여성">여성 · 부드러운 이야기꾼</option></select></div>
       <div class="df-field df-blk nc-card" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><span>배경음악</span></div>
         <div class="df-comp" role="radiogroup" aria-label="배경음악" id="df-ybgm"><label><input type="radio" name="df-ybgm" value="자동" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><b>자동 선택</b><small>이야기에 맞는 국악</small></span></label><label><input type="radio" name="df-ybgm" value="끔"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>목소리만 들려줘요</small></span></label><label><input type="radio" name="df-ybgm" value="내음악"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>내 음악</b><small>올린 곡 1개를 써요</small></span></label></div>
@@ -6828,10 +6851,10 @@
     function buildReviewMd() {
       const gv = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
       const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
-      const 목소리 = gv('df-yvoice') || '자동', A = window.RWAlbum, 아직 = A ? A.cannotSubmit() : '';
+      const 목소리 = document.querySelector('input[name="df-mread"][value="글자만"]:checked') ? '읽지 않음 (글자만)' : gv('df-yvoice') || '자동', A = window.RWAlbum, 아직 = A ? A.cannotSubmit() : '';
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
         row('영상 종류', '내 미디어', 0) + row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + (롱미디어() ? '' : row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2)) + row('목소리', 목소리, 3) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4) +
-        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·화면 구성은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
+        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·멘트·화면 구성은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
     }
     // 일반 영상 요약: 고른 것을 한눈에 보고, 고칠 곳은 "고치기"로 그 단계에 돌아간다
     function buildReviewGn() {
@@ -7162,6 +7185,7 @@
     document.querySelectorAll('#df-fields .df-sleep').forEach(el => el.classList.toggle('df-hide', 종류 !== '수면음악'));
     document.querySelectorAll('#df-fields .df-yadam').forEach(el => el.classList.toggle('df-hide', 종류 !== '야담' && 종류 !== '내자료'));   // 내 미디어 4단계는 야담의 소리 칸을 같이 쓴다
     document.querySelectorAll('#df-fields .df-mymedia').forEach(el => el.classList.toggle('df-hide', 종류 !== '내자료'));
+    내미디어소리();
     const topic = document.getElementById('df-topic');
     if (topic) topic.placeholder = 종류 === '수면음악' ? '예: 비 오는 밤 작은 오두막의 빗소리 · 공부할 때 듣는 조용한 카페' : 종류 === '야담' ? '예: 욕심 많은 부자가 도깨비와 내기를 하는 이야기\n예: 산길에서 호랑이를 만난 효자 이야기\n예: 마을의 억울한 일을 지혜롭게 풀어 주는 사또 이야기' : 종류 === '상품쇼츠' ? '예: 접이식 미니 선풍기 소개 · 가볍고 조용해서 출퇴근길에 쓰기 좋아요' : '짧은 예: 아침에 하면 좋은 스트레칭 3가지\n긴 예: 바쁜 아침 5분으로 하루 종일 몸이 가벼워지는 초보자용 스트레칭 루틴';
     if (topic) topic.dataset.ph = topic.placeholder;
@@ -7539,12 +7563,12 @@
       if (isMedia) {
         if (window.__pwOn && window.__pwOn()) { const mr = readMedia(); if (mr.err) { window.__pwGo(1); pdShowErr(mr.err, mr.el); return; } }   // 단계 화면에서는 막힌 단계로 돌려보낸다
         else if (!val('df-driveLink')) { alert('드라이브 링크를 입력해주세요.'); return; }
-        const 아직 = (window.RWAlbum && RWAlbum.cannotSubmit()) || ((document.querySelector('input[name="df-ybgm"]:checked') || {}).value === '내음악' ? '내 음악은 아직 연결 전이에요. 4단계에서 「자동 선택」이나 「넣지 않기」를 골라 주세요.' : (document.querySelector('input[name="df-yamb"]:checked') || {}).value ? '환경음은 아직 연결 전이에요. 4단계에서 「넣지 않기」를 골라 주세요.' : '');
+        const 아직 = (window.RWAlbum && RWAlbum.cannotSubmit()) || ((document.querySelector('input[name="df-ybgm"]:checked') || {}).value === '내음악' ? '내 음악은 아직 연결 전이에요. 4단계에서 「자동 선택」이나 「넣지 않기」를 골라 주세요.' : (document.querySelector('input[name="df-yamb"]:checked') || {}).value ? '환경음은 아직 연결 전이에요. 4단계에서 「넣지 않기」를 골라 주세요.' : document.querySelector('input[name="df-mread"][value="글자만"]:checked') ? '「글자만」은 아직 연결 전이에요. 4단계에서 「읽어 주기」를 골라 주세요.' : '');
         if (아직) { alert(아직); return; }
         answers = { driveLink: val('df-driveLink') };
         if (val('df-mediaNote')) answers.mediaNote = val('df-mediaNote');
         if (val('df-yvoice')) answers.voiceGender = val('df-yvoice');   // 4단계(야담과 같은 소리 칸)
-        { const v = window.__rwVP && __rwVP.야담 && __rwVP.야담.값(); if (v) answers.voiceId = v; }   // 고른 목소리(내 자료 렌더링이 Voice_ID 를 쓴다)
+        { const v = window.__rwVP && __rwVP.야담 && __rwVP.야담.실제값(); if (v) answers.voiceId = v; }   // 고른 목소리(내 자료 렌더링이 Voice_ID 를 쓴다)
         if ((document.querySelector('input[name="df-ybgm"]:checked') || {}).value === '끔') answers.bgm = '끔';
         answers.form = (document.querySelector('input[name="df-mdForm"]:checked') || {}).value === '롱폼' ? '롱폼' : '쇼츠';   // 접수 v3.116 이 Form·Ratio 로 적는다
         if (answers.form === '롱폼') answers.videoLength = String(defaultLen('롱폼'));   // 서버 요금 길이(롱폼 3분)와 화면 요금을 같게 — 쇼츠는 예전 그대로 보내지 않는다
@@ -8304,7 +8328,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226i"></script>
+<script src="./assets/album.js?v=20261226j"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

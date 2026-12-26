@@ -72,6 +72,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#studio.blank').count() === 0 && (await p.inputValue('#ttl')).length >= 0 && await p.locator('#sheet textarea').first().inputValue().then(v => v.length > 50), '대본 작업실: "쓰던 대본으로 돌아가기" → 대본 그대로 복원'); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900)); ok(오류.length === 0, '신청 화면: 스크립트 오류 없음 ' + 오류.join(' | ')); await c.close();
     ({ c, p, 오류 } = await 열기('new.html', 390, 844)); ok(await 넘침(p), '신청 화면(휴대폰 폭): 가로 넘침 없음'); await c.close();
+    { const r = await 열기('new.html', 1280, 900), q = r.p;   // [2026-12-26] 내 미디어가 야담의 소리 칸을 빌려 쓰고 돌려준다
+      await q.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await q.waitForTimeout(900);
+      const 결과 = await q.evaluate(() => { const 고름 = x => { const e = document.querySelector(x); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); };
+        const 종류 = v => 고름(`input[name="df-type"][value="${v}"]`);
+        종류('야담'); 고름('input[name="df-ybgm"][value="내음악"]'); 고름('input[name="df-yamb"][value="자동"]'); 종류('내자료'); 종류('야담');
+        return [...document.querySelectorAll('input[name="df-ybgm"]:checked, input[name="df-yamb"]:checked')].map(x => x.value).join('/'); });
+      ok(r.오류.length === 0 && 결과 === '내음악/자동', '야담: 내 미디어를 들러도 고른 내 음악·환경음 유지 ' + 결과); await r.c.close(); }
     // [2026-12-26] 「내 미디어」 앨범 화면 (1단계 영상 모양, 2단계 파노라마 미리보기)
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await p.waitForTimeout(900);
@@ -82,15 +89,22 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && !(await p.isVisible('#al-root')) && !(await p.isVisible('.df-price')) && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     ok(오류.length === 0 && await p.locator('#al-localgrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 1, '내 미디어 2단계: 올린 사진이 자료 칸·사진 줄에 ' + 오류.join(' | '));
+    await p.click('#al-localgrid .al-tile em'); await p.fill('.al-pop input', '바닷가'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(300);
+    ok(await p.locator('#al-localgrid .al-tile.on em.has').count() === 1, '내 미디어 2단계: 연필 → 멘트 저장');
     ok(!(await p.isVisible('#al-preview')) && !(await p.isVisible('#al-root')), '내 미디어 2단계: 미리보기·길이는 3단계에');
     ok(!(await p.isDisabled('.pw-next')), '내 미디어 2단계: 하나 고르면 「다음: 구성」 열림');
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
     ok(await p.isDisabled('.pw-next') && await p.locator('.al-th').count() === 0, '내 미디어 2단계: 빼면 미리보기에서 빠지고 다시 잠김');
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
     await p.click('.pw-next'); await p.waitForTimeout(500);
+    ok((await p.textContent('.al-cap')) === '바닷가', '내 미디어 3단계: 멘트가 사진 아래에');
     ok(!(await p.isVisible('.gn-layout')) && await p.isVisible('.df-mypv #al-stage .al-cell') && (await p.textContent('#al-len')) === '6초' && (await p.textContent('.df-mypv h3')) === '화면 구성', '내 미디어 3단계 롱폼: 구성 카드 대신 파노라마 미리보기·예상 길이');
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok((await p.locator('#df-yvoice').count()) === 1 && await p.isVisible('#df-ybgm') && await p.isVisible('#df-yamb') && !(await p.isVisible('#df-yd-len-field')), '내 미디어 4단계: 야담의 소리 칸');
+    ok(await p.isVisible('#df-mread-field') && await p.isDisabled('input[name="df-ybgm"][value="내음악"]') && await p.isDisabled('input[name="df-yamb"][value="자동"]') && !/야담|이야기꾼/.test(await p.innerText('#df-fields')), '내 미디어 4단계: 멘트 선택 · 준비 중 잠김 · 야담 문구 없음');
+    await p.click('label:has(input[name="df-mread"][value="글자만"])'); await p.waitForTimeout(200);
+    ok(!(await p.isVisible('.df-vpbox:visible >> nth=0').catch(() => false)), '내 미디어 4단계: 글자만이면 목소리 접힘');
+    await p.click('label:has(input[name="df-mread"][value=""])');
     for (let i = 0; i < 3; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
     ok(오류.length === 0 && await p.isVisible('.pw-review') && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
     // 쇼츠: 화면 구성 카드는 그대로, 그 아래에 파노라마 미리보기 카드

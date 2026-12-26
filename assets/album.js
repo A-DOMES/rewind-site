@@ -10,7 +10,7 @@
   var LIST_URL = 'https://bald-buffalo.pikapod.net/webhook/drive-list';
   var D = { id: '', state: '', msg: '', seq: 0 };   // 드라이브: state = '' | loading | ok | whole(목록을 못 봐 폴더 전체) | error
   var sel = function () { return S.items.filter(function (i) { return !i.off; }); };
-  var root = null, ui = {};
+  var root = null, ui = {}, memo = {};   // memo: 드라이브 자료의 멘트 (폴더를 다시 불러와도 남긴다)
 
   var type = function () { var r = document.querySelector('input[name="df-type"]:checked'); return r ? r.value : ''; };
   var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
@@ -23,6 +23,7 @@
     color: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/>',
     date: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+    pen: '<path d="M4 20l1-4L16 5l3 3L8 19z M14 7l3 3"/>',
     play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M8 5v14M16 5v14"/>'
   };
 
@@ -43,6 +44,11 @@
     '.al-tile b{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:6px;border:1.5px solid #fff;background:rgba(0,0,0,.6);color:#1a1306;font-size:.8rem;line-height:18px;text-align:center}.al-tile.on b{background:#e2a23c;border-color:#e2a23c}',
     '.al-tile i{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center}.al-tile i:hover{background:#c0392b}',
     '.al-tile span{position:absolute;left:3px;bottom:2px;font-size:.66rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}',
+    '.al-tile em{position:absolute;right:3px;bottom:3px;width:26px;height:26px;border-radius:7px;background:rgba(0,0,0,.75);color:#fff;display:grid;place-items:center}.al-tile em .al-i{width:15px;height:15px}.al-tile em:hover{background:#8a63e0}.al-tile em.has{background:#e2a23c;color:#1a1306}',
+    '.al-cap{position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center;color:#f4efe6;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}',
+    '.al-pop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px}.al-box{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--bg-raised,#111);border:1px solid var(--line);border-radius:14px;padding:14px}',
+    '.al-big{height:min(46vh,360px);background:#000;border-radius:10px}.al-big img,.al-big video{width:100%;height:100%;object-fit:contain}.al-box .al-in{display:block;width:100%;box-sizing:border-box;margin-top:4px}.al-box .al-bar small{margin:0 auto}',
+    '.al-lab{display:flex;gap:7px;align-items:center;margin-top:10px;font-size:.86rem}',
     '.al-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.al-bar[hidden]{display:none}.al-bar small{margin-left:auto;color:var(--ink-dim)}',
     '#df-md-drive-field .al-b{margin-top:8px}',
     '.al-stage{position:relative;overflow:hidden;background:#000;border:1px solid var(--line);border-radius:12px;margin:0 auto;width:100%;aspect-ratio:16/9}',
@@ -86,7 +92,7 @@
     list = list.slice(0, Math.max(0, room));
     var bad = all.filter(function (f) { return !/^(image|video)\//.test(f.type); }).length;
     Promise.all(list.map(function (f) {
-      var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), title: '', at: 0 };
+      var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), title: '', cap: '', at: 0 };
       return shotAt(f).then(function (at) { it.at = at; return load(it); }).then(function (good) { if (good) return it; bad++; URL.revokeObjectURL(it.url); return null; });
     })).then(function (got) {
       S.items = S.items.concat(got.filter(Boolean));
@@ -115,7 +121,7 @@
         var files = (d.files || []).slice(0, Math.max(0, MAX - S.items.length));
         if ((d.files || []).length && !files.length) { D.state = 'error'; D.msg = MAX + '개가 이미 찼어요. 올린 파일을 지우고 다시 불러와 주세요.'; draw(); return; }
         return Promise.all(files.map(function (f) {
-          var it = { id: ++S.seq, src: 'drive', name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', title: '', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0 };
+          var it = { id: ++S.seq, src: 'drive', name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', title: '', cap: '', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0 };
           return load(it).then(function (good) { return good ? it : null; });
         })).then(function (got) {
           if (D.seq !== seq) return;
@@ -140,6 +146,7 @@
     ui.strip.textContent = ''; st.style.background = th.바탕;
     st.className = 'al-stage ' + S.color + (S.form === '쇼츠' ? ' tall' : '');
     var list = sel();
+    var capped = list.some(function (i) { return i.cap; });   // 멘트가 있으면 아래에 자리를 둔다
     var gap = Math.max(4, W * th.여백), x = 0, t = 0;
     var key = function (tt, pos) { P.keys.push([tt, pos]); };
     list.forEach(function (it, i) {
@@ -149,13 +156,15 @@
         ui.strip.appendChild(d);
         var tc = x + tw / 2 - W / 2; key(t + 1, tc); key(t + 3, tc); t += 3.5; x += tw + gap;
       }
-      var k = Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
+      var k = Math.min((H * (capped ? 0.72 : 0.86)) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
+      var slot = it.cap ? Math.max(w, W * 0.6) : w, side = (slot - w) / 2; x += side;   // 좁은 사진도 멘트가 잘리지 않게 자리를 넓힌다
       var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; c.appendChild(it.node);
+      if (it.cap) { var cp = el('<div class="al-cap"></div>'); cp.textContent = it.cap; cp.style.cssText = 'left:' + -side + 'px;right:' + -side + 'px;font-family:' + th.글꼴 + ';font-size:' + Math.max(11, Math.round(Math.min(W, H) * 0.045)) + 'px'; c.appendChild(cp); }
       ui.strip.appendChild(c);
       var mid = x + w / 2 - W / 2, cell = { it: it, mid: mid, from: null, to: null };
       if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); t += v + 2; }
       else { key(t + S.sec / 2, mid); t += S.sec; }
-      P.cells.push(cell); x += w + gap;
+      P.cells.push(cell); x += w + side + gap;
     });
     P.total = t;
     if (P.keys.length) { key(t, P.keys[P.keys.length - 1][1]); P.keys.unshift([0, P.keys[0][1]]); }
@@ -221,8 +230,10 @@
       b.insertBefore(media(it), b.firstChild); b.title = it.name;
       if (it.video || it.isVideo) b.appendChild(el('<span>영상</span>'));
       if (src === 'local') b.appendChild(el('<i aria-label="지우기">×</i>'));
+      if (!it.off) b.appendChild(el('<em aria-label="멘트 쓰기" title="멘트 쓰기"' + (it.cap ? ' class="has"' : '') + '>' + ico(I.pen) + '</em>'));
       b.addEventListener('click', function (e) {
         play(false);
+        if (e.target.closest('em')) return caption(it.id);
         if (e.target.tagName === 'I') { S.items.splice(at(it.id), 1); URL.revokeObjectURL(it.url); } else it.off = !it.off;
         if (S.sel === it.id && (it.off || at(it.id) < 0)) S.sel = null;
         draw();
@@ -230,6 +241,28 @@
       box.appendChild(b);
     });
   }
+  // 멘트 창: 큰 사진 + 한 칸. 이전·다음으로 고른 자료를 이어서 쓴다(화면은 길어지지 않는다)
+  function caption(id) {
+    var list = sel(), i = list.findIndex(function (x) { return x.id === id; });
+    if (i < 0) return;
+    var pop = el('<div class="al-pop" role="dialog" aria-modal="true" aria-label="멘트"><div class="al-box"><div class="al-big"></div><label class="al-lab">' + ico(I.text) + '멘트</label><input type="text" class="al-in" maxlength="40" placeholder="비워 두면 사진만 나와요"><div class="al-bar"><button type="button" class="al-b" data-go="-1">이전</button><small></small><button type="button" class="al-b" data-go="1">다음</button><button type="button" class="al-b" data-go="0">닫기</button></div></div></div>');
+    var inp = pop.querySelector('input');
+    var show = function () {
+      var it = list[i], big = pop.querySelector('.al-big');
+      big.textContent = ''; big.appendChild(media(it)); if (it.video) big.firstChild.controls = true;
+      inp.value = it.cap; pop.querySelector('small').textContent = (i + 1) + ' / ' + list.length;
+      pop.querySelector('[data-go="-1"]').disabled = !i; pop.querySelector('[data-go="1"]').disabled = i === list.length - 1;
+      inp.focus();
+    };
+    var close = function () { document.removeEventListener('keydown', key); pop.remove(); draw(); };
+    var go = function (n) { if (!n) return close(); i = Math.max(0, Math.min(list.length - 1, i + n)); show(); };
+    var key = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && e.target === inp && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); go(i === list.length - 1 ? 0 : 1); } };
+    inp.addEventListener('input', function () { list[i].cap = inp.value.trim(); if (list[i].src === 'drive') memo[list[i].url] = list[i].cap; });
+    pop.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) go(+b.dataset.go); else if (e.target === pop) close(); });
+    document.addEventListener('keydown', key);
+    document.body.appendChild(pop); show();
+  }
+  var caps = function () { return sel().filter(function (i) { return i.cap; }).length; };
   function bulk(bar, src) {
     var all = S.items.filter(function (i) { return i.src === src; });
     bar.hidden = !all.length;
@@ -261,6 +294,7 @@
   }
   function draw() {
     if (!root) return;
+    S.items.forEach(function (i) { if (i.src === 'drive') i.cap = memo[i.url] || ''; });
     tiles(ui.localgrid, 'local'); tiles(ui.drivegrid, 'drive');
     bulk(ui.localbar, 'local'); bulk(ui.drivebar, 'drive');
     ui.drivemsg.textContent = D.msg;
@@ -278,7 +312,7 @@
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
       + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
     var photo = card('al-photo', head(I.photo, '내 사진·영상', '<span class="cmb-hint">선택 · 최대 ' + MAX + '개</span>')
-      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
+      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼요. 연필을 누르면 멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
       + '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>'
       + '<p class="df-hint">사진·영상 · 최대 ' + MAX + '개 · 이 칸에 끌어다 놓아도 돼요</p><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
@@ -322,12 +356,13 @@
   window.RWAlbum = {
     count: function () { var v = document.getElementById('df-driveLink'), same = folderId(v ? v.value : '') === D.id; return sel().filter(function (i) { return same || i.src !== 'drive'; }).length + (D.state === 'whole' && same ? 1 : 0); },
     driveMsg: function () { return D.state === 'error' || D.state === 'loading' ? D.msg : ''; },
-    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
+    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 멘트 ' + caps() + '개' : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
     cannotSubmit: function () {
       var v = document.getElementById('df-driveLink');
       if (sel().some(function (i) { return i.src === 'local'; })) return '내 컴퓨터에서 고른 자료로 만드는 기능은 아직 연결 전이에요. 지금 신청하려면 드라이브 폴더 자료만 골라 주세요.';
       if (!folderId(v ? v.value : '')) return '지금은 구글 드라이브 폴더로만 신청할 수 있어요. 폴더 링크를 넣어 주세요.';
       if (S.items.some(function (i) { return i.src === 'drive' && i.off; })) return '폴더에서 일부만 골라 만드는 기능은 아직 연결 전이에요. 모두 고르거나, 쓸 파일만 담은 폴더 링크를 넣어 주세요.';
+      if (caps()) return '멘트를 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 2단계에서 멘트를 비워 주세요.';
       return '';
     }
   };
