@@ -5,7 +5,7 @@
   'use strict';
   var MAX = 200;
   // 테마·디자인은 여기 한 곳에 (지금은 추모 파노라마만. 다른 테마는 화면 확정 뒤 추가)
-  var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.012, 초: 3, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
+  var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.035, 초: 3, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
   var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모', style: '추모' };
   var LIST_URL = 'https://bald-buffalo.pikapod.net/webhook/drive-list';
   var D = { id: '', state: '', msg: '', seq: 0 };   // 드라이브: state = '' | loading | ok | whole(목록을 못 봐 폴더 전체) | error
@@ -339,7 +339,7 @@
   function changed() {
     var list = sel();
     if (!E() || !list.length) return false;
-    if (S.style !== '추모') return true;
+    if (S.style !== '추모' || S.film) return true;
     var base = JSON.stringify(E().look('추모'));
     return list.some(function (it) { var v = E().look('추모', it.ed); if (v.sec === S.sec) v.sec = 0; return JSON.stringify(v) !== base; });
   }
@@ -353,7 +353,7 @@
     if (!E()) return;
     E().assets();
     var c = el('<div class="ae-mini' + (S.form === '쇼츠' ? ' tall' : '') + '"></div>');
-    c.innerHTML = E().still(list, list.indexOf(it), { style: S.style, color: S.color, tall: S.form === '쇼츠' });
+    c.innerHTML = E().still(list, list.indexOf(it), { style: S.style, film: S.film, color: S.color, tall: S.form === '쇼츠' });
     box.appendChild(c);
   }
   var input = function (id) { return document.getElementById(id); };
@@ -361,7 +361,7 @@
     if (!E() || !sel().length) return;
     play(false);
     E().open({
-      items: sel, sec: S.sec, color: S.color, style: S.style, tall: S.form === '쇼츠',
+      items: sel, sec: S.sec, color: S.color, style: S.style, film: S.film, tall: S.form === '쇼츠',
       title: input('df-mdTitle').value, ending: input('df-mdEnding').value,
       music: function () { var r = document.querySelector('input[name="df-ybgm"]:checked'), v = r ? r.value : ''; return v === '내음악' ? '내 음악' : /없/.test(v) ? '음악 없음' : '배경음악'; },
       add: function () { ui.file.click(); },
@@ -370,7 +370,7 @@
       partial: function () { return S.items.some(function (i) { return i.src === 'drive' && i.off; }); },
       restore: function (id) { var it = S.items[at(id)]; if (it) { it.off = false; draw(); } },
       apply: function (r) {
-        S.style = r.style;
+        S.style = r.style; S.film = r.film;
         S.items.forEach(function (it) {
           var t = r.text[it.id]; if (!t) return;
           it.title = t.title.trim(); it.cap = t.cap.trim(); it.ed = r.ed[it.id];
