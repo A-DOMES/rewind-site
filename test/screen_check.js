@@ -94,6 +94,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     if (process.env.SHOT) await p.locator('.al-box').screenshot({ path: process.env.SHOT });
     await p.fill('.al-pop .al-c', '바닷가'); await p.fill('.al-pop .al-t', '어린 시절'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(300);
     ok(await p.locator('#al-localgrid .al-tile.on em.has').count() === 1, '내 미디어 2단계: 연필 → 멘트 저장');
+    { await p.setInputFiles('#al-file', { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
+      const 순 = () => p.locator('#al-localgrid .al-tile').evaluateAll(a => a.map(e => e.title).join()); await p.dragAndDrop('#al-localgrid .al-tile[title="b.png"]', '#al-localgrid .al-tile[title="a.png"]'); const 끌기 = await 순();
+      await p.click('#al-localgrid .al-tile[title="b.png"] em'); await p.click('.al-pop [data-mv="1"]'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(200);
+      ok(끌기 === 'b.png,a.png' && await 순() === 'a.png,b.png' && (await p.locator('#al-localgrid .al-tile b').allTextContents()).join() === '1,2' && await p.isVisible('#al-localbar [data-bydate]'), '내 미디어 2단계: 번호·끌어서·앞뒤 단추로 순서 바꾸기 ' + 끌기);
+      await p.click('#al-localgrid .al-tile[title="b.png"] i'); await p.waitForTimeout(300); }
     ok(!(await p.isVisible('#al-preview')) && !(await p.isVisible('#al-root')), '내 미디어 2단계: 미리보기·길이는 3단계에');
     ok(!(await p.isDisabled('.pw-next')), '내 미디어 2단계: 하나 고르면 「다음: 구성」 열림');
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);

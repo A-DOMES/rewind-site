@@ -42,7 +42,7 @@
     '.al-tile{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#000;cursor:pointer;padding:0}',
     '.al-tile:hover{border-color:#a58aff}.al-tile.on{border-color:#e2a23c}.al-tile img,.al-tile video{width:100%;height:100%;object-fit:contain;pointer-events:none}',
     '.al-tile:not(.on) img,.al-tile:not(.on) video{opacity:.35}',
-    '.al-tile b{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:6px;border:1.5px solid #fff;background:rgba(0,0,0,.6);color:#1a1306;font-size:.8rem;line-height:18px;text-align:center}.al-tile.on b{background:#e2a23c;border-color:#e2a23c}',
+    '.al-tile b{position:absolute;left:4px;top:4px;min-width:20px;height:20px;padding:0 2px;border-radius:6px;border:1.5px solid #fff;background:rgba(0,0,0,.6);color:#1a1306;font-size:.8rem;line-height:18px;text-align:center}.al-tile.on b{background:#e2a23c;border-color:#e2a23c}',
     '.al-tile i{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center}.al-tile i:hover{background:#c0392b}',
     '.al-tile span{position:absolute;left:3px;bottom:2px;font-size:.66rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}',
     '.al-tile em{position:absolute;right:3px;bottom:3px;width:26px;height:26px;border-radius:7px;background:rgba(0,0,0,.75);color:#fff;display:grid;place-items:center}.al-tile em .al-i{width:15px;height:15px}.al-tile em:hover{background:#8a63e0}.al-tile em.has{background:#e2a23c;color:#1a1306}',
@@ -50,7 +50,7 @@
     '.al-pop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.4);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px}.al-box{width:min(560px,100%);max-height:100%;overflow-y:auto;background:linear-gradient(rgba(242,193,78,.2),rgba(242,193,78,.2)),rgba(22,22,24,.62);border:2px solid rgba(242,193,78,.65);border-radius:14px;padding:14px}',
     'html[data-theme="light"] .al-box{background:#fff8e6}html[data-theme="light"] .al-box .al-in{background:#fff;color:#111}',
     '.al-head{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(242,193,78,.35)}.al-head svg{color:#f2c14e}html[data-theme="light"] .al-head svg{color:#9a6b00}',
-    '.al-big{height:min(42vh,340px);background:#000;border-radius:10px}.al-big img,.al-big video{width:100%;height:100%;object-fit:contain}.al-box .al-in{display:block;width:100%;box-sizing:border-box;margin-top:4px}.al-box .al-bar small{margin:0 auto}.al-box .al-in{background:#000;color:#fff;border:1px solid rgba(242,193,78,.45);border-radius:8px;padding:9px 11px}.al-box .al-in:focus{outline:2px solid #f2c14e;outline-offset:0;border-color:#f2c14e;box-shadow:none}.al-box .al-b[data-go="0"]{background:#f2c14e;border-color:#f2c14e;color:#1a1400;font-weight:700}',
+    '.al-big{height:min(34vh,300px);background:#000;border-radius:10px}.al-big img,.al-big video{width:100%;height:100%;object-fit:contain}.al-box .al-in{display:block;width:100%;box-sizing:border-box;margin-top:4px}.al-box .al-bar small{margin:0 auto}.al-box .al-in{background:#000;color:#fff;border:1px solid rgba(242,193,78,.45);border-radius:8px;padding:9px 11px}.al-box .al-in:focus{outline:2px solid #f2c14e;outline-offset:0;border-color:#f2c14e;box-shadow:none}.al-box .al-b[data-go="0"]{background:#f2c14e;border-color:#f2c14e;color:#1a1400;font-weight:700}',
     '.al-lab small{color:var(--ink-dim)}.al-ex{margin:10px auto 0;width:min(220px,100%);text-align:center}.al-ex svg{display:block;width:100%}.al-ex figcaption{font-size:.76rem;color:var(--ink-dim);margin-top:4px}',
     '.al-lab{display:flex;gap:7px;align-items:center;margin-top:10px;font-size:.86rem}',
     '.al-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.al-bar[hidden]{display:none}.al-bar small{margin-left:auto;color:var(--ink-dim)}',
@@ -229,7 +229,10 @@
   function tiles(box, src) {
     box.textContent = '';
     S.items.filter(function (i) { return i.src === src; }).forEach(function (it) {
-      var b = el('<button type="button" class="al-tile' + (it.off ? '' : ' on') + '" aria-pressed="' + !it.off + '"><b>' + (it.off ? '' : '✓') + '</b></button>');
+      var b = el('<button type="button" draggable="true" class="al-tile' + (it.off ? '' : ' on') + '" aria-pressed="' + !it.off + '"><b>' + (it.off ? '' : sel().indexOf(it) + 1) + '</b></button>');
+      b.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/x-al', String(it.id)); e.dataTransfer.effectAllowed = 'move'; });
+      b.addEventListener('dragover', function (e) { e.preventDefault(); });
+      b.addEventListener('drop', function (e) { e.preventDefault(); e.stopPropagation(); var id = +e.dataTransfer.getData('text/x-al'); if (id && at(id) >= 0 && S.items[at(id)].src === it.src) move(at(id), at(it.id)); });
       b.insertBefore(media(it), b.firstChild); b.title = it.name;
       if (it.video || it.isVideo) b.appendChild(el('<span>영상</span>'));
       if (src === 'local') b.appendChild(el('<i aria-label="지우기">×</i>'));
@@ -250,13 +253,14 @@
   function caption(id) {
     var list = sel(), i = list.findIndex(function (x) { return x.id === id; });
     if (i < 0) return;
-    var pop = el('<div class="al-pop" role="dialog" aria-modal="true" aria-label="장면 꾸미기"><div class="al-box"><div class="al-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M3 17l5-5 4 4 2-2 4 4"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L15 12l-3.5.5.5-3.5z"/></svg><span>장면 꾸미기</span></div><div class="al-big"></div><label class="al-lab">' + ico(I.text) + '소제목 <small>새 묶음이 시작될 때만</small></label><input type="text" class="al-in al-t" maxlength="20" placeholder="예: 어린 시절"><label class="al-lab">' + ico(I.pen) + '멘트 <small>이 사진 설명</small></label><input type="text" class="al-in al-c" maxlength="40" placeholder="비워 두면 사진만 나와요">' + EXAMPLE + '<div class="al-bar"><button type="button" class="al-b" data-go="-1">이전</button><small></small><button type="button" class="al-b" data-go="1">다음</button><button type="button" class="al-b" data-go="0">닫기</button></div></div></div>');
+    var pop = el('<div class="al-pop" role="dialog" aria-modal="true" aria-label="장면 꾸미기"><div class="al-box"><div class="al-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M3 17l5-5 4 4 2-2 4 4"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L15 12l-3.5.5.5-3.5z"/></svg><span>장면 꾸미기</span></div><div class="al-big"></div><label class="al-lab">' + ico(I.text) + '소제목 <small>새 묶음이 시작될 때만</small></label><input type="text" class="al-in al-t" maxlength="20" placeholder="예: 어린 시절"><label class="al-lab">' + ico(I.pen) + '멘트 <small>이 사진 설명</small></label><input type="text" class="al-in al-c" maxlength="40" placeholder="비워 두면 사진만 나와요">' + EXAMPLE + '<div class="al-bar al-mvbar"><span>순서</span><button type="button" class="al-b" data-mv="-1">◀ 앞으로</button><button type="button" class="al-b" data-mv="1">뒤로 ▶</button></div><div class="al-bar"><button type="button" class="al-b" data-go="-1">이전</button><small></small><button type="button" class="al-b" data-go="1">다음</button><button type="button" class="al-b" data-go="0">닫기</button></div></div></div>');
     var inp = pop.querySelector('.al-c'), tin = pop.querySelector('.al-t');
     var show = function () {
       var it = list[i], big = pop.querySelector('.al-big');
       big.textContent = ''; big.appendChild(media(it)); if (it.video) big.firstChild.controls = true;
       inp.value = it.cap; tin.value = it.title; pop.querySelector('.al-bar small').textContent = (i + 1) + ' / ' + list.length;
       pop.querySelector('[data-go="-1"]').disabled = !i; pop.querySelector('[data-go="1"]').disabled = i === list.length - 1;
+      pop.querySelector('[data-mv="-1"]').disabled = !i; pop.querySelector('[data-mv="1"]').disabled = i === list.length - 1;
       inp.focus();
     };
     var close = function () { document.removeEventListener('keydown', key); pop.remove(); draw(); };
@@ -264,7 +268,8 @@
     var key = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && (e.target === inp || e.target === tin) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); go(i === list.length - 1 ? 0 : 1); } };
     inp.addEventListener('input', function () { list[i].cap = inp.value.trim(); if (list[i].src === 'drive') memo[list[i].url] = list[i].cap; });
     tin.addEventListener('input', function () { list[i].title = tin.value.trim(); if (list[i].src === 'drive') tmemo[list[i].url] = list[i].title; });
-    pop.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) go(+b.dataset.go); else if (e.target === pop) close(); });
+    pop.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.mv) { var n = i + +b.dataset.mv; move(at(list[i].id), at(list[n].id)); list = sel(); i = n; show(); }
+      else if (b) go(+b.dataset.go); else if (e.target === pop) close(); });
     document.addEventListener('keydown', key);
     document.body.appendChild(pop); show();
   }
@@ -332,12 +337,12 @@
   function build(host) {
     var head = function (i, t, hint) { return '<div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true">' + i + '</svg></span><span>' + t + '</span>' + (hint || '') + '</div>'; };
     var card = function (id, inner) { return el('<div class="df-field df-blk nc-card" data-pw="' + (id === 'al-photo' ? 2 : 3) + '" id="' + id + '">' + inner + '</div>'); };
-    var bar = function (id) { return '<div class="al-bar" id="' + id + '" hidden><button type="button" class="al-b" data-all="1">모두 고르기</button><button type="button" class="al-b" data-all="0">모두 빼기</button><small></small></div>'; };
+    var bar = function (id) { return '<div class="al-bar" id="' + id + '" hidden><button type="button" class="al-b" data-all="1">모두 고르기</button><button type="button" class="al-b" data-all="0">모두 빼기</button><button type="button" class="al-b" data-bydate="1">' + ico(I.date) + '촬영 날짜순</button><small></small></div>'; };
     var len = card('al-root', head(I.clock, '예상 영상 길이')
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
       + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
     var photo = card('al-photo', head(I.photo, '내 미디어', '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>')
-      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼고, 연필로 소제목·멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
+      + '<p class="df-hint">올린 순서대로 영상에 나와요. 번호가 영상 순서예요. 끌어서 바꾸고, 눌러서 고르고 빼요. 연필로 소제목·멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
       + '<div class="al-foot"><span>사진·영상 · 최대 ' + MAX + '개</span><span>선택 · 이 칸에 끌어다 놓아도 돼요</span></div><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
     var preview = card('al-preview', head(I.frame, '파노라마 미리보기')
@@ -378,7 +383,9 @@
     var colors = function () { q('#al-color').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === S.color); b.setAttribute('aria-pressed', String(b.dataset.c === S.color)); }); };
     colors();
     q('#al-color').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.color = b.dataset.c; colors(); ui.stage.classList.remove('원본', '흑백', '세피아'); ui.stage.classList.add(S.color); });
-    q('#al-bydate').addEventListener('click', function () { play(false); S.items.sort(function (a, b) { return a.at - b.at; }); S.t = 0; draw(); });
+    var byDate = function () { play(false); S.items.sort(function (a, b) { return a.at - b.at; }); S.t = 0; draw(); };
+    q('#al-bydate').addEventListener('click', byDate);
+    document.querySelectorAll('#df-fields [data-bydate]').forEach(function (b) { b.addEventListener('click', byDate); });
     if (window.ResizeObserver) new ResizeObserver(function () { if (ui.stage.clientWidth !== P.W || ui.stage.clientHeight !== P.H) layout(); }).observe(ui.stage);
     draw(); loadDrive();
   }
