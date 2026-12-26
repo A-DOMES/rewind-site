@@ -15,7 +15,7 @@
     여행: { 이름: '여행 · 일상', l: 'label', t: T('고딕', '#ffffff', 1), c: T('손글씨', '#ffffff', 7, 25), bg: '#0e1a22' },
     행사: { 이름: '행사 · 회사', l: 'full', t: T('고딕', '#ffffff', 1), c: T('고딕', '#ffffff', 7), bg: '#10182c', band: true },
     잔치: { 이름: '칠순 · 환갑', l: 'frame', t: T('명조', '#ffe7ae', 1), c: T('고딕', '#ffffff', 7), bg: '#1d1309', 잔치: true },
-    추모: { 이름: '잔잔 · 추모', l: 'pano', t: T('명조', '#f5ead6', 1), c: T('명조', '#ffffff', 7), bg: '#000000' },
+    추모: { 이름: '잔잔 · 추모', l: 'full', tr: 'pano', t: T('명조', '#f5ead6', 1), c: T('명조', '#ffffff', 7), bg: '#000000' },
     // 아래 다섯은 「완성 구성」 전용(스타일 목록에는 안 나온다)
     추모식: { 이름: '추모', 구성만: true, l: 'frame', t: T('명조', '#f5ead6', 1), c: T('명조', '#ffffff', 7), bg: '#0b0b0d', 종이: '#141417' },
     돌: { 이름: '돌잔치', 구성만: true, l: 'frame', t: T('주아체', '#fff3c4', 1), c: T('손글씨', '#ffffff', 7, 25), bg: '#3a2226', 종이: '#fbe3dc' },
@@ -46,7 +46,8 @@
       배치: ['full', 'three', 'frame', 'pair', 'full', 'four'], 액자: [0], 전환: 7, 글: { title: '함께 만든 시간', ending: '감사합니다. 앞으로도 함께해요' },
       카드: C('linear-gradient(135deg,#1b2b52,#080d1c)', '#6fb3ff', '#ffffff', '#c9dcf5', '고딕', '#ffffff') }
   };
-  var 모양 = { pano: '파노라마', full: '꽉 채우기', frame: '액자', side: '사진+글', pair: '두 장', three: '세 장', four: '네 장', label: '이름표', card: '중간 제목' };
+  var 모양 = { full: '꽉 채우기', frame: '액자', side: '사진+글', pair: '두 장', three: '세 장', four: '네 장', label: '이름표', card: '중간 제목' };
+  // 전환 값(tr) = 아래 목록의 번호, 또는 'pano'(파노라마: 앞뒤 장면이 한 줄로 이어져 흐른다)
   var 움직임 = ['자동', '확대', '축소', '옆으로'], 전환 = ['없음', '페이드', '밀기', '흐리게', '위로 밀기', '확대', '원형', '닦기', '번쩍', '회전', '책장', '커튼', '블라인드', '뒤집기'];
   var 종이 = '#efe8da';   // 액자·두 장 바탕(검정이 보이지 않게)
   var 카드초 = 3;
@@ -62,7 +63,7 @@
   function look(style, ed) {
     ed = ed || {};
     var st = 스타일[ed.st] ? ed.st : style, s = 스타일[st] || 스타일.추모;   // ed.st = 이 장면만 다른 스타일
-    var v = { st: st, fr: ed.fr || 0, own: { t: !!(ed.t && ed.t.color), c: !!(ed.c && ed.c.color) }, moved: { t: !!(ed.t && ed.t.pos != null), c: !!(ed.c && ed.c.pos != null) }, l: ed.l || s.l, t: Object.assign({}, s.t, ed.t), c: Object.assign({}, s.c, ed.c), mv: ed.mv || 0, tr: ed.tr != null ? ed.tr : (ed.l || s.l) === 'pano' ? 0 : 1, sec: ed.sec || 0, ch: (ed.ch || '').trim() };   // ch = 이 사진 앞에 나오는 장 제목
+    var v = { st: st, fr: ed.fr || 0, own: { t: !!(ed.t && ed.t.color), c: !!(ed.c && ed.c.color) }, moved: { t: !!(ed.t && ed.t.pos != null), c: !!(ed.c && ed.c.pos != null) }, l: ed.l || s.l, t: Object.assign({}, s.t, ed.t), c: Object.assign({}, s.c, ed.c), mv: ed.mv || 0, tr: ed.tr != null ? ed.tr : s.tr != null ? s.tr : 1, sec: ed.sec || 0, ch: (ed.ch || '').trim() };   // ch = 이 사진 앞에 나오는 장 제목
     // 「사진+글」 값은 그 모양일 때만 (다른 모양으로 돌아가면 「꾸민 모양」으로 남지 않게)
     var 옆글 = v.l === 'side' ? ed : {};
     v.sw = 옆글.sw ? 1 : 0; v.ul = 옆글.ul === 0 ? 0 : 1; v.uw = 옆글.uw || 0; v.ulen = 옆글.ulen || 0;
@@ -152,9 +153,11 @@
   }
 
   // 완성 구성: 순서를 고르게 장으로 나누고, 배치를 섞는다. 돌려주는 값 = 사진마다의 ed (list 순서)
-  function 잔치구성(list, tall, sec, 글, key) {
+  // 장들 = { 자리: 장 제목 } 을 주면 장을 새로 나누지 않고 그 자리만 쓴다
+  function 잔치구성(list, tall, sec, 글, key, 장들) {
     var K = 구성[key] || 구성.잔치, n = list.length, 장 = Math.min(4, Math.floor(n / 3)), 시작 = {}, out = [], p = 0, 움 = 0;
     for (var c = 0; c < 장; c++) 시작[Math.round(c * n / 장)] = K.장[장 - 1][c];
+    if (장들) 시작 = 장들;
     for (var i = 0; i < n; i++) out.push(시작[i] ? { ch: 시작[i] } : {});
     for (i = 0; i < n; ) {
       var it = list[i], e = out[i], r = it.w && it.h ? it.w / it.h : 4 / 3, t = 글 ? 글(it) : it;
@@ -177,11 +180,18 @@
     return out;
   }
 
-  // o = { it, prev, next, v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
+  // 파노라마 띠에 놓이는 단위 u = 사진, 또는 장면 { it, mate, v, tt, ct, … }. 사진 1장(꽉 채우기·이름표)이면 사진이 그대로 이어지고, 그 밖은 장면 전체가 한 칸이 된다
+  var 띠사진 = function (u) { return u && u.v ? u.it : u; };
+  var 사진만 = function (u) { return !u.v || !!u.it && !(u.mate && u.mate.length) && (u.v.l === 'full' || u.v.l === 'label'); };
+  // 장면 전체를 작은 화면 하나로(글자·테두리는 cqw 라 함께 줄어든다). 옆 장면은 눌리지 않는다
+  var 작은장면 = function (u, live, 옆) { return '<div class="ae-cell" style="position:absolute;inset:0;overflow:hidden;container-type:inline-size' + (옆 ? ';pointer-events:none' : '') + '">' + scene(Object.assign({}, u, { v: Object.assign({}, u.v, { tr: 0 }), live: live })) + '</div>'; };
+
+  // o = { it, mate, prev, next, befores, afters(띠에 놓을 앞뒤 단위), v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
   function scene(o) {
     if (o.card && o.card !== true && 구성[o.v.st]) return 잔치카드(o);
-    if (!o.card && o.v.l === 'side') return 사진글(o);
-    var v = o.v, d = 스타일[v.st] || 스타일.추모, it = o.it, f = 색필터[o.color] || '', l = o.card ? 'card' : v.l;
+    var 띠임 = !o.card && o.v.tr === 'pano', 한장 = 띠임 && 사진만(o);
+    if (!o.card && !띠임 && o.v.l === 'side') return 사진글(o);
+    var v = 띠임 ? Object.assign({}, o.v, { l: 'pano' }) : o.v, d = 스타일[v.st] || 스타일.추모, it = o.it, f = 색필터[o.color] || '', l = o.card ? 'card' : v.l;
     var m = function (x, fit, extra, live) { return pic(x, 채움, fit, f + (extra || ''), live); };
     var 종이판 = !!장수[l];
     var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (종이판 ? d.종이 || 종이 : d.bg) + '"></div>';
@@ -210,13 +220,13 @@
     else if (l === 'pano' && o.film) h += 필름띠(o, m);
     else if (l === 'pano') {
       // 자르지 않고 높이를 맞춰 한 줄로 이어진다. 앞뒤 사진이 옆에 보이고, 재생하면 왼쪽으로 흐른다
-      var 폭 = function (x) { if (!x || !x.w || !x.h) return 80; var box = o.tall ? 9 / 16 : 16 / 9; return Math.min(94, (x.w / x.h) / box * 86); };
-      var 틈 = 3.5, w = 폭(it), 왼 = (100 - w) / 2, 거리 = function (x) { return x ? w / 2 + 틈 + 폭(x) / 2 : 0; };
-      var 하나 = function (x, left, wd, live) { return x ? 칸('left:' + left + '%;top:7%;width:' + wd + '%;height:86%', m(x, 'contain', '', live)) : ''; };
-      var 앞들 = o.befores || [o.prev], 뒤들 = o.afters || [o.next], 줄 = 하나(it, 왼, w, o.live), 끝 = 왼;
-      앞들.forEach(function (x) { if (x && 끝 > -50) { 끝 -= 틈 + 폭(x); 줄 = 하나(x, 끝, 폭(x)) + 줄; } });
+      var 폭 = function (u) { if (u && !사진만(u)) return 86; var x = 띠사진(u); if (!x || !x.w || !x.h) return 80; var box = o.tall ? 9 / 16 : 16 / 9; return Math.min(94, (x.w / x.h) / box * 86); };
+      var 틈 = 3.5, w = 폭(o), 왼 = (100 - w) / 2, 거리 = function (x) { return x ? w / 2 + 틈 + 폭(x) / 2 : 0; };
+      var 하나 = function (x, left, wd, live, 옆) { return x ? 칸('left:' + left + '%;top:7%;width:' + wd + '%;height:86%', 사진만(x) ? m(띠사진(x), 'contain', '', live) : 작은장면(x, live, 옆)) : ''; };
+      var 앞들 = o.befores || [o.prev], 뒤들 = o.afters || [o.next], 줄 = 하나(o, 왼, w, o.live), 끝 = 왼;
+      앞들.forEach(function (x) { if (x && 끝 > -50) { 끝 -= 틈 + 폭(x); 줄 = 하나(x, 끝, 폭(x), false, true) + 줄; } });
       끝 = 왼 + w;
-      뒤들.forEach(function (x) { if (x && 끝 < 150) { 줄 += 하나(x, 끝 + 틈, 폭(x)); 끝 += 틈 + 폭(x); } });
+      뒤들.forEach(function (x) { if (x && 끝 < 150) { 줄 += 하나(x, 끝 + 틈, 폭(x), false, true); 끝 += 틈 + 폭(x); } });
       h += '<div class="ae-strip" data-a="' + 거리(o.prev) + '" data-b="' + 거리(o.next) + '" style="position:absolute;inset:0">' + 줄 + '</div>';
     }
     else if (l === 'frame') h += 꽉액자(it, o.live);
@@ -228,6 +238,7 @@
         : (o.tall ? [[4, 12, 45, 36], [51, 12, 45, 36], [4, 51, 45, 36], [51, 51, 45, 36]] : [[4, 8, 44, 40], [52, 8, 44, 40], [4, 52, 44, 40], [52, 52, 44, 40]]);
       칸들.forEach(function (b, k) { h += 액자(함께[k], b[0], b[1], b[2], b[3], !k && o.live, k); });
     } else h += 칸(채움, m(it, 'cover', 'transform:scale(1.12);filter:blur(2cqw) brightness(.38);'));
+    if (띠임 && !한장) return h;   // 글은 작은 장면 안에 들어 있다
     if (d.band && l !== 'card') {
       if (o.tt) h += '<div style="position:absolute;left:0;right:0;top:0;height:15%;background:' + (o.band && o.band.t || '#1b3f8f') + '"></div>';
       if (o.ct) h += '<div style="position:absolute;left:0;right:0;bottom:0;height:15%;background:' + (o.band && o.band.c || 'rgba(6,10,22,.8)') + '"></div>';
@@ -254,21 +265,21 @@
     var 세로 = o.tall, R = 세로 ? 9 / 16 : 16 / 9, 띠 = 86, 구멍폭 = 8.5;   // 띠 = 흐르는 반대 방향에서 필름이 차지하는 %
     var 사진 = 띠 - 구멍폭 * 2;                                             // 칸(사진)이 차지하는 %
     // 칸 길이(흐르는 방향 %) = 사진 비율 그대로, 너무 좁거나 넓지 않게
-    var 길 = function (x) { var r = x && x.w && x.h ? x.w / x.h : 4 / 3; return 세로 ? Math.max(30, Math.min(70, 사진 * R / r)) : Math.max(30, Math.min(78, 사진 * r / R)); };
-    var 틈 = 2.2, L = 길(o.it), 시작 = (100 - L) / 2, 거리 = function (x) { return x ? L / 2 + 틈 + 길(x) / 2 : 0; };
+    var 길 = function (u) { if (u && !사진만(u)) return 사진; var x = 띠사진(u), r = x && x.w && x.h ? x.w / x.h : 4 / 3; return 세로 ? Math.max(30, Math.min(70, 사진 * R / r)) : Math.max(30, Math.min(78, 사진 * r / R)); };
+    var 틈 = 2.2, L = 길(o), 시작 = (100 - L) / 2, 거리 = function (x) { return x ? L / 2 + 틈 + 길(x) / 2 : 0; };
     var 자리 = function (a, len) { return 세로 ? 'top:' + a + '%;height:' + len + '%;left:' + (50 - 사진 / 2) + '%;width:' + 사진 + '%' : 'left:' + a + '%;width:' + len + '%;top:' + (50 - 사진 / 2) + '%;height:' + 사진 + '%'; };
     var 번호 = function (a, n) { return n == null ? '' : '<div style="position:absolute;' + (세로 ? 'top:' + a + '%;left:' + (50 + 사진 / 2 + 0.3) + '%;writing-mode:vertical-rl' : 'left:' + a + '%;top:' + (50 + 사진 / 2 + 0.2) + '%') + ';z-index:2;font:600 ' + (세로 ? 2.4 : 1.4) + 'cqw/1 monospace;color:#e8a63a;text-shadow:0 0 .4cqw #000;white-space:nowrap">▸ ' + n + '</div>'; };
-    var 칸하나 = function (x, a, n, live) { return x ? 칸(자리(a, 길(x)), m(x, 'contain', '', live), 'background:#000;border-radius:.6cqw') + 번호(a + 1, n) : ''; };
+    var 칸하나 = function (x, a, n, live, 옆) { return x ? 칸(자리(a, 길(x)), 사진만(x) ? m(띠사진(x), 'contain', '', live) : 작은장면(x, live, 옆), 'background:#000;border-radius:.6cqw') + 번호(a + 1, n) : ''; };
     var 구멍 = function (끝) {
       var 무늬 = 세로 ? 'repeating-linear-gradient(180deg,#efe8da 0 1.6cqw,transparent 1.6cqw 4.4cqw)' : 'repeating-linear-gradient(90deg,#efe8da 0 1.1cqw,transparent 1.1cqw 2.8cqw)';
       var 곳 = (50 - 띠 / 2) + 구멍폭 * 0.22;
       return '<div style="position:absolute;' + (세로 ? (끝 ? 'right:' : 'left:') + 곳 + '%;width:' + 구멍폭 * 0.45 + '%;top:-150%;bottom:-150%' : (끝 ? 'bottom:' : 'top:') + 곳 + '%;height:' + 구멍폭 * 0.45 + '%;left:-150%;right:-150%') + ';background:' + 무늬 + '"></div>';
     };
     var 바탕 = '<div style="position:absolute;' + (세로 ? 'left:' + (50 - 띠 / 2) + '%;width:' + 띠 + '%;top:-150%;bottom:-150%' : 'top:' + (50 - 띠 / 2) + '%;height:' + 띠 + '%;left:-150%;right:-150%') + ';background:#111013;box-shadow:0 0 3cqw rgba(0,0,0,.6)"></div>';
-    var 번 = o.no, 칸들 = 칸하나(o.it, 시작, 번, o.live), 끝 = 시작;
-    (o.befores || [o.prev]).forEach(function (x, k) { if (x && 끝 > -50) { 끝 -= 틈 + 길(x); 칸들 = 칸하나(x, 끝, 번 ? 번 - 1 - k : null) + 칸들; } });
+    var 번 = o.no, 칸들 = 칸하나(o, 시작, 번, o.live), 끝 = 시작, 옆번 = function (x, n) { return x.no || (번 ? n : null); };
+    (o.befores || [o.prev]).forEach(function (x, k) { if (x && 끝 > -50) { 끝 -= 틈 + 길(x); 칸들 = 칸하나(x, 끝, 옆번(x, 번 - 1 - k), false, true) + 칸들; } });
     끝 = 시작 + L;
-    (o.afters || [o.next]).forEach(function (x, k) { if (x && 끝 < 150) { 칸들 += 칸하나(x, 끝 + 틈, 번 ? 번 + 1 + k : null); 끝 += 틈 + 길(x); } });
+    (o.afters || [o.next]).forEach(function (x, k) { if (x && 끝 < 150) { 칸들 += 칸하나(x, 끝 + 틈, 옆번(x, 번 + 1 + k), false, true); 끝 += 틈 + 길(x); } });
     // 필름통: 첫 사진 앞에만 (상표 없는 우리 그림)
     var 통 = '';
     if (!o.prev) {

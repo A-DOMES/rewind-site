@@ -1,6 +1,6 @@
 // 떠 있는 화면 부품 공용 파일: 토스트 · 확인창(모달) · 툴팁. 유리 효과는 떠 있는 것에만 쓴다.
 //  RWUI.toast(글, { action:'되돌리기', onAction:fn })   RWUI.hide()
-//  RWUI.confirm({ title, msg, ok, cancel }).then(function (yes) {})
+//  RWUI.confirm({ title, msg, ok, cancel }).then(function (yes) {})   alt = 가운데 단추 하나 더(누르면 'alt'. 이때는 ok · alt · cancel 순서로 놓이고 처음 초점은 ok)
 //  <button data-tip="설명">  → 마우스를 올리거나 키보드로 고르면 말풍선
 (function () {
   'use strict';
@@ -47,16 +47,20 @@
       var b = back.querySelectorAll('button');
       back.querySelector('h3').textContent = o.title; back.querySelector('p').textContent = o.msg || '';
       b[0].textContent = o.cancel || '취소'; b[1].textContent = o.ok || '확인';
+      if (o.alt) {
+        var 가운데 = document.createElement('button'); 가운데.type = 'button'; 가운데.dataset.a = '2'; 가운데.textContent = o.alt;
+        b[0].parentNode.append(b[1], 가운데, b[0]); b = back.querySelectorAll('button');
+      }
       var end = function (yes) { window.removeEventListener('keydown', key, true); back.remove(); asking = null; if (from && from.isConnected) from.focus(); done(yes); };
       // window 에서 먼저 받아 뒤 창(꾸미기)의 Esc 처리로 넘어가지 않게 한다
       var key = function (e) {
         e.stopPropagation();
         if (e.repeat) return e.preventDefault();   // 눌린 채인 Esc 가 창을 바로 닫지 않게
         if (e.key === 'Escape') { e.preventDefault(); end(false); }
-        else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === b[0] ? b[1] : b[0]).focus(); }
+        else if (e.key === 'Tab') { e.preventDefault(); if (o.alt) b[(Array.prototype.indexOf.call(b, document.activeElement) + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); else (document.activeElement === b[0] ? b[1] : b[0]).focus(); }
       };
       window.addEventListener('keydown', key, true);
-      back.addEventListener('click', function (e) { e.stopPropagation(); var t = e.target.closest('button'); if (t) end(t.dataset.a === '1'); else if (e.target === back) end(false); });
+      back.addEventListener('click', function (e) { e.stopPropagation(); var t = e.target.closest('button'); if (t) end(t.dataset.a === '2' ? 'alt' : t.dataset.a === '1'); else if (e.target === back) end(false); });
       b[0].focus();
     });
     return asking;

@@ -2,7 +2,8 @@
 // 원본은 본부 album-model.js, 사이트 assets/shared/album-model.js 는 사본(본부 test/site_sync_test.js). 설계: 본부 docs/내미디어_편집화면_설계_v1.md §3
 //
 // 앨범 = { v:2, title, ending, sub, all:{ st, film, band, … }, tl:[ 장면 · 장 제목 ], url:{ 자료 id: 주소 }, seq, prev }
-//   장 제목 = { k:'ch', id, tx }
+//   all = 「모두 적용」한 영상 전체 값(배치 l 은 없다) · tr = 전환 번호 또는 'pano'(파노라마)
+//   장 제목 = { k:'ch', id, tx, auto: 1 이면 완성 구성이 넣은 것 }
 //   장면   = { k:'sc', id, tt, ct, p:[{ i: 자료 id, s: 칸 번호, 원? }], own:{ 직접 고른 값 }, auto:{ 구성이 넣은 값 } }
 //   원 = 함께 나오는 사진이 원래 있던 장면(id·own·auto). 배치를 되돌리면 그 장면으로 돌아간다.
 // list = 지금 고른 자료(순서 = 사진 번호). tl 에 있어도 list 에 없는 사진(빼 둔 것·불러오는 중)은 시간표에서만 빠지고 장면은 남는다.
@@ -19,9 +20,9 @@
 
   // ── 값 정하는 순서: 직접 고른 값(own) → 구성이 넣은 값(auto) → 장면에 따로 고른 스타일 → 영상 전체(all) → 영상 스타일 ──
   function 값(al, sc) {
-    var own = sc.own || {}, auto = sc.auto || {}, all = al.all, st = own.st || auto.st, ed = st ? { st: st } : {};
+    var own = sc.own || {}, auto = sc.auto || {}, all = al.all, st = own.st, ed = st ? { st: st } : {};
     var 고름 = function (k, 전체) { var v = own[k] !== undefined ? own[k] : auto[k] !== undefined ? auto[k] : 전체 ? all[k] : undefined; if (v !== undefined) ed[k] = v; };
-    고름('l', false); 고름('pv', false); 고름('tr', !st);
+    고름('l', false); 고름('tr', !st);
     ['t', 'c'].forEach(function (k) { ed[k] = Object.assign({}, st ? null : all[k], auto[k], own[k]); });
     ['fr', 'mv', 'sec', 'sw', 'ul', 'uw', 'ulen'].forEach(function (k) { 고름(k, true); });
     return A.look(all.st, ed);
@@ -48,17 +49,17 @@
 
   // 장면 하나를 그릴 때 scene() 에 넘기는 값. 화면 = { color, tall }
   function 그릴것(al, T, r, 화면) {
-    var 줄 = T.rows.filter(function (x) { return x.kind === 'item'; }), k = 줄.findIndex(function (x) { return x.id === r.id; }), 자료 = function (x) { return x.it; };
-    var 앞들 = 줄.slice(Math.max(0, k - 3), k).reverse().map(자료), 뒤들 = 줄.slice(k + 1, k + 4).map(자료);
-    return { no: r.i + 1, it: r.it, prev: 앞들[0], next: 뒤들[0], befores: 앞들, afters: 뒤들, mate: r.its.slice(1), v: 값(al, r.sc), tt: r.sc.tt, ct: r.sc.ct,
-      style: al.all.st, color: 화면.color, tall: 화면.tall, film: al.all.film, band: al.all.band };
+    var 줄 = T.rows.filter(function (x) { return x.kind === 'item'; }), k = 줄.findIndex(function (x) { return x.id === r.id; });
+    var 장면 = function (x) { return { no: x.i + 1, it: x.it, mate: x.its.slice(1), v: 값(al, x.sc), tt: x.sc.tt, ct: x.sc.ct, style: al.all.st, color: 화면.color, tall: 화면.tall, film: al.all.film, band: al.all.band }; };
+    var 앞들 = 줄.slice(Math.max(0, k - 3), k).reverse().map(장면), 뒤들 = 줄.slice(k + 1, k + 4).map(장면);
+    return Object.assign(장면(r), { prev: 앞들[0], next: 뒤들[0], befores: 앞들, afters: 뒤들 });
   }
 
   // ── 사진 한 장씩 펼치기 ↔ 다시 묶기 ──
   // 펼친 줄 = { id, i, own, auto, tt, ct, 묶음: 지금 함께 있는 장면 } 또는 { 그대로: 장 제목·빈 장면 }
-  function 펼치기(al) {
+  function 펼치기(al, 일부) {   // 일부 = 이 장면들만(없으면 모두)
     var 줄 = [];
-    al.tl.forEach(function (e) {
+    (일부 || al.tl).forEach(function (e) {
       if (!장면인가(e) || !e.p.length) return 줄.push({ 그대로: e });
       e.p.forEach(function (x, k) {
         var 원 = k ? x.원 || { id: 새이름(al, 's'), own: {}, auto: {} } : e;
@@ -68,7 +69,8 @@
     return 줄;
   }
   // 두 장·세 장·네 장은 바로 뒤 사진을 함께 넣는다. 글 있는 사진·영상·장 제목에서 멈춘다. 이미 함께 있던 사진은 그대로 둔다
-  function 묶기(al, 줄, list) {
+  // 그대로만 = 새로 끌어오지 않고 묶음이 같은 사진만 함께 둔다
+  function 묶기(al, 줄, list, 그대로만) {
     var m = 표(list), 씀 = {};
     al.tl = [];
     줄.forEach(function (e, n) {
@@ -80,6 +82,7 @@
         if (씀[k]) continue;
         if (b.그대로) break;
         if (!b.묶음 || b.묶음 !== e.묶음) {
+          if (그대로만) continue;
           if (!m[b.i]) continue;   // 빼 둔 사진은 건너뛴다
           if (!m[e.i] || !A.짝됨(m[e.i].it, m[b.i].it, { title: b.tt, cap: b.ct })) break;
         }
@@ -94,18 +97,6 @@
     줄.forEach(function (e) { if (!e.그대로 && (!id || e.id === id)) f(e, n++); });
     묶기(al, 줄, list);
   }
-  // 옛 모양(사진마다 ed · title · cap, 순서 = items) → 장면 목록. 완성 구성(A.잔치구성)의 결과가 이 모양이다
-  function 옛것바꾸기(al, items) {
-    var 줄 = [];
-    items.forEach(function (it) {
-      var own = copy(it.ed || {}), 장 = (own.ch || '').trim();
-      delete own.ch;
-      if (장) 줄.push({ 그대로: { k: 'ch', id: 새이름(al, 'c'), tx: 장 } });
-      줄.push({ id: 새이름(al, 's'), i: it.id, own: own, auto: {}, tt: it.title || '', ct: it.cap || '' });
-    });
-    묶기(al, 줄, items);
-  }
-
   // ── 자료(사진·영상)와 장면 목록 맞추기 ──
   var 장면찾기 = function (al, i) { return al.tl.filter(function (e) { return 장면인가(e) && e.p.some(function (x) { return x.i === i; }); })[0]; };
   function 자료빼기(al, i) {   // 자료를 아주 지웠을 때. 그 사진 때문에 비게 된 장면은 함께 지운다
@@ -174,27 +165,122 @@
   }
   function 장제목(al, list, id, tx) {
     var e = 앞장(al, list, id);
-    if (e && tx.trim()) e.tx = tx;
+    if (e && tx.trim()) { e.tx = tx; delete e.auto; }
     else if (e) al.tl.splice(al.tl.indexOf(e), 1);
     else if (tx.trim()) al.tl.splice(al.tl.findIndex(function (x) { return x.id === id; }), 0, { k: 'ch', id: 새이름(al, 'c'), tx: tx });
+  }
+
+  // ── 모두 적용 ──
+  // 카드마다 넣는 값. 글자 카드(font·color·size·pos)는 소제목(t)·멘트(c) 가운데 고른 쪽(who)에만 넣는다
+  var 카드값 = { st: ['st', 'l', 't', 'c', 'tr'], l: ['l'], tr: ['tr'], fr: ['fr'], side: ['sw', 'ul', 'uw', 'ulen'], sec: ['sec'], mv: ['mv'], font: ['font'], color: ['color', 'bg', 'ol'], size: ['size', 'ls', 'dy', 'dx'], pos: ['pos'] };
+  var 글자카드 = { font: 1, color: 1, size: 1, pos: 1 };
+  var 스타일따름 = { l: 1, tr: 1 };   // 장면에 따로 고른 스타일이 영상 전체 값을 가리는 것(글자 값도 같다)
+  var 있나 = function (o) { return !!o && Object.keys(o).some(function (k) { return typeof o[k] !== 'object' || Object.keys(o[k]).length > 0; }); };
+  var 꾸민장면 = function (e) { return 장면인가(e) && 있나(e.own); };
+  var 자동배치제외 = function (m, e) { return !!(e.tt.trim() || e.ct.trim() || !e.p.length || e.p.some(function (x) { var it = m[x.i] && m[x.i].it; return it && (it.video || it.isVideo); })); };   // 글·영상이 있는 장면
+  // 이 카드의 값을 장면에서 직접 골랐고(또는 장면 스타일에서 왔고) 새로 넣을 값과 다른가
+  function 따로인가(al, m, 지금, e, 카드, who) {
+    if (e === 지금) return false;
+    if (카드 === 'st') return 카드값.st.some(function (k) { return typeof e.own[k] === 'object' ? 있나(e.own[k]) : e.own[k] !== undefined; });
+    if (카드 === 'l' && 자동배치제외(m, e)) return false;
+    var 글자 = 글자카드[카드], 고름 = function (o) { return (글자 ? (o || {})[who] : o) || {}; }, own = 고름(e.own), auto = 고름(e.auto), 이 = 고름(값(al, e)), 새 = 고름(값(al, 지금));
+    return (카드 === 'mix' ? ['tr'] : 카드값[카드]).some(function (k) {
+      if (own[k] === undefined && !(e.own.st && auto[k] === undefined && (글자 || 스타일따름[k]))) return false;
+      return 카드 === 'mix' || 이[k] !== 새[k];
+    });
+  }
+  // 「모두 적용」 전에 물어볼, 따로 바꾼 장면 수(보이는 장면만). 카드 'mix' = 전환 섞기
+  function 따로수(al, list, id, 카드, who) {
+    var m = 표(list), 지금 = al.tl.filter(function (e) { return e.id === id; })[0];
+    return 시간표(al, list, 1).rows.filter(function (r) { return r.kind === 'item' && 따로인가(al, m, 지금, r.sc, 카드, who); }).length;
+  }
+  var 섞기순 = [1, 2, 10, 3, 11, 6, 13, 12, 5];
+  // 지금 장면(id)의 카드 값을 영상 전체에 넣는다. 전부 = 따로 바꾼 장면까지
+  function 모두적용(al, list, id, 카드, who, 전부) {
+    var m = 표(list), 지금 = al.tl.filter(function (e) { return e.id === id; })[0], v = 값(al, 지금);
+    var 대상 = al.tl.filter(function (e) { return 장면인가(e) && (전부 || !따로인가(al, m, 지금, e, 카드, who)); });
+    if (카드 === 'l') return 배치적용(al, list, m, 지금, v.l, 대상);
+    if (카드 === 'mix') return 대상.forEach(function (e, n) { delete e.own.tr; e.auto.tr = 섞기순[n % 섞기순.length]; });
+    // 함께 나오는 사진의 원래 장면에도 같이(배치를 풀었을 때 옛 값이 나오지 않게)
+    var 모두 = []; 대상.forEach(function (e) { 모두.push(e); e.p.forEach(function (x) { if (x.원) 모두.push(x.원); }); });
+    if (카드 === 'st') {
+      al.all.st = v.st; ['t', 'c', 'tr'].forEach(function (k) { delete al.all[k]; });
+      return 모두.forEach(function (e) { 스타일비우기(e); });
+    }
+    var 글자 = 글자카드[카드], 칸 = function (o) { if (!글자) return o; o[who] = Object.assign({}, o[who]); return o[who]; }, 정리 = function (o) { if (글자 && !있나(o[who])) delete o[who]; };
+    카드값[카드].forEach(function (k) {
+      var 지금값 = 글자 ? v[who][k] : v[k], 고른 = [지금.own, 지금.auto].concat(지금.own.st ? [] : [al.all]).some(function (o) { return (글자 ? o[who] || {} : o)[k] !== undefined; });
+      var 넣기 = 고른 || !!지금.own.st && (글자 || !!스타일따름[k]);   // 스타일의 처음 값 그대로면 따로 적지 않고 비운다
+      if (카드 === 'pos' && !고른) 넣기 = false;
+      if (넣기) 칸(al.all)[k] = 지금값; else delete 칸(al.all)[k];
+      정리(al.all);
+      모두.forEach(function (e) {
+        delete 칸(e.own)[k]; delete 칸(e.auto)[k];
+        if (넣기 && e.own.st && (글자 || 스타일따름[k])) 칸(e.auto)[k] = 지금값;
+        정리(e.own); 정리(e.auto);
+      });
+    });
+    if (카드 === 'pos') {   // 소제목과 멘트가 같은 줄이면 다른 쪽을 옮긴다(글이 겹친다)
+      var 다른 = who === 't' ? 'c' : 't';
+      모두.forEach(function (e) {
+        var w = 값(al, e), 줄 = Math.floor(w[who].pos / 3);
+        if (w.moved[who] && Math.floor(w[다른].pos / 3) === 줄) { delete (e.own[다른] || {}).pos; e.auto[다른] = Object.assign({}, e.auto[다른], { pos: (줄 === 2 ? 0 : 2) * 3 + w[다른].pos % 3 }); }
+      });
+    }
+  }
+  // 장면 스타일을 바꿀 때 함께 비우는 값. 사진이 2장 이상이면 배치는 둔다(스타일의 배치는 모두 1장용이라 사진이 흩어진다)
+  function 스타일비우기(e) {
+    [e.own, e.auto].forEach(function (o) { ['st', 't', 'c', 'tr'].concat(e.p && e.p.length > 1 ? [] : ['l']).forEach(function (k) { delete o[k]; }); });
+  }
+  function 장면스타일(al, id, st) { var e = al.tl.filter(function (x) { return x.id === id; })[0]; 스타일비우기(e); e.own.st = st; }
+  // 배치: 대상 장면을 한 장씩 풀어 새 배치를 적는다. 두 장~네 장은 이어진 사진을 차례로 묶고(제외 장면·장 제목·지금 장면에서 끊고), 모자라게 남은 사진은 묶지 않는다
+  function 배치적용(al, list, m, 지금, l, 대상) {
+    var 수 = A.장수[l] || 1, 풀 = {}, 줄, 모음 = [];
+    대상.forEach(function (e) { if (e !== 지금 && !자동배치제외(m, e)) 풀[e.id] = e.p.length; });
+    if (지금.own.l !== undefined) { 지금.auto.l = l; delete 지금.own.l; }
+    줄 = 펼치기(al);
+    var 적기 = function () {
+      if (모음.length === 수) 모음.forEach(function (e, k) { e.묶음 = 모음[0].id; if (!k) { delete e.own.l; e.auto.l = l; } });
+      if (모음.length === 수) 모음 = [];
+    };
+    줄.forEach(function (e) {
+      if (e.그대로 || !풀[e.묶음]) { if (e.그대로 || m[e.i]) 모음 = []; return; }
+      if (풀[e.묶음] > 1) { [e.own, e.auto].forEach(function (o) { if (A.장수[o.l]) delete o.l; }); e.묶음 = null; }
+      if (!m[e.i]) return;   // 빼 둔 사진은 건너뛴다
+      모음.push(e); 적기();
+    });
+    묶기(al, 줄, list, true);
   }
 
   // ── 완성 구성 ──
   // 구성이 넣어 준 글인지(직접 쓴 글은 건드리지 않는다)
   var 자동글인가 = function (k, v) { return Object.keys(A.구성).some(function (n) { return A.구성[n].글[k] === v; }); };
-  function 구성넣기(al, list, o, key) {   // o = { tall, sec }. 누르기 전 모습은 prev 에 두어 되돌릴 수 있게
-    var m = 표(list), 줄 = 펼치기(al).filter(function (e) { return !e.그대로; }), 들 = 줄.filter(function (e) { return m[e.i]; });
+  var 꾸민수 = function (al, list) { return 시간표(al, list, 1).rows.filter(function (r) { return r.kind === 'item' && 꾸민장면(r.sc); }).length; };
+  // o = { tall, sec }. 누르기 전 모습은 prev 에 두어 되돌릴 수 있게. 전부 = 직접 꾸민 장면까지 풀어서 구성(아니면 그 자리에 그대로 두고 앞뒤만)
+  // 직접 넣거나 고친 장 제목이 있으면 그것만 쓰고, 없으면 구성이 장을 나눈다
+  function 구성넣기(al, list, o, key, 전부) {
+    var m = 표(list), 내장 = al.tl.some(function (e) { return e.k === 'ch' && !e.auto; }), 들 = [], 장들 = {}, 줄 = [];
     if (!al.prev) al.prev = copy({ all: al.all, tl: al.tl, title: al.title, ending: al.ending });
-    al.all = { st: key, film: 0, band: al.all.band };
-    A.잔치구성(들.map(function (e) { return Object.assign({}, m[e.i].it, { title: e.tt, cap: e.ct }); }), o.tall, o.sec, null, key).forEach(function (ed, k) { 들[k].ed = ed; });
-    var 새줄 = [];
-    줄.forEach(function (e) {
-      var ed = e.ed || {};
-      if (ed.ch) 새줄.push({ 그대로: { k: 'ch', id: 새이름(al, 'c'), tx: ed.ch } });
-      delete ed.ch;
-      새줄.push({ id: e.id, i: e.i, own: ed, auto: {}, tt: e.tt, ct: e.ct, 묶음: e.id });
+    al.tl.forEach(function (e) {
+      if (e.k === 'ch') { if (내장 && !e.auto) { 줄.push({ 그대로: e }); 장들[들.length] = '-'; } return; }
+      if (!전부 && 꾸민장면(e)) {   // 그대로 둔다: 스타일에서 오던 배치·전환·테두리가 새 구성을 따라 바뀌지 않게 적어 둔다
+        var v = 값(al, e); ['l', 'tr', 'fr'].forEach(function (k) { if (e.own[k] === undefined) e.auto[k] = v[k]; });
+        var 첫 = m[(e.p[0] || {}).i]; 줄.push({ 그대로: e, 째: 들.length }); 들.push(Object.assign({}, 첫 && 첫.it, { video: true })); return;   // 영상처럼 넘겨 묶음을 끊는다
+      }
+      펼치기(al, [e]).forEach(function (x) { if (x.그대로) return; x.own = {}; x.auto = {}; x.묶음 = x.id; 줄.push(x); if (m[x.i]) { x.째 = 들.length; 들.push(Object.assign({}, m[x.i].it, { title: x.tt, cap: x.ct })); } });
     });
-    묶기(al, 새줄, list);
+    al.all = { st: key, film: 0, band: al.all.band };
+    var eds = A.잔치구성(들, o.tall, o.sec, null, key, 내장 ? 장들 : null), 새줄 = [], 머리 = null, 남음 = 0;
+    줄.forEach(function (x) {
+      var ed = eds[x.째];
+      if (ed && ed.ch && !내장) 새줄.push({ 그대로: { k: 'ch', id: 새이름(al, 'c'), tx: ed.ch, auto: 1 } });
+      새줄.push(x);
+      if (!ed || x.그대로) return;
+      delete ed.ch;
+      if (남음 > 0) { x.묶음 = 머리; 남음--; return; }
+      x.auto = ed; 머리 = x.id; 남음 = (A.장수[ed.l] || 1) - 1;
+    });
+    묶기(al, 새줄, list, true);
     ['title', 'ending'].forEach(function (k) { if (!al[k].trim() || 자동글인가(k, al[k])) al[k] = A.구성[key].글[k]; });
   }
   // 누르기 전으로: 장면 목록·스타일·필름을 되돌린다. 그 뒤에 쓴 글은 남기고, 그 뒤에 추가한 자료는 맨 뒤에 붙인다
@@ -227,7 +313,7 @@
     });
   }
 
-  var api = { 새앨범: 새앨범, 값: 값, 시간표: 시간표, 그릴것: 그릴것, 고치기: 고치기, 옛것바꾸기: 옛것바꾸기, 장면찾기: 장면찾기, 자료빼기: 자료빼기, 자료잇기: 자료잇기, 순서옮김: 순서옮김, 순서대로: 순서대로, 장면순서: 장면순서,
-    앞장: 앞장, 장제목: 장제목, 구성넣기: 구성넣기, 구성전으로: 구성전으로, 처음모양: 처음모양, 바뀜: 바뀜 };
+  var api = { 새앨범: 새앨범, 값: 값, 시간표: 시간표, 그릴것: 그릴것, 고치기: 고치기, 묶기: 묶기, 새이름: 새이름, 장면찾기: 장면찾기, 자료빼기: 자료빼기, 자료잇기: 자료잇기, 순서옮김: 순서옮김, 순서대로: 순서대로, 장면순서: 장면순서,
+    앞장: 앞장, 장제목: 장제목, 따로수: 따로수, 모두적용: 모두적용, 장면스타일: 장면스타일, 꾸민수: 꾸민수, 구성넣기: 구성넣기, 구성전으로: 구성전으로, 처음모양: 처음모양, 바뀜: 바뀜 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWAlbumModel = api;
 })(this);

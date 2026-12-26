@@ -450,7 +450,7 @@
     ui.sec.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       play(false); S.sec = +b.dataset.n; S.t = 0;
-      M.고치기(S.al, sel(), null, function (e) { delete e.own.sec; });
+      M.고치기(S.al, sel(), null, function (e) { delete e.own.sec; delete e.auto.sec; }); delete S.al.all.sec;
       ui.sec.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       layout();
     });
