@@ -6,7 +6,7 @@
   var MAX = 200;
   // 테마·디자인은 여기 한 곳에 (지금은 추모 파노라마만. 다른 테마는 화면 확정 뒤 추가)
   var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.035, 초: 3, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
-  var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모', style: '추모' };
+  var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모', style: '여행' };
   var LIST_URL = 'https://bald-buffalo.pikapod.net/webhook/drive-list';
   var D = { id: '', state: '', msg: '', seq: 0 };   // 드라이브: state = '' | loading | ok | whole(목록을 못 봐 폴더 전체) | error
   var sel = function () { return S.items.filter(function (i) { return !i.off; }); };
@@ -159,6 +159,7 @@
     var capped = list.some(function (i) { return i.cap; });   // 멘트가 있으면 아래에 자리를 둔다
     var gap = Math.max(4, W * th.여백), x = 0, t = 0;
     var key = function (tt, pos) { P.keys.push([tt, pos]); };
+    var 숨 = E() ? E().묶음(list, function (x) { return E().look(S.style, x.ed); }) : {};   // 「두 장」에 함께 나온 사진은 시간을 더하지 않는다
     list.forEach(function (it, i) {
       var k = Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
       var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; c.appendChild(it.node);
@@ -167,7 +168,8 @@
       [['al-title', it.title, fs * 1.3, 't'], ['al-cap', it.cap, fs, 'c']].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'), x = lk && lk[t[3]]; d.textContent = t[1]; d.style.cssText = 'font-family:' + (x ? E().글꼴[x.font] : th.글꼴) + ';font-size:' + Math.round(t[2] * (x ? 1 + x.size / 60 : 1)) + 'px' + (x ? ';color:' + x.color + (x.bg ? ';background-color:' + x.bg : '') : ''); place(d, x ? x.pos : (t[3] === 't' ? 1 : 7)); c.appendChild(d); });
       ui.strip.appendChild(c);
       var mid = x + w / 2 - W / 2, cell = { it: it, mid: mid, from: null, to: null };
-      if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); t += v + 2; }
+      if (숨[i] != null) cell.from = Math.max(0, t - S.sec / 2);   // 시간 없음. 작은 그림을 누르면 짝 장면으로
+      else if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); t += v + 2; }
       else { var sec = (it.ed && it.ed.sec) || S.sec; key(t + sec / 2, mid); t += sec; }
       P.cells.push(cell); x += w + gap;
     });
@@ -339,9 +341,9 @@
   function changed() {
     var list = sel();
     if (!E() || !list.length) return false;
-    if (S.style !== '추모' || S.film) return true;
-    var base = JSON.stringify(E().look('추모'));
-    return list.some(function (it) { var v = E().look('추모', it.ed); if (v.sec === S.sec) v.sec = 0; return JSON.stringify(v) !== base; });
+    if (S.style !== E().기본 || S.film) return true;
+    var base = JSON.stringify(E().look(E().기본));
+    return list.some(function (it) { var v = E().look(E().기본, it.ed); if (v.sec === S.sec) v.sec = 0; return JSON.stringify(v) !== base; });
   }
   var summaryLine = function () { return (E() ? E().이름(S.style) : '') + (changed() ? '' : ' (기본)'); };
   function position() {
