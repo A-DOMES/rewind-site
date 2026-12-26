@@ -619,7 +619,7 @@
     mg.addEventListener('dragover', function (e) { e.preventDefault(); });
     mg.addEventListener('drop', function (e) { e.preventDefault(); var t = e.target.closest('.th'), id = +e.dataTransfer.getData('text/x-ae'); if (t && id) { play(false); api.move(id, +t.dataset.s); } });
     document.addEventListener('keydown', key, true);
-    U.cur = items()[0].id; seekTo(U.cur);
+    U.cur = items()[0].id;   // 재생 막대는 0초(시작 화면)에 둔다
     지난 = snapshot();
     draw();
     q('[data-act="close"]').focus();
