@@ -2415,7 +2415,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261225b"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261222t">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261226f">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -5744,7 +5744,7 @@
   }
   function mediaSectionHtml() {
     const ico = d => `<span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span>`;
-    return `<section class="df-sec df-mymedia df-hide" style="--c:#74b6ff"><div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><h3>내 자료</h3><p>구글 드라이브 폴더에 담은 사진·영상으로 영상을 만들어요</p></div></div>
+    return `<section class="df-sec df-mymedia df-hide" style="--c:#74b6ff"><div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><h3>내 미디어</h3><p>내 사진·영상으로 영상을 만들어요</p></div></div>
       <div class="df-field df-blk nc-card" id="df-md-drive-field" data-pw="2"><div class="df-h">${ico('<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>')}<span>구글 드라이브 폴더 링크</span></div>
         <input type="url" id="df-driveLink" aria-label="구글 드라이브 폴더 링크" placeholder="https://drive.google.com/drive/folders/..."><button type="button" class="al-b" id="al-driveload">폴더 불러오기</button><p class="df-hint" id="al-drivemsg" role="status"></p>
         <div class="al-bar" id="al-drivebar" hidden><button type="button" class="al-b" data-all="1">모두 고르기</button><button type="button" class="al-b" data-all="0">모두 빼기</button><small></small></div><div class="al-grid" id="al-drivegrid"></div>
@@ -6666,7 +6666,7 @@
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '영상 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '대본 내용을 적고 대본 방식을 골라 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
     '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['화면 꾸미기', '화면 모양과 문구 · 그대로 두어도 괜찮아요'] },
-    '내자료': { 4: ['소리', '목소리·배경음악·환경음을 정해 주세요'] },
+    '내자료': { 2: ['길이와 사진·영상', '영상 길이를 정하고 사진·영상을 올려 주세요'], 4: ['소리', '목소리·배경음악·환경음을 정해 주세요'], 5: ['이야기·분위기', '어떤 이야기·분위기로 만들지 적어 주세요 (비워 두어도 돼요)'], 6: ['영상 꾸미기', '따로 정하지 않아요'] },
     '야담': { 2: ['길이와 사진', '영상 길이를 정하고 사진이 있으면 올려 주세요'], 3: ['인트로와 품질', '인트로 영상과 품질을 정해 주세요'], 4: ['이야기꾼 목소리', '목소리를 골라 주세요'], 5: ['무엇을 만들까요', '대본 내용과 연출을 적고 대본 방식을 골라요'], 6: ['영상 꾸미기', '자막 모양·자리·고정 글자를 정해요. 그대로 두어도 괜찮아요'] } };
   const PW_ICON = ['M4 5h12v10H4z M7 5v10 M13 5v10 M4 8h3 M4 12h3 M13 8h3 M13 12h3', 'M4 16l1-4 8-8 3 3-8 8z M12 5l3 3', 'M3 4h14v12H3z M3 14l4-4 3 3 3-3 4 4 M13 7.5h.01', 'M4 8v4h3l4 3V5L7 8z M14 7a4 4 0 010 6', 'M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8z', 'M4 10.5l4 4 8-9', 'M5 3h7l3 3v11H5z M8 9h4 M8 12h4', 'M5 2.5h10a1.5 1.5 0 011.5 1.5v12A1.5 1.5 0 0115 17.5H5A1.5 1.5 0 013.5 16V4A1.5 1.5 0 015 2.5z M3.5 7.5h13 M3.5 13h13'];
   const PW_OK = 'M4 10.5l4 4 8-9', PW_LOCK = 'M5 9h10v7H5z M7 9V7a3 3 0 016 0v2';
@@ -6694,7 +6694,6 @@
       새.innerHTML = '<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><div><h3>어떤 모양으로 만들까요</h3><p>' + 말 + '</p></div></div>';
       새.appendChild(옛.querySelector('.df-types')); 종류칸.after(새); 옛.remove();
       const 설명 = { '가로': '가로 16:9', '세로': '세로 9:16', '롱폼': '가로 16:9', '쇼츠': '세로 9:16' };
-      if (이름 === 'df-mdForm') { const 첫 = 새.querySelector('input[value="롱폼"]').parentNode; 첫.parentNode.prepend(첫); }   // 다른 종류처럼 롱폼이 왼쪽
       새.querySelectorAll('input').forEach(x => { x.parentNode.querySelector('small').textContent = 설명[x.value]; }); }
     // 분위기 영상은 「이야기·분위기」 칸 안에 쓰임새별 짧은 예·긴 예를 보여 준다 (다른 종류는 원래 예문)
     const MO_EX = {
@@ -7062,7 +7061,7 @@
           선택카드(fields, MO());
           const req = t && t.closest('.df-field').querySelector('.req'); if (req) req.style.display = 읽는글 && 무드대본() ? 'none' : ''; }   // 대본이 있으면 이야기·분위기는 선택
         const T = PW_TITLES[현재종류()];   // 분위기·야담: 카드 제목과 설명을 단계에 맞춰 바꾼다 (처음 글자는 보관해 두었다가 단계 화면이 꺼지면 되돌린다)
-        if (T) [q(MO() ? '.df-sleep' : '.df-yadam')].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출', '원하는 장면이 있으면 적어 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : MO() && step + 1 === 6 && document.getElementById('df-ck-sub')?.checked ? ['화면 꾸미기', '화면 모양, 자막 위치 · 그대로 두어도 괜찮아요'] : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });
+        if (T) [q(MO() ? '.df-sleep' : '.df-yadam'), MD() ? q('.df-mymedia') : null].filter(Boolean).forEach(sec => { const h = sec.querySelector('.df-sec-head h3'), pp = sec.querySelector('.df-sec-head p'), tt = MO() && step + 1 === 5 ? (/^(글자|목소리)$/.test(현재말()) ? ['연출', '원하는 장면이 있으면 적어 주세요'] : ['연출', '꼭 원하는 장면이 있으면 적어 주세요 (비워 두어도 돼요)']) : MO() && step + 1 === 6 && document.getElementById('df-ck-sub')?.checked ? ['화면 꾸미기', '화면 모양, 자막 위치 · 그대로 두어도 괜찮아요'] : T[step + 1]; if (!tt || !h || !pp) return; if (h.dataset.pwT === undefined) { h.dataset.pwT = h.textContent; pp.dataset.pwT = pp.textContent; } h.textContent = tt[0]; pp.textContent = tt[1]; });
         drawNoSound();
       }
       if (namesOf()[step] === '구성' && !LONGK()) drawLayoutPv();
@@ -8297,7 +8296,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226e"></script>
+<script src="./assets/album.js?v=20261226f"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

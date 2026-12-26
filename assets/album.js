@@ -77,16 +77,17 @@
     });
   }
   function add(files) {
-    var list = Array.prototype.filter.call(files, function (f) { return /^(image|video)\//.test(f.type); });
+    var all = Array.prototype.slice.call(files);
+    var list = all.filter(function (f) { return /^(image|video)\//.test(f.type); });
     var room = MAX - S.items.length, over = list.length - room;
     list = list.slice(0, Math.max(0, room));
-    var bad = 0;
+    var bad = all.filter(function (f) { return !/^(image|video)\//.test(f.type); }).length;
     Promise.all(list.map(function (f) {
       var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), title: '', at: 0 };
       return shotAt(f).then(function (at) { it.at = at; return load(it); }).then(function (good) { if (good) return it; bad++; URL.revokeObjectURL(it.url); return null; });
     })).then(function (got) {
       S.items = S.items.concat(got.filter(Boolean));
-      S.msg = (over > 0 ? MAX + '개까지만 넣었어요. ' : '') + (bad ? '열 수 없는 파일 ' + bad + '개는 뺐어요.' : '');
+      S.msg = (over > 0 ? MAX + '개까지만 넣었어요. ' : '') + (bad ? '열 수 없는 파일 ' + bad + '개는 뺐어요. 아이폰 HEIC 사진은 JPG로 바꿔 주세요.' : '');
       draw();
     });
   }
@@ -263,24 +264,31 @@
     var head = function (i, t, hint) { return '<div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true">' + i + '</svg></span><span>' + t + '</span>' + (hint || '') + '</div>'; };
     var card = function (id, inner) { return el('<div class="df-field df-blk nc-card" data-pw="2" id="' + id + '">' + inner + '</div>'); };
     var bar = function (id) { return '<div class="al-bar" id="' + id + '" hidden><button type="button" class="al-b" data-all="1">모두 고르기</button><button type="button" class="al-b" data-all="0">모두 빼기</button><small></small></div>'; };
-    var len = card('al-root', head(I.clock, '영상 길이', '<span class="cmb-hint" id="al-count"></span>')
-      + '<div style="font-size:1.5rem;font-weight:800" id="al-len">0:00</div>'
-      + '<div class="df-sublab"><i class="mi" aria-hidden="true">' + ico(I.clock) + '</i><span>사진 한 장 보이는 시간</span><small id="al-secv" style="margin-left:auto"></small></div><div class="rwctl"><input type="range" id="al-sec" min="3" max="9" step="0.5" aria-label="사진 한 장 보이는 시간"></div>');
+    var sv = function (d) { return '<i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24">' + d + '</svg></i>'; };
+    var len = card('al-root', head(I.clock, '영상 길이') + '<span class="df-h-opt">사진 한 장 3초 ~ 9초</span>'
+      + '<div class="df-sublab">' + sv('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>') + '<span>빠른 선택</span></div>'
+      + '<div class="len-chips" id="al-chips">' + [4, 5, 6, 8].map(function (n) { return '<button type="button" class="len-chip" data-s="' + n + '">' + n + '초</button>'; }).join('') + '</div>'
+      + '<div class="yd-inrow"><div class="df-sublab">' + sv('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>') + '<span>직접 입력</span></div><div class="len-read">총 <b id="al-len">0:00</b> <span class="len-sub" id="al-count"></span></div></div>'
+      + '<div class="rwctl"><input type="range" id="al-sec" min="3" max="9" step="0.5" aria-label="사진 한 장 보이는 시간"></div>'
+      + '<div class="len-pick"><div class="len-box"><button type="button" data-d="-0.5" aria-label="0.5초 줄이기">−</button><input type="number" id="al-secn" inputmode="decimal" min="3" max="9" step="0.5" aria-label="초"><button type="button" data-d="0.5" aria-label="0.5초 늘리기">＋</button></div><span class="len-unit">초</span></div>'
+      + '<p class="df-hint" id="al-secnote">사진 한 장이 보이는 시간이에요. 영상은 끝까지 재생돼요.</p>');
     var photo = card('al-photo', head(I.photo, '내 사진·영상', '<span class="cmb-hint">선택 · 최대 ' + MAX + '개</span>')
-      + '<p class="df-hint">내 컴퓨터에서 고르거나 이 칸에 끌어다 놓아요. 누르면 고르고 빼요.</p><button type="button" class="al-b" id="al-pick">' + ico(I.photo) + '내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>'
+      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
+      + '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>'
+      + '<p class="df-hint">사진·영상 · 최대 ' + MAX + '개 · 이 칸에 끌어다 놓아도 돼요</p><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
-    var preview = card('al-preview', head(I.frame, '추모 파노라마 미리보기')
+    var preview = card('al-preview', head(I.frame, '파노라마 미리보기')
       + '<div class="al-stage" id="al-stage"><div class="al-strip" id="al-strip"></div></div>'
       + '<div class="al-ctl"><button type="button" class="al-b" id="al-play">' + ico(I.play) + '재생</button><input type="range" id="al-seek" min="0" max="1" step="0.1" value="0" aria-label="재생 위치"><span class="al-time" id="al-time">0:00 / 0:00</span></div>'
       + '<div class="al-bar"><div class="al-row" id="al-color">' + ['원본', '흑백', '세피아'].map(function (c) { return '<button type="button" class="al-b" data-c="' + c + '">' + ico(I.color) + c + '</button>'; }).join('') + '</div><button type="button" class="al-b" id="al-bydate">' + ico(I.date) + '촬영 날짜순</button></div>'
       + '<div class="al-thumbs" id="al-thumbs"></div>'
       + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 앞에 넣을 소제목 (예: 어린 시절)"></div>'
-      + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요.</p><p class="al-note" id="al-note" role="status"></p>');
+      + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요.</p>');
     var drive = host.querySelector('#df-md-drive-field');
     host.insertBefore(len, drive); host.insertBefore(photo, drive); host.insertBefore(preview, drive.nextSibling);
     root = len;
     var q = function (s) { return host.querySelector(s); };
-    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'sec', 'secv', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'sec', 'secn', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview'].forEach(function (k) { ui[k] = q('#al-' + k); });
     q('#al-pick').addEventListener('click', function () { ui.file.click(); });
     ui.file.addEventListener('change', function (e) { e.stopPropagation(); add(ui.file.files); ui.file.value = ''; });
     var hasFiles = function (e) { return Array.prototype.indexOf.call((e.dataTransfer && e.dataTransfer.types) || [], 'Files') >= 0; };
@@ -293,9 +301,15 @@
     var inp = q('#df-driveLink'), tm = 0;
     inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { loadDrive(); }, 500); });
     q('#al-driveload').addEventListener('click', function () { loadDrive(true); });
-    ui.sec.value = String(S.sec);
-    var secText = function () { ui.secv.textContent = S.sec + '초'; }; secText();
-    ui.sec.addEventListener('input', function () { play(false); S.sec = +ui.sec.value; secText(); layout(); });
+    var showSec = function () {
+      ui.sec.value = ui.secn.value = String(S.sec); ui.sec.style.setProperty('--p', (S.sec - 3) / 6);
+      q('#al-chips').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.s === S.sec); b.setAttribute('aria-pressed', String(+b.dataset.s === S.sec)); });
+    };
+    var setSec = function (v) { play(false); if (isFinite(v)) S.sec = Math.max(3, Math.min(9, Math.round(v * 2) / 2)); showSec(); layout(); };
+    showSec();
+    ui.sec.addEventListener('input', function () { setSec(+ui.sec.value); });
+    ui.secn.addEventListener('change', function (e) { e.stopPropagation(); setSec(parseFloat(ui.secn.value)); });
+    len.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSec(b.dataset.s ? +b.dataset.s : S.sec + +b.dataset.d); });
     ui.play.addEventListener('click', function () { play(!S.play); });
     ui.seek.addEventListener('input', function () { play(false); S.t = +ui.seek.value; paint(true); });
     var colors = function () { q('#al-color').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === S.color); b.setAttribute('aria-pressed', String(b.dataset.c === S.color)); }); };
