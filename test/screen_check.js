@@ -105,8 +105,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('label:has(input[name="df-mread"][value="글자만"])'); await p.waitForTimeout(200);
     ok(!(await p.isVisible('.df-vpbox:visible >> nth=0').catch(() => false)), '내 미디어 4단계: 글자만이면 목소리 접힘');
     await p.click('label:has(input[name="df-mread"][value=""])');
-    for (let i = 0; i < 3; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
-    ok(오류.length === 0 && await p.isVisible('.pw-review') && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
+    await p.click('.pw-next'); await p.waitForTimeout(500);
+    ok(await p.isVisible('#df-mdTitle') && await p.isVisible('#df-mdEnding') && await p.isVisible('#df-mediaNote'), '내 미디어 5단계: 시작 제목·끝 인사말·이야기 칸');
+    await p.fill('#df-mdTitle', '가을 운동회');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
+    ok(/시작 제목·끝 인사말/.test(await p.evaluate(() => window.RWAlbum.cannotSubmit.toString())), '내 미디어 5단계: 제목을 넣으면 연결 전 안내');
+    for (let i = 0; i < 2; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
+    ok(오류.length === 0 && await p.isVisible('.pw-review') && /가을 운동회/.test(await p.textContent('.pw-review')) && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
     // 쇼츠: 화면 구성 카드는 그대로, 그 아래에 파노라마 미리보기 카드
     await p.evaluate(() => window.__pwGo(0, true)); await p.waitForTimeout(500);
     await p.click('.df-mdform label:has(input[value="쇼츠"])');
