@@ -46,7 +46,7 @@
     '.al-tile i{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center}.al-tile i:hover{background:#c0392b}',
     '.al-tile span{position:absolute;left:3px;bottom:2px;font-size:.66rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}',
     '.al-tile em{position:absolute;right:3px;bottom:3px;width:26px;height:26px;border-radius:7px;background:rgba(0,0,0,.75);color:#fff;display:grid;place-items:center}.al-tile em .al-i{width:15px;height:15px}.al-tile em:hover{background:#8a63e0}.al-tile em.has{background:#e2a23c;color:#1a1306}',
-    '.al-cap{position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center;color:#f4efe6;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}',
+    '.al-cap{position:absolute;left:50%;transform:translateX(-50%);width:max(100%,9em);box-sizing:border-box;bottom:0;padding:6px 8px;text-shadow:0 1px 3px #000,0 0 8px #000;text-align:center;color:#f4efe6;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}',
     '.al-pop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px}.al-box{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--bg-raised,#111);border:1px solid var(--line);border-radius:14px;padding:14px}',
     '.al-big{height:min(46vh,360px);background:#000;border-radius:10px}.al-big img,.al-big video{width:100%;height:100%;object-fit:contain}.al-box .al-in{display:block;width:100%;box-sizing:border-box;margin-top:4px}.al-box .al-bar small{margin:0 auto}',
     '.al-lab{display:flex;gap:7px;align-items:center;margin-top:10px;font-size:.86rem}',
@@ -59,7 +59,7 @@
     '.al-strip{position:absolute;left:0;top:0;height:100%;will-change:transform}',
     '.al-cell{position:absolute;top:50%;transform:translateY(-50%);display:block}.al-cell img,.al-cell video{display:block;width:100%;height:100%}',
     '.al-stage.흑백 .al-cell img,.al-stage.흑백 .al-cell video{filter:grayscale(1)}.al-stage.세피아 .al-cell img,.al-stage.세피아 .al-cell video{filter:sepia(.85)}',
-    '.al-title{position:absolute;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#f4efe6;padding:0 12px;box-sizing:border-box;word-break:keep-all}',
+    '.al-title{position:absolute;left:50%;transform:translateX(-50%);width:max(100%,9em);box-sizing:border-box;top:0;padding:6px 8px;text-align:center;color:#f4efe6;line-height:1.3;text-shadow:0 1px 3px #000,0 0 8px #000;word-break:keep-all;overflow-wrap:anywhere}',
     '.al-empty[hidden]{display:none!important}.al-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-dim);font-size:.86rem;text-align:center;padding:20px}',
     '.al-ctl{display:flex;gap:10px;align-items:center;margin-top:10px}.al-ctl input[type=range]{flex:1;min-width:0}.al-time{font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--ink-dim)}',
     '.al-thumbs{margin-top:10px;display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}',
@@ -153,21 +153,15 @@
     var gap = Math.max(4, W * th.여백), x = 0, t = 0;
     var key = function (tt, pos) { P.keys.push([tt, pos]); };
     list.forEach(function (it, i) {
-      if (it.title) {
-        var tw = W * 0.6, d = el('<div class="al-title"></div>'); d.textContent = it.title;
-        d.style.cssText = 'left:' + x + 'px;width:' + tw + 'px;font-family:' + th.글꼴 + ';font-size:' + Math.round(Math.min(W, H) * 0.085) + 'px';
-        ui.strip.appendChild(d);
-        var tc = x + tw / 2 - W / 2; key(t + 1, tc); key(t + 3, tc); t += 3.5; x += tw + gap;
-      }
-      var k = Math.min((H * (capped ? 0.72 : 0.86)) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
-      var slot = it.cap ? Math.max(w, W * 0.6) : w, side = (slot - w) / 2; x += side;   // 좁은 사진도 멘트가 잘리지 않게 자리를 넓힌다
+      var k = Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
       var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; c.appendChild(it.node);
-      if (it.cap) { var cp = el('<div class="al-cap"></div>'); cp.textContent = it.cap; cp.style.cssText = 'left:' + -side + 'px;right:' + -side + 'px;font-family:' + th.글꼴 + ';font-size:' + Math.max(11, Math.round(Math.min(W, H) * 0.045)) + 'px'; c.appendChild(cp); }
+      var fs = Math.max(11, Math.round(Math.min(W, H) * 0.045));   // 글자는 사진 안에: 소제목 = 상단 가운데, 멘트 = 하단 가운데 (영상 길이는 늘지 않는다)
+      [['al-title', it.title, fs * 1.3], ['al-cap', it.cap, fs]].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'); d.textContent = t[1]; d.style.cssText = 'font-family:' + th.글꼴 + ';font-size:' + Math.round(t[2]) + 'px'; c.appendChild(d); });
       ui.strip.appendChild(c);
       var mid = x + w / 2 - W / 2, cell = { it: it, mid: mid, from: null, to: null };
       if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); t += v + 2; }
       else { key(t + S.sec / 2, mid); t += S.sec; }
-      P.cells.push(cell); x += w + side + gap;
+      P.cells.push(cell); x += w + gap;
     });
     P.total = t;
     if (P.keys.length) { key(t, P.keys[P.keys.length - 1][1]); P.keys.unshift([0, P.keys[0][1]]); }
@@ -325,7 +319,7 @@
       + '<div class="al-bar">' + ico(I.clock) + '<span>사진 한 장</span><div class="len-chips" id="al-sec" role="group" aria-label="사진 한 장 시간">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button type="button" class="len-chip' + (n === S.sec ? ' on' : '') + '" aria-pressed="' + (n === S.sec) + '" data-n="' + n + '">' + n + '초</button>'; }).join('') + '</div></div><p class="al-note" id="al-sechint" hidden>멘트가 길면 4초 이상을 권장해요.</p>'
       + '<div class="al-bar"><div class="al-row" id="al-color">' + ['원본', '흑백', '세피아'].map(function (c) { return '<button type="button" class="al-b" data-c="' + c + '">' + ico(I.color) + c + '</button>'; }).join('') + '</div><button type="button" class="al-b" id="al-bydate">' + ico(I.date) + '촬영 날짜순</button></div>'
       + '<div class="al-thumbs" id="al-thumbs"></div>'
-      + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 앞에 넣을 소제목 (예: 어린 시절)"></div>'
+      + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 위에 넣을 소제목 (예: 어린 시절)"></div>'
       + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요. ×를 누르면 빠지고, 2단계에서 다시 고를 수 있어요.</p>');
     var drive = host.querySelector('#df-md-drive-field'), pv = document.querySelector('#df-fields .df-mypv');
     host.insertBefore(photo, drive); pv.appendChild(preview); pv.appendChild(len);
