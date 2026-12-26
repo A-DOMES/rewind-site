@@ -474,7 +474,7 @@
       if (sel().some(function (i) { return i.cap || i.title; })) return '소제목·멘트를 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 2단계에서 소제목·멘트를 비워 주세요.';
       if (['df-mdTitle', 'df-mdEnding'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); })) return '시작 제목·끝 인사말을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 5단계에서 비워 주세요.';
       if (changed()) return '꾸미기에서 고른 모양을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 6단계 꾸미기에서 「처음 모양으로」를 누르고 적용해 주세요.';
-      return '';
+      return '앨범 영상 제작은 준비 중이에요. 화면에서 고른 모양 그대로 만들어지도록 연결하고 있어요.';
     }
   };
 
