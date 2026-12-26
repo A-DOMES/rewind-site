@@ -1398,9 +1398,6 @@
   .mm-help-body > b { display: block; font-weight: 700; margin-top: 4px; }
   .mm-help-body li b { font-weight: 700; }
   .mm-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 1rem; font-weight: 700; color: var(--ink); }
-  .mm-listhead small { font-weight: 400; font-size: .82rem; color: var(--ink-dim); }
-  #df-gimgs .pimg-top > b::before { content: ''; display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z'/%3E%3C/svg%3E") center / contain no-repeat; }
-  #df-gimgs .pimg-card[data-src="pc"] .pimg-top > b::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E"); }
   .mm-sub svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .gn-mymedia .mm-card { padding: 14px 10px; }
 
@@ -6437,9 +6434,7 @@
   // 일반 쇼츠 '내 사진·영상': 드라이브 안내 복사, 주소가 하나라도 있으면 권리·사람 확인 칸을 보여 준다
   function setupMyMedia() {
     const sec = document.querySelector('#df-fields .gn-mymedia'), list = document.getElementById('df-gimgs'); if (!sec || !list) return;
-    const how = document.querySelector('#df-fields .pd-media .pd-how:not(.mm-how)'); if (how && !sec.querySelector('.pd-how:not(.mm-how)')) { const ol = how.querySelector('ol'), w = document.createElement('div'); w.className = 'pd-how mm-drive'; w.innerHTML = '<div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>구글 드라이브에서 가져오기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-gmm-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-gmm-drive" hidden>' + (ol ? ol.outerHTML : '') + '</div><button type="button" class="mm-pick mm-url">주소 넣기</button>'; list.parentNode.insertBefore(w, list);
-      w.querySelector('.mm-url').addEventListener('click', () => { const 빈 = [...list.querySelectorAll('.pimg-card:not([data-src="pc"]) .pimg-url')].find(i => !i.value.trim()); if (빈) 빈.focus(); else list.querySelector('.pimg-add').click(); });
-      const h = document.createElement('div'); h.className = 'mm-sub mm-listhead'; h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>가져온 사진·영상<small>영상 순서</small>'; list.parentNode.insertBefore(h, list); }
+    const how = document.querySelector('#df-fields .pd-media .pd-how:not(.mm-how)'); if (how && !sec.querySelector('.pd-how:not(.mm-how)')) { const ol = how.querySelector('ol'), w = document.createElement('div'); w.className = 'pd-how mm-drive'; w.innerHTML = '<div class="mm-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>구글 드라이브에서 가져오기<button type="button" class="mm-help" aria-expanded="false" aria-controls="df-gmm-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>자세히 보기</button></div><div class="mm-help-body" id="df-gmm-drive" hidden>' + (ol ? ol.outerHTML : '') + '</div>'; 나누어놓기(list, w); }
     sec.addEventListener('click', e => { const hb = e.target.closest('.mm-help'); if (!hb) return; const hp = document.getElementById(hb.getAttribute('aria-controls')); if (!hp) return; const on = hp.hidden; hp.hidden = !on; hb.setAttribute('aria-expanded', String(on)); });   // 「자세히 보기」 버튼(제목 줄 오른쪽) 접힘↔펼침
     const agree = document.getElementById('df-gmm-agree');
     const sync = () => { const any = [...list.querySelectorAll('.pimg-url')].some(i => i.value.trim()); agree.classList.toggle('df-hide', !any); };
@@ -6449,6 +6444,23 @@
     ['click', 'change', 'input'].forEach(t => document.addEventListener(t, () => requestAnimationFrame(음악칸갱신)));
     sec.addEventListener('change', e => { if (e.target.name === 'df-gpeople') document.getElementById('df-gconsent-wrap').classList.toggle('df-hide', e.target.value !== 'yes'); pdShowErr(''); });
     sync();
+  }
+  // 일반 영상 「내 사진·영상」: 컴퓨터에서 가져온 카드는 드라이브 제목 위(컴퓨터 칸 아래), 주소 카드는 제목 아래. 카드 순서 = 영상 순서(컴퓨터 → 드라이브)
+  function 나누어놓기(list, split) {
+    split.classList.add('mm-split'); list.insertBefore(split, list.firstChild);
+    const 정리 = () => {
+      const add = list.querySelector('.pimg-add');
+      let 옮김 = false;
+      list.querySelectorAll('.pimg-card').forEach(c => {
+        const 위 = !!(c.compareDocumentPosition(split) & Node.DOCUMENT_POSITION_FOLLOWING), pc = c.dataset.src === 'pc';
+        if (pc && !위) { list.insertBefore(c, split); 옮김 = true; } else if (!pc && 위) { list.insertBefore(c, add); 옮김 = true; }
+      });
+      if (!list.querySelector('.pimg-card:not([data-src="pc"])') && !add.hidden) add.click();   // 드라이브 칸에는 늘 주소 카드 하나
+      if (옮김) list.__sync();   // 옮겼을 때만: 늘 부르면 번호 글자가 바뀌어 이 감시가 끝없이 다시 돈다
+    };
+    let 예약 = false;
+    new MutationObserver(() => { if (예약) return; 예약 = true; setTimeout(() => { 예약 = false; 정리(); }, 0); }).observe(list, { childList: true, attributes: true, subtree: true, attributeFilter: ['data-src'] });
+    정리();
   }
   function bindMediaList(list, max, opt) {   // 사진·영상 목록(상품쇼츠 · 일반 쇼츠 '내 사진·영상' 공통). opt.pc = 컴퓨터에서 올리기 켜기
     if (!list) return;
@@ -6467,6 +6479,7 @@
       add.querySelector('span').textContent = '주소로 사진·영상 넣기 (' + used + '/' + max + ')';
       if (list.__mm) list.__mm.setCount('사진·영상 ' + used + '/' + max + (opt && opt.pc ? ' · 영상은 최대 ' + MEDIA_VIDEO_MAX + '개 (지금 ' + vids + '개)' : ''));
     }
+    list.__sync = sync;
     function addCard(focus) {
       if (cards().length >= max) return null;
       add.insertAdjacentHTML('beforebegin', pimgCardHtml());
