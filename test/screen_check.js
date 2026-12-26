@@ -90,6 +90,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     ok(오류.length === 0 && await p.locator('#al-localgrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 1, '내 미디어 2단계: 올린 사진이 자료 칸·사진 줄에 ' + 오류.join(' | '));
     await p.click('#al-localgrid .al-tile em'); ok(await p.isVisible('.al-pop .al-t') && await p.isVisible('.al-pop .al-ex svg'), '내 미디어 2단계: 연필 창에 소제목·멘트 칸과 예시');
+    ok((await p.textContent('.al-pop .al-head')).includes('장면 꾸미기') && await p.isVisible('.al-head svg'), '내 미디어 2단계: 연필 창 위에 아이콘과 「장면 꾸미기」');
     if (process.env.SHOT) await p.locator('.al-box').screenshot({ path: process.env.SHOT });
     await p.fill('.al-pop .al-c', '바닷가'); await p.fill('.al-pop .al-t', '어린 시절'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(300);
     ok(await p.locator('#al-localgrid .al-tile.on em.has').count() === 1, '내 미디어 2단계: 연필 → 멘트 저장');
