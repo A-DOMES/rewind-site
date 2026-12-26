@@ -161,11 +161,12 @@
     if (P.keys.length) { key(t, P.keys[P.keys.length - 1][1]); P.keys.unshift([0, P.keys[0][1]]); }
     S.t = Math.min(S.t, t);
     var v = list.filter(function (i) { return i.video || i.isVideo; }).length;
-    var max = Math.max(1800, Math.ceil(t / 600) * 600), s = Math.round(t);   // 막대 끝 30분, 넘으면 10분 단위로 늘린다
+    var s = Math.round(t), max = [60, 300, 600, 1800].filter(function (m) { return t <= m; })[0] || Math.ceil(t / 600) * 600;   // 막대 끝은 길이에 맞춰 1·5·10·30분, 넘으면 10분 단위
+    var n3 = max === 300 || max === 600 ? 5 : 3;   // 눈금 칸 수
     ui.len.textContent = (s >= 60 ? Math.floor(s / 60) + '분 ' : '') + (s % 60) + '초';
     ui.count.textContent = '사진 ' + (list.length - v) + '장 · 영상 ' + v + '개';
     ui.fill.style.width = (t / max * 100) + '%';
-    ui.ticks.innerHTML = [0, 1, 2, 3].map(function (n) { return '<span>' + Math.round(max * n / 3 / 60) + '분</span>'; }).join('');
+    ui.ticks.innerHTML = Array.apply(null, Array(n3 + 1)).map(function (_, n) { var v = Math.round(max * n / n3); return '<span>' + (v && v < 60 ? v + '초' : Math.round(v / 60) + '분') + '</span>'; }).join('');
     ui.note.textContent = S.msg;
     paint(true);
   }
@@ -243,7 +244,9 @@
       b.querySelector('span').textContent = (i + 1) + (it.video || it.isVideo ? ' 영상' : '') + (it.title ? ' · 소제목' : '');
       b.classList.toggle('on', S.sel === it.id);
       b.title = it.name;
-      b.addEventListener('click', function () {
+      if (list.length > 1) b.appendChild(el('<i aria-label="빼기">×</i>'));   // 마지막 하나는 뺄 수 없다
+      b.addEventListener('click', function (e) {
+        if (e.target.tagName === 'I') { play(false); it.off = true; if (S.sel === it.id) S.sel = null; draw(); return; }
         S.sel = it.id; var c = P.cells[i]; play(false); if (c) { S.t = c.from != null ? c.from : (P.keys.find(function (k) { return k[1] === c.mid; }) || [0])[0]; paint(true); } thumbs();
       });
       b.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' && i > 0) move(at(it.id), at(list[i - 1].id)); else if (e.key === 'ArrowRight' && i < list.length - 1) move(at(it.id), at(list[i + 1].id)); else if (e.key === 'Enter') b.click(); });
@@ -285,7 +288,7 @@
       + '<div class="al-bar"><div class="al-row" id="al-color">' + ['원본', '흑백', '세피아'].map(function (c) { return '<button type="button" class="al-b" data-c="' + c + '">' + ico(I.color) + c + '</button>'; }).join('') + '</div><button type="button" class="al-b" id="al-bydate">' + ico(I.date) + '촬영 날짜순</button></div>'
       + '<div class="al-thumbs" id="al-thumbs"></div>'
       + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 앞에 넣을 소제목 (예: 어린 시절)"></div>'
-      + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요.</p>');
+      + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요. ×를 누르면 빠지고, 2단계에서 다시 고를 수 있어요.</p>');
     var drive = host.querySelector('#df-md-drive-field'), pv = document.querySelector('#df-fields .df-mypv');
     host.insertBefore(photo, drive); pv.appendChild(preview); pv.appendChild(len);
     root = len;

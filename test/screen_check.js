@@ -107,6 +107,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#al-drivegrid .al-tile.on').count() === 2 && await p.locator('.al-th').count() === 3, '내 미디어 드라이브: 폴더 안 자료가 보이고 고른 상태');
     await p.locator('#al-drivegrid .al-tile').first().click(); await p.waitForTimeout(300);
     ok(await p.locator('#al-drivegrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 2, '내 미디어 드라이브: 눌러서 빼기');
+    await p.click('.pw-next'); await p.waitForTimeout(700);
+    const 눈금 = () => p.$$eval('#al-ticks span', e => e.map(x => x.textContent).join(' '));
+    ok(await p.locator('.al-th i').count() === 2 && await 눈금() === '0분 20초 40초 1분', '내 미디어 3단계: 사진 줄에 × · 짧으면 막대 끝 1분 ' + await 눈금());
+    await p.locator('.al-th i').first().click(); await p.waitForTimeout(300);
+    ok(await p.locator('.al-th').count() === 1 && await p.locator('.al-th i').count() === 0 && (await p.textContent('#al-len')) === '6초', '내 미디어 3단계: ×로 빼면 길이가 줄고 마지막 하나는 못 뺌');
     await c.close();
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)
