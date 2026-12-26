@@ -5398,7 +5398,7 @@
     if (vp && vp.__종류 !== 종류) { vp.__종류 = 종류; vp.종류설정(종류); }
     바꿈(document.querySelector('.df-yadam .df-sec-ico'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>');
     바꿈(document.querySelector('input[name="df-ybgm"][value="자동"] + .ccard small'), '영상 분위기에 맞는 음악');
-    [['df-ybgm', '내음악', '자동'], ['df-yamb', '자동', '']].forEach(([이름, 값, 대신]) => {
+    [['df-yamb', '자동', '']].forEach(([이름, 값, 대신]) => {
       const r = document.querySelector(`input[name="${이름}"][value="${값}"]`); if (!r) return;
       const 고르기 = x => { x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); };
       if (md && r.checked) { r.dataset.kept = '1'; 고르기(document.querySelector(`input[name="${이름}"][value="${대신}"]`)); }
@@ -5806,7 +5806,6 @@
         <input type="checkbox" id="df-yl-nointro" hidden>
         <div class="len-read" id="df-yl-intro-read"></div><p class="df-hint" id="df-yl-intro-note"></p></div>
       <div class="df-field df-blk nc-card" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.800 6.400.700-4.800 4.300 1.300 6.200L12 16.800 6.500 20l1.300-6.200L3 9.500l6.400-.700z"/></svg></span><span>품질 등급</span></div><div class="df-chipset" role="radiogroup" aria-label="품질 등급">${tier('경제형')}${tier('표준형')}${tier('고급형')}</div></div>
-      <p class="df-hint df-md-only df-hide" data-pw="4">목소리·배경음악 넣기·빼기가 반영돼요. 내 음악·환경음·글자만은 준비 중이에요.</p>
       <div class="df-field df-blk nc-card df-md-only df-hide" id="df-mread-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><span>멘트</span><span class="cmb-hint">2단계에서 사진마다 쓴 글</span></div>
         <div class="df-comp" role="radiogroup" aria-label="멘트"><label><input type="radio" name="df-mread" value="" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></span><b>읽어 주기</b><small>글자를 보이고 목소리로 읽어요</small></span></label><label><input type="radio" name="df-mread" value="글자만"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><b>글자만</b><small>목소리 없이 글자만 보여요</small></span></label></div></div>
       <div class="df-field" data-pw="4"><label>이야기꾼 목소리</label><select id="df-yvoice"><option value="남성">남성 · 차분한 이야기꾼</option><option value="여성">여성 · 부드러운 이야기꾼</option></select></div>
@@ -8332,7 +8331,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226n"></script>
+<script src="./assets/album.js?v=20261226o"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

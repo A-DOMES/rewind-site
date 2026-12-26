@@ -10,7 +10,7 @@
   var LIST_URL = 'https://bald-buffalo.pikapod.net/webhook/drive-list';
   var D = { id: '', state: '', msg: '', seq: 0 };   // 드라이브: state = '' | loading | ok | whole(목록을 못 봐 폴더 전체) | error
   var sel = function () { return S.items.filter(function (i) { return !i.off; }); };
-  var root = null, ui = {}, memo = {};   // memo: 드라이브 자료의 멘트 (폴더를 다시 불러와도 남긴다)
+  var root = null, ui = {}, memo = {}, tmemo = {};   // memo·tmemo: 드라이브 자료의 멘트·소제목 (폴더를 다시 불러와도 남긴다)
 
   var type = function () { var r = document.querySelector('input[name="df-type"]:checked'); return r ? r.value : ''; };
   var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
@@ -49,6 +49,7 @@
     '.al-cap{position:absolute;left:50%;transform:translateX(-50%);width:max(100%,9em);box-sizing:border-box;bottom:0;padding:6px 8px;text-shadow:0 1px 3px #000,0 0 8px #000;text-align:center;color:#f4efe6;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}',
     '.al-pop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px}.al-box{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--bg-raised,#111);border:1px solid var(--line);border-radius:14px;padding:14px}',
     '.al-big{height:min(46vh,360px);background:#000;border-radius:10px}.al-big img,.al-big video{width:100%;height:100%;object-fit:contain}.al-box .al-in{display:block;width:100%;box-sizing:border-box;margin-top:4px}.al-box .al-bar small{margin:0 auto}',
+    '.al-lab small{color:var(--ink-dim)}.al-ex{margin:10px auto 0;width:min(220px,100%);text-align:center}.al-ex svg{display:block;width:100%}.al-ex figcaption{font-size:.76rem;color:var(--ink-dim);margin-top:4px}',
     '.al-lab{display:flex;gap:7px;align-items:center;margin-top:10px;font-size:.86rem}',
     '.al-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.al-bar[hidden]{display:none}.al-bar small{margin-left:auto;color:var(--ink-dim)}',
     '#df-md-drive-field .al-b{margin-top:8px}',
@@ -68,7 +69,7 @@
     '.al-th span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}',
     '.al-th i{position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center;cursor:pointer}.al-th i:hover{background:#c0392b}',
     '.al-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 12px;font:inherit}',
-    '.al-sel{display:flex;gap:8px;align-items:center;margin-top:4px}.al-sel[hidden]{display:none}.al-note{font-size:.78rem;color:var(--ink-dim);margin:8px 0 0}'
+    '.al-note{font-size:.78rem;color:var(--ink-dim);margin:8px 0 0}'
   ].join('');
 
   // ── 촬영 날짜(JPEG EXIF DateTimeOriginal). 없으면 파일 수정 시각 ──
@@ -228,7 +229,7 @@
       b.insertBefore(media(it), b.firstChild); b.title = it.name;
       if (it.video || it.isVideo) b.appendChild(el('<span>영상</span>'));
       if (src === 'local') b.appendChild(el('<i aria-label="지우기">×</i>'));
-      if (!it.off) b.appendChild(el('<em aria-label="멘트 쓰기" title="멘트 쓰기"' + (it.cap ? ' class="has"' : '') + '>' + ico(I.pen) + '</em>'));
+      if (!it.off) b.appendChild(el('<em aria-label="소제목·멘트 쓰기" title="소제목·멘트 쓰기"' + (it.cap || it.title ? ' class="has"' : '') + '>' + ico(I.pen) + '</em>'));
       b.addEventListener('click', function (e) {
         play(false);
         if (e.target.closest('em')) return caption(it.id);
@@ -239,23 +240,26 @@
       box.appendChild(b);
     });
   }
-  // 멘트 창: 큰 사진 + 한 칸. 이전·다음으로 고른 자료를 이어서 쓴다(화면은 길어지지 않는다)
+  // 소제목·멘트가 사진의 어디에 나오는지 보여 주는 작은 예시 (글 창 안)
+  var EXAMPLE = '<figure class="al-ex"><svg viewBox="0 0 200 122" role="img" aria-label="예시: 소제목은 사진 위, 멘트는 사진 아래"><rect width="200" height="122" rx="6" fill="#4a5a6a"/><circle cx="72" cy="62" r="13" fill="#c9a98a"/><path d="M54 100q18-34 36 0z" fill="#2f3a46"/><circle cx="130" cy="68" r="11" fill="#c9a98a"/><path d="M115 100q15-28 30 0z" fill="#6a4a4a"/><rect width="200" height="24" fill="#000" fill-opacity=".45"/><rect y="100" width="200" height="22" fill="#000" fill-opacity=".45"/><g fill="#fff" text-anchor="middle"><text x="100" y="17" font-size="13">어린 시절</text><text x="100" y="115" font-size="10">마당에서 동생과</text></g></svg><figcaption>예시 · 위 = 소제목, 아래 = 멘트</figcaption></figure>';
+  // 글 창: 큰 사진 + 소제목·멘트 두 칸 + 예시 그림. 이전·다음으로 고른 자료를 이어서 쓴다(화면은 길어지지 않는다)
   function caption(id) {
     var list = sel(), i = list.findIndex(function (x) { return x.id === id; });
     if (i < 0) return;
-    var pop = el('<div class="al-pop" role="dialog" aria-modal="true" aria-label="멘트"><div class="al-box"><div class="al-big"></div><label class="al-lab">' + ico(I.text) + '멘트</label><input type="text" class="al-in" maxlength="40" placeholder="비워 두면 사진만 나와요"><div class="al-bar"><button type="button" class="al-b" data-go="-1">이전</button><small></small><button type="button" class="al-b" data-go="1">다음</button><button type="button" class="al-b" data-go="0">닫기</button></div></div></div>');
-    var inp = pop.querySelector('input');
+    var pop = el('<div class="al-pop" role="dialog" aria-modal="true" aria-label="소제목·멘트"><div class="al-box"><div class="al-big"></div><label class="al-lab">' + ico(I.text) + '소제목 <small>새 묶음이 시작될 때만</small></label><input type="text" class="al-in al-t" maxlength="20" placeholder="예: 어린 시절"><label class="al-lab">' + ico(I.pen) + '멘트 <small>이 사진 설명</small></label><input type="text" class="al-in al-c" maxlength="40" placeholder="비워 두면 사진만 나와요">' + EXAMPLE + '<div class="al-bar"><button type="button" class="al-b" data-go="-1">이전</button><small></small><button type="button" class="al-b" data-go="1">다음</button><button type="button" class="al-b" data-go="0">닫기</button></div></div></div>');
+    var inp = pop.querySelector('.al-c'), tin = pop.querySelector('.al-t');
     var show = function () {
       var it = list[i], big = pop.querySelector('.al-big');
       big.textContent = ''; big.appendChild(media(it)); if (it.video) big.firstChild.controls = true;
-      inp.value = it.cap; pop.querySelector('small').textContent = (i + 1) + ' / ' + list.length;
+      inp.value = it.cap; tin.value = it.title; pop.querySelector('.al-bar small').textContent = (i + 1) + ' / ' + list.length;
       pop.querySelector('[data-go="-1"]').disabled = !i; pop.querySelector('[data-go="1"]').disabled = i === list.length - 1;
       inp.focus();
     };
     var close = function () { document.removeEventListener('keydown', key); pop.remove(); draw(); };
     var go = function (n) { if (!n) return close(); i = Math.max(0, Math.min(list.length - 1, i + n)); show(); };
-    var key = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && e.target === inp && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); go(i === list.length - 1 ? 0 : 1); } };
+    var key = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && (e.target === inp || e.target === tin) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); go(i === list.length - 1 ? 0 : 1); } };
     inp.addEventListener('input', function () { list[i].cap = inp.value.trim(); if (list[i].src === 'drive') memo[list[i].url] = list[i].cap; });
+    tin.addEventListener('input', function () { list[i].title = tin.value.trim(); if (list[i].src === 'drive') tmemo[list[i].url] = list[i].title; });
     pop.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) go(+b.dataset.go); else if (e.target === pop) close(); });
     document.addEventListener('keydown', key);
     document.body.appendChild(pop); show();
@@ -286,13 +290,10 @@
       b.addEventListener('drop', function (e) { e.preventDefault(); e.stopPropagation(); var id = +e.dataTransfer.getData('text/x-al'); if (id) move(at(id), at(it.id)); });
       ui.thumbs.appendChild(b);
     });
-    var cur = S.items[at(S.sel)];
-    ui.selbox.hidden = !cur;
-    if (cur && document.activeElement !== ui.title) ui.title.value = cur.title;
   }
   function draw() {
     if (!root) return;
-    S.items.forEach(function (i) { if (i.src === 'drive') i.cap = memo[i.url] || ''; });
+    S.items.forEach(function (i) { if (i.src === 'drive') { i.cap = memo[i.url] || ''; i.title = tmemo[i.url] || ''; } });
     tiles(ui.localgrid, 'local'); tiles(ui.drivegrid, 'drive');
     bulk(ui.localbar, 'local'); bulk(ui.drivebar, 'drive');
     ui.drivemsg.textContent = D.msg;
@@ -310,7 +311,7 @@
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
       + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
     var photo = card('al-photo', head(I.photo, '내 미디어', '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 올리기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>')
-      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼고, 연필로 멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
+      + '<p class="df-hint">올린 순서대로 영상에 나와요. 눌러서 고르고 빼고, 연필로 소제목·멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
       + '<div class="al-foot"><span>사진·영상 · 최대 ' + MAX + '개</span><span>선택 · 이 칸에 끌어다 놓아도 돼요</span></div><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
     var preview = card('al-preview', head(I.frame, '파노라마 미리보기')
@@ -319,13 +320,12 @@
       + '<div class="al-bar">' + ico(I.clock) + '<span>사진 한 장</span><div class="len-chips" id="al-sec" role="group" aria-label="사진 한 장 시간">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button type="button" class="len-chip' + (n === S.sec ? ' on' : '') + '" aria-pressed="' + (n === S.sec) + '" data-n="' + n + '">' + n + '초</button>'; }).join('') + '</div></div><p class="al-note" id="al-sechint" hidden>멘트가 길면 4초 이상을 권장해요.</p>'
       + '<div class="al-bar"><div class="al-row" id="al-color">' + ['원본', '흑백', '세피아'].map(function (c) { return '<button type="button" class="al-b" data-c="' + c + '">' + ico(I.color) + c + '</button>'; }).join('') + '</div><button type="button" class="al-b" id="al-bydate">' + ico(I.date) + '촬영 날짜순</button></div>'
       + '<div class="al-thumbs" id="al-thumbs"></div>'
-      + '<div class="al-sel" id="al-selbox" hidden>' + ico(I.text) + '<input type="text" class="al-in" id="al-title" maxlength="20" placeholder="이 사진 위에 넣을 소제목 (예: 어린 시절)"></div>'
       + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요. ×를 누르면 빠지고, 2단계에서 다시 고를 수 있어요.</p>');
     var drive = host.querySelector('#df-md-drive-field'), pv = document.querySelector('#df-fields .df-mypv');
     host.insertBefore(photo, drive); pv.appendChild(preview); pv.appendChild(len);
     root = len;
     var q = function (s) { return document.querySelector('#df-fields ' + s); };
-    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'selbox', 'title', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone', 'sec', 'sechint'].forEach(function (k) { ui[k] = q('#al-' + k); });
+    ['stage', 'strip', 'seek', 'time', 'play', 'thumbs', 'note', 'len', 'count', 'fill', 'ticks', 'file', 'localbar', 'localgrid', 'drivebar', 'drivegrid', 'drivemsg', 'preview', 'pvnone', 'sec', 'sechint'].forEach(function (k) { ui[k] = q('#al-' + k); });
     q('#al-pick').addEventListener('click', function () { ui.file.click(); });
     ui.file.addEventListener('change', function (e) { e.stopPropagation(); add(ui.file.files); ui.file.value = ''; });
     var hasFiles = function (e) { return Array.prototype.indexOf.call((e.dataTransfer && e.dataTransfer.types) || [], 'Files') >= 0; };
@@ -350,8 +350,6 @@
     colors();
     q('#al-color').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.color = b.dataset.c; colors(); ui.stage.classList.remove('원본', '흑백', '세피아'); ui.stage.classList.add(S.color); });
     q('#al-bydate').addEventListener('click', function () { play(false); S.items.sort(function (a, b) { return a.at - b.at; }); S.t = 0; draw(); });
-    ui.title.addEventListener('input', function (e) { e.stopPropagation(); var cur = S.items[at(S.sel)]; if (!cur) return; cur.title = ui.title.value.trim(); play(false); layout();
-      var i = sel().indexOf(cur), th = ui.thumbs.children[i]; if (th) th.querySelector('span').textContent = (i + 1) + (cur.video || cur.isVideo ? ' 영상' : '') + (cur.title ? ' · 소제목' : ''); });
     if (window.ResizeObserver) new ResizeObserver(function () { if (ui.stage.clientWidth !== P.W || ui.stage.clientHeight !== P.H) layout(); }).observe(ui.stage);
     draw(); loadDrive();
   }

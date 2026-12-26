@@ -89,7 +89,9 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && !(await p.isVisible('#al-root')) && !(await p.isVisible('.df-price')) && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     ok(오류.length === 0 && await p.locator('#al-localgrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 1, '내 미디어 2단계: 올린 사진이 자료 칸·사진 줄에 ' + 오류.join(' | '));
-    await p.click('#al-localgrid .al-tile em'); await p.fill('.al-pop input', '바닷가'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(300);
+    await p.click('#al-localgrid .al-tile em'); ok(await p.isVisible('.al-pop .al-t') && await p.isVisible('.al-pop .al-ex svg'), '내 미디어 2단계: 연필 창에 소제목·멘트 칸과 예시');
+    if (process.env.SHOT) await p.locator('.al-box').screenshot({ path: process.env.SHOT });
+    await p.fill('.al-pop .al-c', '바닷가'); await p.fill('.al-pop .al-t', '어린 시절'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(300);
     ok(await p.locator('#al-localgrid .al-tile.on em.has').count() === 1, '내 미디어 2단계: 연필 → 멘트 저장');
     ok(!(await p.isVisible('#al-preview')) && !(await p.isVisible('#al-root')), '내 미디어 2단계: 미리보기·길이는 3단계에');
     ok(!(await p.isDisabled('.pw-next')), '내 미디어 2단계: 하나 고르면 「다음: 구성」 열림');
@@ -98,11 +100,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('#al-localgrid .al-tile'); await p.waitForTimeout(300);
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok((await p.textContent('.al-cap')) === '바닷가', '내 미디어 3단계: 멘트가 사진 위에');
-    await p.click('#al-thumbs .al-th'); await p.fill('#al-title', '어린 시절'); await p.waitForTimeout(200);
-    ok(await p.locator('.al-cell .al-title').count() === 1 && await p.evaluate(() => getComputedStyle(document.querySelector('.al-cell .al-title')).top === '0px' && getComputedStyle(document.querySelector('.al-cell .al-cap')).bottom === '0px') && (await p.textContent('#al-len')) === '3초', '내 미디어 3단계: 소제목 상단·멘트 하단(사진 안), 길이 그대로');
-    if (process.env.SHOT) await p.evaluate(() => { const c = document.querySelector('.al-cell'); c.style.width = '150px'; c.style.height = '150px'; });
-    if (process.env.SHOT) await p.locator('#al-stage').screenshot({ path: process.env.SHOT });
-    await p.fill('#al-title', '');
+    ok(await p.locator('#al-title').count() === 0 && await p.locator('.al-cell .al-title').count() === 1 && await p.evaluate(() => getComputedStyle(document.querySelector('.al-cell .al-title')).top === '0px' && getComputedStyle(document.querySelector('.al-cell .al-cap')).bottom === '0px') && (await p.textContent('#al-len')) === '3초', '내 미디어 3단계: 2단계에서 쓴 소제목 상단·멘트 하단(사진 안), 3단계엔 입력칸 없음');
     ok(!(await p.isVisible('.gn-layout')) && await p.isVisible('.df-mypv #al-stage .al-cell') && (await p.textContent('#al-len')) === '3초' && (await p.textContent('.df-mypv h3')) === '화면 구성', '내 미디어 3단계 롱폼: 구성 카드 대신 파노라마 미리보기·예상 길이');
     ok(await p.locator('#al-sec button').count() === 7 && (await p.textContent('#al-sec .on')) === '3초' && await p.isVisible('#al-sechint'), '내 미디어 3단계: 사진 시간 1~7초 · 기본 3초 · 멘트 안내');
     await p.click('#al-sec button[data-n="6"]'); await p.waitForTimeout(200);
@@ -110,7 +108,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.click('#al-sec button[data-n="3"]');
     await p.click('.pw-next'); await p.waitForTimeout(500);
     ok((await p.locator('#df-yvoice').count()) === 1 && await p.isVisible('#df-ybgm') && await p.isVisible('#df-yamb') && !(await p.isVisible('#df-yd-len-field')), '내 미디어 4단계: 야담의 소리 칸');
-    ok(await p.isVisible('#df-mread-field') && await p.isDisabled('input[name="df-ybgm"][value="내음악"]') && await p.isDisabled('input[name="df-yamb"][value="자동"]') && !/야담|이야기꾼/.test(await p.innerText('#df-fields')), '내 미디어 4단계: 멘트 선택 · 준비 중 잠김 · 야담 문구 없음');
+    ok(await p.isVisible('#df-mread-field') && !(await p.isDisabled('input[name="df-ybgm"][value="내음악"]')) && await p.isDisabled('input[name="df-yamb"][value="자동"]') && !/준비 중이에요|야담|이야기꾼/.test(await p.innerText('#df-fields')), '내 미디어 4단계: 멘트 선택 · 내 음악 열림 · 환경음 잠김 · 윗줄 안내·야담 문구 없음');
+    await p.click('label:has(input[name="df-ybgm"][value="내음악"])'); await p.waitForTimeout(200);
+    ok(await p.isVisible('#df-yd-music-up'), '내 미디어 4단계: 내 음악 올리기 칸');
+    await p.click('label:has(input[name="df-ybgm"][value="자동"])');
     await p.click('label:has(input[name="df-mread"][value="글자만"])'); await p.waitForTimeout(200);
     ok(!(await p.isVisible('.df-vpbox:visible >> nth=0').catch(() => false)), '내 미디어 4단계: 글자만이면 목소리 접힘');
     await p.click('label:has(input[name="df-mread"][value=""])');
