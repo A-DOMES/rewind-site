@@ -6,11 +6,20 @@
   var MAX = 200;
   // 테마·디자인은 여기 한 곳에 (지금은 추모 파노라마만. 다른 테마는 화면 확정 뒤 추가)
   var THEMES = { 추모: { 이름: '추모 파노라마', 바탕: '#000000', 여백: 0.035, 초: 3, 글꼴: "'Nanum Myeongjo','Noto Serif KR',serif", 전환: '흐름' } };
-  var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모', style: '여행', sub: '' };
+  var S = { form: '쇼츠', items: [], sec: THEMES.추모.초, color: '원본', sel: null, t: 0, play: false, last: 0, seq: 0, msg: '', theme: '추모' };
   var LIST_URL = 'https://bald-buffalo.pikapod.net/webhook/drive-list';
   var D = { id: '', state: '', msg: '', seq: 0 };   // 드라이브: state = '' | loading | ok | whole(목록을 못 봐 폴더 전체) | error
   var sel = function () { return S.items.filter(function (i) { return !i.off; }); };
-  var root = null, ui = {}, memo = {}, tmemo = {}, emo = {};   // memo·tmemo: 드라이브 자료의 멘트·소제목 (폴더를 다시 불러와도 남긴다)
+  var root = null, ui = {};
+  // 장면 목록(shared/album-model.js): 소제목·멘트·꾸민 값은 모두 여기 한 곳. 폴더를 다시 불러와도 주소로 이어져 남는다
+  var M = window.RWAlbumModel; S.al = M.새앨범();
+  var 앨범 = function () { ['title', 'ending'].forEach(function (k) { var e = input(k === 'title' ? 'df-mdTitle' : 'df-mdEnding'); S.al[k] = e ? e.value.trim() : ''; }); return S.al; };
+  var 시간표 = function () { return M.시간표(앨범(), sel(), S.sec); };
+  var 장면줄 = function () { return 시간표().rows.filter(function (r) { return r.kind === 'item'; }); };
+  var 장면 = function (it) { return M.장면찾기(S.al, it.id); };
+  var 글있음 = function (sc) { return !!(sc && (sc.tt || sc.ct)); };
+  // 자료를 추가·빼기·순서 바꾸기 하면 꾸미기 창이 고치는 중인 사본에도 똑같이 한다
+  function 양쪽(f) { f(S.al); var d = E() && E().draft(); if (d) f(d); }
 
   var type = function () { var r = document.querySelector('input[name="df-type"]:checked'); return r ? r.value : ''; };
   var el = function (h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
@@ -102,7 +111,7 @@
     list = list.slice(0, Math.max(0, room));
     var bad = all.filter(function (f) { return !/^(image|video)\//.test(f.type); }).length;
     Promise.all(list.map(function (f) {
-      var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), title: '', cap: '', at: 0 };
+      var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), at: 0 };
       return shotAt(f).then(function (at) { it.at = at; return load(it); }).then(function (good) { if (good) return it; bad++; URL.revokeObjectURL(it.url); return null; });
     })).then(function (got) {
       S.items = S.items.concat(got.filter(Boolean));
@@ -131,13 +140,16 @@
         var files = (d.files || []).slice(0, Math.max(0, MAX - S.items.length));
         if ((d.files || []).length && !files.length) { D.state = 'error'; D.msg = MAX + '개가 이미 찼어요. 올린 파일을 지우고 다시 불러와 주세요.'; draw(); return; }
         return Promise.all(files.map(function (f) {
-          var it = { id: ++S.seq, src: 'drive', name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', title: '', cap: '', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0 };
+          var it = { id: ++S.seq, src: 'drive', name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0 };
           return load(it).then(function (good) { return good ? it : null; });
         })).then(function (got) {
           if (D.seq !== seq) return;
           got = got.filter(Boolean);
           if (!got.length && files.length) return whole('작은 그림을 불러오지 못했어요. 지금은');
           S.items = S.items.concat(got);
+          var 주소들 = (d.files || []).map(function (f) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600'; });
+          양쪽(function (al) { M.자료잇기(al, S.items, 주소들); });
+          S.items = M.장면순서(S.al, S.items);
           D.state = got.length ? 'ok' : 'error';
           D.msg = got.length ? (d.more || got.length < (d.files || []).length ? '일부만 불러왔어요.' : '') : '폴더에서 볼 수 있는 사진·영상이 없어요.';
           draw();
@@ -155,30 +167,31 @@
     P.W = W; P.H = H; P.cells = []; P.keys = [];
     ui.strip.textContent = ''; st.style.background = th.바탕;
     st.className = 'al-stage ' + S.color + (S.form === '쇼츠' ? ' tall' : '');
-    var list = sel();
-    var capped = list.some(function (i) { return i.cap; });   // 멘트가 있으면 아래에 자리를 둔다
-    var gap = Math.max(4, W * th.여백), x = 0, t = 0;
+    var T = 시간표(), 줄 = T.rows.filter(function (r) { return r.kind === 'item'; }), list = sel(), 앞 = T.rows[0] && T.rows[0].kind === 'start' ? T.rows[0].len : 0, 끝 = T.rows.filter(function (r) { return r.kind === 'end'; }).length * 3;
+    var capped = 줄.some(function (r) { return r.sc.ct; });   // 멘트가 있으면 아래에 자리를 둔다
+    var gap = Math.max(4, W * th.여백), x = 0;
     var key = function (tt, pos) { P.keys.push([tt, pos]); };
-    var 숨 = E() ? E().묶음(list, function (x) { return E().look(S.style, x.ed); }) : {};   // 「두 장」에 함께 나온 사진은 시간을 더하지 않는다
-    list.forEach(function (it, i) {
-      if (숨[i] == null && it.ed && (it.ed.ch || '').trim()) t += 3;   // 장 제목 화면
+    // 미리보기 시간 = 시간표에서 시작 화면을 뺀 시간(장 제목 시간은 들어 있다). 여러 장 장면은 첫 사진에만 시간과 글이 있다
+    줄.forEach(function (r) { r.its.forEach(function (it, 째) {
+      var t = r.from - 앞;
       var k = Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
       var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; c.appendChild(it.node);
       var fs = Math.max(11, Math.round(Math.min(W, H) * 0.045));   // 글자는 사진 안에: 소제목 = 상단 가운데, 멘트 = 하단 가운데 (영상 길이는 늘지 않는다)
-      var lk = E() && E().look(S.style, it.ed);
-      [['al-title', it.title, fs * 1.3, 't'], ['al-cap', it.cap, fs, 'c']].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'), x = lk && lk[t[3]]; d.textContent = t[1]; d.style.cssText = 'font-family:' + (x ? E().글꼴[x.font] : th.글꼴) + ';font-size:' + Math.round(t[2] * (x ? 1 + x.size / 60 : 1)) + 'px' + (x ? ';color:' + x.color + (x.bg ? ';background-color:' + x.bg : '') : ''); place(d, x ? x.pos : (t[3] === 't' ? 1 : 7)); c.appendChild(d); });
+      var lk = E() && M.값(S.al, r.sc);
+      if (!째) [['al-title', r.sc.tt, fs * 1.3, 't'], ['al-cap', r.sc.ct, fs, 'c']].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'), x = lk && lk[t[3]]; d.textContent = t[1]; d.style.cssText = 'font-family:' + (x ? window.RWAlbumScene.글꼴[x.font] : th.글꼴) + ';font-size:' + Math.round(t[2] * (x ? 1 + x.size / 60 : 1)) + 'px' + (x ? ';color:' + x.color + (x.bg ? ';background-color:' + x.bg : '') : ''); place(d, x ? x.pos : (t[3] === 't' ? 1 : 7)); c.appendChild(d); });
       ui.strip.appendChild(c);
       var mid = x + w / 2 - W / 2, cell = { it: it, mid: mid, from: null, to: null };
-      if (숨[i] != null) cell.from = Math.max(0, t - S.sec / 2);   // 시간 없음. 작은 그림을 누르면 짝 장면으로
-      else if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); t += v + 2; }
-      else { var sec = (it.ed && it.ed.sec) || S.sec; key(t + sec / 2, mid); t += sec; }
+      if (째) cell.from = Math.max(0, t + r.len / 2);   // 시간 없음. 작은 그림을 누르면 함께 나오는 장면으로
+      else if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); }
+      else key(t + r.len / 2, mid);
       P.cells.push(cell); x += w + gap;
-    });
+    }); });
+    var t = T.total - 앞 - 끝;
     P.total = t;
     if (P.keys.length) { key(t, P.keys[P.keys.length - 1][1]); P.keys.unshift([0, P.keys[0][1]]); }
     S.t = Math.min(S.t, t);
     var v = list.filter(function (i) { return i.video || i.isVideo; }).length;
-    var all = t + ['df-mdTitle', 'df-mdEnding'].filter(function (id) { var e = document.getElementById(id); return e && e.value.trim(); }).length * 3;   // 시작 제목·끝 인사말 화면 3초씩
+    var all = T.total;   // 시작 제목·끝 인사말 화면까지 (꾸미기 창과 같은 시간표)
     var s = Math.round(all), max = [60, 300, 600, 1800].filter(function (m) { return all <= m; })[0] || Math.ceil(all / 600) * 600;   // 막대 끝은 길이에 맞춰 1·5·10·30분, 넘으면 10분 단위
     var n3 = max === 300 || max === 600 ? 5 : 3;   // 눈금 칸 수
     ui.len.textContent = (s >= 60 ? Math.floor(s / 60) + '분 ' : '') + (s % 60) + '초';
@@ -225,7 +238,7 @@
 
   // ── 자료 칸(고르기·빼기) · 순서 줄 ──
   var at = function (id) { return S.items.findIndex(function (i) { return i.id === id; }); };
-  function move(from, to) { if (from < 0 || to < 0 || from === to) return; S.items.splice(to, 0, S.items.splice(from, 1)[0]); draw(); }
+  function move(from, to) { if (from < 0 || to < 0 || from === to) return; S.items.splice(to, 0, S.items.splice(from, 1)[0]); 양쪽(function (al) { M.순서옮김(al, S.items, S.items[to].id); }); draw(); }
   function media(it) {
     var m = document.createElement(it.video ? 'video' : 'img');
     if (it.src === 'drive') m.referrerPolicy = 'no-referrer';
@@ -243,11 +256,11 @@
       b.insertBefore(media(it), b.firstChild); b.title = it.name;
       if (it.video || it.isVideo) b.appendChild(el('<span>영상</span>'));
       if (src === 'local') b.appendChild(el('<i aria-label="지우기">×</i>'));
-      if (!it.off) b.appendChild(el('<em aria-label="소제목·멘트 쓰기" title="소제목·멘트 쓰기"' + (it.cap || it.title ? ' class="has"' : '') + '>' + ico(I.pen) + '</em>'));
+      if (!it.off && 장면(it)) b.appendChild(el('<em aria-label="소제목·멘트 쓰기" title="소제목·멘트 쓰기"' + (글있음(장면(it)) ? ' class="has"' : '') + '>' + ico(I.pen) + '</em>'));
       b.addEventListener('click', function (e) {
         play(false);
         if (e.target.closest('em')) return caption(it.id);
-        if (e.target.tagName === 'I') { S.items.splice(at(it.id), 1); URL.revokeObjectURL(it.url); } else it.off = !it.off;
+        if (e.target.tagName === 'I') { S.items.splice(at(it.id), 1); 양쪽(function (al) { M.자료빼기(al, it.id); }); URL.revokeObjectURL(it.url); } else it.off = !it.off;
         if (S.sel === it.id && (it.off || at(it.id) < 0)) S.sel = null;
         draw();
       });
@@ -265,7 +278,7 @@
     var show = function () {
       var it = list[i], big = pop.querySelector('.al-big');
       big.textContent = ''; big.appendChild(media(it)); if (it.video) big.firstChild.controls = true;
-      inp.value = it.cap; tin.value = it.title; pop.querySelector('.al-bar small').textContent = (i + 1) + ' / ' + list.length;
+      inp.value = (장면(it) || {}).ct || ''; tin.value = (장면(it) || {}).tt || ''; inp.disabled = tin.disabled = !장면(it); pop.querySelector('.al-bar small').textContent = (i + 1) + ' / ' + list.length;
       pop.querySelector('[data-go="-1"]').disabled = !i; pop.querySelector('[data-go="1"]').disabled = i === list.length - 1;
       pop.querySelector('[data-mv="-1"]').disabled = !i; pop.querySelector('[data-mv="1"]').disabled = i === list.length - 1;
       inp.focus();
@@ -273,14 +286,14 @@
     var close = function () { document.removeEventListener('keydown', key); pop.remove(); draw(); };
     var go = function (n) { if (!n) return close(); i = Math.max(0, Math.min(list.length - 1, i + n)); show(); };
     var key = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'Enter' && (e.target === inp || e.target === tin) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); go(i === list.length - 1 ? 0 : 1); } };
-    inp.addEventListener('input', function () { list[i].cap = inp.value.trim(); if (list[i].src === 'drive') memo[list[i].url] = list[i].cap; });
-    tin.addEventListener('input', function () { list[i].title = tin.value.trim(); if (list[i].src === 'drive') tmemo[list[i].url] = list[i].title; });
+    inp.addEventListener('input', function () { 장면(list[i]).ct = inp.value.trim(); });
+    tin.addEventListener('input', function () { 장면(list[i]).tt = tin.value.trim(); });
     pop.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.mv) { var n = i + +b.dataset.mv; move(at(list[i].id), at(list[n].id)); list = sel(); i = n; show(); }
       else if (b) go(+b.dataset.go); else if (e.target === pop) close(); });
     document.addEventListener('keydown', key);
     document.body.appendChild(pop); show();
   }
-  var caps = function () { return sel().filter(function (i) { return i.cap; }).length; };
+  var caps = function () { return 장면줄().filter(function (r) { return r.sc.ct; }).length; };
   function bulk(bar, src) {
     var all = S.items.filter(function (i) { return i.src === src; });
     bar.hidden = !all.length;
@@ -292,13 +305,13 @@
     list.forEach(function (it, i) {
       var b = el('<div class="al-th" draggable="true" tabindex="0" role="button"><span></span></div>');
       b.insertBefore(media(it), b.firstChild);
-      b.querySelector('span').textContent = (i + 1) + (it.video || it.isVideo ? ' 영상' : '') + (it.title ? ' · 소제목' : '');
+      b.querySelector('span').textContent = (i + 1) + (it.video || it.isVideo ? ' 영상' : '') + ((장면(it) || {}).tt && 장면(it).p[0].i === it.id ? ' · 소제목' : '');
       b.classList.toggle('on', S.sel === it.id);
       b.title = it.name;
       if (list.length > 1) b.appendChild(el('<i aria-label="빼기">×</i>'));   // 마지막 하나는 뺄 수 없다
       b.addEventListener('click', function (e) {
-        if (e.target.tagName === 'I') { play(false); var 다음 = sel()[sel().indexOf(it) + 1]; if (it.ed && it.ed.ch && 다음 && !(다음.ed && 다음.ed.ch)) { 다음.ed = Object.assign({}, 다음.ed, { ch: it.ed.ch }); delete it.ed.ch; } it.off = true; if (S.sel === it.id) S.sel = null; draw(); return; }
-        S.sel = it.id; var c = P.cells[i]; play(false); if (c) { S.t = c.from != null ? c.from : (P.keys.find(function (k) { return k[1] === c.mid; }) || [0])[0]; paint(true); } thumbs();
+        if (e.target.tagName === 'I') { play(false); it.off = true; if (S.sel === it.id) S.sel = null; draw(); return; }
+        S.sel = it.id; var c = P.cells.filter(function (x) { return x.it === it; })[0]; play(false); if (c) { S.t = c.from != null ? c.from : (P.keys.find(function (k) { return k[1] === c.mid; }) || [0])[0]; paint(true); } thumbs();
       });
       b.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' && i > 0) move(at(it.id), at(list[i - 1].id)); else if (e.key === 'ArrowRight' && i < list.length - 1) move(at(it.id), at(list[i + 1].id)); else if (e.key === 'Enter') b.click(); });
       b.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/x-al', String(it.id)); e.dataTransfer.effectAllowed = 'move'; });
@@ -307,21 +320,23 @@
       ui.thumbs.appendChild(b);
     });
   }
-  // 5단계 「화면 멘트」: 고른 사진의 글을 영상 순서대로 읽고 고친다(2단계 연필 창과 같은 값)
-  function counted() { var n = sel().length; ui.scount.textContent = n ? caps() + ' / ' + n + '장 작성' : ''; }
+  // 5단계 「화면 멘트」: 장면의 글을 영상 순서대로 읽고 고친다(2단계 연필 창·꾸미기와 같은 값)
+  function counted() { var n = 장면줄().length; ui.scount.textContent = n ? caps() + ' / ' + n + '장 작성' : ''; }
   function script() {
-    var list = sel(); ui.slist.textContent = ''; counted();
+    var list = 장면줄(); ui.slist.textContent = ''; counted();
     if (!list.length) return ui.slist.appendChild(el('<p class="al-note">2단계에서 사진을 고르면 여기에 모여요.</p>'));
-    list.forEach(function (it, i) {
+    list.forEach(function (r, i) {
+      var it = r.it, sc = r.sc;
+      if (!it) return;
       var row = el('<div class="al-sr"><button type="button" class="al-sth" aria-label="' + (i + 1) + '번 장면 꾸미기" title="크게 보고 소제목 넣기"><span>' + (i + 1) + (it.video || it.isVideo ? ' 영상' : '') + '</span></button><div class="al-sf"></div></div>');
       var b = row.firstChild, box = row.lastChild, m = media(it); if (!it.video) m.loading = 'lazy';
       b.insertBefore(m, b.firstChild);
       b.addEventListener('click', function () { play(false); caption(it.id); });
-      [['title', 20, '소제목', tmemo], ['cap', 40, '멘트', memo]].forEach(function (f) {
-        if (f[0] === 'title' && !it.title) return;   // 소제목은 있는 장면만(새로 넣을 때는 사진을 눌러서)
+      [['title', 20, '소제목', 'tt'], ['cap', 40, '멘트', 'ct']].forEach(function (f) {
+        if (f[0] === 'title' && !sc.tt) return;   // 소제목은 있는 장면만(새로 넣을 때는 사진을 눌러서)
         var inp = el('<input type="text" class="al-in" data-k="' + f[0] + '" maxlength="' + f[1] + '" aria-label="' + (i + 1) + '번 ' + f[2] + '" placeholder="' + (f[0] === 'cap' ? '비워 두면 사진만 나와요' : '소제목') + '">');
-        inp.value = it[f[0]];
-        inp.addEventListener('input', function () { it[f[0]] = inp.value.trim(); if (it.src === 'drive') f[3][it.url] = it[f[0]]; counted(); });
+        inp.value = sc[f[3]];
+        inp.addEventListener('input', function () { 장면(it)[f[3]] = inp.value.trim(); counted(); });
         inp.addEventListener('change', function () { draw(true); });   // 목록은 다시 그리지 않는다(다음 칸의 커서 유지)
         box.appendChild(inp);
       });
@@ -339,33 +354,26 @@
   // 6단계: 「영상 꾸미기」 카드 + 미리보기 한 장. 고르는 일은 꾸미기 창(album-editor.js)에서 한다
   var E = function () { return window.RWAlbumEditor; };
   // 꾸미기에서 기본 모양과 달라진 것이 있는지 (지금 고른 자료 기준)
-  function changed() {
-    var list = sel();
-    if (!E() || !list.length) return false;
-    if (S.style !== E().기본 || S.film) return true;
-    var base = JSON.stringify(E().look(E().기본));
-    return list.some(function (it) { var v = E().look(E().기본, it.ed); if (v.sec === S.sec) v.sec = 0; return JSON.stringify(v) !== base; });
-  }
-  var summaryLine = function () { return (E() ? E().이름(S.style) : '') + (changed() ? '' : ' (기본)'); };
+  var changed = function () { return !!E() && sel().length > 0 && M.바뀜(앨범(), sel(), S.sec); };
+  var summaryLine = function () { return (E() ? E().이름(S.al.all.st) : '') + (changed() ? '' : ' (기본)'); };
   function position() {
-    var box = ui.posstage, list = sel(), it = list.filter(function (i) { return i.cap || i.title; })[0] || list[0];
+    var box = ui.posstage, T = 시간표(), 줄 = T.rows.filter(function (r) { return r.kind === 'item'; }), 볼 = 줄.filter(function (r) { return 글있음(r.sc); })[0] || 줄[0];
     box.textContent = ''; box.className = 'al-posstage' + (S.form === '쇼츠' ? ' tall' : '');
     ui.sum.textContent = summaryLine();
-    ui.open.disabled = !it;
-    if (!it) return box.appendChild(el('<p class="al-note">2단계에서 사진을 고르면 여기에 보여요.</p>'));
+    ui.open.disabled = !볼;
+    if (!볼) return box.appendChild(el('<p class="al-note">2단계에서 사진을 고르면 여기에 보여요.</p>'));
     if (!E()) return;
     E().assets();
     var c = el('<div class="ae-mini' + (S.form === '쇼츠' ? ' tall' : '') + '"></div>');
-    c.innerHTML = E().still(list, list.indexOf(it), { style: S.style, film: S.film, band: S.band, color: S.color, tall: S.form === '쇼츠' });
+    c.innerHTML = E().still(S.al, sel(), T, 볼, { color: S.color, tall: S.form === '쇼츠' });
     box.appendChild(c);
   }
   var input = function (id) { return document.getElementById(id); };
   function openEditor() {
-    if (!E() || !sel().length) return;
+    if (!E() || !장면줄().length) return;
     play(false);
     E().open({
-      items: sel, sec: S.sec, color: S.color, style: S.style, film: S.film, band: S.band, sub: S.sub, prev: S.prev, tall: S.form === '쇼츠',
-      title: input('df-mdTitle').value, ending: input('df-mdEnding').value,
+      items: sel, sec: S.sec, color: S.color, album: 앨범(), tall: S.form === '쇼츠',
       music: function () { var r = document.querySelector('input[name="df-ybgm"]:checked'), v = r ? r.value : ''; return v === '내음악' ? '내 음악' : /없/.test(v) ? '음악 없음' : '배경음악'; },
       add: function () { ui.file.click(); },
       move: function (from, to) { move(at(from), at(to)); },
@@ -373,12 +381,7 @@
       partial: function () { return S.items.some(function (i) { return i.src === 'drive' && i.off; }); },
       restore: function (id) { var it = S.items[at(id)]; if (it) { it.off = false; draw(); } },
       apply: function (r) {
-        S.style = r.style; S.film = r.film; S.band = r.band; S.sub = r.sub; S.prev = r.prev;
-        S.items.forEach(function (it) {
-          var t = r.text[it.id]; if (!t) return;
-          it.title = t.title.trim(); it.cap = t.cap.trim(); it.ed = r.ed[it.id];
-          if (it.src === 'drive') { tmemo[it.url] = it.title; memo[it.url] = it.cap; emo[it.url] = it.ed; }
-        });
+        S.al = r;
         [['df-mdTitle', r.title], ['df-mdEnding', r.ending]].forEach(function (p) { var e = input(p[0]); if (e.value.trim() !== p[1]) { e.value = p[1]; e.dispatchEvent(new Event('input', { bubbles: true })); } });
         draw();
       }
@@ -386,7 +389,7 @@
   }
   function draw(keepScript) {
     if (!root) return;
-    S.items.forEach(function (i) { if (i.src === 'drive') { i.cap = memo[i.url] || ''; i.title = tmemo[i.url] || ''; i.ed = emo[i.url]; } });
+    양쪽(function (al) { M.자료잇기(al, S.items); });   // 새로 온 자료는 맨 뒤 장면으로
     tiles(ui.localgrid, 'local'); tiles(ui.drivegrid, 'drive');
     bulk(ui.localbar, 'local'); bulk(ui.drivebar, 'drive');
     ui.drivemsg.textContent = D.msg;
@@ -447,7 +450,7 @@
     ui.sec.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       play(false); S.sec = +b.dataset.n; S.t = 0;
-      S.items.forEach(function (i) { if (i.ed) delete i.ed.sec; });
+      M.고치기(S.al, sel(), null, function (e) { delete e.own.sec; });
       ui.sec.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       layout();
     });
@@ -455,7 +458,7 @@
     var colors = function () { q('#al-color').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === S.color); b.setAttribute('aria-pressed', String(b.dataset.c === S.color)); }); };
     colors();
     q('#al-color').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.color = b.dataset.c; colors(); ui.stage.classList.remove('원본', '흑백', '세피아'); ui.stage.classList.add(S.color); });
-    var byDate = function () { play(false); S.items.sort(function (a, b) { return a.at - b.at; }); S.t = 0; draw(); };
+    var byDate = function () { play(false); S.items.sort(function (a, b) { return a.at - b.at; }); 양쪽(function (al) { M.순서대로(al, S.items); }); S.t = 0; draw(); };
     q('#al-bydate').addEventListener('click', byDate);
     document.querySelectorAll('#df-fields [data-bydate]').forEach(function (b) { b.addEventListener('click', byDate); });
     if (window.ResizeObserver) new ResizeObserver(function () { if (ui.stage.clientWidth !== P.W || ui.stage.clientHeight !== P.H) layout(); }).observe(ui.stage);
@@ -472,7 +475,7 @@
       if (sel().some(function (i) { return i.src === 'local'; })) return '내 컴퓨터에서 고른 자료로 만드는 기능은 아직 연결 전이에요. 지금 신청하려면 드라이브 폴더 자료만 골라 주세요.';
       if (!folderId(v ? v.value : '')) return '지금은 구글 드라이브 폴더로만 신청할 수 있어요. 폴더 링크를 넣어 주세요.';
       if (S.items.some(function (i) { return i.src === 'drive' && i.off; })) return '폴더에서 일부만 골라 만드는 기능은 아직 연결 전이에요. 모두 고르거나, 쓸 파일만 담은 폴더 링크를 넣어 주세요.';
-      if (sel().some(function (i) { return i.cap || i.title; })) return '소제목·멘트를 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 2단계에서 소제목·멘트를 비워 주세요.';
+      if (장면줄().some(function (r) { return 글있음(r.sc); })) return '소제목·멘트를 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 2단계에서 소제목·멘트를 비워 주세요.';
       if (['df-mdTitle', 'df-mdEnding'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); })) return '시작 제목·끝 인사말을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 5단계에서 비워 주세요.';
       if (changed()) return '꾸미기에서 고른 모양을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 6단계 꾸미기에서 「처음 모양으로」를 누르고 적용해 주세요.';
       return '앨범 영상 제작은 준비 중이에요. 화면에서 고른 모양 그대로 만들어지도록 연결하고 있어요.';

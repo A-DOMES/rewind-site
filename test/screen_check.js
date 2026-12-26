@@ -190,6 +190,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.evaluate(() => { window.__rwAI.token = () => 't'; window.__pwGo(0, true); window.__pwGo(1, true); }); await p.waitForTimeout(600);
     await p.fill('#df-driveLink', 'https://drive.google.com/drive/folders/abcdefghij12345'); await p.waitForTimeout(1500);
     ok(await p.locator('#al-drivegrid .al-tile.on').count() === 2 && await p.locator('.al-th').count() === 3, '내 미디어 드라이브: 폴더 안 자료가 보이고 고른 상태');
+    { const 누름 = s => p.locator(s).first().evaluate(e => e.click()), 창 = async f => { await 누름('#al-compose-open'); await p.waitForTimeout(300); await f(); }, 길이 = async () => { await p.click('.pw-next'); await p.waitForTimeout(500); const t = await p.textContent('#al-len'); await p.click('.pw-prev'); await p.waitForTimeout(400); return t; };   // 장면 목록: 폴더를 다시 불러와도 글·꾸민 장면이 남고, 길이는 3단계와 꾸미기가 같다
+      await p.locator('#al-drivegrid .al-tile em').first().click(); await p.fill('.al-pop .al-c', '드라이브 멘트'); await p.click('.al-pop [data-go="0"]');
+      await 창(async () => { await 누름('#ae [data-md] >> nth=1'); await 누름('#ae [data-p="time"]'); await 누름('#ae [data-d="1"]'); await 누름('#ae .btn.main'); });
+      const 전 = await 길이(); await 누름('#al-driveload'); const 중 = await p.locator('#al-drivegrid .al-tile').count(); await p.waitForTimeout(1200);
+      const 글 = await p.locator('#al-drivegrid .al-tile em.has').count(), 후 = await 길이(); let 꾸 = ''; await 창(async () => { 꾸 = await p.textContent('#ae-tm'); await 누름('#ae .btn.rs'); await 누름('#ae [data-act="apply"]'); });
+      await p.locator('#al-drivegrid .al-tile em').first().click(); const 남음 = await p.inputValue('.al-pop .al-c'); await p.fill('.al-pop .al-c', ''); await p.click('.al-pop [data-go="0"]');
+      ok(오류.length === 0 && 중 === 0 && 글 === 1 && 남음 === '드라이브 멘트' && 전 === 후 && 전 === (+꾸.split('/ ')[1].split(':')[1]) + '초', '내 미디어 드라이브: 다시 불러와도 글·꾸민 장면이 남음 · 길이는 3단계 = 꾸미기 ' + [전, 후, 꾸].join(' ') + ' ' + 오류.join(' | ')); }
     await p.locator('#al-drivegrid .al-tile').first().click(); await p.waitForTimeout(300);
     ok(await p.locator('#al-drivegrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 2, '내 미디어 드라이브: 눌러서 빼기');
     await p.click('.pw-next'); await p.waitForTimeout(700);
