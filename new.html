@@ -5778,7 +5778,7 @@
         <input type="text" id="df-mdEnding" maxlength="40" aria-label="끝 인사말" placeholder="예: 함께해 주셔서 고맙습니다"></div>
       <div class="df-field df-blk nc-card" data-pw="5"><div class="df-h">${ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/>')}<span>이야기·분위기</span></div>
         <label style="font-weight:400">어떤 이야기·분위기로 만들지 <span class="opt">선택 · 500자</span></label><textarea id="df-mediaNote" maxlength="500"></textarea></div>
-      <p class="df-hint" data-pw="6">내 미디어 영상은 꾸미기를 따로 정하지 않아요. 다음 단계로 넘어가 주세요.</p></section>`;
+      </section>`;
   }
   function yadamSectionHtml() {
     const tier = t => `<label><input type="radio" name="df-ytier" value="${t}"${t === '표준형' ? ' checked' : ''}><span class="tcard"><b>${t}${t === '표준형' ? ' · 추천' : ''}</b><small><span class="yts" data-t="${t}"></span><br><span class="ytp" data-t="${t}"></span></small></span></label>`;
@@ -6688,7 +6688,7 @@
   const PW_NAMES_GN = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 쇼츠·롱폼: 소리(길이·속도)가 정해진 뒤에 대본을 만들고, 그 제목이 꾸미기로 이어진다
   const PW_NAMES_LONG = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 분위기 영상·야담: 쇼츠·롱폼과 같은 7단계 (구성 = 영상 구성·그림 방식·품질 등)
   const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '화면 모양과 문구를 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
-  const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상을 골라 주세요 (내 컴퓨터 또는 드라이브 폴더)', '화면 구성을 정해 주세요 (그대로 두어도 돼요)', '소리를 정해 주세요 (그대로 두어도 돼요)', '제목·멘트·인사말을 확인해 주세요 (비워 두어도 돼요)', '이 영상은 꾸미기를 따로 정하지 않아요 (다음으로 넘어가 주세요)', '내용을 확인하고 신청해 주세요'];
+  const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상을 골라 주세요 (내 컴퓨터 또는 드라이브 폴더)', '화면 구성을 정해 주세요 (그대로 두어도 돼요)', '소리를 정해 주세요 (그대로 두어도 돼요)', '제목·멘트·인사말을 확인해 주세요 (비워 두어도 돼요)', '소제목·멘트 위치를 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '영상 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '대본 내용을 적고 대본 방식을 골라 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
     '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['화면 꾸미기', '화면 모양과 문구 · 그대로 두어도 괜찮아요'] },
@@ -6857,7 +6857,7 @@
       const 목소리 = document.querySelector('input[name="df-mread"][value="글자만"]:checked') ? '읽지 않음 (글자만)' : gv('df-yvoice') || '자동', A = window.RWAlbum, 아직 = A ? A.cannotSubmit() : '';
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
         row('영상 종류', '내 미디어', 0) + row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + (롱미디어() ? '' : row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2)) + row('목소리', 목소리, 3) + row('시작 제목', gv('df-mdTitle') || '비워 둠', 4) + row('끝 인사말', gv('df-mdEnding') || '비워 둠', 4) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4) +
-        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·멘트·화면 구성·사진 시간은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
+        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·멘트·글자 위치·화면 구성·사진 시간은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
     }
     // 일반 영상 요약: 고른 것을 한눈에 보고, 고칠 곳은 "고치기"로 그 단계에 돌아간다
     function buildReviewGn() {
@@ -8331,7 +8331,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 </script>
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
-<script src="./assets/album.js?v=20261226s"></script>
+<script src="./assets/album.js?v=20261226t"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.
