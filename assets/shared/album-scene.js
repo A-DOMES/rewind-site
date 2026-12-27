@@ -211,7 +211,8 @@
     if (v.l === 'frame') return { x: 50, y: 50, w: 100, h: 100, r: 0 };
     b = 띠 ? [0, 0, (띠 === 'pano' ? 94 : tall ? 69 : 78) / S * 100, (띠 === 'film' && tall ? 70 : S) / S * 100] : b[s] || b[0];
     var w = b[2], h = w * R / r;
-    if (v.l === 'full' && !띠 ? h < b[3] : h > b[3]) { h = b[3]; w = h * r / R; }
+    var 꽉 = v.l === 'full' || v.l === 'label' && tall && !it.video && !it.isVideo;
+    if (꽉 && !띠 ? h < b[3] : h > b[3]) { h = b[3]; w = h * r / R; }
     return { x: 띠 ? 50 : b[0] + b[2] / 2, y: 띠 ? 50 : b[1] + b[3] / 2, w: w, h: h, r: 장수[v.l] && v.fr === 5 ? (s % 2 ? 2 : -2) : 0 };
   }
   // 손으로 놓은 사진의 높이(%): 사진 비율대로. 화면을 채우던 액자는 여백까지 한 덩어리라 적어 둔 높이(h)
@@ -275,7 +276,8 @@
       var 띠 = o.tt || o.ct;
       // 롱폼: 정사각형·세로 사진은 자르지 않고, 빈 양옆을 같은 사진의 흐린 모습으로 채운다
       if (!o.tall && it && !it.video && !it.isVideo && it.w && it.h && it.w / it.h < 1.45) h += 칸(채움, pic(it, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(2cqw) brightness(.55);'));
-      h += 칸(채움, m(본, 'contain', '', o.live)) + 놓은것();   // 사진은 늘 화면 전체, 글은 그 위에
+      // 쇼츠: 사진으로 세로 화면을 가득 채운다(롱폼·영상은 자르지 않는다)
+      h += 칸(채움, m(본, o.tall && 본 && !본.video && !본.isVideo ? 'cover' : 'contain', '', o.live)) + 놓은것();   // 글은 사진 위에
       if (띠 && !d.band) h += 칸('left:0;right:0;bottom:0;height:' + (o.tall ? 30 : 42) + '%', '', 'background:linear-gradient(transparent,rgba(0,0,0,.78))');
     }
     else if (l === 'pano' && o.film) h += 필름띠(o, m);

@@ -132,6 +132,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(/준비 중/.test(await p.evaluate(() => window.RWAlbum.cannotSubmit.toString())), '내 미디어: 렌더 연결 전에는 신청 막음');
     { await p.evaluate(() => window.__pwGo(4, true)); await p.waitForTimeout(500);
       ok(await p.isVisible('#al-compose-open') && await p.isVisible('#al-posstage img') && (await p.textContent('#al-sum')).includes('여행'), '내 미디어 6단계: 꾸미기 카드 + 미리보기 한 장');
+      { const 폰 = await p.evaluate(() => { const b = q => document.querySelector(q).getBoundingClientRect(), a = b('#al-posstage'), f = b('#al-posstage .al-phone'); window.__폰 = [f.width, f.height]; return [Math.round(f.width), Math.round(f.height), Math.abs((f.top - a.top) - (a.bottom - f.bottom)) < 2]; }); ok(폰[0] > 폰[1] && 폰[2], '내 미디어 6단계 롱폼: 가로 휴대폰이 세운 높이의 가운데 ' + 폰.join(' ')); }
       await p.click('#al-compose-open'); await p.waitForTimeout(500);
       ok(오류.length === 0 && await p.isVisible('#ae #ae-E .ae-tx') && await p.isVisible('#ae #ae-R') && await p.locator('#ae [data-st]').count() === 4 && await p.locator('#ae [data-compose]').count() === 4, '꾸미기 창: 편집·결과 화면 + 스타일·완성 구성 4개만 ' + 오류.join(' | '));
       { const 수 = k => p.locator('#ae [data-' + k + ']').count(), 더 = k => p.click('#ae [data-more="' + k + '"]');
@@ -184,6 +185,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     for (let i = 0; i < 2; i++) { await p.click('.pw-next'); await p.waitForTimeout(700); }
     const 자리 = await p.evaluate(() => { const a = document.querySelector('.gn-layout').getBoundingClientRect(), b = document.querySelector('.df-mypv').getBoundingClientRect(); return { 아래: a.height > 0 && b.top >= a.bottom, 폭: document.documentElement.scrollWidth <= innerWidth }; });
     ok(오류.length === 0 && 자리.아래 && 자리.폭 && await p.isVisible('.gn-layout #df-layout') && !(await p.isVisible('#df-motion')) && await p.isVisible('.df-mypv #al-stage.tall .al-cell'), '내 미디어 3단계 쇼츠: 화면 구성 카드 아래에 파노라마 미리보기 ' + JSON.stringify(자리));
+    { await p.evaluate(() => window.__pwGo(4, true)); await p.waitForTimeout(600);
+      const 폰 = await p.evaluate(() => { const f = document.querySelector('#al-posstage .al-phone'); if (!f) return null; const r = f.getBoundingClientRect(); return [Math.abs(r.height - window.__폰[0]) < 2 && Math.abs(r.width - window.__폰[1]) < 2, Math.round(r.width), Math.round(r.height)]; });
+      ok(폰 && 폰[0], '내 미디어 6단계 쇼츠: 롱폼과 같은 휴대폰을 세움 ' + JSON.stringify(폰));
+      await p.evaluate(() => window.__pwGo(2, true)); await p.waitForTimeout(500); }
     await p.click('.pw-prev'); await p.waitForTimeout(500);
     await p.route('**/webhook/drive-list', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, files: [{ id: 'f1', name: '1.jpg', type: 'image' }, { id: 'f2', name: '2.mp4', type: 'video' }] }) }));
     await p.route('https://drive.google.com/thumbnail**', r => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }));
@@ -251,6 +256,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ok(오류.length === 0 && 앞 && 뒤 && 뒤.size > 앞.size && Math.abs(뒤.r) > 5, '꾸미기 휴대폰: 두 손가락으로 크기·회전 ' + JSON.stringify([앞, 뒤]));
       await p.screenshot({ path: '/tmp/phone.png' });
       const 흐림 = await p.evaluate(() => { const S = window.RWAlbumScene, 장 = (w, tall) => (S.scene({ it: { id: 1, w: w, h: 800, url: 'data:,' }, v: S.look('여행'), style: '여행', color: '원본', tall: tall, tt: '', ct: '' }).match(/brightness\(\.55\)/g) || []).length; return [장(800, false), 장(800, true), 장(1600, false)]; });
+      const 채움 = await p.evaluate(() => { const S = window.RWAlbumScene, 장 = tall => /object-fit:cover/.test(S.scene({ it: { id: 1, w: 1600, h: 800, url: 'data:,' }, v: S.look('여행'), style: '여행', color: '원본', tall: tall, tt: '', ct: '' })); return [장(true), 장(false)]; });
+      ok(채움.join() === 'true,false', '꾸미기 쇼츠: 사진이 세로 화면을 가득 채움(롱폼은 그대로) ' + 채움.join(' '));
       ok(흐림.join() === '1,0,0', '꾸미기 롱폼: 정사각형 사진만 양옆 흐린 바탕(넓은 사진·쇼츠는 그대로) ' + 흐림.join(' '));
       await c.close(); }
     // [2026-12-27] 꾸미기 타임라인: × · 되돌리기 · 옮기기(끌기·방향키) · 미디어에서 다시 넣기 · 장 제목

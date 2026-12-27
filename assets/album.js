@@ -81,7 +81,9 @@
     '.al-th i{position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center;cursor:pointer}.al-th i:hover{background:#c0392b}',
     '.al-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 12px;font:inherit}',
     '.al-note{font-size:.78rem;color:var(--ink-dim);margin:8px 0 0}',
-    '.al-posstage{container-type:size;aspect-ratio:16/9;background:#000;border-radius:10px;display:grid;place-items:center}.al-posstage:not(.tall){margin:12px -6px 0}.al-posstage.tall{aspect-ratio:9/16;width:min(100%,300px);margin:12px auto 0;background:none}',
+    '.al-posstage{container-type:inline-size;margin:12px -6px 0}'
+    // 휴대폰 한 대를 세우거나 눕힌다: 긴 쪽 L · 짧은 쪽 S 는 쇼츠·롱폼이 같고, 눕힌 것은 세운 높이의 가운데
+    + '.al-phone{--L:min(100cqw - 4px,480px);--S:calc((var(--L) - 20px) * 9 / 16 + 20px);box-sizing:border-box;width:var(--L);height:var(--S);margin:calc((var(--L) - var(--S)) / 2) auto;padding:10px;border-radius:36px;background:#0a0908;box-shadow:0 0 0 1.5px #3a322b}.al-posstage.tall .al-phone{width:var(--S);height:var(--L);margin:0 auto}.al-screen{container-type:size;width:100%;height:100%;border-radius:27px;overflow:hidden;display:grid;place-items:center}.al-screen .ae-mini{border-radius:0}',
     '.al-posgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
     '.al-slist{max-height:420px;overflow-y:auto;display:grid;gap:8px;margin-top:8px;padding:2px}.al-sr{display:flex;gap:10px;align-items:flex-start}.al-sf{flex:1;min-width:0;display:grid;gap:6px}',
     '.al-sth{position:relative;flex:none;width:72px;height:72px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.al-sth:hover{border-color:#e2a23c}.al-sth img,.al-sth video{width:100%;height:100%;object-fit:contain;pointer-events:none}.al-sth span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}'
@@ -368,7 +370,9 @@
     E().assets();
     var c = el('<div class="ae-mini' + (S.form === '쇼츠' ? ' tall' : '') + '"></div>');
     c.innerHTML = E().still(S.al, sel(), T, 볼, { color: S.color, tall: S.form === '쇼츠' });
-    box.appendChild(c);
+    var 폰 = el('<div class="al-phone"><div class="al-screen"></div></div>');
+    폰.firstChild.appendChild(c);
+    box.appendChild(폰);
   }
   var input = function (id) { return document.getElementById(id); };
   function openEditor() {
