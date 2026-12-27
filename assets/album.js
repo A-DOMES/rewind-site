@@ -171,17 +171,17 @@
     var capped = 줄.some(function (r) { return r.sc.ct; });   // 멘트가 있으면 아래에 자리를 둔다
     var gap = Math.max(4, W * th.여백), x = 0;
     var key = function (tt, pos) { P.keys.push([tt, pos]); };
-    // 미리보기 시간 = 시간표에서 시작 화면을 뺀 시간(장 제목 시간은 들어 있다). 여러 장 장면은 첫 사진에만 시간과 글이 있다
-    줄.forEach(function (r) { r.its.forEach(function (it, 째) {
-      var t = r.from - 앞;
-      var k = Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
-      var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; var 겉 = it.node.parentNode && ui.strip.contains(it.node) ? it.node.cloneNode() : it.node; c.appendChild(겉);   // 같은 사진이 두 장면에 나오면 사본
+    // 미리보기 시간 = 시간표에서 시작 화면을 뺀 시간(장 제목 시간은 들어 있다). 여러 장 장면은 첫 사진에만 글이, 첫 사진(영상이 있으면 영상)에만 시간이 있다
+    줄.forEach(function (r) { (r.its.length ? r.its : [null]).forEach(function (it, 째) {   // null = 사진 없이 글만 있는 장면
+      var t = r.from - 앞, lk = E() && M.값(S.al, r.sc);
+      var k = it && Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it ? it.w * k : W * 0.7, h = it ? it.h * k : H * 0.86;
+      var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; var 겉 = it && (it.node.parentNode && ui.strip.contains(it.node) ? it.node.cloneNode() : it.node); if (겉) c.appendChild(겉); else c.style.background = lk ? window.RWAlbumScene.스타일[lk.st].bg : '#111';   // 같은 사진이 두 장면에 나오면 사본
       var fs = Math.max(11, Math.round(Math.min(W, H) * 0.045));   // 글자는 사진 안에: 소제목 = 상단 가운데, 멘트 = 하단 가운데 (영상 길이는 늘지 않는다)
-      var lk = E() && M.값(S.al, r.sc);
       if (!째) [['al-title', r.sc.tt, fs * 1.3, 't'], ['al-cap', r.sc.ct, fs, 'c']].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'), x = lk && lk[t[3]]; d.textContent = t[1]; d.style.cssText = 'font-family:' + (x ? window.RWAlbumScene.글꼴[x.font] : th.글꼴) + ';font-size:' + Math.round(t[2] * (x ? 1 + x.size / 60 : 1)) + 'px' + (x ? ';color:' + x.color + (x.bg ? ';background-color:' + x.bg : '') : ''); place(d, x ? x.pos : (t[3] === 't' ? 1 : 7)); c.appendChild(d); });
       ui.strip.appendChild(c);
+      if (!it) { key(t + r.len / 2, x + w / 2 - W / 2); x += w + gap; return; }
       var mid = x + w / 2 - W / 2, cell = { it: it, node: 겉, mid: mid, from: null, to: null };
-      if (째) cell.from = Math.max(0, t + r.len / 2);   // 시간 없음. 작은 그림을 누르면 함께 나오는 장면으로
+      if (r.영상 ? it !== r.영상 : 째) cell.from = Math.max(0, t + r.len / 2);   // 시간 없음. 작은 그림을 누르면 함께 나오는 장면으로
       else if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); }
       else key(t + r.len / 2, mid);
       P.cells.push(cell); x += w + gap;
@@ -327,13 +327,15 @@
     if (!list.length) return ui.slist.appendChild(el('<p class="al-note">2단계에서 사진을 고르면 여기에 모여요.</p>'));
     list.forEach(function (r, i) {
       var it = r.it, sc = r.sc;
-      if (!it) return;
-      var row = el('<div class="al-sr"><button type="button" class="al-sth" aria-label="' + (i + 1) + '번 장면 꾸미기" title="크게 보고 소제목 넣기"><span>' + (i + 1) + (it.video || it.isVideo ? ' 영상' : '') + '</span></button><div class="al-sf"></div></div>');
-      var b = row.firstChild, box = row.lastChild, m = media(it); if (!it.video) m.loading = 'lazy';
-      b.insertBefore(m, b.firstChild);
-      b.addEventListener('click', function () { play(false); caption(it.id); });
+      var row = el('<div class="al-sr"><button type="button" class="al-sth" aria-label="' + (i + 1) + '번 장면 꾸미기" title="크게 보고 소제목 넣기"><span>' + (i + 1) + (!it ? ' 글' : it.video || it.isVideo ? ' 영상' : '') + '</span></button><div class="al-sf"></div></div>');
+      var b = row.firstChild, box = row.lastChild, m = it && media(it);
+      if (it) {
+        if (!it.video) m.loading = 'lazy';
+        b.insertBefore(m, b.firstChild);
+        b.addEventListener('click', function () { play(false); caption(it.id); });
+      } else { b.disabled = true; b.title = '글만 있는 장면'; b.style.cssText = 'cursor:default;border-color:var(--line)'; }
       [['title', 20, '소제목', 'tt'], ['cap', 40, '멘트', 'ct']].forEach(function (f) {
-        if (f[0] === 'title' && !sc.tt) return;   // 소제목은 있는 장면만(새로 넣을 때는 사진을 눌러서)
+        if (f[0] === 'title' && !sc.tt && it) return;   // 소제목은 있는 장면만(새로 넣을 때는 사진을 눌러서)
         var inp = el('<input type="text" class="al-in" data-k="' + f[0] + '" maxlength="' + f[1] + '" aria-label="' + (i + 1) + '번 ' + f[2] + '" placeholder="' + (f[0] === 'cap' ? '비워 두면 사진만 나와요' : '소제목') + '">');
         inp.value = sc[f[3]];
         inp.addEventListener('input', function () { (S.al.tl.filter(function (e) { return e.id === sc.id; })[0] || 장면(it))[f[3]] = inp.value.trim(); counted(); });

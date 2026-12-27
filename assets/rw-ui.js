@@ -1,5 +1,5 @@
 // 떠 있는 화면 부품 공용 파일: 토스트 · 확인창(모달) · 툴팁. 유리 효과는 떠 있는 것에만 쓴다.
-//  RWUI.toast(글, { action:'되돌리기', onAction:fn })   RWUI.hide()
+//  RWUI.toast(글, { action:'되돌리기', onAction:fn })   alt·onAlt = 단추 하나 더   RWUI.hide()
 //  RWUI.confirm({ title, msg, ok, cancel }).then(function (yes) {})   alt = 가운데 단추 하나 더(누르면 'alt'. 이때는 ok · alt · cancel 순서로 놓이고 처음 초점은 ok)
 //  <button data-tip="설명">  → 마우스를 올리거나 키보드로 고르면 말풍선
 (function () {
@@ -31,10 +31,11 @@
     box.__ms = o.action ? 6000 : 2600;
     box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span>';
     box.querySelector('span').textContent = msg;
-    if (o.action) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = o.action;
-      b.onclick = function () { hide(); o.onAction(); }; box.appendChild(b);
-    }
+    [[o.action, o.onAction], [o.alt, o.onAlt]].forEach(function (a) {
+      if (!a[0]) return;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = a[0];
+      b.onclick = function () { hide(); a[1](); }; box.appendChild(b);
+    });
     box.hidden = false; wait();
   }
   function wait() { clearTimeout(timer); timer = setTimeout(hide, box.__ms); }
