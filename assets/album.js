@@ -81,7 +81,7 @@
     '.al-th i{position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center;cursor:pointer}.al-th i:hover{background:#c0392b}',
     '.al-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 12px;font:inherit}',
     '.al-note{font-size:.78rem;color:var(--ink-dim);margin:8px 0 0}',
-    '.al-posstage{container-type:size;height:240px;background:#000;border-radius:10px;display:grid;place-items:center}.al-posstage.tall{height:360px}',
+    '.al-posstage{container-type:size;aspect-ratio:16/9;background:#000;border-radius:10px;display:grid;place-items:center}.al-posstage.tall{aspect-ratio:9/16;width:min(100%,300px);margin:0 auto;background:none}',
     '.al-posgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
     '.al-slist{max-height:420px;overflow-y:auto;display:grid;gap:8px;margin-top:8px;padding:2px}.al-sr{display:flex;gap:10px;align-items:flex-start}.al-sf{flex:1;min-width:0;display:grid;gap:6px}',
     '.al-sth{position:relative;flex:none;width:72px;height:72px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.al-sth:hover{border-color:#e2a23c}.al-sth img,.al-sth video{width:100%;height:100%;object-fit:contain;pointer-events:none}.al-sth span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}'
@@ -488,7 +488,7 @@
   // 영상 모양은 1단계의 기존 카드(df-mdForm)를 따른다
   function readForm() {
     var r = document.querySelector('input[name="df-mdForm"]:checked'), f = r ? r.value : '쇼츠';
-    if (f !== S.form) { S.form = f; play(false); layout(); }
+    if (f !== S.form) { S.form = f; play(false); layout(); if (root) position(); }   // 6단계 미리보기 카드도 새 모양으로
   }
   document.addEventListener('change', function (e) { if (e.target && e.target.name === 'df-mdForm') readForm(); });
 

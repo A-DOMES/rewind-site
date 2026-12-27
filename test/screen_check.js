@@ -318,6 +318,16 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await p.keyboard.press('Delete'); const 지 = (await 글()).length; await p.click('.rwu-toast button'); const 살 = (await 글()).length;
         await 칸(1).click(); await p.click('#ae [data-act="addtext"]'); await p.locator('#ae [data-f="주아체"]').click(); await p.click('#ae [data-all="font"]'); const 글꼴 = (await 글())[0].font;
         ok(오류.length === 0 && 처.tx === '2026 가을' && 처.u === 1 && 보임.join() === '1,1,underline' && 옮 > 60 && 지 === 0 && 살 === 1 && 글꼴 === '주아체', '꾸미기 편집화면: 글자 넣기·밑줄·옮기기·지우기·되돌리기·모두 적용 ' + JSON.stringify({ 처, 보임, 옮, 지, 살, 글꼴 }) + ' ' + 오류.join(' | ')); }
+      // [2026-12-27] 되돌리기·다시 실행(단추·Ctrl+Z) · 접기(타임라인이 오른쪽 끝까지) · 6단계 카드가 영상 모양을 따름
+      { const 글수 = () => p.locator('#ae-E .ae-tx').count(), 쉼 = () => p.waitForTimeout(200); await 칸(0).click(); await 쉼(); const 전 = await 글수();
+        await p.click('#ae [data-act="addtext"]'); await 쉼(); await p.click('#ae [data-act="addtext"]'); await 쉼();
+        await p.click('#ae [data-act="undo"]'); await p.click('#ae [data-act="undo"]'); const 뒤 = await 글수(); await p.click('#ae [data-act="redo"]'); const 다시 = await 글수();
+        await p.click('#ae [data-p="style"]'); await p.keyboard.press('Control+z'); const 키 = await 글수();
+        await 칸(0).click(); await p.click('#ae [data-act="addtext"]'); await 쉼(); await p.locator('#ae-tv').fill(''); await p.locator('#ae-tv').pressSequentially('겨울 바다', { delay: 40 }); await p.waitForTimeout(900);
+        await p.click('#ae [data-act="undo"]'); const 친 = [await 글수(), await p.locator('#ae-E .ae-tx').filter({ hasText: '겨울' }).count()]; await p.click('#ae [data-act="undo"]'); ok(친[0] === 전 + 1 && 친[1] === 0 && await 글수() === 전, '꾸미기: 친 글은 한 단계로 되돌림 ' + 친.join());
+        const 폭 = () => p.evaluate(() => Math.round(document.querySelector('#ae .tl').getBoundingClientRect().right));
+        const 펼 = await 폭(); await p.click('#ae [data-act="fold"]'); const 접 = await 폭(), W = await p.evaluate(() => innerWidth); await p.click('#ae [data-act="fold"]');
+        ok(뒤 === 전 && 다시 === 전 + 1 && 키 === 전 && 펼 < W - 100 && 접 >= W - 1 && await 폭() === 펼, '꾸미기: 되돌리기·다시 실행·Ctrl+Z · 접으면 타임라인이 오른쪽 끝까지 ' + [전, 뒤, 다시, 키, 펼, 접].join()); }
       await r.c.close(); }
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)
