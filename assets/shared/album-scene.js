@@ -124,32 +124,41 @@
   }
 
   // 금색 이중 테두리 사진: 칸 b=[x,y,w,h](%) 안에서 사진 비율 그대로 가장 크게
-  function 금테칸(x, b, tall, 금, inner) {
+  function 금테칸(x, b, tall, 금, inner, 놓) {   // 놓 = 손으로 놓은 사진(테두리 배율·각도)
     var R = tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, w = b[2], hh = w * R / r;
     if (hh > b[3]) { hh = b[3]; w = hh * r / R; }
-    return 칸('left:' + (b[0] + (b[2] - w) / 2) + '%;top:' + (b[1] + (b[3] - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', inner, 'box-sizing:border-box;border:.5cqw solid ' + 금 + ';outline:.2cqw solid ' + 금 + '99;outline-offset:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)');
+    return 칸('left:' + (b[0] + (b[2] - w) / 2) + '%;top:' + (b[1] + (b[3] - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', inner, (놓 && 놓.r ? 'transform:rotate(' + 놓.r + 'deg);' : '') + 배(놓, 'box-sizing:border-box;border:.5cqw solid ' + 금 + ';outline:.2cqw solid ' + 금 + '99;outline-offset:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)'));
   }
 
+  // 손으로 옮긴 글의 자리(o.pos = { t·c: { x, y, w, r } }): 가운데 x·y, 줄 폭 w(폭 손잡이를 쓴 때만), 각도 r. 없으면 빈 글자
+  function 손글(o, k) {
+    var p = o.pos && o.pos[k];
+    return p ? 'left:' + p.x + '%;top:' + p.y + '%;' + (p.w ? 'width:' + p.w + '%;max-width:none;box-sizing:border-box;' : '') + 'transform:translate(-50%,-50%) rotate(' + (p.r || 0) + 'deg);' : '';
+  }
+  // 손으로 놓은 사진의 테두리·그림자를 처음 폭(b)과의 비율만큼 함께 키운다
+  var 배 = function (y, css) { var k = y && y.b ? y.w / y.b : 1; return k === 1 ? css : css.replace(/([\d.]+)cqw/g, function (_, n) { return (n * k).toFixed(3) + 'cqw'; }); };
+
   // 사진+글: 한쪽에 사진, 다른 쪽에 소제목 · 밑줄 · 멘트 (세로 영상은 위아래). v.sw = 자리 바꿈, v.uw·v.ulen = 밑줄 두께·길이(-50~50, 0 = 기본)
-  function 사진글(o) {
+  function 사진글(o, 놓은) {   // 놓은 = { 비움: 칸의 사진을 손으로 옮겼는지, 본: 칸에 남은 사진, 그림 }
     var v = o.v, d = 스타일[v.st] || 스타일.추모, T0 = 구성[v.st] && 구성[v.st].카드, 금 = T0 ? T0.선 : '#d9b56a';
     var b = 배치칸('side', o.tall, v.sw)[0];
     var 글자리 = o.tall ? (v.sw ? 'left:6%;right:6%;top:5%;bottom:62%' : 'left:6%;right:6%;top:62%;bottom:5%') : (v.sw ? 'left:5%;right:55%;top:10%;bottom:10%' : 'left:55%;right:5%;top:10%;bottom:10%');
     var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (T0 ? T0.바탕 : d.bg) + '"></div>'
-      + 금테칸(o.it, b, o.tall, 금, pic(o.it, 채움, 'cover', 색필터[o.color] || '', o.live));
+      + (놓은.비움 ? '' : 금테칸(놓은.본, b, o.tall, 금, pic(놓은.본, 채움, 'cover', 색필터[o.color] || '', o.live))) + 놓은.그림;
     var 색 = function (k) { return !T0 || v.own[k] ? v[k].color : k === 't' ? T0.제 : T0.글; };
-    var tx = function (k, text, base) {
+    var tx = function (k, text, base, 숨) {   // 숨 = 손으로 옮긴 글이 있던 자리(보이지 않게 두어 다른 글과 밑줄이 따라 움직이지 않는다)
       if (!text) return '';
-      var s = v[k];
-      return '<div class="ae-tx" data-k="' + k + '" style="position:relative;transform:translate(' + (s.dx / 4) + 'cqw,' + (-s.dy / 5) + 'cqw);text-align:center;font-family:' + 글꼴[s.font].replace(/"/g, "'")
+      var s = v[k], 손 = !숨 && 손글(o, k);
+      return '<div class="ae-tx"' + (숨 ? ' aria-hidden="true"' : ' data-k="' + k + '"') + ' style="' + (숨 ? 'visibility:hidden;' : '') + (손 || 'position:relative;transform:translate(' + (s.dx / 4) + 'cqw,' + (-s.dy / 5) + 'cqw);') + 'text-align:center;font-family:' + 글꼴[s.font].replace(/"/g, "'")
         + ';font-size:' + (base * (1 + s.size / 60) * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + 색(k) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
         + (T0 && !v.own[k] && /^#[0-8]/.test(T0.제) ? 'text-shadow:none;' : '')   // 밝은 바탕의 어두운 글은 그림자 없이
         + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
     };
     var 줄 = v.ul && (o.tt || o.ct) ? '<div class="ae-ul" style="flex:none;width:' + (14 * (1 + v.ulen / 55)).toFixed(2) + 'cqw;max-width:100%;height:' + (0.3 * Math.pow(4, v.uw / 50)).toFixed(3) + 'cqw;background:' + 색('t') + ';margin:1.2cqw 0"></div>' : '';
-    var 안 = tx('t', o.tt, 5) + 줄 + tx('c', o.ct, 3);
+    var 안 = tx('t', o.tt, 5, !!손글(o, 't')) + 줄 + tx('c', o.ct, 3, !!손글(o, 'c'));
     if (!안 && o.hint) 안 = '<div style="font-size:' + (o.tall ? 4 : 2.4) + 'cqw;color:#ffffff;opacity:.5;text-align:center">글 탭에서 글을 적으세요</div>';
-    return h + '<div style="position:absolute;' + 글자리 + ';display:flex;flex-direction:column;justify-content:center;align-items:center">' + 안 + '</div>';
+    return h + '<div style="position:absolute;' + 글자리 + ';display:flex;flex-direction:column;justify-content:center;align-items:center">' + 안 + '</div>'
+      + (손글(o, 't') ? tx('t', o.tt, 5) : '') + (손글(o, 'c') ? tx('c', o.ct, 3) : '');
   }
 
   // 완성 구성: 순서를 고르게 장으로 나누고, 배치를 섞는다. 돌려주는 값 = 사진마다의 ed (list 순서)
@@ -182,7 +191,7 @@
 
   // 파노라마 띠에 놓이는 단위 u = 사진, 또는 장면 { it, mate, v, tt, ct, … }. 사진 1장(꽉 채우기·이름표)이면 사진이 그대로 이어지고, 그 밖은 장면 전체가 한 칸이 된다
   var 띠사진 = function (u) { return u && u.v ? u.it : u; };
-  var 사진만 = function (u) { return !u.v || !!u.it && !(u.mate && u.mate.length) && (u.v.l === 'full' || u.v.l === 'label'); };
+  var 사진만 = function (u) { return !u.v || !!u.it && !(u.mate && u.mate.length) && !(u.놓음 && u.놓음.length) && (u.v.l === 'full' || u.v.l === 'label'); };
   // 장면 전체를 작은 화면 하나로(글자·테두리는 cqw 라 함께 줄어든다). 옆 장면은 눌리지 않는다
   var 작은장면 = function (u, live, 옆) { return '<div class="ae-cell" style="position:absolute;inset:0;overflow:hidden;container-type:inline-size' + (옆 ? ';pointer-events:none' : '') + '">' + scene(Object.assign({}, u, { v: Object.assign({}, u.v, { tr: 0 }), live: live })) + '</div>'; };
 
@@ -194,35 +203,61 @@
     if (l === 'four') return tall ? [[4, 12, 45, 36], [51, 12, 45, 36], [4, 51, 45, 36], [51, 51, 45, 36]] : [[4, 8, 44, 40], [52, 8, 44, 40], [4, 52, 44, 40], [52, 52, 44, 40]];
     return [[0, 0, 100, 100]];
   }
-  // o = { it, mate, 칸(칸 번호별 사진, 빈 칸은 비움), 놓음(손으로 놓은 사진 { it, x, y, w, r }), prev, next, befores, afters(띠에 놓을 앞뒤 단위), v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
+  // 배치가 정한 사진의 자리 = { x, y(가운데), w, h, r } (화면의 %). 손으로 옮기기 시작할 때 이 값에서 시작해야 사진이 튀지 않는다
+  // 꽉 채우기는 화면 밖으로 잘린 부분까지. 띠 = 파노라마에서 사진 한 장이 그대로 이어지는 장면('pano' | 'film'): 옮기면 줄어든 장면 한 칸(폭 띠크기 %) 안에 놓인다
+  var 띠크기 = { pano: 86, film: 69 };
+  function 사진자리(v, s, it, tall, 띠) {
+    var R = tall ? 9 / 16 : 16 / 9, r = it.w && it.h ? it.w / it.h : 4 / 3, b = 배치칸(v.l, tall, v.sw), S = 띠크기[띠] || 100;
+    if (v.l === 'frame') return { x: 50, y: 50, w: 100, h: 100, r: 0 };
+    b = 띠 ? [0, 0, (띠 === 'pano' ? 94 : tall ? 69 : 78) / S * 100, (띠 === 'film' && tall ? 70 : S) / S * 100] : b[s] || b[0];
+    var w = b[2], h = w * R / r;
+    if (v.l === 'full' && !띠 ? h < b[3] : h > b[3]) { h = b[3]; w = h * r / R; }
+    return { x: 띠 ? 50 : b[0] + b[2] / 2, y: 띠 ? 50 : b[1] + b[3] / 2, w: w, h: h, r: 장수[v.l] && v.fr === 5 ? (s % 2 ? 2 : -2) : 0 };
+  }
+  // 손으로 놓은 사진의 높이(%): 사진 비율대로. 화면을 채우던 액자는 여백까지 한 덩어리라 적어 둔 높이(h)
+  var 놓은높이 = function (y, it, l, tall) { return l === 'frame' && y.s != null && y.h ? y.h : y.w * (tall ? 9 / 16 : 16 / 9) / (it.w && it.h ? it.w / it.h : 4 / 3); };
+  // o = { it, mate, 칸(칸 번호별 사진, 빈 칸은 비움), 놓음(손으로 놓은 사진 { it, x, y, w, r, b, s: 원래 칸 }), pos(손으로 옮긴 소제목·멘트), prev, next, befores, afters(띠에 놓을 앞뒤 단위), v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
   function scene(o) {
     if (o.card && o.card !== true && 구성[o.v.st]) return 잔치카드(o);
     var 띠임 = !o.card && o.v.tr === 'pano', 한장 = 띠임 && 사진만(o);
-    if (!o.card && !띠임 && o.v.l === 'side') return 사진글(o);
     var v = 띠임 ? Object.assign({}, o.v, { l: 'pano' }) : o.v, d = 스타일[v.st] || 스타일.추모, it = o.it, f = 색필터[o.color] || '', l = o.card ? 'card' : v.l;
     var m = function (x, fit, extra, live) { return pic(x, 채움, fit, f + (extra || ''), live); };
     var 종이판 = !!장수[l];
     var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (종이판 ? d.종이 || 종이 : d.bg) + '"></div>';
+    var 네모 = function (y, hh) { return 'left:' + (y.x - y.w / 2) + '%;top:' + (y.y - hh / 2) + '%;width:' + y.w + '%;height:' + hh + '%'; }, 돌림 = function (y) { return y && y.r ? 'transform:rotate(' + y.r + 'deg);' : ''; };
     // 액자: 사진 비율 그대로, 주어진 칸(x·y·w·h, 화면의 %) 안에서 가장 크게
     // 액자 한 장 = 화면 가득. 비율이 거의 같을 때만 채우고, 다르면 자르지 않고 여백(매트)을 둔다
-    var 꽉액자 = function (x, live) {
-      var R = o.tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, 맞음 = Math.max(r / R, R / r) <= 1.03;
-      return 칸(채움, 칸(맞음 ? 채움 : 'inset:2%', m(x, 맞음 ? 'cover' : 'contain', '', live)) + 모서리들(), 'box-sizing:border-box;' + (테CSS[v.fr] || 테CSS[0]) + ';background:' + (d.종이 || 종이));
+    var 꽉액자 = function (x, live, 놓, hh) {   // 놓·hh = 손으로 놓은 자리와 높이
+      var R = (o.tall ? 9 / 16 : 16 / 9) * (놓 ? 놓.w / hh : 1), r = x && x.w && x.h ? x.w / x.h : 4 / 3, 맞음 = Math.max(r / R, R / r) <= 1.03;
+      return 칸(놓 ? 네모(놓, hh) : 채움, 칸(맞음 ? 채움 : 'inset:2%', m(x, 맞음 ? 'cover' : 'contain', '', live)) + 모서리들(놓), 'box-sizing:border-box;' + 돌림(놓) + 배(놓, 테CSS[v.fr] || 테CSS[0]) + ';background:' + (d.종이 || 종이));
     };
-    var 모서리들 = function () {
+    var 모서리들 = function (놓) {
       return v.fr !== 4 ? '' : ['left:0;top:0;clip-path:polygon(0 0,100% 0,0 100%)', 'right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%)', 'left:0;bottom:0;clip-path:polygon(0 0,100% 100%,0 100%)', 'right:0;bottom:0;clip-path:polygon(100% 0,100% 100%,0 100%)']
-        .map(function (p) { return '<div style="position:absolute;width:3.6cqw;height:3.6cqw;background:#3a2a18;' + p + '"></div>'; }).join('');
+        .map(function (p) { return '<div style="position:absolute;' + 배(놓, 'width:3.6cqw;height:3.6cqw;') + 'background:#3a2a18;' + p + '"></div>'; }).join('');
     };
-    var 액자 = function (x, bx, by, bw, bh, live, 기울기, 각) {   // 테두리 = v.fr. 각 = 손으로 돌린 각도(없으면 배치 그대로)
+    var 액자 = function (x, bx, by, bw, bh, live, 기울기, 각, 놓) {   // 테두리 = v.fr. 각 = 손으로 돌린 각도(없으면 배치 그대로)
       var R = o.tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, w = bw, hh = w * R / r;
       if (hh > bh) { hh = bh; w = hh * r / R; }
       var 인화 = 각 != null ? (각 ? 'transform:rotate(' + 각 + 'deg);' : '') : v.fr === 5 ? 'transform:rotate(' + (기울기 % 2 ? 2 : -2) + 'deg);' : '';
-      return 칸('left:' + (bx + (bw - w) / 2) + '%;top:' + (by + (bh - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', m(x, 'cover', '', live) + 모서리들(), 'box-sizing:border-box;' + 인화 + (테CSS[v.fr] || 테CSS[0]) + ';background:#fff;box-shadow:0 .8cqw 2.4cqw rgba(40,28,10,.35)');
+      return 칸('left:' + (bx + (bw - w) / 2) + '%;top:' + (by + (bh - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', m(x, 'cover', '', live) + 모서리들(놓), 'box-sizing:border-box;' + 인화 + 배(놓, 테CSS[v.fr] || 테CSS[0]) + ';background:#fff;box-shadow:' + 배(놓, '0 .8cqw 2.4cqw') + ' rgba(40,28,10,.35)');
     };
-    if (l === 'full') h += 칸(채움, m(it, 'cover', '', o.live));
+    // 손으로 놓은 사진: 가운데 x·y, 폭 w, 각도 r. 배치 칸에 있던 사진(s 있음)은 그 배치의 모습 그대로, 밖에 놓은 사진은 액자
+    var 놓음 = o.놓음 || [], 비움 = 놓음.some(function (y) { return y.s != null; });
+    var 놓은것 = function () {
+      return 놓음.map(function (y) {
+        var L = o.v.l, hh = 놓은높이(y, y.it, L, o.tall), 구 = 구성[v.st] && 구성[v.st].카드;
+        if (y.s == null || 장수[L]) return 액자(y.it, y.x - y.w / 2, y.y - hh / 2, y.w, hh, o.live, 0, y.r || 0, y);
+        if (L === 'side') return 금테칸(y.it, [y.x - y.w / 2, y.y - hh / 2, y.w, hh], o.tall, 구 ? 구.선 : '#d9b56a', m(y.it, 'cover', '', o.live), y);
+        if (L === 'frame') return 꽉액자(y.it, o.live, y, hh);
+        return 칸(네모(y, hh), m(y.it, 'cover', '', o.live), 돌림(y));
+      }).join('');
+    };
+    var 본 = 비움 || 놓음.length && !(o.칸 && o.칸[0]) ? null : it;   // 배치 칸에 남아 있는 사진
+    if (!o.card && !띠임 && l === 'side') return 사진글(o, { 비움: 비움, 본: 본, 그림: 놓은것() });
+    if (l === 'full') h += 칸(채움, m(본, 'cover', '', o.live));
     else if (l === 'label') {   // 사진을 자르지 않고, 아래에 이름 띠
       var 띠 = o.tt || o.ct;
-      h += 칸(채움, m(it, 'contain', '', o.live));   // 사진은 늘 화면 전체, 글은 그 위에
+      h += 칸(채움, m(본, 'contain', '', o.live)) + 놓은것();   // 사진은 늘 화면 전체, 글은 그 위에
       if (띠 && !d.band) h += 칸('left:0;right:0;bottom:0;height:' + (o.tall ? 30 : 42) + '%', '', 'background:linear-gradient(transparent,rgba(0,0,0,.78))');
     }
     else if (l === 'pano' && o.film) h += 필름띠(o, m);
@@ -237,34 +272,32 @@
       뒤들.forEach(function (x) { if (x && 끝 < 150) { 줄 += 하나(x, 끝 + 틈, 폭(x), false, true); 끝 += 틈 + 폭(x); } });
       h += '<div class="ae-strip" data-a="' + 거리(o.prev) + '" data-b="' + 거리(o.next) + '" style="position:absolute;inset:0">' + 줄 + '</div>';
     }
-    else if (l === 'frame') h += 꽉액자(it, o.live);
+    else if (l === 'frame') h += 비움 ? '' : 꽉액자(본, o.live);
     else if (장수[l]) {
       var 함께 = o.칸 || [it].concat(o.mate || []);   // 빈 칸은 자리를 지킨다(바탕만 보인다)
       배치칸(l, o.tall).forEach(function (b, k) { if (함께[k]) h += 액자(함께[k], b[0], b[1], b[2], b[3], o.live, k); });
     } else h += 칸(채움, m(it, 'cover', 'transform:scale(1.12);filter:blur(2cqw) brightness(.38);'));
-    if (!띠임) (o.놓음 || []).forEach(function (x) {   // 손으로 놓은 사진: 가운데 x·y, 폭 w. 높이는 사진 비율대로
-      var hh = x.w * (o.tall ? 9 / 16 : 16 / 9) / (x.it.w && x.it.h ? x.it.w / x.it.h : 4 / 3);
-      h += 액자(x.it, x.x - x.w / 2, x.y - hh / 2, x.w, hh, o.live, 0, x.r || 0);
-    });
+    if (!띠임 && l !== 'label') h += 놓은것();
     if (띠임 && !한장) return h;   // 글은 작은 장면 안에 들어 있다
     if (d.band && l !== 'card') {
       if (o.tt) h += '<div style="position:absolute;left:0;right:0;top:0;height:15%;background:' + (o.band && o.band.t || '#1b3f8f') + '"></div>';
       if (o.ct) h += '<div style="position:absolute;left:0;right:0;bottom:0;height:15%;background:' + (o.band && o.band.c || 'rgba(6,10,22,.8)') + '"></div>';
     }
     var 쌓기 = l === 'label' && o.tt && o.ct && !v.moved.t && !v.moved.c;
-    var tx = function (k, text, base) {
+    var tx = function (k, text, base, 숨) {   // 숨 = 사진글() 과 같다
       if (!text) return '';
-      var s = v[k], q = 자리값(v, k), b = base * (1 + s.size / 60), ex = '';
+      var 손 = !숨 && 손글(o, k), s = v[k], q = 자리값(v, k), b = base * (1 + s.size / 60), ex = '';
       if (l === 'card') { q = k === 't' ? 4 : 7; b *= k === 't' ? 1.7 : 1; }
       var r = Math.floor(q / 3), c = q % 3, y = ['top:4%', 'top:50%', 'bottom:4%'][r], x = ['left:4%', 'left:50%', 'right:4%'][c];
       if (l === 'label' && r === 2) y = k === 't' ? (o.tall ? 'bottom:12%' : 'bottom:17%') : 'bottom:4%';
       if (d.band && !o.tall && r === 0 && l !== 'card') y = 'top:1.5%';   // 소제목이 위 띠 안에 들어가게
       if (쌓기) { y = 'position:relative'; x = 'flex:none'; }
-      return '<div class="ae-tx" data-k="' + k + '" style="' + y + ';' + x + ';transform:translate(calc(' + (c === 1 && !쌓기 ? '-50%' : '0px') + ' + ' + (s.dx / 4) + 'cqw),calc(' + (r === 1 ? '-50%' : '0px') + ' - ' + (s.dy / 5) + 'cqw));'
+      return '<div class="ae-tx"' + (숨 ? ' aria-hidden="true"' : ' data-k="' + k + '"') + ' style="' + (숨 ? 'visibility:hidden;' : '') + (손 || y + ';' + x + ';transform:translate(calc(' + (c === 1 && !쌓기 ? '-50%' : '0px') + ' + ' + (s.dx / 4) + 'cqw),calc(' + (r === 1 ? '-50%' : '0px') + ' - ' + (s.dy / 5) + 'cqw));')
         + 'text-align:' + ['left', 'center', 'right'][c] + ';font-family:' + 글꼴[s.font].replace(/"/g, "'") + ';font-size:' + (b * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + (종이판 && !/^#[01]/.test(d.종이 || 종이) && Math.floor(q / 3) !== 1 && !d.band && !v.own[k] && !s.bg && !s.ol ? (ex = 'text-shadow:none;', '#2b2418') : s.color) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
         + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + ex + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
     };
-    if (쌓기) return h + '<div style="position:absolute;left:0;right:0;bottom:4%;display:flex;flex-direction:column;align-items:center;gap:1cqw">' + tx('t', o.tt, 5.6) + tx('c', o.ct, 4) + '</div>';
+    if (쌓기) return h + '<div style="position:absolute;left:0;right:0;bottom:4%;display:flex;flex-direction:column;align-items:center;gap:1cqw">' + tx('t', o.tt, 5.6, !!손글(o, 't')) + tx('c', o.ct, 4, !!손글(o, 'c')) + '</div>'
+      + (손글(o, 't') ? tx('t', o.tt, 5.6) : '') + (손글(o, 'c') ? tx('c', o.ct, 4) : '');
     return h + tx('t', o.tt, 5.6) + tx('c', o.ct, 4);
   }
 
@@ -342,6 +375,6 @@
   // 장면 그림에 필요한 CSS (무대 .ae-mini 또는 꾸미기 창 #ae)
   var 무대CSS = '.ae-mini{position:relative;overflow:hidden;background:#000;container-type:inline-size;border-radius:8px;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;text-align:left}.ae-mini.tall{width:min(100cqw,calc(100cqh * 9 / 16));aspect-ratio:9/16}.ae-mini img,#ae img{display:block;max-width:none;margin:0;border:0;border-radius:0}', 글자CSS = '.ae-mini .ae-tx,#ae .ae-tx{position:absolute;width:max-content;max-width:92%;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.75),0 0 2cqw rgba(0,0,0,.45)}';
 
-  var api = { 글꼴: 글꼴, 스타일: 스타일, 모양: 모양, 움직임: 움직임, 전환: 전환, 종이: 종이, 카드초: 카드초, 기본: 기본, 테두리: 테두리, 장수: 장수, 배치칸: 배치칸, 짝들: 짝들, 잔치구성: 잔치구성, 구성: 구성, copy: copy, esc: esc, look: look, 자리값: 자리값, 짝됨: 짝됨, 묶음: 묶음, 길이: 길이, pic: pic, 색필터: 색필터, 채움: 채움, scene: scene, 넘김: 넘김, 넘김CSS: 넘김CSS, 무대CSS: 무대CSS, 글자CSS: 글자CSS };
+  var api = { 글꼴: 글꼴, 스타일: 스타일, 모양: 모양, 움직임: 움직임, 전환: 전환, 종이: 종이, 카드초: 카드초, 기본: 기본, 테두리: 테두리, 장수: 장수, 배치칸: 배치칸, 사진자리: 사진자리, 놓은높이: 놓은높이, 띠크기: 띠크기, 짝들: 짝들, 잔치구성: 잔치구성, 구성: 구성, copy: copy, esc: esc, look: look, 자리값: 자리값, 짝됨: 짝됨, 묶음: 묶음, 길이: 길이, pic: pic, 색필터: 색필터, 채움: 채움, scene: scene, 넘김: 넘김, 넘김CSS: 넘김CSS, 무대CSS: 무대CSS, 글자CSS: 글자CSS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWAlbumScene = api;
 })(this);
