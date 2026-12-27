@@ -107,20 +107,33 @@
     var 글 = function (text, size, color, font, extra) { return text ? '<div style="font-family:' + font + ';font-size:' + (size * K).toFixed(2) + 'cqw;color:' + color + ';line-height:1.35;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;' + (extra || '') + '">' + esc(text) + '</div>' : ''; };
     var 줄 = '<div style="width:14cqw;height:.3cqw;background:' + 금 + ';margin:2cqw auto"></div>';
     var 글칸 = function (box, inner) { return '<div style="position:absolute;' + box + ';display:flex;flex-direction:column;justify-content:center;text-align:center">' + inner + '</div>'; };
+    var 뜬 = '';   // 손으로 옮긴 제목은 글 칸 밖(화면 기준 자리)
+    var 제목 = function (size, color, font, extra) {
+      var 손 = 손글(o, 't');
+      if (!o.tt || !o.고친 && !손 && !o.잡기) return 글(o.tt, size, color, font, extra);
+      var 고친 = o.고친 || {};
+      if (고친.font) font = 글꼴[고친.font].replace(/"/g, "'");
+      if (고친.color) color = 고친.color;
+      if (고친.size) size *= 1 + 고친.size / 60;
+      extra = (extra || '') + (고친.ls ? ';letter-spacing:' + (고친.ls / 50) + 'em' : '') + (고친.u ? ';text-decoration:underline' : '') + (고친.ol ? ';-webkit-text-stroke:.8cqw ' + 고친.ol + ';paint-order:stroke fill' : '') + (고친.bg ? ';background:' + 고친.bg + ';padding:.4cqw 1.5cqw' : '');
+      var el = '<div class="ae-tx" data-k="t" style="' + (손 || 'position:relative;max-width:100%;') + 'text-align:center;font-family:' + font + ';font-size:' + (size * K).toFixed(2) + 'cqw;color:' + color + ';line-height:1.35;white-space:pre-wrap;word-break:keep-all;' + extra + '">' + esc(o.tt) + '</div>';
+      if (!손) return el.replace('position:relative;max-width:100%;', 'position:relative;max-width:100%;align-self:center;' + (/text-shadow/.test(extra) ? '' : 'text-shadow:none;'));   // 옮기지 않은 제목은 원래 글 자리 그대로
+      뜬 += el; return '';
+    };
     var h = '<div style="position:absolute;inset:0;background:' + T0.바탕 + '"></div>';
     var 흐림 = function (x) { return pic(x, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(1.6cqw) brightness(.3);'); };
     if (o.card === 'cover') {
       var x = o.it;
       h += 금테칸(x, o.tall ? [10, 8, 80, 50] : [6, 12, 46, 76], o.tall, 금, pic(x, 채움, 'cover', f));
-      h += 글칸(o.tall ? 'left:6%;right:6%;top:60%;bottom:5%' : 'left:55%;right:5%;top:10%;bottom:10%', 글(o.tt, 5, T0.제, 명, 'font-weight:700') + 줄 + 글(o.sub, 2.6, T0.글, 고));
+      h += 글칸(o.tall ? 'left:6%;right:6%;top:60%;bottom:5%' : 'left:55%;right:5%;top:10%;bottom:10%', 제목(5, T0.제, 명, 'font-weight:700') + 줄 + 글(o.sub, 2.6, T0.글, 고));
     } else if (o.card === 'chapter') {
       h += 흐림(o.it) + 글칸('left:8%;right:8%;top:0;bottom:0', 글(String(o.no || 1), 2.4, 금, 명) + 줄 + 글(o.tt, 6, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000'));
     } else {
       var 모음 = (o.all || [o.it]).filter(function (x) { return x && !x.video; }).slice(0, 8), 열 = o.tall ? 2 : 4, 행 = Math.ceil(모음.length / 열);
       h += 모음.map(function (x, k) { var 남 = k >= 모음.length - (모음.length % 열 || 열) ? (모음.length % 열 || 열) : 열; return 칸('left:' + (k % 열) * 100 / 남 + '%;top:' + Math.floor(k / 열) * 100 / 행 + '%;width:' + 100 / 남 + '%;height:' + 100 / 행 + '%', pic(x, 채움, 'cover', f + 'filter:brightness(.34);'), 'box-sizing:border-box;border:.25cqw solid #140c05'); }).join('');
-      h += 글칸('left:8%;right:8%;top:0;bottom:0', 글(o.tt, 5, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000') + 줄 + 글(o.sub, 2.4, '#f3ead8', 고, 'text-shadow:0 .2cqw .6cqw #000'));
+      h += 글칸('left:8%;right:8%;top:0;bottom:0', 제목(5, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000') + 줄 + 글(o.sub, 2.4, '#f3ead8', 고, 'text-shadow:0 .2cqw .6cqw #000'));
     }
-    return h;
+    return h + 뜬;
   }
 
   // 금색 이중 테두리 사진: 칸 b=[x,y,w,h](%) 안에서 사진 비율 그대로 가장 크게
@@ -231,7 +244,7 @@
   function scene(o) {
     var h = 장면그림(o);
     // 파노라마에서 작은 장면 한 칸이 되는 경우는 그 칸 안에서 이미 그렸다
-    if (o.card || !덧글있음(o) || o.v.tr === 'pano' && !사진만(o)) return h;
+    if (o.card === true || !덧글있음(o) || !o.card && o.v.tr === 'pano' && !사진만(o)) return h;
     return h + 덧글(o);
   }
   function 장면그림(o) {

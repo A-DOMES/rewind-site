@@ -62,6 +62,7 @@
       var a = E().getBoundingClientRect(), px = cx - a.left, py = cy - a.top, sc = x.cur().sc;
       if (px < 0 || py < 0 || px > a.width || py > a.height) return null;
       var 놓 = sc.p.filter(function (y) { return y.x != null; }), 칸 = sc.p.filter(function (y) { return y.x == null; });
+      if (sc.카드) { 놓 = []; 칸 = []; }   // 시작·끝 화면의 바탕 사진은 고르지 않는다(글자만)
       var 들 = (sc.add || []).map(function (a) { return { k: a.id }; }).reverse().concat([{ k: 'c' }, { k: 't' }], x.look(sc).l === 'card' ? 놓.reverse() : 놓.reverse().concat(칸.reverse()));   // 중간 제목의 흐린 사진은 바탕이라 못 고른다
       return 들.map(function (y) { return y.k ? y : { i: y.i }; }).filter(function (y) {
         var g = 있나(sc, y) && 재기(y); if (!g) return false;
@@ -95,7 +96,8 @@
     function 고르기(것) {
       var u = x.U();
       u.pick = Object.assign({ sc: x.cur().id }, 것);
-      if (것.k) { u.who = 것.k; u.page = 'txt'; } else u.page = 'lay';
+      if (것.k) u.who = 것.k;
+      if (u.page !== 'card') u.page = 것.k ? 'txt' : 'lay';
       x.draw();
     }
     function 놓기() { x.U().pick = null; x.draw(); }
@@ -201,7 +203,8 @@
       선들 = []; x.root().classList.remove('dragging'); var 선 = x.q('.drop'); if (선) 선.remove();
       if (!d.on) { if (e && !d.멀리) 고르기(d.누른); return; }
       if (!e || d.곳) x.되살리기(d.전);
-      x.U().page = d.것.k ? 'txt' : 'lay';
+      if (x.U().page !== 'card') x.U().page = d.것.k ? 'txt' : 'lay';
+      else d.곳 = null;
       if (e && d.곳) x.옮기기(x.cur().id, d.곳.뒤);
       x.draw();   // 제자리에 놓아 옮겨진 것이 없어도 오른쪽 칸을 맞춘다
     }

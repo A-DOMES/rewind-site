@@ -381,6 +381,10 @@
     E().open({
       items: sel, sec: S.sec, color: S.color, album: 앨범(), tall: S.form === '쇼츠',
       music: function () { var r = document.querySelector('input[name="df-ybgm"]:checked'), v = r ? r.value : ''; return v === '내음악' ? '내 음악' : /없/.test(v) ? '음악 없음' : '배경음악'; },
+      musicFile: function () {   // 4단계에서 올린 내 음악(미리 듣기). 없으면 null
+        var r = document.querySelector('input[name="df-ybgm"]:checked'), b = input('df-yd-music-up'), a = r && r.value === '내음악' && b && b.__au;
+        return a && a.urls()[0] ? { url: a.urls()[0], name: a.names()[0] } : null;
+      },
       add: function () { ui.file.click(); },
       move: function (from, to) { move(at(from), at(to)); },
       remove: function (id) { var it = S.items[at(id)]; if (it && sel().length > 1) { it.off = true; if (S.sel === id) S.sel = null; draw(); } },

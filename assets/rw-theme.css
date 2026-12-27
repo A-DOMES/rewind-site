@@ -917,3 +917,13 @@ html:root[data-theme] body #df-fields#df-fields .df-yadam #df-yd-note{font-size:
 #df-fields #al-root > .df-h,#df-fields #al-photo > .df-h{font-size:1.2rem}
 #df-fields #al-root > .df-h .hi,#df-fields #al-photo > .df-h .hi{width:38px;height:38px}
 #df-fields #al-root > .df-h .hi svg,#df-fields #al-photo > .df-h .hi svg{width:22px;height:22px}
+
+/* [2026-12-27] 7단계 시안: 묶음 상자 없이 한 카드 안의 줄 · 금색 「고치기」·안내 */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .df-sec.pw-review.pw-cur:not(.pw-tail){border:1px solid rgba(226,162,60,.65)!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-grp{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-gh{display:none!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-row{padding:16px 0!important;border-bottom:1px solid var(--line)!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-k{font-size:1.02rem!important;font-weight:700!important;color:var(--ink)!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-row .pw-fix{min-height:40px!important;padding:0 18px!important;border-radius:10px!important;border:1px solid rgba(226,162,60,.7)!important;background:rgba(226,162,60,.14)!important;font-weight:600!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-row .pw-fix:hover{border-color:#e2a23c!important;background:rgba(226,162,60,.3)!important;color:var(--ink)!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review p.pw-note{padding:14px 16px!important;border:1px solid rgba(226,162,60,.4)!important;border-radius:12px!important;background:rgba(226,162,60,.08)!important;color:var(--ink)!important}

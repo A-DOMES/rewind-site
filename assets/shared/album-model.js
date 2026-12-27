@@ -20,7 +20,7 @@
   var 덧 = function (e) { return (e.add || []).some(function (a) { return a.tx.trim(); }); };
   var 글찾기 = function (sc, k) { return (sc.add || []).filter(function (a) { return a.id === k; })[0]; };
   function 글넣기(al, id, font) {
-    var sc = al.tl.filter(function (e) { return e.id === id; })[0], add = sc.add || (sc.add = []), y = 50;
+    var sc = al.tl.filter(function (e) { return e.id === id; })[0] || 카드장면(al, id), add = sc.add || (sc.add = []), y = sc.카드 ? 72 : 50;   // 시작·끝 화면은 제목이 가운데라 아래에
     while (y < 90 && add.some(function (a) { return a.x === 50 && a.y === y; })) y += 10;
     var a = { id: 새이름(al, 'a'), tx: '새 글', x: 50, y: y, r: 0, font: font, color: '#ffffff', bg: '', ol: '', u: 0, size: 0, ls: 0 };
     add.push(a); return a.id;
@@ -38,13 +38,38 @@
     return A.look(all.st, ed);
   }
 
+  // ── 시작·끝 화면 = 장면처럼 고치는 칸(al.card.start·end). 글(tt)은 al.title·al.ending 그대로, p = 고른 바탕 사진(없으면 첫·마지막 사진)
+  function 카드장면(al, k) {
+    var c = al.card || (al.card = {}), e = c[k] || (c[k] = { k: 'sc', id: k, p: [], own: {}, auto: {} }), 글 = k === 'end' ? 'ending' : 'title';
+    Object.defineProperties(e, {   // 저장(JSON)에는 남지 않는다
+      tt: { configurable: true, get: function () { return al[글]; }, set: function (v) { al[글] = v; } },
+      ct: { configurable: true, get: function () { return ''; }, set: function () { } },
+      카드: { configurable: true, value: k }
+    });
+    return e;
+  }
+  var 카드있나 = function (al, k) { return !!al[k === 'end' ? 'ending' : 'title'].trim() || !!(al.card && al.card[k] && 덧(al.card[k])); };
+  // 카드의 모양 = 영상 전체 스타일 + 이 카드에서 직접 고른 것(스타일·글)
+  function 카드모양(al, k) {
+    var own = 카드장면(al, k).own, ed = {};
+    if (own.st) ed.st = own.st;
+    if (own.t) ed.t = own.t;
+    var v = A.look(al.all.st, ed), 구 = A.구성 && A.구성[v.st];
+    if (구) v.t = Object.assign({}, v.t, { size: 0, font: 구.카드.글꼴, color: k === 'end' ? 구.카드.밝 : 구.카드.제 }, own.t || {});   // 완성 구성 카드의 처음 값(그림과 속성 칸이 같게)
+    return v;
+  }
+  function 카드그릴것(al, list, k, 화면) {
+    var e = 카드장면(al, k), m = 표(list), 고른 = e.p[0] && m[e.p[0].i];
+    return { it: 고른 ? 고른.it : list[k === 'end' ? list.length - 1 : 0], v: 카드모양(al, k), tt: e.tt, ct: '', add: e.add, pos: e.pos, style: al.all.st, color: 화면.color, tall: 화면.tall, card: k === 'end' ? 'end' : 'cover', sub: al.sub, all: list, 고친: e.own.t };
+  }
+
   // ── 시간표: [{ kind:'start'|'chapter'|'item'|'end', id, from, len, … }] ──
   // item = { sc, its: 이 장면의 자료들, it: 첫 자료, i: 첫 자료의 자리, 영상: 이 장면의 영상(하나까지) } · chapter = { it: 뒤 장면의 첫 자료, sc: 뒤 장면, no }
   // 빈도 = 사진·글이 모두 없는 빈 장면도 길이 0 인 줄(빈: 1)로 넣는다(꾸미기 창의 타임라인·편집화면만)
   function 시간표(al, list, sec, 빈도) {
     var m = 표(list), rows = [], t = 0, 장 = 0, 기다림 = [], 앞 = null;
     var 넣기 = function (r) { r.from = t; t += r.len; rows.push(r); return r; };
-    if (al.title.trim()) 넣기({ kind: 'start', id: 'start', len: A.카드초 });
+    if (카드있나(al, 'start')) 넣기({ kind: 'start', id: 'start', len: A.카드초 });
     al.tl.forEach(function (e) {
       if (e.k === 'ch') { if (e.tx.trim()) 기다림.push(넣기({ kind: 'chapter', id: e.id, ch: e, len: A.카드초, no: ++장 })); return; }
       var its = e.p.filter(function (x) { return m[x.i]; }).map(function (x) { return m[x.i].it; });
@@ -55,7 +80,7 @@
       기다림.forEach(function (c) { c.it = 앞.it; c.sc = e; }); 기다림 = [];
     });
     기다림.forEach(function (c) { if (앞) { c.it = 앞.it; c.sc = 앞.sc; } });
-    if (al.ending.trim()) 넣기({ kind: 'end', id: 'end', len: A.카드초 });
+    if (카드있나(al, 'end')) 넣기({ kind: 'end', id: 'end', len: A.카드초 });
     return { rows: rows, total: t };
   }
 
@@ -129,7 +154,7 @@
   }
   var 빈장면 = function (e) { return 장면인가(e) && !e.p.length && !e.tt.trim() && !e.ct.trim() && !덧(e); };
   var 글만장면 = function (e) { return 장면인가(e) && !e.p.length && !빈장면(e); };
-  function 정리(al) { 두목록(al, function (T) { T.tl.forEach(function (e) { if (e.add) e.add = e.add.filter(function (a) { return a.tx.trim(); }); }); T.tl = T.tl.filter(function (e) { return !빈장면(e); }); }); }   // 빈 장면을 지운다
+  function 정리(al) { 두목록(al, function (T) { T.tl.forEach(function (e) { if (e.add) e.add = e.add.filter(function (a) { return a.tx.trim(); }); }); T.tl = T.tl.filter(function (e) { return !빈장면(e); }); }); ['start', 'end'].forEach(function (k) { var e = al.card && al.card[k]; if (e && e.add) e.add = e.add.filter(function (a) { return a.tx.trim(); }); }); }   // 빈 장면을 지운다
   // 장면의 값을 고친다: id 가 있으면 그 장면, 없으면 모두(함께 나오는 사진의 원래 장면까지). 배치의 칸이 줄면 남는 사진은 뒤로 나간다
   function 고치기(al, list, id, f) {
     var 줄 = 펼치기(al), n = 0;
@@ -159,6 +184,7 @@
         return e.p.length > 0;
       });
     });
+    ['start', 'end'].forEach(function (k) { var e = al.card && al.card[k]; if (e) e.p = e.p.filter(function (x) { return x.i !== i; }); });
     delete al.url[i];
   }
   // 처음 보는 자료는 맨 뒤에 장면으로 붙인다. 드라이브를 다시 불러와 id 가 바뀐 자료는 주소로 찾아 잇는다.
@@ -171,6 +197,7 @@
       var 옛 = 옛것.filter(function (k) { return al.url[k] === it.url; })[0];
       if (옛 != null) {
         두목록(al, function (T) { T.tl.forEach(function (e) { if (장면인가(e)) e.p.forEach(function (x) { if (x.i === +옛) x.i = it.id; }); }); });
+        ['start', 'end'].forEach(function (k) { var e = al.card && al.card[k]; if (e) e.p.forEach(function (x) { if (x.i === +옛) x.i = it.id; }); });
         delete al.url[옛];
       } else 새것.push(it);
       al.url[it.id] = it.url;
@@ -315,6 +342,11 @@
   }
   // 장면에서 사진(것.i)이나 글(것.k = 't'·'c')을 지운다. 장면은 남는다(사진이 있던 칸은 빈 칸). 보이는 장면이 하나도 안 남으면 지우지 않는다
   function 비우기(al, list, id, 것) {
+    if (id === 'start' || id === 'end') {
+      var 칸 = 카드장면(al, id);
+      if (것.k === 't') 칸.tt = ''; else 칸.add = (칸.add || []).filter(function (a) { return a.id !== 것.k; });
+      return true;
+    }
     var sc = al.tl.filter(function (e) { return e.id === id; })[0], k = 것.k === 't' ? 'tt' : 'ct', p = sc.p, 글 = sc[k];
     if (것.k && 것.k !== 't' && 것.k !== 'c') {
       var add = sc.add; sc.add = add.filter(function (a) { return a.id !== 것.k; });
@@ -510,6 +542,7 @@
   // 처음 모양으로: 글만 남기고 꾸민 것·장 제목을 모두 지운다
   function 처음모양(al, list) {
     al.all = { st: A.기본, film: 0, band: {} }; al.sub = ''; al.prev = null;
+    ['start', 'end'].forEach(function (k) { var c = al.card && al.card[k]; if (c) { c.own = {}; c.p = []; delete c.pos; } });
     ['title', 'ending'].forEach(function (k) { if (자동글인가(k, al[k])) al[k] = ''; });
     // 사진마다 1장 장면을 자료 순서로(지운 사진은 되살리고, 글 없는 겹친 장면은 뺀다). 빼 둔 사진의 장면은 뒤에 남긴다
     // 사진 없이 글만 있는 장면은 앞에 있던 사진 뒤에 그대로 남긴다
@@ -531,7 +564,8 @@
     var 처음 = JSON.stringify(A.look(A.기본)), rows = 시간표(al, list, sec).rows, 나온 = [];
     rows.forEach(function (r) { if (r.kind === 'item') r.its.forEach(function (it) { 나온.push(it.id); }); });
     if (나온.join() !== list.map(function (it) { return it.id; }).join()) return true;   // 지운 장면·옮긴 순서
-    return al.all.st !== A.기본 || !!al.all.film || rows.some(function (r) {
+    var 카드고침 = ['start', 'end'].some(function (k) { var e = al.card && al.card[k]; return !!e && 카드있나(al, k) && (있나(e.own) || e.p.length > 0 || !!e.pos || 덧(e)); });
+    return 카드고침 || al.all.st !== A.기본 || !!al.all.film || rows.some(function (r) {
       if (r.kind !== 'item') return r.kind === 'chapter';
       if (옮긴장면(r.sc) || 덧(r.sc)) return true;
       var v = 값(al, r.sc); if (v.sec === sec) v.sec = 0;
@@ -539,7 +573,7 @@
     });
   }
 
-  var api = { 글찾기: 글찾기, 글넣기: 글넣기, 새앨범: 새앨범, 값: 값, 시간표: 시간표, 그릴것: 그릴것, 고치기: 고치기, 묶기: 묶기, 새이름: 새이름, 장면찾기: 장면찾기, 자료빼기: 자료빼기, 자료잇기: 자료잇기, 순서옮김: 순서옮김, 순서대로: 순서대로, 장면순서: 장면순서,
+  var api = { 카드장면: 카드장면, 카드있나: 카드있나, 카드모양: 카드모양, 카드그릴것: 카드그릴것, 글찾기: 글찾기, 글넣기: 글넣기, 새앨범: 새앨범, 값: 값, 시간표: 시간표, 그릴것: 그릴것, 고치기: 고치기, 묶기: 묶기, 새이름: 새이름, 장면찾기: 장면찾기, 자료빼기: 자료빼기, 자료잇기: 자료잇기, 순서옮김: 순서옮김, 순서대로: 순서대로, 장면순서: 장면순서,
     앞장: 앞장, 장제목: 장제목, 장면삭제: 장면삭제, 옮기기: 옮기기, 사진넣기: 사진넣기, 사진빼기: 사진빼기, 사진자리: 사진자리, 사진풀기: 사진풀기, 글제자리: 글제자리, 비우기: 비우기, 장면에넣기: 장면에넣기, 빈장면넣기: 빈장면넣기, 빈칸: 빈칸, 빈장면: 빈장면, 배치바꾸기: 배치바꾸기, 정리: 정리, 장제목넣기: 장제목넣기, 막대자리: 막대자리, 따로수: 따로수, 모두적용: 모두적용, 장면스타일: 장면스타일, 꾸민수: 꾸민수, 구성넣기: 구성넣기, 구성전으로: 구성전으로, 처음모양: 처음모양, 바뀜: 바뀜 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWAlbumModel = api;
 })(this);

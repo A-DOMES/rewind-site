@@ -176,6 +176,24 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ok(await p.locator('#ae').count() === 0 && !(await p.textContent('#al-sum')).includes('기본') && await p.textContent('#al-posstage .ae-tx[data-k="c"]') === '새 멘트 <b>', '꾸미기 창: 적용하면 6단계에 반영');
       await p.click('#al-compose-open'); await p.click('#ae .btn.rs'); await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '바닷가'); await p.click('#ae .btn.main'); await p.waitForTimeout(500);
       ok((await p.textContent('#al-sum')).includes('기본'), '꾸미기 창: 처음 모양으로 → 기본');
+      { // [2026-12-27] 시작·끝 화면: 빈 칸 없이 위쪽 단추로 열고, 글을 적으면 장면이 되어 편집
+        await p.click('#al-compose-open'); await p.waitForTimeout(400);
+        const 빈 = await p.locator('#ae-tk [data-card]').count();
+        await p.click('#ae .pg [data-card="0"]'); const 아직 = await p.locator('#ae-tk [data-card]').count();
+        await p.fill('#ae-cardtx', '우리 여행'); const 생김 = await p.locator('#ae-tk [data-card]').count();
+        const 칸 = [await p.locator('#ae [data-cst]').count() > 1, await p.locator('#ae [data-bgp]').count() > 0, await p.locator('#ae [data-f]').count() > 0, await p.isVisible('#ae-cw'), await p.textContent('#ae-E .ae-tx[data-k="t"]')];
+        await p.locator('#ae [data-f]').nth(1).click(); await p.locator('#ae').screenshot({ path: '/tmp/rp/card.png' });
+        await p.click('#ae [data-act="addtext"]'); const 덧 = await p.locator('#ae-E .ae-tx').count();
+        ok(오류.length === 0 && 빈 === 아직 && 생김 === 1 && 칸.join() === 'true,true,true,true,우리 여행' && 덧 === 2, '꾸미기 창: 시작 화면 — 빈 칸 없음 · 적으면 생김 · 스타일·바탕·글꼴·색 · 글 넣기 ' + [빈, 아직, 생김, 칸, 덧].join(' ') + ' ' + 오류.join(' | '));
+        await p.click('#ae .pg [data-card="1"]'); await p.fill('#ae-cardtx', '고마워요');
+        ok(await p.locator('#ae-tk [data-card]').count() === 2 && await p.textContent('#ae-E .ae-tx[data-k="t"]') === '고마워요' && 오류.length === 0, '꾸미기 창: 끝 화면 ' + 오류.join(' | '));
+        const 넘침 = [];
+        for (const w of [1280, 1100]) { await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(200); await p.locator('#ae').screenshot({ path: '/tmp/rp/w' + w + '.png' }); 넘침.push(await p.evaluate(() => { const n = document.querySelector('#ae-pg'); return n.scrollWidth - n.clientWidth; })); }
+        ok(넘침.every(v => v <= 1), '꾸미기 창: 위쪽 단추가 모두 보임 ' + 넘침);
+        await p.setViewportSize({ width: 360, height: 780 }); await p.waitForTimeout(300);
+        await p.click('#ae .pg [data-card="0"]'); await p.locator('#ae').screenshot({ path: '/tmp/rp/phone.png' });
+        await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(200);
+        await p.click('#ae [data-act="close"]'); await p.click('.rwu-box >> text=닫기'); await p.waitForTimeout(400); }
       await p.evaluate(() => window.__pwGo(3, true)); await p.waitForTimeout(500); }
     for (let i = 0; i < 2; i++) { await p.click('.pw-next'); await p.waitForTimeout(500); }
     ok(오류.length === 0 && await p.isVisible('.pw-review') && /가을 운동회/.test(await p.textContent('.pw-review')) && /고른 사진·영상 1개/.test(await p.textContent('.pw-review')), '내 미디어 7단계 확인: 고른 자료 요약 ' + 오류.join(' | '));
