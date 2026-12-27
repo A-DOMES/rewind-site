@@ -311,19 +311,20 @@
         return '<div class="op f' + on(v.fr === n) + '" role="button" tabindex="0" data-fr="' + n + '" style="line-height:38px">' + k + '</div>';
       }).join('') + '</div>', '', 'fr');
     } else if (page === 'txt') {
-      var w = U.who, o = v[w], 띠 = !!(스타일[v.st] || {}).band, 회전 = C.글자회전(w);
+      if (U.who !== 't' && U.who !== 'c' && !M.글찾기(sc, U.who)) U.who = 'c';
+      var w = U.who, 덧 = M.글찾기(sc, w), o = 덧 || v[w], 띠 = !덧 && !!(스타일[v.st] || {}).band, 회전 = C.글자회전(w);
       if (!띠 && U.ck === 'band') U.ck = 'color';
       var 색 = U.ck === 'band' ? D.all.band[w] || '' : o[U.ck];
       loadColor(색);
-      h = '<div class="sg"><button type="button" class="' + on(w === 't') + '" data-w="t">' + ic('txt') + '소제목</button><button type="button" class="' + on(w === 'c') + '" data-w="c">' + ic('cc') + '멘트</button></div>'
-        + '<input class="in" id="ae-tv" type="text" maxlength="' + (w === 't' ? 20 : 40) + '" aria-label="' + (w === 't' ? '소제목' : '멘트') + '" placeholder="' + (w === 't' ? '새 묶음이 시작될 때만 적어 주세요' : '비워 두면 사진만 나와요') + '" value="' + esc(w === 't' ? sc.tt : sc.ct) + '">'
+      h = '<div class="sg"><button type="button" class="' + on(w === 't') + '" data-w="t">' + ic('txt') + '소제목</button><button type="button" class="' + on(w === 'c') + '" data-w="c">' + ic('cc') + '멘트</button>' + (sc.add || []).map(function (a, n) { return '<button type="button" class="' + on(w === a.id) + '" data-w="' + a.id + '">' + ic('plus') + '글 ' + (n + 1) + '</button>'; }).join('') + '</div>'
+        + '<input class="in" id="ae-tv" type="text" maxlength="' + (w === 't' ? 20 : 40) + '" aria-label="' + (덧 ? '글' : w === 't' ? '소제목' : '멘트') + '" placeholder="' + (덧 ? '비우면 이 글은 빠져요' : w === 't' ? '새 묶음이 시작될 때만 적어 주세요' : '비워 두면 사진만 나와요') + '" value="' + esc(덧 ? 덧.tx : w === 't' ? sc.tt : sc.ct) + '">'
         + card('txt', '글꼴', '<div class="g4">' + Object.keys(글꼴).map(function (k) { return '<div class="op f' + on(o.font === k) + '" role="button" tabindex="0" data-f="' + k + '" style="font-family:' + esc(글꼴[k]) + ';font-size:' + (/글씨/.test(k) ? 25 : k.length > 3 ? 16 : 19) + 'px;line-height:38px">' + k + '</div>'; }).join('') + '</div>', '', 'font')
-        + '<div' + (v.l === 'side' ? '' : ' class="two"') + '>' + (v.l === 'side' ? '' : card('pos', '위치', '<div class="p9">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<button type="button" class="' + on(자리값(v, w) === n && !(sc.pos && sc.pos[w])).trim() + '" data-o="' + n + '" data-tip="' + 자리(n) + '" aria-label="' + 자리(n) + '"><i></i></button>'; }).join('') + '</div>' + 모두단추('pos', ' style="width:100%;margin-top:8px"')))
+        + '<div' + (v.l === 'side' || 덧 ? '' : ' class="two"') + '>' + (v.l === 'side' || 덧 ? '' : card('pos', '위치', '<div class="p9">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<button type="button" class="' + on(자리값(v, w) === n && !(sc.pos && sc.pos[w])).trim() + '" data-o="' + n + '" data-tip="' + 자리(n) + '" aria-label="' + 자리(n) + '"><i></i></button>'; }).join('') + '</div>' + 모두단추('pos', ' style="width:100%;margin-top:8px"')))
         + card('pal', '색', '<div class="wh"><div><div class="cw" id="ae-cw" role="slider" tabindex="0" aria-label="색상환"></div><input class="br" type="range" min="10" max="100" value="' + U.bri + '" id="ae-bri" aria-label="밝기"></div><div class="ck">'
           + [['color', '글자'], ['bg', '배경'], ['ol', '테두리']].map(function (a) { return '<button type="button" class="' + on(U.ck === a[0]).trim() + '" data-c="' + a[0] + '"><i style="background:' + (o[a[0]] || 'linear-gradient(135deg,transparent 46%,#ff5a4d 46% 54%,transparent 54%)') + '"></i>' + a[1] + '</button>'; }).join('')
           + (띠 ? '<button type="button" class="' + on(U.ck === 'band').trim() + '" data-c="band"><i style="background:' + (D.all.band[w] || (w === 't' ? '#1b3f8f' : '#060a16')) + '"></i>띠</button>' : '')
           + (U.ck !== 'color' && 색 ? '<button type="button" data-none="1">' + (U.ck === 'band' ? '처음 색' : '없음') + '</button>' : '') + '</div></div>', U.ck === 'band' ? '영상 전체' : '', U.ck === 'band' ? '' : 'color') + '</div>'
-        + card('sl', '크기와 간격', '<div class="fd">' + [['size', '크기'], ['ls', '글자 간격']].concat(회전 ? [] : [['dy', '위아래'], ['dx', '좌우']]).map(function (a) { return '<div><output>' + (o[a[0]] > 0 ? '+' : '') + o[a[0]] + '</output><input class="v" type="range" min="-50" max="50" value="' + o[a[0]] + '" id="ae-f' + a[0] + '" data-v="' + a[0] + '"><label for="ae-f' + a[0] + '">' + a[1] + '</label></div>'; }).join('') + 회전 + '</div>', '', 'size');
+        + card('sl', '크기와 간격', '<div class="fd">' + [['size', '크기'], ['ls', '글자 간격']].concat(회전 || 덧 ? [] : [['dy', '위아래'], ['dx', '좌우']]).map(function (a) { return '<div><output>' + (o[a[0]] > 0 ? '+' : '') + o[a[0]] + '</output><input class="v" type="range" min="-50" max="50" value="' + o[a[0]] + '" id="ae-f' + a[0] + '" data-v="' + a[0] + '"><label for="ae-f' + a[0] + '">' + a[1] + '</label></div>'; }).join('') + 회전 + '</div><div class="sg" style="margin-top:10px">' + [['밑줄 끄기', 0], ['밑줄 켜기', 1]].map(function (a) { return '<button type="button" class="' + on((o.u || 0) === a[1]).trim() + '" data-u="' + a[1] + '">' + ic('txt') + a[0] + '</button>'; }).join('') + '</div>', '', 'size');
     } else if (page === 'time') {
       h = card('clk', '보이는 시간', r.영상 ? '<p class="note">영상은 영상 길이 그대로(앞뒤 1초) 보여요.</p>' : '<div class="sec"><button type="button" data-d="-1" data-tip="1초 줄이기" aria-label="1초 줄이기">−</button><output>' + (v.sec || api.sec) + '초</output><button type="button" data-d="1" data-tip="1초 늘리기" aria-label="1초 늘리기">+</button></div>', '', r.영상 ? '' : 'sec')
         + card('mov', '움직임', '<div class="g2">' + 움직임.map(function (k, n) { return '<div class="op f' + on(v.mv === n) + '" role="button" tabindex="0" data-m="' + n + '" style="line-height:38px">' + k + '</div>'; }).join('') + '</div>', '', 'mv');
@@ -387,6 +388,7 @@
     if (list.some(function (it) { return it.src === 'local'; })) out.push('내 컴퓨터 자료');
     if (api.partial && api.partial()) out.push('폴더에서 뺀 자료');
     if (장면줄(시간표()).some(function (r) { return r.sc.tt.trim() || r.sc.ct.trim(); })) out.push('소제목·멘트');
+    if (장면줄(시간표()).some(function (r) { return (r.sc.add || []).some(function (a) { return a.tx.trim(); }); })) out.push('추가한 글');
     if (D.title.trim() || D.ending.trim()) out.push('시작·끝 화면');
     if (M.바뀜(D, list, api.sec)) out.push('꾸민 모양');
     return out;
@@ -429,6 +431,7 @@
 
   function patch(o) {
     if ('band' in o) { D.all.band = Object.assign({}, D.all.band); D.all.band[U.who] = o.band; return; }   // 띠 색은 영상 전체
+    var 덧 = M.글찾기(cur().sc, U.who); if (덧) return Object.assign(덧, o);
     var own = cur().sc.own; own[U.who] = Object.assign({}, own[U.who], o); }
   function setPos(n) {   // 소제목과 멘트는 같은 줄에 두지 않는다(글이 겹친다)
     var sc = cur().sc, v = lookOf(sc), me = v[U.who], other = U.who === 't' ? 'c' : 't', z = v[other], old = me.pos;
@@ -574,6 +577,18 @@
   }
 
   var snapshot = function () { return JSON.stringify({ all: D.all, title: D.title, ending: D.ending, sub: D.sub, tl: D.tl }); };
+  // 「글자 넣기」: 지금 장면 가운데에 새 글. 오른쪽 입력칸에서 바로 고쳐 쓴다
+  function 글자넣기() {
+    if (!장면칸()) return window.RWUI.toast('타임라인에서 장면을 고른 뒤 눌러 주세요');
+    var sc = cur().sc;
+    if ((sc.add || []).length >= 10) return window.RWUI.toast('한 장면에는 글을 10개까지 넣을 수 있어요');
+    play(false);
+    var 전 = 기억(), id = M.글넣기(D, cur().id, lookOf(sc).c.font);
+    U.pick = { sc: sc.id, k: id }; U.who = id; U.page = 'txt';
+    draw();
+    var t = q('#ae-tv'); if (t) { t.focus(); t.select(); }
+    알림('글자를 넣었어요', 전);
+  }
   function apply() {
     M.정리(D);   // 빈 장면은 지운다
     var 앨범 = copy(D); delete 앨범.color;
@@ -650,6 +665,7 @@
     play(false);
     if (d.x) return 지우기(d.x);
     if (d.act === 'erase') return C.지우기();
+    if (d.act === 'addtext') return 글자넣기();
     if (d.act === 'chap') return 장넣기();
     if (d.act === 'scene') return 새장면();
     if (d.hand) return window.RWUI.toast('타임라인으로 끌어 놓으면 이 장면이 옮겨져요');
@@ -678,6 +694,7 @@
     else if (d.fr != null) cur().sc.own.fr = +d.fr;
     else if (d.c) U.ck = d.c;
     else if (d.none) { var o = {}; o[U.ck] = ''; patch(o); }
+    else if (d.u != null) patch({ u: +d.u });
     else if (d.f) patch({ font: d.f });
     else if (d.o) setPos(+d.o);
     else if (d.d) { var x = cur().sc; x.own.sec = Math.max(1, Math.min(7, (lookOf(x).sec || api.sec) + +d.d)); seekTo(U.cur); }
@@ -698,7 +715,7 @@
     if (t.dataset.v) { var o = {}; o[t.dataset.v] = +t.value; patch(o); t.previousElementSibling.textContent = (t.value > 0 ? '+' : '') + t.value; }
     else if (t.dataset.ul) { cur().sc.own[t.dataset.ul] = +t.value; t.previousElementSibling.textContent = (t.value > 0 ? '+' : '') + t.value; }
     else if (t.id === 'ae-bri') { U.bri = +t.value; paintColor(); }
-    else if (t.id === 'ae-tv') { cur().sc[U.who === 't' ? 'tt' : 'ct'] = t.value; timeline(); }
+    else if (t.id === 'ae-tv') { var 덧 = M.글찾기(cur().sc, U.who); if (덧) 덧.tx = t.value; else cur().sc[U.who === 't' ? 'tt' : 'ct'] = t.value; timeline(); }
     else if (t.id === 'ae-cardtx') { D[U.card ? 'ending' : 'title'] = t.value; timeline(); }
     else if (t.id === 'ae-sub') D.sub = t.value;
     else if (t.id === 'ae-ch') { var c = 장(); c.tx = t.value.trim() ? t.value : 새장; delete c.auto; timeline(); }
@@ -772,7 +789,7 @@
       + '<h2>' + ic('wand') + '영상 꾸미기</h2><button type="button" class="nc" id="ae-nc" hidden>연결 전</button><span class="sp"></span><button type="button" class="btn rs" data-act="reset">' + ic('undo') + '처음 모양으로</button><button type="button" class="btn main" data-act="apply">적용하기</button><button type="button" class="btn" data-act="close" aria-label="닫기" data-tip="닫기" style="padding:0 10px">' + ic('x') + '</button></header>'
       + '<aside class="med"><div class="hd">' + ic('photo') + '미디어<small id="ae-cnt"></small></div><div class="mg" id="ae-mg"></div><button type="button" class="btn" data-act="add">' + ic('plus') + '추가</button></aside>'
       + '<main class="pv"><div class="vw" id="ae-vw">' + ['나란히', '편집', '결과'].map(function (k, n) { return '<button type="button" data-view="' + n + '">' + k + '</button>'; }).join('') + '</div>'
-      + '<section class="pn e"><div class="ph">' + ic('edit') + '편집<button type="button" class="btn hand" data-hand="1" data-tip="끌어서 장면 옮기기">' + ic('time') + '타임라인으로</button><small id="ae-el"></small></div><div class="fit"><div class="st big ed" id="ae-E" tabindex="-1"></div><div class="pk" id="ae-K"></div></div><div class="ctl"><button type="button" class="btn" data-act="erase" disabled>' + ic('del') + '지우기</button></div></section>'
+      + '<section class="pn e"><div class="ph">' + ic('edit') + '편집<button type="button" class="btn hand" data-hand="1" data-tip="끌어서 장면 옮기기">' + ic('time') + '타임라인으로</button><small id="ae-el"></small></div><div class="fit"><div class="st big ed" id="ae-E" tabindex="-1"></div><div class="pk" id="ae-K"></div></div><div class="ctl"><button type="button" class="btn" data-act="addtext">' + ic('txt') + '글자 넣기</button><button type="button" class="btn" data-act="erase" disabled>' + ic('del') + '지우기</button></div></section>'
       + '<section class="pn r"><div class="ph">' + ic('film') + '결과<small>움직임 미리 보기</small></div><div class="fit"><div class="st big" id="ae-R"></div></div><div class="ctl"><button type="button" class="pl sk" data-skip="-2" data-tip="2초 뒤로" aria-label="2초 뒤로">' + ic('rew') + '</button><button type="button" class="pl" id="ae-pl"></button><button type="button" class="pl sk" data-skip="2" data-tip="2초 앞으로" aria-label="2초 앞으로">' + ic('fwd') + '</button><input type="range" id="ae-seek" min="0" max="1" step="0.1" value="0" aria-label="재생 위치"><span id="ae-tm"></span></div></section></main>'
       + '<nav class="pg" id="ae-pg">' + [['time', '타임라인', 'time'], ['style', '스타일', 'pal'], ['lay', '장면', 'lay'], ['txt', '글자', 'txt']].map(function (p) { return '<button type="button" data-p="' + p[0] + '">' + ic(p[2]) + p[1] + '</button>'; }).join('') + '<button type="button" class="btn" data-act="scene">' + ic('plus') + '새 장면</button><button type="button" class="btn" data-act="chap">' + ic('plus') + '장 제목</button></nav>'
       + '<section class="tl" aria-label="타임라인"></section>'

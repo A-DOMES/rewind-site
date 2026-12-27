@@ -8,7 +8,7 @@
     '굵은 제목': "'Black Han Sans','Noto Sans CJK KR',sans-serif", 도현체: "'Do Hyeon',sans-serif", 주아체: "'Jua',sans-serif",
     고운바탕: "'Gowun Batang','Noto Serif CJK KR',serif", 붓글씨: "'Nanum Brush Script',cursive", 손글씨: "'Nanum Pen Script',cursive"
   };
-  var T = function (font, color, pos, size) { return { font: font, color: color, bg: '', ol: '', pos: pos, size: size || 0, ls: 0, dy: 0, dx: 0 }; };
+  var T = function (font, color, pos, size) { return { font: font, color: color, bg: '', ol: '', pos: pos, size: size || 0, ls: 0, dy: 0, dx: 0, u: 0 }; };
   // 전체 스타일 4종. 사진 색은 바꾸지 않는다(색은 3단계 원본·흑백·세피아). 추모 = 파노라마, 액자 없음.
   var 스타일 = {
     기념: { 이름: '기념 · 생일', l: 'full', t: T('굵은 제목', '#ffe08a', 7, 18), c: T('고딕', '#ffffff', 1), bg: '#2a1320' },
@@ -152,7 +152,7 @@
       return '<div class="ae-tx"' + (숨 ? ' aria-hidden="true"' : ' data-k="' + k + '"') + ' style="' + (숨 ? 'visibility:hidden;' : '') + (손 || 'position:relative;transform:translate(' + (s.dx / 4) + 'cqw,' + (-s.dy / 5) + 'cqw);') + 'text-align:center;font-family:' + 글꼴[s.font].replace(/"/g, "'")
         + ';font-size:' + (base * (1 + s.size / 60) * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + 색(k) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
         + (T0 && !v.own[k] && /^#[0-8]/.test(T0.제) ? 'text-shadow:none;' : '')   // 밝은 바탕의 어두운 글은 그림자 없이
-        + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
+        + (s.u ? 'text-decoration:underline;' : '') + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
     };
     var 줄 = v.ul && (o.tt || o.ct) ? '<div class="ae-ul" style="flex:none;width:' + (14 * (1 + v.ulen / 55)).toFixed(2) + 'cqw;max-width:100%;height:' + (0.3 * Math.pow(4, v.uw / 50)).toFixed(3) + 'cqw;background:' + 색('t') + ';margin:1.2cqw 0"></div>' : '';
     var 안 = tx('t', o.tt, 5, !!손글(o, 't')) + 줄 + tx('c', o.ct, 3, !!손글(o, 'c'));
@@ -191,7 +191,7 @@
 
   // 파노라마 띠에 놓이는 단위 u = 사진, 또는 장면 { it, mate, v, tt, ct, … }. 사진 1장(꽉 채우기·이름표)이면 사진이 그대로 이어지고, 그 밖은 장면 전체가 한 칸이 된다
   var 띠사진 = function (u) { return u && u.v ? u.it : u; };
-  var 사진만 = function (u) { return !u.v || !!u.it && !(u.mate && u.mate.length) && !(u.놓음 && u.놓음.length) && (u.v.l === 'full' || u.v.l === 'label'); };
+  var 사진만 = function (u) { return !u.v || !!u.it && !덧글있음(u) && !(u.mate && u.mate.length) && !(u.놓음 && u.놓음.length) && (u.v.l === 'full' || u.v.l === 'label'); };
   // 장면 전체를 작은 화면 하나로(글자·테두리는 cqw 라 함께 줄어든다). 옆 장면은 눌리지 않는다
   var 작은장면 = function (u, live, 옆) { return '<div class="ae-cell" style="position:absolute;inset:0;overflow:hidden;container-type:inline-size' + (옆 ? ';pointer-events:none' : '') + '">' + scene(Object.assign({}, u, { v: Object.assign({}, u.v, { tr: 0 }), live: live })) + '</div>'; };
 
@@ -217,7 +217,23 @@
   // 손으로 놓은 사진의 높이(%): 사진 비율대로. 화면을 채우던 액자는 여백까지 한 덩어리라 적어 둔 높이(h)
   var 놓은높이 = function (y, it, l, tall) { return l === 'frame' && y.s != null && y.h ? y.h : y.w * (tall ? 9 / 16 : 16 / 9) / (it.w && it.h ? it.w / it.h : 4 / 3); };
   // o = { it, mate, 칸(칸 번호별 사진, 빈 칸은 비움), 놓음(손으로 놓은 사진 { it, x, y, w, r, b, s: 원래 칸 }), pos(손으로 옮긴 소제목·멘트), prev, next, befores, afters(띠에 놓을 앞뒤 단위), v(look), tt, ct, style, color, tall, live, p(진행 0~1, 파노라마 흐름), card }
+  // 「글자 넣기」로 넣은 글(o.add): 가운데 x·y, 줄 폭 w(폭 손잡이를 쓴 때만), 각도 r
+  function 덧글(o) {
+    return o.add.map(function (s) {
+      if (!s.tx.trim()) return '';
+      return '<div class="ae-tx" data-k="' + s.id + '" style="left:' + s.x + '%;top:' + s.y + '%;' + (s.w ? 'width:' + s.w + '%;max-width:none;box-sizing:border-box;' : 'width:max-content;max-width:92%;') + 'transform:translate(-50%,-50%) rotate(' + (s.r || 0) + 'deg);text-align:center;font-family:' + (글꼴[s.font] || 글꼴.고딕).replace(/"/g, "'")
+        + ';font-size:' + (4 * (1 + s.size / 60) * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + s.color + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';' + (s.u ? 'text-decoration:underline;' : '')
+        + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(s.tx) + '</div>';
+    }).join('');
+  }
+  var 덧글있음 = function (o) { return !!(o.add && o.add.some(function (s) { return s.tx.trim(); })); };
   function scene(o) {
+    var h = 장면그림(o);
+    // 파노라마에서 작은 장면 한 칸이 되는 경우는 그 칸 안에서 이미 그렸다
+    if (o.card || !덧글있음(o) || o.v.tr === 'pano' && !사진만(o)) return h;
+    return h + 덧글(o);
+  }
+  function 장면그림(o) {
     if (o.card && o.card !== true && 구성[o.v.st]) return 잔치카드(o);
     var 띠임 = !o.card && o.v.tr === 'pano', 한장 = 띠임 && 사진만(o);
     var v = 띠임 ? Object.assign({}, o.v, { l: 'pano' }) : o.v, d = 스타일[v.st] || 스타일.추모, it = o.it, f = 색필터[o.color] || '', l = o.card ? 'card' : v.l;
@@ -294,7 +310,7 @@
       if (쌓기) { y = 'position:relative'; x = 'flex:none'; }
       return '<div class="ae-tx"' + (숨 ? ' aria-hidden="true"' : ' data-k="' + k + '"') + ' style="' + (숨 ? 'visibility:hidden;' : '') + (손 || y + ';' + x + ';transform:translate(calc(' + (c === 1 && !쌓기 ? '-50%' : '0px') + ' + ' + (s.dx / 4) + 'cqw),calc(' + (r === 1 ? '-50%' : '0px') + ' - ' + (s.dy / 5) + 'cqw));')
         + 'text-align:' + ['left', 'center', 'right'][c] + ';font-family:' + 글꼴[s.font].replace(/"/g, "'") + ';font-size:' + (b * (o.tall ? 1.6 : 1)).toFixed(2) + 'cqw;color:' + (종이판 && !/^#[01]/.test(d.종이 || 종이) && Math.floor(q / 3) !== 1 && !d.band && !v.own[k] && !s.bg && !s.ol ? (ex = 'text-shadow:none;', '#2b2418') : s.color) + ';letter-spacing:' + (s.ls / 50) + 'em;font-weight:' + (s.font === '굵은 제목' ? 400 : 600) + ';'
-        + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + ex + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
+        + (s.u ? 'text-decoration:underline;' : '') + (s.ol ? '-webkit-text-stroke:.8cqw ' + s.ol + ';paint-order:stroke fill;' : '') + ex + (s.bg ? 'background:' + s.bg + ';padding:.4cqw 1.5cqw;' : '') + '">' + esc(text) + '</div>';
     };
     if (쌓기) return h + '<div style="position:absolute;left:0;right:0;bottom:4%;display:flex;flex-direction:column;align-items:center;gap:1cqw">' + tx('t', o.tt, 5.6, !!손글(o, 't')) + tx('c', o.ct, 4, !!손글(o, 'c')) + '</div>'
       + (손글(o, 't') ? tx('t', o.tt, 5.6) : '') + (손글(o, 'c') ? tx('c', o.ct, 4) : '');

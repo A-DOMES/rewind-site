@@ -477,6 +477,7 @@
       if (sel().some(function (i) { return i.src === 'local'; })) return '내 컴퓨터에서 고른 자료로 만드는 기능은 아직 연결 전이에요. 지금 신청하려면 드라이브 폴더 자료만 골라 주세요.';
       if (!folderId(v ? v.value : '')) return '지금은 구글 드라이브 폴더로만 신청할 수 있어요. 폴더 링크를 넣어 주세요.';
       if (S.items.some(function (i) { return i.src === 'drive' && i.off; })) return '폴더에서 일부만 골라 만드는 기능은 아직 연결 전이에요. 모두 고르거나, 쓸 파일만 담은 폴더 링크를 넣어 주세요.';
+      if (장면줄().some(function (r) { return (r.sc.add || []).length; })) return '추가한 글을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 꾸미기 편집화면에서 추가한 글을 지워 주세요.';
       if (장면줄().some(function (r) { return 글있음(r.sc); })) return '소제목·멘트를 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 2단계에서 소제목·멘트를 비워 주세요.';
       if (['df-mdTitle', 'df-mdEnding'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); })) return '시작 제목·끝 인사말을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 5단계에서 비워 주세요.';
       if (changed()) return '꾸미기에서 고른 모양을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 6단계 꾸미기에서 「처음 모양으로」를 누르고 적용해 주세요.';

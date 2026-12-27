@@ -16,6 +16,15 @@
   var 새이름 = function (al, 앞) { return 앞 + (++al.seq); };
   var 표 = function (list) { var m = {}; list.forEach(function (it, n) { m[it.id] = { it: it, n: n }; }); return m; };
   var 장면인가 = function (e) { return e.k === 'sc'; };
+  // 추가한 글(「글자 넣기」): sc.add = [{ id, tx, x, y, r, w?, font, color, bg, ol, u, size, ls }]
+  var 덧 = function (e) { return (e.add || []).some(function (a) { return a.tx.trim(); }); };
+  var 글찾기 = function (sc, k) { return (sc.add || []).filter(function (a) { return a.id === k; })[0]; };
+  function 글넣기(al, id, font) {
+    var sc = al.tl.filter(function (e) { return e.id === id; })[0], add = sc.add || (sc.add = []), y = 50;
+    while (y < 90 && add.some(function (a) { return a.x === 50 && a.y === y; })) y += 10;
+    var a = { id: 새이름(al, 'a'), tx: '새 글', x: 50, y: y, r: 0, font: font, color: '#ffffff', bg: '', ol: '', u: 0, size: 0, ls: 0 };
+    add.push(a); return a.id;
+  }
   // 지금 장면 목록과 「구성 전」 목록에 똑같이 할 일
   var 두목록 = function (al, f) { f(al); if (al.prev) f(al.prev); };
 
@@ -40,7 +49,7 @@
       if (e.k === 'ch') { if (e.tx.trim()) 기다림.push(넣기({ kind: 'chapter', id: e.id, ch: e, len: A.카드초, no: ++장 })); return; }
       var its = e.p.filter(function (x) { return m[x.i]; }).map(function (x) { return m[x.i].it; });
       if (빈도 && 빈장면(e)) return 넣기({ kind: 'item', id: e.id, sc: e, its: [], i: -1, len: 0, 빈: 1 });
-      if (!its.length && (e.p.length || !(e.tt.trim() || e.ct.trim()))) return;   // 빈 장면·빼 둔 사진만 있는 장면
+      if (!its.length && (e.p.length || !(e.tt.trim() || e.ct.trim() || 덧(e)))) return;   // 빈 장면·빼 둔 사진만 있는 장면
       var 영상 = its.filter(function (it) { return it.video; })[0];
       앞 = 넣기({ kind: 'item', id: e.id, sc: e, its: its, it: its[0], i: its[0] ? m[its[0].id].n : -1, 영상: 영상, len: A.길이(영상 || its[0] || {}, sec, { sec: 값(al, e).sec }) });
       기다림.forEach(function (c) { c.it = 앞.it; c.sc = e; }); 기다림 = [];
@@ -57,7 +66,7 @@
     var 장면 = function (x) {
       var 칸 = [], 놓음 = [];
       x.sc.p.forEach(function (y) { var it = 자료(x, y.i); if (!it) return; if (자유(y)) 놓음.push(Object.assign({}, y, { it: it })); else 칸[y.s] = it; });
-      return { no: x.i + 1, it: x.it, mate: x.its.slice(1), 칸: 칸, 놓음: 놓음, v: 값(al, x.sc), tt: x.sc.tt, ct: x.sc.ct, pos: x.sc.pos, style: al.all.st, color: 화면.color, tall: 화면.tall, film: al.all.film, band: al.all.band };
+      return { no: x.i + 1, it: x.it, mate: x.its.slice(1), 칸: 칸, 놓음: 놓음, v: 값(al, x.sc), tt: x.sc.tt, ct: x.sc.ct, add: x.sc.add, pos: x.sc.pos, style: al.all.st, color: 화면.color, tall: 화면.tall, film: al.all.film, band: al.all.band };
     };
     var 앞들 = 줄.slice(Math.max(0, k - 3), k).reverse().map(장면), 뒤들 = 줄.slice(k + 1, k + 4).map(장면);
     return Object.assign(장면(r), { prev: 앞들[0], next: 뒤들[0], befores: 앞들, afters: 뒤들 });
@@ -71,7 +80,7 @@
       if (!장면인가(e) || !e.p.length) return 줄.push({ 그대로: e });
       e.p.forEach(function (x, k) {
         var 원 = k ? x.원 || { id: 새이름(al, 's'), own: {}, auto: {} } : e;
-        줄.push({ id: 원.id, i: x.i, 칸: x, own: 원.own, auto: 원.auto, tt: k ? '' : e.tt, ct: k ? '' : e.ct, pos: k ? null : e.pos, 묶음: e.id });
+        줄.push({ id: 원.id, i: x.i, 칸: x, own: 원.own, auto: 원.auto, tt: k ? '' : e.tt, ct: k ? '' : e.ct, pos: k ? null : e.pos, add: k ? null : e.add, 묶음: e.id });
       });
     });
     return 줄;
@@ -94,6 +103,7 @@
         if (!자유(b.칸)) 칸수++;
         들.push([b, Object.assign({}, b.칸, { i: b.i })]); 씀[k] = 1;
       }
+      var add = [].concat.apply([], 들.map(function (d) { return d[0].add || []; })); if (add.length) sc.add = add;
       들.forEach(function (d) { var x = d[1]; if (자유(x)) return; if (x.s < 수 && !찬[x.s]) 찬[x.s] = 1; else delete x.s; });
       들.forEach(function (d, k) {
         var x = d[1];
@@ -117,9 +127,9 @@
     for (var s = 0; s < n; s++) if (!든.some(function (x) { return x.s === s; })) out.push(s);
     return out;
   }
-  var 빈장면 = function (e) { return 장면인가(e) && !e.p.length && !e.tt.trim() && !e.ct.trim(); };
+  var 빈장면 = function (e) { return 장면인가(e) && !e.p.length && !e.tt.trim() && !e.ct.trim() && !덧(e); };
   var 글만장면 = function (e) { return 장면인가(e) && !e.p.length && !빈장면(e); };
-  function 정리(al) { 두목록(al, function (T) { T.tl = T.tl.filter(function (e) { return !빈장면(e); }); }); }   // 빈 장면을 지운다
+  function 정리(al) { 두목록(al, function (T) { T.tl.forEach(function (e) { if (e.add) e.add = e.add.filter(function (a) { return a.tx.trim(); }); }); T.tl = T.tl.filter(function (e) { return !빈장면(e); }); }); }   // 빈 장면을 지운다
   // 장면의 값을 고친다: id 가 있으면 그 장면, 없으면 모두(함께 나오는 사진의 원래 장면까지). 배치의 칸이 줄면 남는 사진은 뒤로 나간다
   function 고치기(al, list, id, f) {
     var 줄 = 펼치기(al), n = 0;
@@ -291,7 +301,7 @@
   function 사진자리(al, list, sc, i, tall) {
     var m = 표(list), x = sc.p.filter(function (y) { return y.i === i; })[0], it = m[i].it, v = 값(al, sc);
     if (자유(x)) return { x: x.x, y: x.y, w: x.w, h: A.놓은높이(x, it, v.l, tall), r: x.r || 0 };
-    var 홀로 = sc.p.filter(function (y) { return m[y.i]; }).length === 1 && (v.l === 'full' || v.l === 'label');   // 파노라마에서 그대로 이어지는 사진
+    var 홀로 = sc.p.filter(function (y) { return m[y.i]; }).length === 1 && (v.l === 'full' || v.l === 'label') && !덧(sc);   // 파노라마에서 그대로 이어지는 사진
     return A.사진자리(v, x.s, it, tall, v.tr === 'pano' && 홀로 ? (al.all.film ? 'film' : 'pano') : null);
   }
   // 사진을 손으로 놓은 것으로 바꾼다(자리는 지금 그대로). 돌려주는 값 = 고칠 { x, y, w, r, b, h? }
@@ -306,6 +316,11 @@
   // 장면에서 사진(것.i)이나 글(것.k = 't'·'c')을 지운다. 장면은 남는다(사진이 있던 칸은 빈 칸). 보이는 장면이 하나도 안 남으면 지우지 않는다
   function 비우기(al, list, id, 것) {
     var sc = al.tl.filter(function (e) { return e.id === id; })[0], k = 것.k === 't' ? 'tt' : 'ct', p = sc.p, 글 = sc[k];
+    if (것.k && 것.k !== 't' && 것.k !== 'c') {
+      var add = sc.add; sc.add = add.filter(function (a) { return a.id !== 것.k; });
+      if (!시간표(al, list, 1).rows.some(function (r) { return r.kind === 'item'; })) { sc.add = add; return false; }
+      return true;
+    }
     if (것.k) sc[k] = ''; else sc.p = p.filter(function (x) { return x.i !== 것.i; });
     if (!시간표(al, list, 1).rows.some(function (r) { return r.kind === 'item'; })) { sc.p = p; sc[k] = 글; return false; }
     if (것.k) 글제자리(sc, 것.k);
@@ -323,12 +338,12 @@
 
   // ── 모두 적용 ──
   // 카드마다 넣는 값. 글자 카드(font·color·size·pos)는 소제목(t)·멘트(c) 가운데 고른 쪽(who)에만 넣는다
-  var 카드값 = { st: ['st', 'l', 't', 'c', 'tr'], l: ['l'], tr: ['tr'], fr: ['fr'], side: ['sw', 'ul', 'uw', 'ulen'], sec: ['sec'], mv: ['mv'], font: ['font'], color: ['color', 'bg', 'ol'], size: ['size', 'ls', 'dy', 'dx'], pos: ['pos'] };
+  var 카드값 = { st: ['st', 'l', 't', 'c', 'tr'], l: ['l'], tr: ['tr'], fr: ['fr'], side: ['sw', 'ul', 'uw', 'ulen'], sec: ['sec'], mv: ['mv'], font: ['font'], color: ['color', 'bg', 'ol'], size: ['size', 'ls', 'dy', 'dx', 'u'], pos: ['pos'] };
   var 글자카드 = { font: 1, color: 1, size: 1, pos: 1 };
   var 스타일따름 = { l: 1, tr: 1 };   // 장면에 따로 고른 스타일이 영상 전체 값을 가리는 것(글자 값도 같다)
   var 있나 = function (o) { return !!o && Object.keys(o).some(function (k) { return typeof o[k] !== 'object' || Object.keys(o[k]).length > 0; }); };
-  var 꾸민장면 = function (e) { return 장면인가(e) && (있나(e.own) || 옮긴장면(e)); };
-  var 자동배치제외 = function (m, e) { return !!(e.tt.trim() || e.ct.trim() || !e.p.length || e.p.some(function (x) { var it = m[x.i] && m[x.i].it; return it && (it.video || it.isVideo); })); };   // 글·영상이 있는 장면
+  var 꾸민장면 = function (e) { return 장면인가(e) && (있나(e.own) || 옮긴장면(e) || 덧(e)); };
+  var 자동배치제외 = function (m, e) { return !!(e.tt.trim() || e.ct.trim() || 덧(e) || !e.p.length || e.p.some(function (x) { var it = m[x.i] && m[x.i].it; return it && (it.video || it.isVideo); })); };   // 글·영상이 있는 장면
   // 이 카드의 값을 장면에서 직접 골랐고(또는 장면 스타일에서 왔고) 새로 넣을 값과 다른가
   function 따로인가(al, m, 지금, e, 카드, who) {
     if (e === 지금) return false;
@@ -344,12 +359,16 @@
   // 「모두 적용」 전에 물어볼, 따로 바꾼 장면 수(보이는 장면만). 카드 'mix' = 전환 섞기
   function 따로수(al, list, id, 카드, who) {
     var m = 표(list), 지금 = al.tl.filter(function (e) { return e.id === id; })[0];
+    if (글찾기(지금, who)) return 0;
     return 시간표(al, list, 1).rows.filter(function (r) { return r.kind === 'item' && 따로인가(al, m, 지금, r.sc, 카드, who); }).length;
   }
   var 섞기순 = [1, 2, 10, 3, 11, 6, 13, 12, 5];
   // 지금 장면(id)의 카드 값을 영상 전체에 넣는다. 전부 = 따로 바꾼 장면까지
   function 모두적용(al, list, id, 카드, who, 전부) {
     var m = 표(list), 지금 = al.tl.filter(function (e) { return e.id === id; })[0], v = 값(al, 지금);
+    // 추가한 글의 글자 카드는 추가한 글끼리
+    var 본 = 글자카드[카드] && 글찾기(지금, who);
+    if (본) return al.tl.forEach(function (e) { (e.add || []).forEach(function (a) { 카드값[카드].forEach(function (k) { if (본[k] !== undefined) a[k] = 본[k]; }); }); });
     var 대상 = al.tl.filter(function (e) { return 장면인가(e) && (전부 || !따로인가(al, m, 지금, e, 카드, who)); });
     if (카드 === 'l') return 배치적용(al, list, m, 지금, v.l, 대상);
     if (카드 === 'mix') return 대상.forEach(function (e, n) { delete e.own.tr; e.auto.tr = 섞기순[n % 섞기순.length]; });
@@ -442,7 +461,7 @@
         var v = 값(al, e); ['l', 'tr', 'fr'].forEach(function (k) { if (e.own[k] === undefined) e.auto[k] = v[k]; });
         var 첫 = m[(e.p[0] || {}).i]; 줄.push({ 그대로: e, 째: 들.length }); 들.push(Object.assign({}, 첫 && 첫.it, { video: true })); return;   // 영상처럼 넘겨 묶음을 끊는다
       }
-      펼치기(al, [e]).forEach(function (x) { if (x.그대로) return; x.own = {}; x.auto = {}; x.칸 = null; x.pos = null; x.묶음 = x.id; 줄.push(x); if (m[x.i]) { x.째 = 들.length; 들.push(Object.assign({}, m[x.i].it, { title: x.tt, cap: x.ct })); } });
+      펼치기(al, [e]).forEach(function (x) { if (x.그대로) return; x.own = {}; x.auto = {}; x.칸 = null; x.pos = null; x.묶음 = x.id; 줄.push(x); if (m[x.i]) { x.째 = 들.length; 들.push(Object.assign({}, m[x.i].it, { title: x.tt || (덧(x) ? '글' : ''), cap: x.ct })); } });
     });
     al.all = { st: key, film: 0, band: al.all.band };
     var eds = A.잔치구성(들, o.tall, o.sec, null, key, 내장 ? 장들 : null), 새줄 = [], 머리 = null, 남음 = 0;
@@ -462,20 +481,29 @@
   function 구성전으로(al, list) {
     var p = al.prev, 지금 = al.tl.filter(장면인가);
     if (!p) return;
-    p.tl.filter(장면인가).forEach(function (e) {
-      var 글들 = 지금.filter(function (c) { return !e.p.length ? c.id === e.id : c.p.length && e.p.some(function (x) { return x.i === c.p[0].i; }); });
+    // 추가한 글은 하나씩 한 곳에만 돌려준다: 구성 전에 있던 장면 → 같은 장면 → 그 사진이 든 첫 장면(남으면 아래에서 새 장면으로)
+    var 남은 = {}, 옛장면 = p.tl.filter(장면인가);
+    지금.forEach(function (c) { (c.add || []).forEach(function (a) { 남은[a.id] = a; }); });
+    옛장면.forEach(function (e) { e.add = (e.add || []).map(function (a) { var x = 남은[a.id]; delete 남은[a.id]; return x; }).filter(Boolean); });
+    지금.forEach(function (c) {
+      var 곳 = 옛장면.filter(function (e) { return e.id === c.id; })[0] || 옛장면.filter(function (e) { return c.p.length && e.p.some(function (x) { return x.i === c.p[0].i; }); })[0];
+      c.add = (c.add || []).filter(function (a) { if (!남은[a.id]) return false; if (!곳) return true; 곳.add.push(a); delete 남은[a.id]; return false; });
+    });
+    옛장면.forEach(function (e) {
+      var 글들 = 지금.filter(function (c) { return !e.p.length || !c.p.length ? c.id === e.id : e.p.some(function (x) { return x.i === c.p[0].i; }); });
       ['tt', 'ct'].forEach(function (k) { e[k] = 글들.map(function (c) { return c[k]; }).filter(Boolean)[0] || ''; });
+      if (!e.add.length) delete e.add;
     });
     // 「구성 뒤에」 따로 생긴 글 있는 장면(같은 사진을 한 번 더 넣은 것)도 남긴다
     var 겹글 = 지금.filter(function (c) {
-      return c.p.length && (c.tt.trim() || c.ct.trim()) && !p.tl.some(function (e) { return 장면인가(e) && e.tt === c.tt && e.ct === c.ct && e.p.some(function (x) { return x.i === c.p[0].i; }); });
+      return c.p.length && (c.tt.trim() || c.ct.trim() || 덧(c)) && !p.tl.some(function (e) { return 장면인가(e) && e.tt === c.tt && e.ct === c.ct && e.p.some(function (x) { return x.i === c.p[0].i; }); });
     });
     var 글만 = 지금.filter(function (c) { return 글만장면(c) && !p.tl.some(function (e) { return e.id === c.id; }); });   // 사진 없이 글만 있는 장면도
     al.tl = p.tl; al.all = Object.assign({}, p.all, { band: al.all.band }); al.prev = null;
     ['title', 'ending'].forEach(function (k) { if (자동글인가(k, al[k])) al[k] = p[k]; });
     var 줄 = 펼치기(al);
-    지금.forEach(function (c) { c.p.forEach(function (x, k) { if (!장면찾기(al, x.i)) 줄.push({ id: 새이름(al, 's'), i: x.i, own: {}, auto: {}, tt: k ? '' : c.tt, ct: k ? '' : c.ct }); }); });
-    겹글.forEach(function (c) { 줄.push({ id: 새이름(al, 's'), i: c.p[0].i, own: {}, auto: {}, tt: c.tt, ct: c.ct }); });
+    지금.forEach(function (c) { c.p.forEach(function (x, k) { if (!장면찾기(al, x.i)) 줄.push({ id: 새이름(al, 's'), i: x.i, own: {}, auto: {}, tt: k ? '' : c.tt, ct: k ? '' : c.ct, add: k ? null : c.add }); }); });
+    겹글.forEach(function (c) { 줄.push({ id: 새이름(al, 's'), i: c.p[0].i, own: {}, auto: {}, tt: c.tt, ct: c.ct, add: c.add }); });
     글만.forEach(function (c) { 줄.push({ 그대로: c }); });
     묶기(al, 줄); 정리(al);
   }
@@ -489,7 +517,7 @@
     al.tl.forEach(function (e) { if (글만장면(e)) { e.own = {}; e.auto = {}; delete e.pos; 글만.push([e, 앞]); } else if (장면인가(e) && e.p.length) 앞 = e.p[e.p.length - 1].i; });
     var 줄 = 펼치기(al).filter(function (e) { return !e.그대로; }), 새줄 = [];
     list.forEach(function (it) {
-      var 든 = 줄.filter(function (e) { return e.i === it.id; }), 글 = 든.filter(function (e) { return e.tt.trim() || e.ct.trim(); });
+      var 든 = 줄.filter(function (e) { return e.i === it.id; }), 글 = 든.filter(function (e) { return e.tt.trim() || e.ct.trim() || 덧(e); });
       새줄 = 새줄.concat(글.length ? 글 : 든.length ? [든[0]] : [{ id: 새이름(al, 's'), i: it.id, tt: '', ct: '' }]);
     });
     var 남 = 표(list);
@@ -505,13 +533,13 @@
     if (나온.join() !== list.map(function (it) { return it.id; }).join()) return true;   // 지운 장면·옮긴 순서
     return al.all.st !== A.기본 || !!al.all.film || rows.some(function (r) {
       if (r.kind !== 'item') return r.kind === 'chapter';
-      if (옮긴장면(r.sc)) return true;
+      if (옮긴장면(r.sc) || 덧(r.sc)) return true;
       var v = 값(al, r.sc); if (v.sec === sec) v.sec = 0;
       return JSON.stringify(v) !== 처음;
     });
   }
 
-  var api = { 새앨범: 새앨범, 값: 값, 시간표: 시간표, 그릴것: 그릴것, 고치기: 고치기, 묶기: 묶기, 새이름: 새이름, 장면찾기: 장면찾기, 자료빼기: 자료빼기, 자료잇기: 자료잇기, 순서옮김: 순서옮김, 순서대로: 순서대로, 장면순서: 장면순서,
+  var api = { 글찾기: 글찾기, 글넣기: 글넣기, 새앨범: 새앨범, 값: 값, 시간표: 시간표, 그릴것: 그릴것, 고치기: 고치기, 묶기: 묶기, 새이름: 새이름, 장면찾기: 장면찾기, 자료빼기: 자료빼기, 자료잇기: 자료잇기, 순서옮김: 순서옮김, 순서대로: 순서대로, 장면순서: 장면순서,
     앞장: 앞장, 장제목: 장제목, 장면삭제: 장면삭제, 옮기기: 옮기기, 사진넣기: 사진넣기, 사진빼기: 사진빼기, 사진자리: 사진자리, 사진풀기: 사진풀기, 글제자리: 글제자리, 비우기: 비우기, 장면에넣기: 장면에넣기, 빈장면넣기: 빈장면넣기, 빈칸: 빈칸, 빈장면: 빈장면, 배치바꾸기: 배치바꾸기, 정리: 정리, 장제목넣기: 장제목넣기, 막대자리: 막대자리, 따로수: 따로수, 모두적용: 모두적용, 장면스타일: 장면스타일, 꾸민수: 꾸민수, 구성넣기: 구성넣기, 구성전으로: 구성전으로, 처음모양: 처음모양, 바뀜: 바뀜 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWAlbumModel = api;
 })(this);

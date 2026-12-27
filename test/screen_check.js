@@ -309,6 +309,15 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 끝 = await p.locator('#ae-tk .cl[data-s]').count() - 1; await 칸(끝).click(); await p.click('#ae [data-p="lay"]'); await p.click('#ae [data-l="full"]'); const 세 = await 상('#ae-E'); await p.mouse.click(세.x + 세.width / 2, 세.y + 세.height / 2); await p.keyboard.press('ArrowRight'); const 큰b = (await 장(끝)).p[0]; await p.fill('#ae-fpw', '0'); await p.fill('#ae-fpw', '10'); await p.fill('#ae-fpw', '0'); const 큰w = (await 장(끝)).p[0].w;
       const 어긋 = () => p.evaluate(() => { const a = document.querySelector('#ae-E').getBoundingClientRect(), b = document.querySelector('#ae-K').getBoundingClientRect(); return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width)); }), 핸 = await 상('#ae [data-sz="ml"]'); await p.mouse.move(핸.x + 6, 핸.y + 20); await p.mouse.down(); await p.mouse.move(핸.x + 126, 핸.y + 20, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(200); const 틀차 = [(await 상('#ae-E')).x !== 세.x, await 어긋() < 1];
       ok(오류.length === 0 && 줄.join() === '0,true' && 제자리.join() === 'true,5,1' && 큰b.b > 300 && 큰w === 큰b.b && 틀차.join() === 'true,true', '꾸미기 편집화면: 타임라인을 누르면 선택이 풀림 · 제자리에 놓아도 오른쪽 칸이 맞음 · 칸 폭을 바꿔도 틀이 붙어 있음 · 300% 넘는 사진 ' + JSON.stringify({ 줄, 제자리, 큰b, 큰w, 틀차 }) + ' ' + 오류.join(' | '));
+      // [2026-12-27] 글자 넣기 · 밑줄: 가운데에 생김 · 내용·밑줄·옮기기·지우기·되돌리기 · 결과에도 보임 · 「모두 적용」은 추가한 글끼리
+      { await 칸(0).click(); await p.click('#ae [data-act="addtext"]'); await p.fill('#ae-tv', '2026 가을'); await p.click('#ae [data-u="1"]');
+        const 글 = async () => (await p.evaluate(() => window.RWAlbumEditor.draft().tl.filter(e => e.k === 'sc')[0].add || []));
+        const 처 = (await 글())[0], 보임 = [await 수('#ae-E .ae-tx[data-k="' + 처.id + '"]'), await 수('#ae-R .ae-tx[data-k="' + 처.id + '"]'), await p.$eval('#ae-E .ae-tx[data-k="' + 처.id + '"]', e => getComputedStyle(e).textDecorationLine)];
+        const b = await 상('#ae-E .ae-tx[data-k="' + 처.id + '"]'); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 120, { steps: 5 }); await p.mouse.up();
+        const 옮 = (await 글())[0].y; if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+        await p.keyboard.press('Delete'); const 지 = (await 글()).length; await p.click('.rwu-toast button'); const 살 = (await 글()).length;
+        await 칸(1).click(); await p.click('#ae [data-act="addtext"]'); await p.locator('#ae [data-f="주아체"]').click(); await p.click('#ae [data-all="font"]'); const 글꼴 = (await 글())[0].font;
+        ok(오류.length === 0 && 처.tx === '2026 가을' && 처.u === 1 && 보임.join() === '1,1,underline' && 옮 > 60 && 지 === 0 && 살 === 1 && 글꼴 === '주아체', '꾸미기 편집화면: 글자 넣기·밑줄·옮기기·지우기·되돌리기·모두 적용 ' + JSON.stringify({ 처, 보임, 옮, 지, 살, 글꼴 }) + ' ' + 오류.join(' | ')); }
       await r.c.close(); }
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)

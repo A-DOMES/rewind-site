@@ -25,7 +25,8 @@
       var sc = x.cur().sc;
       return p.sc === sc.id && 있나(sc, p) ? p : null;
     }
-    var 있나 = function (sc, p) { return p.k ? !!sc[p.k === 't' ? 'tt' : 'ct'] : sc.p.some(function (y) { return y.i === p.i; }) && x.items().some(function (it) { return it.id === p.i; }); };
+    var 소멘 = function (k) { return k === 't' || k === 'c'; };   // 소제목·멘트. 그 밖의 k = 추가한 글의 id
+    var 있나 = function (sc, p) { return p.k ? 소멘(p.k) ? !!sc[p.k === 't' ? 'tt' : 'ct'] : !!M.글찾기(sc, p.k) : sc.p.some(function (y) { return y.i === p.i; }) && x.items().some(function (it) { return it.id === p.i; }); };
 
     // 좌표의 바탕(편집화면 안의 px) = 화면 전체. 파노라마에서 줄어든 장면이면 그 칸, 파노라마의 사진 한 장이면 옮긴 뒤에 놓일 칸
     function 바탕(것) {
@@ -40,12 +41,13 @@
       if (것.i != null) { var g = M.사진자리(x.D(), x.items(), sc, 것.i, x.tall()); return { x: B.l + g.x * B.w / 100, y: B.t + g.y * B.h / 100, w: g.w * B.w / 100, h: g.h * B.h / 100, r: g.r, B: B }; }
       var el = E().querySelector('.ae-tx[data-k="' + 것.k + '"]'); if (!el) return null;
       var a = E().getBoundingClientRect(), b = el.getBoundingClientRect(), c = getComputedStyle(el);
-      return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: parseFloat(c.width), h: parseFloat(c.height), r: sc.pos && sc.pos[것.k] ? sc.pos[것.k].r : 0, B: B };
+      return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: parseFloat(c.width), h: parseFloat(c.height), r: 소멘(것.k) ? sc.pos && sc.pos[것.k] ? sc.pos[것.k].r : 0 : M.글찾기(sc, 것.k).r, B: B };
     }
     // 고칠 값을 돌려준다. 처음이면 지금 보이는 자리를 그대로 적는다(잡는 순간 튀지 않게)
     function 풀기(것) {
       var sc = x.cur().sc;
       if (것.i != null) return M.사진풀기(x.D(), x.items(), sc, 것.i, x.tall());
+      if (!소멘(것.k)) return M.글찾기(sc, 것.k);
       sc.pos = sc.pos || {};
       if (!sc.pos[것.k]) {
         var g = 재기(것), el = E().querySelector('.ae-tx[data-k="' + 것.k + '"]'), p = sc.pos[것.k] = { x: 둘째((g.x - g.B.l) / g.B.w * 100), y: 둘째((g.y - g.B.t) / g.B.h * 100), r: 0 };
@@ -60,7 +62,7 @@
       var a = E().getBoundingClientRect(), px = cx - a.left, py = cy - a.top, sc = x.cur().sc;
       if (px < 0 || py < 0 || px > a.width || py > a.height) return null;
       var 놓 = sc.p.filter(function (y) { return y.x != null; }), 칸 = sc.p.filter(function (y) { return y.x == null; });
-      var 들 = [{ k: 'c' }, { k: 't' }].concat(x.look(sc).l === 'card' ? 놓.reverse() : 놓.reverse().concat(칸.reverse()));   // 중간 제목의 흐린 사진은 바탕이라 못 고른다
+      var 들 = (sc.add || []).map(function (a) { return { k: a.id }; }).reverse().concat([{ k: 'c' }, { k: 't' }], x.look(sc).l === 'card' ? 놓.reverse() : 놓.reverse().concat(칸.reverse()));   // 중간 제목의 흐린 사진은 바탕이라 못 고른다
       return 들.map(function (y) { return y.k ? y : { i: y.i }; }).filter(function (y) {
         var g = 있나(sc, y) && 재기(y); if (!g) return false;
         var v = 돌린(px - g.x, py - g.y, -g.r); return Math.abs(v[0]) <= g.w / 2 && Math.abs(v[1]) <= g.h / 2;
@@ -121,7 +123,7 @@
       d.g0 = 재기(d.것);
       d.t = 풀기(d.것); x.그리기();
       d.g = 재기(d.것); d.s = Object.assign({}, d.t);
-      if (d.것.k) d.크 = x.look(x.cur().sc)[d.것.k].size;
+      if (d.것.k) d.크 = 소멘(d.것.k) ? x.look(x.cur().sc)[d.것.k].size : d.t.size;
       var a = E().getBoundingClientRect(); d.cx = a.left + E().clientLeft + d.g.x; d.cy = a.top + E().clientTop + d.g.y;
     }
     function move(e, d) {
@@ -160,7 +162,7 @@
     function 크기(것, t, s, 크, 배수) {
       if (것.i != null) { t.w = 둘째(묶(s.w * 배수, 5, Math.max(300, t.b))); if (s.h) t.h = 둘째(s.h * t.w / s.w); return; }
       var 새 = Math.round(묶(60 * ((1 + 크 / 60) * 배수 - 1), -50, 180)), sc = x.cur().sc;
-      sc.own[것.k] = Object.assign({}, sc.own[것.k], { size: 새 });
+      if (소멘(것.k)) sc.own[것.k] = Object.assign({}, sc.own[것.k], { size: 새 }); else t.size = 새;
       if (s.w) t.w = 둘째(묶(s.w * (60 + 새) / (60 + 크), 5, 100));
     }
     function end(d, e) {   // e 없음 = 취소(Esc·pointercancel): 끌기 전으로
@@ -193,7 +195,7 @@
     function 지우기() {
       var p = 고른(), 전 = x.기억(); if (!p) return;
       if (!M.비우기(x.D(), x.items(), x.cur().id, p)) return x.toast('마지막 장면은 비울 수 없어요');
-      x.U().pick = null; x.지운뒤(); x.알림(p.k ? (p.k === 't' ? '소제목을' : '멘트를') + ' 지웠어요' : '사진을 지웠어요. 미디어에 남아 있어요', 전);
+      x.U().pick = null; x.지운뒤(); x.알림(p.k ? (p.k === 't' ? '소제목을' : p.k === 'c' ? '멘트를' : '글을') + ' 지웠어요' : '사진을 지웠어요. 미디어에 남아 있어요', 전);
     }
 
     // ── 오른쪽 페이더(가운데 = 원래 값) ──
@@ -207,6 +209,7 @@
     // 글자 탭: 고르거나 옮긴 글이면 위아래·좌우 페이더(배치 자리에서 밀기) 대신 회전을 보인다
     function 글자회전(who) {
       var p = 고른(), sc = x.cur().sc, 옮 = sc.pos && sc.pos[who];
+      if (!소멘(who)) return 페이더('tr', Math.round(M.글찾기(sc, who).r), 180, 'rot', '회전');
       return 있나(sc, { k: who }) && (옮 || p && p.k === who) ? 페이더('tr', 옮 ? Math.round(옮.r) : 0, 180, 'rot', '회전') : '';
     }
     function input(t) {
