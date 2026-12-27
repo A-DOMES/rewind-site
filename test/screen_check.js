@@ -221,6 +221,38 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 칸(0); await 누름('[data-l="frame"]'); await 누름('[data-p="style"]'); await 누름('[data-compose="잔치"]'); const 구물음 = await 창(); await 답(1); const 구성 = await 묶음(); await 누름('[data-p="lay"]'); await 칸(0); const 첫 = await p.locator('#ae [data-l].on').getAttribute('data-l'); await 누름('[data-p="style"]'); await 누름('[data-uncompose]'); const 되돌림 = await 묶음();
       ok(오류.length === 0 && 하나 === '1 2·3 4 5 6' && 모두두장 === '1 2·3 4·5 6' && 구물음 === 1 && 첫 === 'frame' && /^1 /.test(구성) && 되돌림 === 모두두장, '꾸미기 창: 두 장 모두 적용(이어진 사진을 차례로, 모자라면 그대로) · 완성 구성은 꾸민 장면을 두고 앞뒤만 · 구성 전으로 ' + [하나, 모두두장, 구성, 첫, 되돌림].join(' / ') + ' ' + 오류.join(' | '));
       await r.c.close(); }
+    // [2026-12-27] 꾸미기 휴대폰(조각 8): 사진 한 줄 · 넣기 · 지우기/글자 넣기 · 길게 눌러 옮기기 · 두 손가락
+    { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      await c.addInitScript("try{localStorage.setItem('rw_consent',JSON.stringify({t:'v2026-10',p:'v2026-10'}))}catch(e){}");
+      const p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 160)));
+      await p.route('**/*', r => /localhost/.test(r.request().url()) ? r.continue() : r.abort());
+      await p.goto(base + 'new.html', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
+      await p.evaluate(f => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen(f); const r = document.querySelector('input[name="df-type"][value="내자료"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, decodeURIComponent(롱폼)); await p.waitForTimeout(800); await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(400);
+      await p.setInputFiles('#al-file', [1, 2, 3, 4, 5, 6].map(n => ({ name: n + '.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }))); await p.waitForTimeout(800); await p.locator('#al-compose-open').evaluate(e => e.click()); await p.waitForTimeout(500);
+      const 순 = () => p.locator('#ae-tk .cl[data-s]').evaluateAll(a => a.map(e => e.title.replace('사진 ', '')).join(''));
+      const 높 = async s => (await p.locator(s).first().boundingBox()) || { x: 0, y: 0, width: 0, height: 0 };
+      const 줄 = [await p.isVisible('#ae .med .th'), await p.isVisible('#ae [data-act="addtext"]'), await p.isVisible('#ae [data-act="erase"]'), (await 높('#ae .med')).y > (await 높('#ae-E')).y, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('ae').scrollWidth <= innerWidth)];
+      const 처음 = await p.textContent('#ae-el'); await p.locator('#ae .th').nth(3).tap(); await p.waitForTimeout(600); const 고름 = [await p.textContent('#ae-el') === 처음, await p.isVisible('#ae [data-act="put"]')];
+      await p.tap('#ae [data-act="put"]'); await p.waitForTimeout(300); const 넣음 = (await p.evaluate(() => window.RWAlbumEditor.draft().tl.filter(e => e.k === 'sc')[0].p.length));
+      ok(오류.length === 0 && 줄.every(Boolean) && 고름.every(Boolean) && 넣음 === 2, '꾸미기 휴대폰: 편집화면 아래 사진 한 줄 · 고르면 「넣기」 ' + [줄, 고름, 넣음].join(' / ') + ' ' + 오류.join(' | '));
+      const cdp = await c.newCDPSession(p), 터 = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((v, id) => ({ x: v[0], y: v[1], id })) });
+      await p.locator('#ae-tk').evaluate(e => e.scrollIntoView({ block: 'end' })); await p.waitForTimeout(300);
+      const 칸 = n => p.locator('#ae-tk .cl[data-s]').nth(n), a = await 칸(1).boundingBox(), 둘 = await 칸(2).boundingBox(), 전 = await 순();
+      const y = a.y + a.height * 0.7; await 터('touchStart', [[a.x + a.width * 0.6, y]]); await p.waitForTimeout(500);
+      for (let i = 1; i <= 6; i++) await 터('touchMove', [[a.x + a.width * 0.6 + (둘.x + 둘.width * 0.8 - a.x - a.width * 0.6) * i / 6, y]]);
+      const 선 = await p.locator('#ae .drop').count(); await 터('touchEnd', []); await p.waitForTimeout(300); const 후 = await 순();
+      ok(오류.length === 0 && a.width >= 40 && 선 === 1 && 후 !== 전, '꾸미기 휴대폰: 길게 누른 뒤 끌어 장면 옮기기 ' + [전, 후, 선].join(' '));
+      await p.locator('#ae').evaluate(e => { e.scrollTop = 0; }); await p.tap('#ae [data-act="addtext"]'); await p.waitForTimeout(400);
+      const 글 = () => p.evaluate(() => { const d = window.RWAlbumEditor.draft(); const s = d.tl.filter(e => e.k === 'sc' && e.add && e.add.length)[0]; return s ? { size: s.add[0].size || 0, r: s.add[0].r || 0 } : null; });
+      await p.locator('#ae').evaluate(e => { e.scrollTop = 0; }); const g = await p.locator('#ae-E .ae-tx[data-k]').last().boundingBox(), mx = g.x + g.width / 2, my = g.y + g.height / 2, 앞 = await 글();
+      await 터('touchStart', [[mx - 20, my]]); await 터('touchStart', [[mx - 20, my], [mx + 20, my]]);
+      for (let i = 1; i <= 6; i++) await 터('touchMove', [[mx - 20 - 5 * i, my - 4 * i], [mx + 20 + 5 * i, my + 4 * i]]);
+      await 터('touchEnd', []); await p.waitForTimeout(300); const 뒤 = await 글();
+      ok(오류.length === 0 && 앞 && 뒤 && 뒤.size > 앞.size && Math.abs(뒤.r) > 5, '꾸미기 휴대폰: 두 손가락으로 크기·회전 ' + JSON.stringify([앞, 뒤]));
+      await p.screenshot({ path: '/tmp/phone.png' });
+      const 흐림 = await p.evaluate(() => { const S = window.RWAlbumScene, 장 = (w, tall) => (S.scene({ it: { id: 1, w: w, h: 800, url: 'data:,' }, v: S.look('여행'), style: '여행', color: '원본', tall: tall, tt: '', ct: '' }).match(/brightness\(\.55\)/g) || []).length; return [장(800, false), 장(800, true), 장(1600, false)]; });
+      ok(흐림.join() === '1,0,0', '꾸미기 롱폼: 정사각형 사진만 양옆 흐린 바탕(넓은 사진·쇼츠는 그대로) ' + 흐림.join(' '));
+      await c.close(); }
     // [2026-12-27] 꾸미기 타임라인: × · 되돌리기 · 옮기기(끌기·방향키) · 미디어에서 다시 넣기 · 장 제목
     { const r = await 열기('new.html', 1440, 900), p = r.p, 오류 = r.오류;
       await p.evaluate(f => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen(f); const r = document.querySelector('input[name="df-type"][value="내자료"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, decodeURIComponent(롱폼)); await p.waitForTimeout(800); await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(400);

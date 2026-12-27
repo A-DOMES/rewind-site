@@ -8,7 +8,7 @@
     + '#ae .pk .bx{position:absolute;transform-origin:center;border:2px solid #e2a23c}#ae .pk .bx.hv{border-width:1px}#ae .pk .gd{position:absolute;background:#e2a23c}'
     + '#ae .pk .hn{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;display:grid;place-items:center;pointer-events:auto;touch-action:none}#ae .pk .hn::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #e2a23c;background:#fff}#ae .pk .hn:hover::before{background:#e2a23c}'
     + '#ae .pk .hn.wd::before{width:8px;height:16px;border-radius:4px}#ae .pk .hn.ro{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #e2a23c;background:#1c160b;color:#f6cf86;cursor:grab}#ae .pk .hn.ro::before{display:none}#ae .pk .hn.ro:hover{background:#e2a23c;color:#1a1204}#ae .pk .hn.ro .ae-i{width:16px;height:16px}'
-    + '#ae .ctl .btn{color:#f3f4f6}@media(pointer:coarse){#ae .pk .bx:not(.hv){pointer-events:auto;touch-action:none}}';
+    + '#ae .ctl .btn{color:#f3f4f6}@media(pointer:coarse){#ae .pk .bx:not(.hv){pointer-events:auto;touch-action:none}#ae .pk .hn::after{content:"";position:absolute;inset:-11px}#ae .pk .hn.ro::after{inset:-10px}#ae .pn.e .fit{touch-action:pan-y}}';
 
   // x = { root, q, ic, D, U, tall, items, cur, look, 장면칸, 그리기(모양만), 미리, draw, play, 기억, 되살리기, 알림, 지운뒤, 열림, 놓을곳, 옮기기, toast }
   function 만들기(x) {
@@ -103,11 +103,16 @@
     // ── 끌기(pointer 이벤트). 돌려주는 값 = 이 창이 맡았는지 ──
     function down(e) {
       if (e.button || !x.장면칸()) return false;
+      if (e.pointerType === 'touch' && 두손가락(e)) return true;
       var 손 = e.target.closest('#ae-K .hn'), p = 고른(), 안 = 손 || e.target.closest('#ae-E,#ae-K .bx');
       if (!안) return false;
-      var 것 = 손 ? p : 맞은것(e.clientX, e.clientY), 터치 = e.pointerType === 'touch';
+      var 터치 = e.pointerType === 'touch';
+      if (터치 && !e.isPrimary && x.U().drag) return true;
+      // 터치: 손잡이의 넓힌 누름 자리가 작은 틀을 덮는다. 보이는 손잡이 밖이면서 고른 것 위면 옮기기
+      if (터치 && 손 && p) { var hr = 손.getBoundingClientRect(); if (Math.hypot(e.clientX - hr.left - hr.width / 2, e.clientY - hr.top - hr.height / 2) > hr.width / 2 && 같음(맞은것(e.clientX, e.clientY), p)) 손 = null; }
+      var 것 = 손 ? p : 맞은것(e.clientX, e.clientY);
       if (!것) return false;   // 빈 곳: 창이 맡는다(누르면 풀기, 끌면 장면 옮기기)
-      var d = { 캔: true, 것: 것, 누른: 손 && 맞은것(e.clientX, e.clientY) || 것, 할: 손 ? 손.dataset.h : 'move', x: e.clientX, y: e.clientY };
+      var d = { 캔: true, pid: e.pointerId, 것: 것, 누른: 손 && 맞은것(e.clientX, e.clientY) || 것, 할: 손 ? 손.dataset.h : 'move', x: e.clientX, y: e.clientY };
       if (터치 && !손) {   // 터치: 고른 사진만 끌린다(아니면 화면 넘기기). 글자는 바로 끌린다
         if (p && e.target.closest('.bx')) d.것 = p; else if (!것.k) d.누르기만 = true;
       }
@@ -126,7 +131,34 @@
       if (d.것.k) d.크 = 소멘(d.것.k) ? x.look(x.cur().sc)[d.것.k].size : d.t.size;
       var a = E().getBoundingClientRect(); d.cx = a.left + E().clientLeft + d.g.x; d.cy = a.top + E().clientTop + d.g.y;
     }
+    // 두 손가락: 고른 것(또는 첫 손가락이 잡은 것)의 크기와 회전
+    function 두손가락(e) {
+      var d = x.U().drag;
+      if (!d || !d.캔 || d.pid === e.pointerId || !e.target.closest('#ae-E,#ae-K')) return false;
+      if (d.두) return true;   // 셋째 손가락은 무시
+      var p = 고른(); if (p) d.것 = p;
+      e.preventDefault(); d.누르기만 = false; d.할 = 'two';
+      // 이미 끌고 있었으면 지금 값에서 이어 간다
+      if (d.on) { d.s = Object.assign({}, d.t); if (d.것.k) d.크 = 소멘(d.것.k) ? x.look(x.cur().sc)[d.것.k].size : d.t.size; }
+      선들 = []; d.곳 = null; x.root().classList.remove('dragging'); var 선 = x.q('.drop'); if (선) 선.remove();
+      d.두 = {}; d.두[d.pid] = [d.lx == null ? d.x : d.lx, d.ly == null ? d.y : d.ly]; d.두[e.pointerId] = [e.clientX, e.clientY];
+      d.pid2 = e.pointerId; d.처음 = 벌림(d);
+      return true;
+    }
+    var 벌림 = function (d) { var a = d.두[d.pid], b = d.두[d.pid2]; return { 길이: Math.max(8, Math.hypot(b[0] - a[0], b[1] - a[1])), 각: Math.atan2(b[1] - a[1], b[0] - a[0]) / 도 }; };
+    var 붙은각 = function (r) { var 곧 = Math.round(r / 90) * 90; return 각(Math.abs(r - 곧) <= 3 ? 곧 : Math.round(r)); };
     function move(e, d) {
+      if (d.두) {
+        if (!d.두[e.pointerId]) return;
+        d.두[e.pointerId] = [e.clientX, e.clientY];
+        var 지금 = 벌림(d);
+        if (!d.on) { if (Math.abs(지금.길이 - d.처음.길이) < 4 && Math.abs(각(지금.각 - d.처음.각)) < 2) return; 시작(d); }
+        Object.assign(d.t, d.s); 크기(d.것, d.t, d.s, d.크, 지금.길이 / d.처음.길이);
+        d.t.r = 붙은각(d.s.r + 각(지금.각 - d.처음.각));
+        return x.그리기(true);
+      }
+      if (e.pointerId !== d.pid) return;
+      d.lx = e.clientX; d.ly = e.clientY;
       var dx = e.clientX - d.x, dy = e.clientY - d.y;
       if (!d.on) { if (Math.abs(dx) + Math.abs(dy) < 4) return; if (d.누르기만) { d.멀리 = true; return; } 시작(d); }
       선들 = [];

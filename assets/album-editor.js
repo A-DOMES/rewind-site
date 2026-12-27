@@ -95,8 +95,9 @@
     '#ae .sz.h{height:10px;left:0;right:var(--ins,408px);bottom:calc(var(--tl,212px) + 49px);cursor:row-resize}#ae .sz.h::before{height:4px;width:64px}',
     '@media(max-width:900px){#ae .sz{display:none}}',
     '@media(max-width:480px){#ae .top h2{display:none}}',
-    '@media(max-width:900px){#ae{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}#ae>*{flex:none}#ae .top{height:58px;gap:8px;padding:0 10px}#ae .top h2{font-size:17px}#ae .top .rs,#ae .med,#ae .vw,#ae .ph .hand{display:none}#ae .top .btn{padding:0 11px}#ae .pv{display:contents}#ae .pn{padding:10px 12px 0;flex:none}#ae .pn.e{position:sticky;top:0;z-index:5;background:#000;padding-bottom:10px}#ae .pn.e .ctl{display:none}#ae .fit{height:52vw;container-type:size;flex:none}#ae.tall .fit{height:60vh}#ae.tall .pn.e .fit{height:42vh}',
-    '#ae .tl{order:3;padding-top:8px;margin-top:6px;height:212px}#ae .tlg{grid-template-columns:92px 640px}#ae .pg{order:4;height:56px;margin-top:4px;padding:0 4px}#ae .pg button{padding:0 13px}#ae .ins{order:5;border:0}#ae .pb{overflow:visible;padding:12px}#ae .two{grid-template-columns:128px 1fr}#ae .two .cd{padding:10px 8px}}'
+    '#ae .med>.btn[data-act="put"][hidden]{display:none}@media(pointer:coarse){#ae .cl,#ae .th{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#ae .cl .xx::after,#ae .th .del::after{content:"";position:absolute;inset:-7px}#ae .th .del::after{inset:-3px}}',
+    '@media(max-width:900px){#ae{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}#ae>*{flex:none}#ae .top{height:58px;gap:8px;padding:0 10px}#ae .top h2{font-size:17px}#ae .top .rs,#ae .vw,#ae .ph .hand{display:none}#ae .top{order:-2}#ae .pn.e{order:-1}#ae .med{flex-direction:row;align-items:center;gap:8px;border:0;background:none;padding:8px 12px 0}#ae .med .hd{display:none}#ae .mg .th:not(.on) .del{display:none}#ae .mg{display:flex;overflow-x:auto;overflow-y:hidden;padding:0;flex:1;min-width:0}#ae .mg .th{flex:none;width:72px;height:72px;touch-action:manipulation}#ae .med>.btn{margin:0;flex:none;height:44px;padding:0 10px}#ae .top .btn{padding:0 11px}#ae .pv{display:contents}#ae .pn{padding:10px 12px 0;flex:none}#ae .pn.e{position:sticky;top:0;z-index:5;background:#000;padding-bottom:10px}#ae .pn.e .ctl{height:44px;justify-content:center}#ae .pn.e .ctl .btn{height:44px}#ae .fit{height:52vw;container-type:size;flex:none}#ae.tall .fit{height:60vh}#ae.tall .pn.e .fit{height:36vh}',
+    '#ae .tl{order:3;padding-top:8px;margin-top:6px;height:212px}#ae .tlg{grid-template-columns:92px minmax(640px,auto)}#ae .pg{order:4;height:56px;margin-top:4px;padding:0 4px}#ae .pg button{padding:0 13px}#ae .ins{order:5;border:0}#ae .pb{overflow:visible;padding:12px}#ae .two{grid-template-columns:128px 1fr}#ae .two .cd{padding:10px 8px}}'
   ].join('') + A.넘김CSS;
   var FONTS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Nanum+Pen+Script&family=Nanum+Myeongjo:wght@400;700&display=swap';
 
@@ -355,21 +356,25 @@
     w.innerHTML = '<i style="position:absolute;width:16px;height:16px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #000;transform:translate(-50%,-50%);left:' + (52 + Math.cos(a) * r) + 'px;top:' + (52 + Math.sin(a) * r) + 'px;pointer-events:none"></i>';
   }
 
+  var 좁음 = function () { return window.matchMedia('(max-width:900px)').matches; };   // 휴대폰 배치
   function media() {
-    var list = items(), i = cur().i;
+    var list = items(), i = cur().i, 폰 = 좁음(), 고른사진 = 폰 && list.some(function (it) { return it.id === U.md; });
     q('#ae-cnt').textContent = list.length + '개';
     var mg = q('#ae-mg');
+    q('[data-act="put"]').hidden = !고른사진;
+    var 왼 = mg.scrollLeft;
     setStage(mg, list.map(function (it, n) {
-      return '<div class="th' + on(n === i) + (M.장면찾기(D, it.id) ? '' : ' out') + '" role="button" tabindex="0" data-md="' + it.id + '" aria-label="' + (n + 1) + '번">' + pic(it, 채움, 'cover', 색필터[D.color]) + '<b>' + (n + 1) + '</b>'
+      return '<div class="th' + on(폰 ? it.id === U.md : n === i) + (M.장면찾기(D, it.id) ? '' : ' out') + '" role="button" tabindex="0" data-md="' + it.id + '" aria-label="' + (n + 1) + '번">' + pic(it, 채움, 'cover', 색필터[D.color]) + '<b>' + (n + 1) + '</b>'
         + (list.length > 1 ? '<button type="button" class="del" data-del="' + it.id + '" data-tip="빼기" aria-label="' + (n + 1) + '번 빼기">×</button>' : '') + '</div>';
     }).join(''));
+    mg.scrollLeft = 왼;   // 휴대폰의 사진 한 줄: 다시 그려도 넘긴 자리 그대로
   }
   var 지움 = function (id, 이름) { return '<button type="button" class="xx" data-x="' + id + '" data-tip="지우기" aria-label="' + 이름 + ' 지우기">×</button>'; };
   var 장면칸 = function () { return U.page !== 'card' && U.page !== 'chap'; };
   function timeline() {
     var 초점 = document.activeElement, 초점id = 초점 && root.contains(초점) && 초점.classList.contains('cl') ? 초점.getAttribute('data-r-id') : null;
     var i = cur().id, 칸들 = 시간표().rows.filter(function (r) { return r.kind === 'item' || r.kind === 'chapter'; });
-    var GT = 'style="grid-template-columns:' + [카드초].concat(칸들.map(function (c) { return c.빈 ? 카드초 : c.len; }), [카드초]).map(function (x) { return 'minmax(0,' + x + 'fr)'; }).join(' ') + ';min-width:' + (칸들.length * 74 + 160) + 'px"';
+    var GT = 'style="grid-template-columns:' + [카드초].concat(칸들.map(function (c) { return c.빈 ? 카드초 : c.len; }), [카드초]).map(function (x) { return 'minmax(0,' + x + 'fr)'; }).join(' ') + ';min-width:' + (칸들.length * (좁음() ? 92 : 74) + 160) + 'px"';
     var row = function (k, cls) {
       return '<div class="tr" ' + GT + '><span></span>' + 칸들.map(function (c) { if (c.ch) return '<span></span>'; var t = c.sc[k]; return '<button type="button" class="cl s ' + cls + (t ? '' : ' e') + on(c.id === i && 장면칸()) + '" data-s="' + c.id + '" data-w="' + (k === 'tt' ? 't' : 'c') + '">' + esc(t || '+') + '</button>'; }).join('') + '<span></span></div>';
     };
@@ -709,6 +714,7 @@
     if (d.x) return 지우기(d.x);
     if (d.act === 'erase') return C.지우기();
     if (d.act === 'addtext') return 글자넣기();
+    if (d.act === 'put') { var 사진 = U.md; U.md = null; return 장면에넣기(사진); }
     if (d.act === 'chap') return 장넣기();
     if (d.act === 'scene') return 새장면();
     if (d.hand) return window.RWUI.toast('타임라인으로 끌어 놓으면 이 장면이 옮겨져요');
@@ -717,6 +723,12 @@
     else if (d.compose) return compose(d.compose);
     else if (d.all) return 모두적용(d.all);
     else if (d.uncompose) uncompose();
+    else if (d.md && 좁음()) {
+      // 휴대폰: 한 번 = 고르기(장면은 그대로), 두 번 = 지금 장면에 넣기
+      var 전 = U.누름, 때 = Date.now();
+      U.누름 = { id: d.md, 때: 때 }; U.md = +d.md;
+      if (e.detail && 전 && 전.id === d.md && 때 - 전.때 < 500) { U.누름 = U.md = null; return 장면에넣기(+d.md); }
+    }
     else if (d.md) {
       // 두 번 누르기 = 지금 장면에 넣기. 첫 번째 누름이 그 사진의 장면으로 옮겨 가므로, 누르기 전 장면을 기억했다가 거기에 넣는다
       var 앞 = U.누름, 지금 = Date.now();
@@ -775,6 +787,7 @@
     wheelDot(); paintColor(); preview();
   }
   function down(e) {
+    if (U.drag && !e.isPrimary) { if (U.drag.캔) C.down(e); return; }   // 끄는 중의 둘째 손가락은 두 손가락 조작에만
     var z = e.target.closest('.sz');
     if (z) { e.preventDefault(); z.classList.add('act'); U.drag = { sz: z.dataset.sz, el: z, x: e.clientX, y: e.clientY, from: sizeNow(z.dataset.sz) }; return; }
     if (e.target.id === 'ae-cw') { e.preventDefault(); play(false); U.drag = { wheel: true }; pickColor(e); return; }
@@ -787,8 +800,9 @@
       U.drag = { item: true, 빈곳: 편.id === 'ae-E', id: U.page === 'chap' ? U.ch : cur().id, x: e.clientX, y: e.clientY };
       return;
     }
+    if (e.pointerType === 'touch') 길게(e);
     var 잡 = e.pointerType !== 'touch' && e.button === 0 && !e.target.closest('.xx,.del') && e.target.closest('#ae-mg .th,#ae-tk .cl[data-s]');
-    if (잡) {   // 터치는 칸을 밀어 넘기는 데 쓴다(휴대폰 끌기는 뒤 조각)
+    if (잡) {   // 터치는 칸을 밀어 넘기는 데 쓴다. 옮기기는 길게 누른 뒤(길게)
       e.preventDefault(); 잡.focus({ preventScroll: true });
       U.drag = { item: true, md: !!잡.dataset.md, id: 잡.dataset.md ? +잡.dataset.md : 잡.getAttribute('data-r-id'), x: e.clientX, y: e.clientY };
       return;
@@ -796,16 +810,32 @@
     var k = e.target.closest('[data-skip]');
     if (k && e.button === 0) { skipEnd(); skip(+k.dataset.skip); 감기 = setTimeout(function () { 반복 = setInterval(function () { if (root) skip(+k.dataset.skip); }, 150); }, 400); return; }
   }
+  // 터치: 타임라인 칸을 0.35초 누르고 있으면 끌기가 시작된다. 그 전에 밀면 타임라인이 넘어간다
+  var 누르는중 = null;
+  function 길게끝() { if (누르는중) clearTimeout(누르는중.t); 누르는중 = null; }
+  function 길게(e) {
+    길게끝();
+    var 칸 = !e.target.closest('.xx') && e.target.closest('#ae-tk .cl[data-s]'); if (!칸 || !e.isPrimary) return;
+    var x = e.clientX, y = e.clientY, pid = e.pointerId, id = 칸.getAttribute('data-r-id');
+    누르는중 = { x: x, y: y, t: setTimeout(function () {
+      누르는중 = null; if (!root || U.drag) return;
+      U.drag = { item: true, on: true, 길게: true, pid: pid, id: id, x: x, y: y }; play(false); root.classList.add('dragging'); 칸.classList.add('drag');
+      if (navigator.vibrate) navigator.vibrate(15);
+    }, 350) };
+  }
   function moveP(e) {
     if (!root) return;
-    var d = U.drag; if (!d) return C.hover(e);
+    if (누르는중 && Math.abs(e.clientX - 누르는중.x) + Math.abs(e.clientY - 누르는중.y) > 8) 길게끝();
+    var d = U.drag; if (d && d.pid != null && !d.캔 && e.pointerId !== d.pid) return; if (!d) return C.hover(e);
     if (d.캔) return C.move(e, d);
     if (d.item) return 끄는중(e, d);
     if (d.wheel) return pickColor(e);
     if (d.seek) return seekAt(e.clientX);
     if (d.sz) return resize(d.sz, d.from + (d.sz === 'ml' ? e.clientX - d.x : d.sz === 'ins' ? d.x - e.clientX : d.y - e.clientY));
   }
-  function up(e) { skipEnd(); if (!root || !U.drag) return; if (U.drag.캔) { var 캔 = U.drag; U.drag = null; if (캔.on) 클릭버림(); return C.end(캔, e.type === 'pointerup' ? e : null); } if (U.drag.item) { var d = U.drag; U.drag = null; return 끌기끝(d, e.type === 'pointerup' ? e : null); } var wheel = U.drag.wheel, z = U.drag.el; U.drag = null; if (z) { z.classList.remove('act'); return result(); } if (wheel && U.ck === 'band') draw(); }   // 「처음 색」 버튼이 바로 보이게
+  function up(e) { skipEnd(); 길게끝(); if (!root || !U.drag) return;
+    var 끄 = U.drag; if (끄.pid != null && e.pointerId !== 끄.pid && e.pointerId !== 끄.pid2) return;   // 다른 손가락·손바닥
+    if (U.drag.길게 && Math.abs(e.clientX - U.drag.x) + Math.abs(e.clientY - U.drag.y) < 8) { U.drag = null; root.classList.remove('dragging'); var 선 = q('.drop'); if (선) 선.remove(); root.querySelectorAll('.cl.drag').forEach(function (c) { c.classList.remove('drag'); }); return; } if (U.drag.캔) { var 캔 = U.drag; U.drag = null; if (캔.on) 클릭버림(); return C.end(캔, e.type === 'pointerup' ? e : null); } if (U.drag.item) { var d = U.drag; U.drag = null; return 끌기끝(d, e.type === 'pointerup' ? e : null); } var wheel = U.drag.wheel, z = U.drag.el; U.drag = null; if (z) { z.classList.remove('act'); return result(); } if (wheel && U.ck === 'band') draw(); }   // 「처음 색」 버튼이 바로 보이게
 
   // ── 칸 크기 조절: 끌기 · 방향키 · 두 번 누르면 원래대로 (이 브라우저에만 기억) ──
   var 크기 = { ml: [150, 110], ins: [408, 360], tl: [212, 150] }, SZ = {};
@@ -830,7 +860,7 @@
     root = document.createElement('div'); root.id = 'ae'; root.className = a.tall ? 'tall' : ''; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '영상 꾸미기');
     root.innerHTML = '<header class="top"><button type="button" class="btn" data-menu="1" aria-haspopup="true">' + ic('file') + '파일</button><div class="menu" hidden><button type="button" data-act="add">' + ic('photo') + '내 미디어 추가</button><button type="button" data-act="reset">' + ic('undo') + '처음 모양으로</button><button type="button" data-act="apply">' + ic('copy') + '적용하고 닫기</button></div>'
       + '<h2>' + ic('wand') + '영상 꾸미기</h2><button type="button" class="nc" id="ae-nc" hidden>연결 전</button><span class="sp"></span><button type="button" class="btn rs" data-act="reset">' + ic('undo') + '처음 모양으로</button><button type="button" class="btn main" data-act="apply">적용하기</button><button type="button" class="btn" data-act="close" aria-label="닫기" data-tip="닫기" style="padding:0 10px">' + ic('x') + '</button></header>'
-      + '<aside class="med"><div class="hd">' + ic('photo') + '미디어<small id="ae-cnt"></small></div><div class="mg" id="ae-mg"></div><button type="button" class="btn" data-act="add">' + ic('plus') + '추가</button></aside>'
+      + '<aside class="med"><div class="hd">' + ic('photo') + '미디어<small id="ae-cnt"></small></div><div class="mg" id="ae-mg"></div><button type="button" class="btn" data-act="put" hidden>' + ic('plus') + '넣기</button><button type="button" class="btn" data-act="add">' + ic('plus') + '추가</button></aside>'
       + '<main class="pv"><div class="vw" id="ae-vw">' + ['나란히', '편집', '결과'].map(function (k, n) { return '<button type="button" data-view="' + n + '">' + k + '</button>'; }).join('') + '</div>'
       + '<section class="pn e"><div class="ph">' + ic('edit') + '편집<button type="button" class="btn hand" data-hand="1" data-tip="끌어서 장면 옮기기">' + ic('time') + '타임라인으로</button><small id="ae-el"></small></div><div class="fit"><div class="st big ed" id="ae-E" tabindex="-1"></div><div class="pk" id="ae-K"></div></div><div class="ctl"><button type="button" class="btn" data-act="addtext">' + ic('txt') + '글자 넣기</button><button type="button" class="btn" data-act="erase" disabled>' + ic('del') + '지우기</button></div></section>'
       + '<section class="pn r"><div class="ph">' + ic('film') + '결과<small>움직임 미리 보기</small></div><div class="fit"><div class="st big" id="ae-R"></div></div><div class="ctl"><button type="button" class="pl sk" data-skip="-2" data-tip="2초 뒤로" aria-label="2초 뒤로">' + ic('rew') + '</button><button type="button" class="pl" id="ae-pl"></button><button type="button" class="pl sk" data-skip="2" data-tip="2초 앞으로" aria-label="2초 앞으로">' + ic('fwd') + '</button><input type="range" id="ae-seek" min="0" max="1" step="0.1" value="0" aria-label="재생 위치"><span id="ae-tm"></span></div></section></main>'
@@ -844,6 +874,8 @@
     root.addEventListener('click', click);
     root.addEventListener('input', input);
     root.addEventListener('pointerdown', down);
+    root.addEventListener('touchmove', function (e) { var d = U.drag; if (d && (d.item || d.캔 && !d.누르기만)) e.preventDefault(); }, { passive: false });   // 끄는 동안에는 화면이 넘어가지 않게
+    root.addEventListener('contextmenu', function (e) { if (누르는중 || U.drag) e.preventDefault(); });
     root.addEventListener('dblclick', function (e) { var z = e.target.closest('.sz'); if (z) { resize(z.dataset.sz, null); result(); } });
     loadSize();
     var 접힘 = false; try { 접힘 = localStorage.getItem('ae-fold') === '1'; } catch (e) { } fold(접힘);

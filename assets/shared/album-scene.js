@@ -273,6 +273,8 @@
     if (l === 'full') h += 칸(채움, m(본, 'cover', '', o.live));
     else if (l === 'label') {   // 사진을 자르지 않고, 아래에 이름 띠
       var 띠 = o.tt || o.ct;
+      // 롱폼: 정사각형·세로 사진은 자르지 않고, 빈 양옆을 같은 사진의 흐린 모습으로 채운다
+      if (!o.tall && it && !it.video && !it.isVideo && it.w && it.h && it.w / it.h < 1.45) h += 칸(채움, pic(it, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(2cqw) brightness(.55);'));
       h += 칸(채움, m(본, 'contain', '', o.live)) + 놓은것();   // 사진은 늘 화면 전체, 글은 그 위에
       if (띠 && !d.band) h += 칸('left:0;right:0;bottom:0;height:' + (o.tall ? 30 : 42) + '%', '', 'background:linear-gradient(transparent,rgba(0,0,0,.78))');
     }
