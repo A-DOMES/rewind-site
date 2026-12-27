@@ -124,6 +124,8 @@
       al.url[it.id] = it.url;
     });
     if (주소들) 옛것.forEach(function (k) { if (al.url[k] != null && 주소들.indexOf(al.url[k]) < 0) 자료빼기(al, +k); });
+    var 남은 = items.filter(function (it) { return !it.off; });
+    if (!새것.length && !남은.some(function (it) { return 장면찾기(al, it.id); })) 새것 = 남은;   // 장면이 하나도 없으면(남긴 장면의 사진을 모두 뺀 때) 다시 만든다
     if (!새것.length) return;
     var 줄 = 펼치기(al);
     새것.forEach(function (it) { 줄.push({ id: 새이름(al, 's'), i: it.id, own: {}, auto: {}, tt: '', ct: '' }); });
@@ -168,6 +170,54 @@
     if (e && tx.trim()) { e.tx = tx; delete e.auto; }
     else if (e) al.tl.splice(al.tl.indexOf(e), 1);
     else if (tx.trim()) al.tl.splice(al.tl.findIndex(function (x) { return x.id === id; }), 0, { k: 'ch', id: 새이름(al, 'c'), tx: tx });
+  }
+
+  // ── 타임라인 조작: 지우기 · 옮기기 · 넣기 · 장 제목. 뒤 = 이 항목 앞에 놓는다(null = 맨 뒤) ──
+  var 끼우기 = function (al, e, 뒤) { var n = al.tl.findIndex(function (x) { return x.id === 뒤; }); al.tl.splice(n < 0 ? al.tl.length : n, 0, e); };
+  // 장면만 지운다(사진은 자료에 남는다). 보이는 마지막 장면 하나는 못 지운다
+  function 장면삭제(al, list, id) {
+    var 줄 = 시간표(al, list, 1).rows.filter(function (r) { return r.kind === 'item'; }), sc = al.tl.filter(function (e) { return e.id === id; })[0];
+    if (!sc || (줄.length === 1 && 줄[0].id === id)) return false;
+    al.tl.splice(al.tl.indexOf(sc), 1);
+    // 「구성 전으로」에서도 되살아나지 않게
+    var 뺀 = sc.p.map(function (x) { return x.i; }).filter(function (i) { return !장면찾기(al, i); });
+    if (al.prev) al.prev.tl = al.prev.tl.filter(function (e) {
+      if (!장면인가(e) || !e.p.some(function (x) { return 뺀.indexOf(x.i) >= 0; })) return true;
+      e.p = e.p.filter(function (x) { return 뺀.indexOf(x.i) < 0; });
+      return e.p.length > 0;
+    });
+    return true;
+  }
+  function 옮기기(al, id, 뒤) {
+    var n = al.tl.findIndex(function (e) { return e.id === id; }), e = al.tl[n];
+    if (!e || id === 뒤) return false;
+    al.tl.splice(n, 1); 끼우기(al, e, 뒤);
+    if (al.tl.indexOf(e) === n) return false;
+    if (e.k === 'ch') delete e.auto;
+    return true;
+  }
+  // 자료의 사진을 타임라인에 놓는다. 글·꾸밈 없는 1장 장면에 있던 사진은 그 장면이 옮겨지고, 아니면 1장 장면이 새로 생긴다(겹 = 그 사진이 이미 있는 장면)
+  function 사진넣기(al, i, 뒤) {
+    var 든 = al.tl.filter(function (e) { return 장면인가(e) && e.p.some(function (x) { return x.i === i; }); }), 첫 = 든[0];
+    if (든.length === 1 && 한장(첫) && !첫.tt.trim() && !첫.ct.trim() && !꾸민장면(첫)) { 옮기기(al, 첫.id, 뒤); return { id: 첫.id }; }
+    var sc = { k: 'sc', id: 새이름(al, 's'), tt: '', ct: '', p: [{ i: i, s: 0 }], own: {}, auto: {} };
+    끼우기(al, sc, 뒤);
+    return { id: sc.id, 겹: 첫 && 첫.id };
+  }
+  function 사진빼기(al, id, i) {   // 장면에서 그 사진만
+    var sc = al.tl.filter(function (e) { return e.id === id; })[0];
+    if (!sc) return;
+    sc.p = sc.p.filter(function (x) { return x.i !== i; }).map(function (x, k) { var y = Object.assign({}, x, { s: k }); if (!k) delete y.원; return y; });
+    if (!sc.p.length) al.tl.splice(al.tl.indexOf(sc), 1);
+  }
+  function 장제목넣기(al, 뒤, tx) { var e = { k: 'ch', id: 새이름(al, 'c'), tx: tx }; 끼우기(al, e, 뒤); return e.id; }
+  // 재생 막대 자리: 장면 중간이면 그 장면 뒤, 경계면 그 자리, 시작 화면이면 맨 앞, 끝 화면이면 맨 뒤
+  function 막대자리(al, list, sec, t) {
+    var rows = 시간표(al, list, sec).rows, 가운데 = rows.filter(function (r) { return r.kind === 'item' || r.kind === 'chapter'; });
+    var r = rows.filter(function (x) { return t >= x.from && t < x.from + x.len; })[0];
+    if (!r || r.kind === 'end') return null;
+    var 다음 = r.kind === 'start' ? 가운데[0] : t - r.from <= 0.05 ? r : 가운데[가운데.indexOf(r) + 1];
+    return 다음 ? 다음.id : null;
   }
 
   // ── 모두 적용 ──
@@ -307,22 +357,37 @@
       var 글들 = 지금.filter(function (c) { return c.p.length && e.p.some(function (x) { return x.i === c.p[0].i; }); });
       ['tt', 'ct'].forEach(function (k) { e[k] = 글들.map(function (c) { return c[k]; }).filter(Boolean)[0] || ''; });
     });
+    // 「구성 뒤에」 따로 생긴 글 있는 장면(같은 사진을 한 번 더 넣은 것)도 남긴다
+    var 겹글 = 지금.filter(function (c) {
+      return c.p.length && (c.tt.trim() || c.ct.trim()) && !p.tl.some(function (e) { return 장면인가(e) && e.tt === c.tt && e.ct === c.ct && e.p.some(function (x) { return x.i === c.p[0].i; }); });
+    });
     al.tl = p.tl; al.all = Object.assign({}, p.all, { band: al.all.band }); al.prev = null;
     ['title', 'ending'].forEach(function (k) { if (자동글인가(k, al[k])) al[k] = p[k]; });
     var 줄 = 펼치기(al);
     지금.forEach(function (c) { c.p.forEach(function (x, k) { if (!장면찾기(al, x.i)) 줄.push({ id: 새이름(al, 's'), i: x.i, own: {}, auto: {}, tt: k ? '' : c.tt, ct: k ? '' : c.ct }); }); });
+    겹글.forEach(function (c) { 줄.push({ id: 새이름(al, 's'), i: c.p[0].i, own: {}, auto: {}, tt: c.tt, ct: c.ct }); });
     묶기(al, 줄, list);
   }
   // 처음 모양으로: 글만 남기고 꾸민 것·장 제목을 모두 지운다
   function 처음모양(al, list) {
     al.all = { st: A.기본, film: 0, band: {} }; al.sub = ''; al.prev = null;
     ['title', 'ending'].forEach(function (k) { if (자동글인가(k, al[k])) al[k] = ''; });
-    묶기(al, 펼치기(al).filter(function (e) { return !e.그대로; }).map(function (e) { return Object.assign(e, { own: {}, auto: {} }); }), list);
+    // 사진마다 1장 장면을 자료 순서로(지운 사진은 되살리고, 글 없는 겹친 장면은 뺀다). 빼 둔 사진의 장면은 뒤에 남긴다
+    var 줄 = 펼치기(al).filter(function (e) { return !e.그대로; }), 새줄 = [];
+    list.forEach(function (it) {
+      var 든 = 줄.filter(function (e) { return e.i === it.id; }), 글 = 든.filter(function (e) { return e.tt.trim() || e.ct.trim(); });
+      새줄 = 새줄.concat(글.length ? 글 : 든.length ? [든[0]] : [{ id: 새이름(al, 's'), i: it.id, tt: '', ct: '' }]);
+    });
+    var 남 = 표(list);
+    새줄 = 새줄.concat(줄.filter(function (e) { return !남[e.i]; }));
+    묶기(al, 새줄.map(function (e) { return Object.assign(e, { own: {}, auto: {}, 묶음: e.id }); }), list);
   }
   // 기본 모양과 달라진 것이 있는지 (지금 고른 자료 기준)
   function 바뀜(al, list, sec) {
-    var 처음 = JSON.stringify(A.look(A.기본));
-    return al.all.st !== A.기본 || !!al.all.film || 시간표(al, list, sec).rows.some(function (r) {
+    var 처음 = JSON.stringify(A.look(A.기본)), rows = 시간표(al, list, sec).rows, 나온 = [];
+    rows.forEach(function (r) { if (r.kind === 'item') r.its.forEach(function (it) { 나온.push(it.id); }); });
+    if (나온.join() !== list.map(function (it) { return it.id; }).join()) return true;   // 지운 장면·옮긴 순서
+    return al.all.st !== A.기본 || !!al.all.film || rows.some(function (r) {
       if (r.kind !== 'item') return r.kind === 'chapter';
       var v = 값(al, r.sc); if (v.sec === sec) v.sec = 0;
       return JSON.stringify(v) !== 처음;
@@ -330,6 +395,6 @@
   }
 
   var api = { 새앨범: 새앨범, 값: 값, 시간표: 시간표, 그릴것: 그릴것, 고치기: 고치기, 묶기: 묶기, 새이름: 새이름, 장면찾기: 장면찾기, 자료빼기: 자료빼기, 자료잇기: 자료잇기, 순서옮김: 순서옮김, 순서대로: 순서대로, 장면순서: 장면순서,
-    앞장: 앞장, 장제목: 장제목, 따로수: 따로수, 모두적용: 모두적용, 장면스타일: 장면스타일, 꾸민수: 꾸민수, 구성넣기: 구성넣기, 구성전으로: 구성전으로, 처음모양: 처음모양, 바뀜: 바뀜 };
+    앞장: 앞장, 장제목: 장제목, 장면삭제: 장면삭제, 옮기기: 옮기기, 사진넣기: 사진넣기, 사진빼기: 사진빼기, 장제목넣기: 장제목넣기, 막대자리: 막대자리, 따로수: 따로수, 모두적용: 모두적용, 장면스타일: 장면스타일, 꾸민수: 꾸민수, 구성넣기: 구성넣기, 구성전으로: 구성전으로, 처음모양: 처음모양, 바뀜: 바뀜 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RWAlbumModel = api;
 })(this);

@@ -221,6 +221,26 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 칸(0); await 누름('[data-l="frame"]'); await 누름('[data-p="style"]'); await 누름('[data-compose="잔치"]'); const 구물음 = await 창(); await 답(1); const 구성 = await 묶음(); await 누름('[data-p="lay"]'); await 칸(0); const 첫 = await p.locator('#ae [data-l].on').getAttribute('data-l'); await 누름('[data-p="style"]'); await 누름('[data-uncompose]'); const 되돌림 = await 묶음();
       ok(오류.length === 0 && 하나 === '1 2·3 4 5 6' && 모두두장 === '1 2·3 4·5 6' && 구물음 === 1 && 첫 === 'frame' && /^1 /.test(구성) && 되돌림 === 모두두장, '꾸미기 창: 두 장 모두 적용(이어진 사진을 차례로, 모자라면 그대로) · 완성 구성은 꾸민 장면을 두고 앞뒤만 · 구성 전으로 ' + [하나, 모두두장, 구성, 첫, 되돌림].join(' / ') + ' ' + 오류.join(' | '));
       await r.c.close(); }
+    // [2026-12-27] 꾸미기 타임라인: × · 되돌리기 · 옮기기(끌기·방향키) · 미디어에서 다시 넣기 · 장 제목
+    { const r = await 열기('new.html', 1440, 900), p = r.p, 오류 = r.오류;
+      await p.evaluate(f => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen(f); const r = document.querySelector('input[name="df-type"][value="내자료"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, decodeURIComponent(롱폼)); await p.waitForTimeout(800); await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(400);
+      await p.setInputFiles('#al-file', [1, 2, 3, 4, 5, 6].map(n => ({ name: n + '.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }))); await p.waitForTimeout(800); await p.locator('#al-compose-open').evaluate(e => e.click()); await p.waitForTimeout(400);
+      const 순 = () => p.locator('#ae-tk .cl[data-s]').evaluateAll(a => a.map(e => e.dataset.ch ? '장' : e.querySelector('b').textContent).join(''));
+      const 칸 = n => p.locator('#ae-tk .cl[data-s]').nth(n), 상자 = async l => await l.boundingBox();
+      const 끌기 = async (from, to, 쪽) => { const a = await 상자(from), b = await 상자(to); await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width * 쪽, b.y + b.height / 2, { steps: 8 }); const 선 = await p.locator('#ae .drop').count(); await p.mouse.up(); return 선; };
+      const 되 = () => p.click('.rwu-toast button');
+      await 칸(1).locator('.xx').click(); const 지움 = [await 순(), await p.locator('#ae .th.out').count()]; await 되(); const 살림 = await 순();
+      const 선 = await 끌기(칸(0), 칸(3), 0.8); const 옮김 = await 순();
+      await 칸(3).focus(); await p.keyboard.press('ArrowLeft'); const 왼 = await 순(); await p.keyboard.press('ArrowRight'); const 오 = await 순();
+      await 칸(0).locator('.xx').click(); const 뺌 = await 순(); await 끌기(p.locator('#ae .th.out'), 칸(0), 0.2); const 넣음 = [await 순(), await p.locator('#ae .th.out').count()];
+      const 길이 = await p.textContent('#ae-tm');
+      await p.click('#ae [data-act="chap"]'); await p.fill('#ae-ch', '어린 시절'); const 장 = [await 순(), await p.textContent('#ae-E'), await p.textContent('#ae-tm')];
+      await 끌기(p.locator('#ae-tk .cl.ch'), 칸(0), 0.2); const 장앞 = await 순(); await p.locator('#ae-tk .cl.ch .xx').click(); const 장뺌 = await 순();
+      const a = await 상자(칸(0)); await p.mouse.move(a.x + a.width * 0.7, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + 300, a.y + a.height / 2, { steps: 5 }); await p.keyboard.press('Escape'); await p.mouse.up(); const 취소 = [await 순(), await p.locator('#ae').count(), await p.locator('#ae .drop').count()];
+      for (let i = 0; i < 5; i++) await 칸(0).locator('.xx').click(); const 하나 = await 순(); await 칸(0).locator('.xx').click(); const 남음 = await 순();
+      await p.click('#ae .btn.main'); await p.waitForTimeout(400); const 적용 = await p.textContent('#al-len');
+      ok(오류.length === 0 && 지움.join() === '13456,1' && 살림 === '123456' && 선 === 1 && 옮김 === '234156' && 왼 === '231456' && 오 === '234156' && 뺌 === '34156' && 넣음.join() === '234156,0' && 장[0].length === 7 && 장[1].includes('어린 시절') && 장앞[0] === '장' && 장뺌 === '234156' && 취소.join() === '234156,1,0' && 하나.length === 1 && 남음 === 하나, '꾸미기 타임라인: ×·되돌리기 · 끌어 옮기기 · 방향키 · 지운 사진 다시 넣기 · 장 제목 · Esc · 마지막 장면 ' + JSON.stringify({ 지움, 살림, 선, 옮김, 왼, 오, 뺌, 넣음, 장, 장앞, 장뺌, 취소, 하나, 남음, 적용 }) + ' ' + 오류.join(' | '));
+      await r.c.close(); }
     // [2026-12-20] 분위기 영상 구성: 그림(고정)·음악·자막·음성 체크 4개 · 내 목소리를 고르면 자막 비활성 · [2026-12-20] 분위기·야담도 쇼츠와 같은 7단계(종류·화면·길이·구성·소리·대본·꾸미기·확인): 영상 구성은 3단계, 내 목소리 칸은 4단계, 읽을 대본은 5단계
     // [2026-12-20] 2단계 길이를 건드리지 않아도(기본 30초 표시값) 대본 만들기로 목표 길이가 넘어간다(전에는 다른 블록의 함수를 못 찾아 0이었다)
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));

@@ -175,12 +175,12 @@
     줄.forEach(function (r) { r.its.forEach(function (it, 째) {
       var t = r.from - 앞;
       var k = Math.min((H * 0.86) / it.h, (W * 0.94) / it.w, Math.max(1, H / 720)), w = it.w * k, h = it.h * k;
-      var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; c.appendChild(it.node);
+      var c = el('<div class="al-cell"></div>'); c.style.left = x + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; var 겉 = it.node.parentNode && ui.strip.contains(it.node) ? it.node.cloneNode() : it.node; c.appendChild(겉);   // 같은 사진이 두 장면에 나오면 사본
       var fs = Math.max(11, Math.round(Math.min(W, H) * 0.045));   // 글자는 사진 안에: 소제목 = 상단 가운데, 멘트 = 하단 가운데 (영상 길이는 늘지 않는다)
       var lk = E() && M.값(S.al, r.sc);
       if (!째) [['al-title', r.sc.tt, fs * 1.3, 't'], ['al-cap', r.sc.ct, fs, 'c']].forEach(function (t) { if (!t[1]) return; var d = el('<div class="' + t[0] + '"></div>'), x = lk && lk[t[3]]; d.textContent = t[1]; d.style.cssText = 'font-family:' + (x ? window.RWAlbumScene.글꼴[x.font] : th.글꼴) + ';font-size:' + Math.round(t[2] * (x ? 1 + x.size / 60 : 1)) + 'px' + (x ? ';color:' + x.color + (x.bg ? ';background-color:' + x.bg : '') : ''); place(d, x ? x.pos : (t[3] === 't' ? 1 : 7)); c.appendChild(d); });
       ui.strip.appendChild(c);
-      var mid = x + w / 2 - W / 2, cell = { it: it, mid: mid, from: null, to: null };
+      var mid = x + w / 2 - W / 2, cell = { it: it, node: 겉, mid: mid, from: null, to: null };
       if (째) cell.from = Math.max(0, t + r.len / 2);   // 시간 없음. 작은 그림을 누르면 함께 나오는 장면으로
       else if (it.video) { var v = Math.max(1, it.dur); key(t + 1, mid); cell.from = t + 1; cell.to = t + 1 + v; key(cell.to, mid); }
       else key(t + r.len / 2, mid);
@@ -211,7 +211,7 @@
     ui.strip.style.transform = 'translateX(' + (-posAt(S.t)) + 'px)';
     P.cells.forEach(function (c) {
       if (!c.it.video) return;
-      var v = c.it.node, inside = S.t >= c.from && S.t < c.to;
+      var v = c.node, inside = S.t >= c.from && S.t < c.to;
       if (inside && S.play) { if (seek || v.paused) { v.currentTime = S.t - c.from; v.muted = false; v.play().catch(function (e) { if (!S.play || e.name === 'AbortError') return; v.muted = true; v.play().catch(function () { }); }); } }
       else { if (!v.paused) v.pause(); if (seek) v.currentTime = Math.max(0, Math.min(c.it.dur, S.t - c.from)); }
     });
@@ -336,7 +336,7 @@
         if (f[0] === 'title' && !sc.tt) return;   // 소제목은 있는 장면만(새로 넣을 때는 사진을 눌러서)
         var inp = el('<input type="text" class="al-in" data-k="' + f[0] + '" maxlength="' + f[1] + '" aria-label="' + (i + 1) + '번 ' + f[2] + '" placeholder="' + (f[0] === 'cap' ? '비워 두면 사진만 나와요' : '소제목') + '">');
         inp.value = sc[f[3]];
-        inp.addEventListener('input', function () { 장면(it)[f[3]] = inp.value.trim(); counted(); });
+        inp.addEventListener('input', function () { (S.al.tl.filter(function (e) { return e.id === sc.id; })[0] || 장면(it))[f[3]] = inp.value.trim(); counted(); });
         inp.addEventListener('change', function () { draw(true); });   // 목록은 다시 그리지 않는다(다음 칸의 커서 유지)
         box.appendChild(inp);
       });
