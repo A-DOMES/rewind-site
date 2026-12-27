@@ -113,7 +113,7 @@
     list = list.slice(0, Math.max(0, room));
     var bad = all.filter(function (f) { return !/^(image|video)\//.test(f.type); }).length;
     Promise.all(list.map(function (f) {
-      var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), at: 0 };
+      var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), at: 0, file: f };
       return shotAt(f).then(function (at) { it.at = at; return load(it); }).then(function (good) { if (good) return it; bad++; URL.revokeObjectURL(it.url); return null; });
     })).then(function (got) {
       S.items = S.items.concat(got.filter(Boolean));
@@ -142,7 +142,7 @@
         var files = (d.files || []).slice(0, Math.max(0, MAX - S.items.length));
         if ((d.files || []).length && !files.length) { D.state = 'error'; D.msg = MAX + '개가 이미 찼어요. 올린 파일을 지우고 다시 불러와 주세요.'; draw(); return; }
         return Promise.all(files.map(function (f) {
-          var it = { id: ++S.seq, src: 'drive', name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0 };
+          var it = { id: ++S.seq, src: 'drive', fid: f.id, dsec: f.sec || 0, dw: f.w || 0, dh: f.h || 0, name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0 };
           return load(it).then(function (good) { return good ? it : null; });
         })).then(function (got) {
           if (D.seq !== seq) return;
@@ -193,7 +193,7 @@
     if (P.keys.length) { key(t, P.keys[P.keys.length - 1][1]); P.keys.unshift([0, P.keys[0][1]]); }
     S.t = Math.min(S.t, t);
     var v = list.filter(function (i) { return i.video || i.isVideo; }).length;
-    var all = T.total;   // 시작 제목·끝 인사말 화면까지 (꾸미기 창과 같은 시간표)
+    var all = 켜짐() ? 총초() : T.total;   // 시작 제목·끝 인사말 화면까지 (꾸미기 창과 같은 시간표). 신청할 수 있으면 드라이브 영상 길이까지
     var s = Math.round(all), max = [60, 300, 600, 1800].filter(function (m) { return all <= m; })[0] || Math.ceil(all / 600) * 600;   // 막대 끝은 길이에 맞춰 1·5·10·30분, 넘으면 10분 단위
     var n3 = max === 300 || max === 600 ? 5 : 3;   // 눈금 칸 수
     ui.len.textContent = (s >= 60 ? Math.floor(s / 60) + '분 ' : '') + (s % 60) + '초';
@@ -403,6 +403,7 @@
     tiles(ui.localgrid, 'local'); tiles(ui.drivegrid, 'drive');
     bulk(ui.localbar, 'local'); bulk(ui.drivebar, 'drive');
     ui.drivemsg.textContent = D.msg;
+    var oh = document.getElementById('al-oldhint'); if (oh) oh.hidden = 켜짐();
     ui.preview.hidden = root.hidden = !sel().length;
     ui.pvnone.hidden = !!sel().length;
     layout(); thumbs();
@@ -420,7 +421,7 @@
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
       + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
     var photo = card('al-photo', head(I.photo, '내 미디어', '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 가져오기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>')
-      + '<p class="df-hint">올린 순서대로 영상에 나와요. 번호가 영상 순서예요. 끌어서 바꾸고, 눌러서 고르고 빼요. 연필로 소제목·멘트를 써요. 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</p>'
+      + '<p class="df-hint">올린 순서대로 영상에 나와요. 번호가 영상 순서예요. 끌어서 바꾸고, 눌러서 고르고 빼요. 연필로 소제목·멘트를 써요.<span id="al-oldhint"> 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</span></p>'
       + '<div class="al-foot"><span>사진·영상 · 최대 ' + MAX + '개</span><span>선택 · 이 칸에 끌어다 놓아도 돼요</span></div><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
     var preview = card('al-preview', head(I.frame, '파노라마 미리보기')
@@ -475,12 +476,72 @@
     draw(); loadDrive();
   }
 
+  // ── 앨범 신청(설정 앨범_사용 + 기능 공개 '앨범'). 꺼져 있으면 아래 옛 안내 그대로 ──
+  var 설정 = function () { return window.__rwAlbumCfg || null; };
+  var 켜짐 = function () { var c = 설정(); return !!(c && c.on && window.RWAlbumSubmit && window.RWFlags && window.RWFlags.has('앨범')); };
+  var 음악 = function () {   // → { bgm, urls, 문제 }
+    var r = document.querySelector('input[name="df-ybgm"]:checked'), v = r ? r.value : '';
+    if (v === '끔') return { bgm: '끔' };
+    if (v !== '내음악') return { bgm: '' };
+    var b = input('df-yd-music-up'), a = b && b.__au, ok = input('df-yd-musicRights');
+    if (!a || a.busy()) return { 문제: '음악 파일이 아직 올라가는 중이에요. 잠시 뒤 다시 눌러 주세요.' };
+    if (!a.urls().length) return { 문제: '4단계에서 음악 파일을 올려 주세요.' };
+    if (!ok || !ok.checked) return { 문제: '내 음악을 쓰시려면 사용 권리 확인에 체크해 주세요.' };
+    return { bgm: '', urls: a.urls() };
+  };
+  var 총초 = function () { return window.RWAlbumSubmit.총초(앨범(), sel(), S.sec); };
+  var 값 = function () { var 초 = 총초(); return { 초: 초, 분: Math.round(초 / 60 * 1000) / 1000, 가격: window.RWAlbumSubmit.가격(초, 설정()), 형태: S.form }; };
+  function 막힘() {
+    var c = 설정(), list = sel(), v = input('df-driveLink'), link = v ? v.value.trim() : '';
+    if (link && D.state === 'loading') return '드라이브 폴더를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.';
+    if (link && (D.state === 'whole' || D.state === 'error' || folderId(link) !== D.id)) return D.msg || '드라이브 폴더 안을 볼 수 없어요. 로그인한 뒤 「불러오기」를 눌러 주세요.';
+    if (!list.length) return '사진·영상을 하나 이상 골라 주세요.';
+    if (list.length > c.maxCount) return '사진·영상은 ' + c.maxCount + '개까지 넣을 수 있어요.';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i]; if (!window.RWAlbumSubmit.영상인가(it)) continue;
+      var d = it.isVideo ? it.dsec : it.dur, w = it.isVideo ? it.dw : it.w, h = it.isVideo ? it.dh : it.h;
+      if (!(d > 0)) return '길이를 알 수 없는 영상이 있어요 (' + it.name + '). 잠시 뒤 다시 불러오거나 빼 주세요.';
+      if (d > 1800) return '영상 한 개는 30분까지예요 (' + it.name + ').';
+      if (Math.max(w, h) > 4096) return '너무 큰 영상이에요 (' + it.name + ', 가로·세로 4096까지).';
+    }
+    for (var j = 0; j < list.length; j++) if (list[j].src === 'local') { var why = window.RWMedia.fits(list[j].file); if (why) return why; }
+    var 새영상 = list.filter(function (x) { return x.src === 'local' && x.video && !x.up; }).length;
+    if (새영상 > window.RWMedia.videoDay()) return '내 컴퓨터 영상은 하루에 ' + window.RWMedia.videoDay() + '개까지 올릴 수 있어요. 더 넣으려면 구글 드라이브 폴더를 써 주세요.';
+    var 초 = 총초();
+    if (!(초 > 0)) return '장면이 없어요. 사진이나 영상을 넣어 주세요.';
+    if (초 > c.maxMin * 60) return '영상은 ' + c.maxMin + '분까지 만들 수 있어요. 지금 약 ' + Math.ceil(초 / 60) + '분이에요.';
+    if (S.form === '쇼츠' && 초 > 600) return '쇼츠(세로) 모양은 10분까지예요. 1단계에서 롱폼을 골라 주세요.';
+    return 음악().문제 || '';
+  }
+  // 확인 화면에서 본 것과 지금 화면이 같은지 견주는 표(올린 주소는 뺀다)
+  function 표() {
+    if (!켜짐()) return '';
+    var list = sel(); 총초();
+    var m = window.RWAlbumSubmit.명세(앨범(), list, S.sec, S.color); m.src.forEach(function (o) { delete o.u; });
+    return JSON.stringify([m, list.map(function (x) { return [x.src, x.fid || x.name, x.file ? x.file.size : 0]; }), 음악(), S.form]);
+  }
+  // 신청 단추를 누른 뒤: 올리고 → 접수에 보낼 값
+  function 보낼것(token, progress) {
+    var why = 막힘(); if (why) return Promise.reject(new Error(why));
+    var list = sel(), al = 앨범(), 곡 = 음악(), sec = S.sec, color = S.color;
+    var 올릴 = list.filter(function (i) { return i.src === 'local'; });
+    return window.RWMedia.uploadMany(올릴, token, progress).then(function () {
+      var 초 = window.RWAlbumSubmit.총초(al, list, sec);
+      var p = { album: window.RWAlbumSubmit.명세(al, list, sec, color), videoLength: String(Math.round(초 / 60 * 1000) / 1000), estimatedPrice: window.RWAlbumSubmit.가격(초, 설정()) };
+      if (곡.bgm) p.bgm = 곡.bgm;
+      if (곡.urls) { p.customMusicUrls = 곡.urls; p.musicRights = true; }
+      return p;
+    });
+  }
+
   // 마법사(new.html)가 쓰는 값: 고른 자료 수 · 막힌 이유 · 아직 만들 수 없는 이유
   window.RWAlbum = {
+    on: 켜짐, quote: 값, stamp: 표, payload: 보낼것,
     count: function () { var v = document.getElementById('df-driveLink'), same = folderId(v ? v.value : '') === D.id; return sel().filter(function (i) { return same || i.src !== 'drive'; }).length + (D.state === 'whole' && same ? 1 : 0); },
     driveMsg: function () { return D.state === 'error' || D.state === 'loading' ? D.msg : ''; },
     summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 멘트 ' + caps() + '개' : '') + (n ? ' · 사진 한 장 ' + S.sec + '초' : '') + (n && S.edited ? ' · 꾸미기 ' + summaryLine() : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
     cannotSubmit: function () {
+      if (켜짐()) return 막힘();
       var v = document.getElementById('df-driveLink');
       if (sel().some(function (i) { return i.src === 'local'; })) return '내 컴퓨터에서 고른 자료로 만드는 기능은 아직 연결 전이에요. 지금 신청하려면 드라이브 폴더 자료만 골라 주세요.';
       if (!folderId(v ? v.value : '')) return '지금은 구글 드라이브 폴더로만 신청할 수 있어요. 폴더 링크를 넣어 주세요.';

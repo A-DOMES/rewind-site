@@ -2407,7 +2407,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261222a"></script>
-<script src="./assets/media-input.js?v=20261222a"></script>
+<script src="./assets/media-input.js?v=20261227t"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -2763,7 +2763,7 @@
     topic: '주제', productLink: '제품 링크', productImageUrl: '제품 이미지', productImageCount: '제품 이미지', productMediaCount: '사진·영상', productSeller: '판매 유형', productInfoLen: '제품 내용', target: '타겟', form: '영상 형태', tempo: '말하기 속도',
     voiceGender: '목소리', voiceAge: '목소리 연령대', directorNote: '연출 메모', style: '분위기·스타일', characterUse: '캐릭터 통일',
     driveLink: '드라이브 링크', mediaNote: '분위기 메모', voiceSummary: '목소리·자막',
-    sceneCount: '장면 수', videoLength: '영상 길이', estimatedPrice: '필요 포인트', scriptTitle: '내 대본', narrate: '영상 제작 방식', yadamKind: '야담 방식', yadamArt: '화풍', yadamMotion: '제작 방식', narration: '말', voiceUrl: '내 목소리 녹음', voiceTone: '목소리 기분', voiceSpeed: '읽는 속도', introSeconds: '인트로 영상', hookText: '화면 상단 문구',
+    albumSummary: '자료', sceneCount: '장면 수', videoLength: '영상 길이', estimatedPrice: '필요 포인트', scriptTitle: '내 대본', narrate: '영상 제작 방식', yadamKind: '야담 방식', yadamArt: '화풍', yadamMotion: '제작 방식', narration: '말', voiceUrl: '내 목소리 녹음', voiceTone: '목소리 기분', voiceSpeed: '읽는 속도', introSeconds: '인트로 영상', hookText: '화면 상단 문구',
     layout: '화면 구성', captionPos: '자막 위치', motion: '영상 제작 방식',
     videoType: '영상 종류', tier: '품질 등급', screenMode: '화면 움직임', imageSource: '그림 방식', photoCount: '사진 장수', subtitles: '자막', soundRequest: '소리 요청', sceneSeconds: '그림 바뀌는 간격(초)', soundMode: '소리', musicFolderUrl: '내 음악 폴더'
   };
@@ -3990,6 +3990,10 @@
 
   // [요금] 화면의 요금(answers.estimatedPrice)을 같은 공식으로 다시 계산한다 (요약 화면을 열 때, 그리고 접수 직전 최신 가격을 받은 뒤)
   function 견적다시계산() {
+    if (answers.albumShort) {   // 내 미디어(앨범): 길이는 화면의 장면 시간표, 값은 설정 앨범_기본P·분당P (체험도 같은 값)
+      if (window.RWAlbum && RWAlbum.on() && RWAlbum.count()) { const q = RWAlbum.quote(); answers.videoLength = String(q.분); answers.estimatedPrice = q.가격; }
+      return;
+    }
     if (answers.videoType) {
       // 롱폼 유형(수면음악): 영상 제작 방식 없음. 요금은 유형·등급·길이로 계산
       delete answers.motion;
@@ -4013,23 +4017,23 @@
     // [요금] 챗봇이 알려준 값 대신 화면에서 같은 공식으로 다시 계산한다 (서버도 접수할 때 한 번 더 계산)
     견적다시계산();
     const rows = Object.keys(answers)
-      .filter(k => answers[k] && k !== 'thumbnail' && k !== 'musicRights' && k !== 'customMusicUrls' && k !== 'voiceUploadUrl' && k !== 'customPhotoUrls' && k !== 'photoRights' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'tier' && answers.videoType === '수면음악') && !(k === 'estimatedPrice' && planMode !== 'paid'))
+      .filter(k => answers[k] && k !== 'albumShort' && k !== 'thumbnail' && k !== 'musicRights' && k !== 'customMusicUrls' && k !== 'voiceUploadUrl' && k !== 'customPhotoUrls' && k !== 'photoRights' && k !== 'scriptId' && k !== 'genScriptId' && !(k === 'motion' && answers.narrate) && !(k === 'tier' && answers.videoType === '수면음악') && !(k === 'estimatedPrice' && planMode !== 'paid'))
       .filter(k => !((k === 'productLink' || k === 'productImageUrl') && !/^https?:\/\//i.test(String(answers[k]))))
       .filter(k => !['productImages', 'productShort', 'mediaShort', 'imageRights', 'affiliateNotice', 'disclosureCaption', 'voice', 'yadamKind'].includes(k) && !(k === 'productImageUrl' && answers.productShort))
       .map(k => `<div class="summary-row"><span class="k">${FIELD_LABEL[k] || k}</span><span class="v">${k === 'characterUse' ? (answers[k] ? '예' : '아니오') : k === 'hookText' ? escapeHtml(String(answers[k]).replace(/\|/g, ' ')) : k === 'narrate' ? '낭독형 · 목소리가 읽고 그림이 천천히 바뀌어요' : k === 'videoLength' && answers.productShort ? lenLabel(parseFloat(answers[k])) : k === 'estimatedPrice' && !isNaN(Number(answers[k])) ? Number(answers[k]).toLocaleString('ko-KR') + 'P' : k === 'videoLength' && answers.videoType ? (parseFloat(answers[k]) < 30 && answers.videoType === '수면음악' ? lenLabel(parseFloat(answers[k])) : hourLabel(parseFloat(answers[k]))) : k === 'videoLength' && parseFloat(answers[k]) > 0 ? lenLabel(parseFloat(answers[k])) : k === 'videoType' ? kindName(answers[k]) : k === 'yadamKind' ? (answers[k] === 'long' ? '인트로 영상 + 긴 이야기' : '그림이 자주 바뀌는 야담') : k === 'introSeconds' ? (answers[k] + '초') : k === 'soundMode' ? (소리이름[answers[k]] || answers[k]) : escapeHtml(String(answers[k])).slice(0, 60)}</span></div>`)
       .join('');
-    const 방식행 = `<div class="summary-row summary-mode ${planMode === 'paid' ? 'is-paid' : 'is-trial'}"><span class="k">신청 종류</span><span class="v">${planMode === 'paid' ? '정식 제작 (결제 안내 메일 발송)' : answers.videoType ? `체험 (3분 미리보기 · 체험 ${pt(신청체험가())})` : `체험 (워터마크 미리보기 · 체험 ${pt(신청체험가())})`}</span></div>`;
+    const 방식행 = `<div class="summary-row summary-mode ${planMode === 'paid' ? 'is-paid' : 'is-trial'}"><span class="k">신청 종류</span><span class="v">${planMode === 'paid' ? '정식 제작 (결제 안내 메일 발송)' : answers.albumShort ? `체험 (완성 영상은 정식과 같아서 포인트도 같아요 · ${pt(Number(answers.estimatedPrice))})` : answers.videoType ? `체험 (3분 미리보기 · 체험 ${pt(신청체험가())})` : `체험 (워터마크 미리보기 · 체험 ${pt(신청체험가())})`}</span></div>`;
     const 썸네일원함 = /^(true|예|네|응|yes|y|1|원해요|만들어)/i.test(String(answers.thumbnail ?? '').trim());
     const 썸네일행 = `<div class="summary-row"><span class="k">썸네일</span><span class="v">${planMode !== 'paid' ? '체험판에서는 제공하지 않아요' : 썸네일원함 ? 'AI 썸네일 3장 함께 만들기' : '만들지 않음 (완성 후 영상 장면으로 직접 만들 수 있어요)'}</span></div>`;
     const 사진행 = (answers.customPhotoUrls || []).length ? `<div class="summary-row"><span class="k">내 사진</span><span class="v">${answers.customPhotoUrls.length}장</span></div>` : '';
-    addMsg('bot', `이렇게 만들어드릴게요.<div class="summary-card">${방식행}${answers.videoType ? '' : 썸네일행}${사진행}${rows || '<div class="summary-row"><span class="k">확인된 내용이 없어요</span></div>'}</div>`);
+    addMsg('bot', `이렇게 만들어드릴게요.<div class="summary-card">${방식행}${answers.videoType || answers.albumShort ? '' : 썸네일행}${사진행}${rows || '<div class="summary-row"><span class="k">확인된 내용이 없어요</span></div>'}</div>`);
 
     composer.innerHTML = '';
     const consentWrap = document.createElement('div');
     consentWrap.className = 'confirm-consent';
     consentWrap.innerHTML = `
       <input type="checkbox" id="terms-consent">
-      <label for="terms-consent"><a href="./tos.html" target="_blank">이용약관</a> 및 <a href="./terms.html" target="_blank">개인정보 처리방침</a>에 동의합니다.${mode === 'media' ? ' 업로드 원본은 구글 드라이브에 보관되며, 체험 후 24시간 안에 결제가 확인되지 않으면 시스템의 분석 정보는 자동 삭제됩니다.' : ''}</label>`;
+      <label for="terms-consent"><a href="./tos.html" target="_blank">이용약관</a> 및 <a href="./terms.html" target="_blank">개인정보 처리방침</a>에 동의합니다.${answers.albumShort ? ' 올린 사진·영상은 영상 제작에만 쓰고 제작이 끝나면 지워요. 사용 권리는 올린 분에게 있어요.' : ''}${mode === 'media' && !answers.albumShort ? ' 업로드 원본은 구글 드라이브에 보관되며, 체험 후 24시간 안에 결제가 확인되지 않으면 시스템의 분석 정보는 자동 삭제됩니다.' : ''}</label>`;
     composer.appendChild(consentWrap);
 
     const actions = document.createElement('div');
@@ -4050,7 +4054,7 @@
       stepBtn.addEventListener('click', editInSteps);
       actions.appendChild(stepBtn);
     }
-    actions.appendChild(editBtn);
+    if (!answers.albumShort) actions.appendChild(editBtn);   // 앨범은 챗봇이 바꿀 것이 없다
     // 아직 접수 전이라 시트에 아무것도 없다: 확인만 하고 처음 화면으로 돌아간다
     const cancelBtn = document.createElement('button');
     cancelBtn.className = 'btn-line-sm'; cancelBtn.type = 'button'; cancelBtn.textContent = '신청 취소';
@@ -4063,7 +4067,7 @@
     confirmBtn.addEventListener('click', doSubmit);
   }
 
-  let 접수중 = false;
+  let 접수중 = false, 신청세대 = 0;   // 새로 만들기를 누르면 세대가 바뀐다 → 올리던 앨범은 접수하지 않는다
   async function doSubmit() {
     // [중복 신청 방지] 접수 요청은 3~4초 걸리는데 그동안 버튼이 그대로라 두 번 눌려 신청이 2건 들어갔다.
     // 누르는 즉시 버튼을 잠그고, 실패했을 때만 다시 풀어준다.
@@ -4076,7 +4080,17 @@
       const fs = document.getElementById('form-status'); if (fs) { fs.textContent = '내 사진·영상 정보가 사라졌어요. 새로 신청 화면에서 다시 넣어 주세요.'; fs.className = 'form-status err'; }
       return;
     }
+    if (answers.albumShort && !(window.RWAlbum && RWAlbum.on() && RWAlbum.count())) {   // 새로고침하면 고른 파일은 사라진다
+      const fs = document.getElementById('form-status'); if (fs) { fs.textContent = '고른 사진·영상이 사라졌어요. 새로 신청 화면에서 다시 골라 주세요.'; fs.className = 'form-status err'; }
+      return;
+    }
+    const 달라짐 = '확인한 뒤에 내용이 바뀌었어요. 「직접 설정하기」에서 다시 확인하고 신청해 주세요.';
+    if (answers.albumShort && RWAlbum.stamp() !== window.__rwAlbumStamp) {
+      const fs = document.getElementById('form-status'); if (fs) { fs.textContent = 달라짐; fs.className = 'form-status err'; }
+      return;
+    }
     접수중 = true;
+    const 내세대 = 신청세대;
     const 버튼들 = Array.from(composer.querySelectorAll('button, input[type="checkbox"]'));
     const 확인버튼 = composer.querySelector('.btn-gold-sm');
     const 원래문구 = 확인버튼 ? 확인버튼.textContent : '';
@@ -4105,6 +4119,7 @@
       if (answers.voiceAge) payload.voiceAge = answers.voiceAge;
       if (answers.voiceId) payload.voiceId = answers.voiceId;
       if (answers.bgm === '끔') payload.bgm = '끔';
+      if (answers.albumShort) delete payload.driveLink;   // 앨범은 자료를 album 에 담는다(음악 등은 올리기 뒤에 붙인다)
     } else {
       payload.topic = answers.topic || '';
       payload.form = answers.form || '쇼츠';
@@ -4235,9 +4250,9 @@
         if (md || mt.length) payload.scriptMeta = { description: md, tags: mt };
       }
     }
-    if (planMode !== 'paid') payload.trialPrice = 신청체험가();
+    if (planMode !== 'paid') payload.trialPrice = answers.albumShort ? Number(answers.estimatedPrice) : 신청체험가();
 
-    const 필요P = planMode === 'paid' ? Number(answers.estimatedPrice) : 신청체험가();
+    const 필요P = planMode === 'paid' || answers.albumShort ? Number(answers.estimatedPrice) : 신청체험가();
     const 보유P = planMode === 'paid' ? myPoints : myTrial;
     if (보유P !== null && 필요P > 보유P) {
       status.textContent = planMode === 'paid' ? `포인트가 부족해요. 필요 ${pt(필요P)} / 보유 ${pt(보유P)} (충전 기능은 곧 열려요)` : `체험 포인트가 부족해요. 필요 ${pt(필요P)} / 보유 ${pt(보유P)}. 정식 모드는 충전해서 이용해요(충전 기능은 곧 열려요)`;
@@ -4247,6 +4262,13 @@
       return;
     }
     try {
+      if (answers.albumShort) {   // 파일 올리기 → 명세. 하나라도 실패하면 접수하지 않는다(포인트 차감 전)
+        Object.assign(payload, await RWAlbum.payload(() => googleIdToken, (끝, 모두) => { if (내세대 === 신청세대) status.textContent = 모두 ? `사진·영상 올리는 중 ${끝} / ${모두} · 창을 닫지 마세요` : ''; }));
+        if (!(await ensureFreshToken())) throw new Error('로그인 시간이 지났어요. 다시 로그인한 뒤 눌러 주세요. 올린 파일은 다시 올리지 않아요.');
+        if (내세대 !== 신청세대) return;   // 올리는 동안 새로 만들기를 눌렀다 (접수중 은 startFreshChat 이 풀었다)
+        if (RWAlbum.stamp() !== window.__rwAlbumStamp) throw new Error(달라짐);
+        payload.idToken = googleIdToken; status.textContent = '';
+      }
       const res = await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => null);
       if (!res.ok || (data && data.ok === false)) throw new Error((data && data.message) || '요청이 거부됐어요.');
@@ -4259,6 +4281,7 @@
       const newId = data && data.id;
       setTimeout(() => { location.href = newId ? ('./project.html?id=' + encodeURIComponent(newId)) : './dashboard.html'; }, 1400);
     } catch (err) {
+      if (내세대 !== 신청세대) return;
       status.textContent = err.message || '접수 중 문제가 생겼어요.';
       접수중 = false;
       버튼들.forEach(b => { b.disabled = false; });
@@ -4287,6 +4310,7 @@
     gnHookShow = 'all'; gnHookTouched = false; gnTitleMode = '고정';
     주제찾기열림 = false;
     mode = null; answers = {}; history = [];
+    신청세대++; 접수중 = false;
     clearChatState();
     chatLog.innerHTML = '';
     chatLog.appendChild(exampleRow);
@@ -4656,7 +4680,7 @@
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 3000);
       const r = await fetch(SITE_CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal }); clearTimeout(to);
       const cfg = r.ok ? await r.json() : null;
-      if (cfg && cfg.ok === true) { try { sessionStorage.setItem('rw_site_cfg_v1', JSON.stringify({ at: Date.now(), cfg })); } catch (e) {} const a = applySitePrice(cfg.price), b = applySiteLong(cfg.long), c2 = applySiteLimits(cfg.limits); applySiteUpload(cfg.upload); applySiteSfx(cfg.sfx); applySiteVoice(cfg.voice); return a || b || c2; }
+      if (cfg && cfg.ok === true) { try { sessionStorage.setItem('rw_site_cfg_v1', JSON.stringify({ at: Date.now(), cfg })); } catch (e) {} const a = applySitePrice(cfg.price), b = applySiteLong(cfg.long), c2 = applySiteLimits(cfg.limits); applySiteUpload(cfg.upload); window.__rwAlbumCfg = cfg.album || null; applySiteSfx(cfg.sfx); applySiteVoice(cfg.voice); return a || b || c2; }
     } catch (e) {}
     return false;
   }
@@ -4689,7 +4713,7 @@
     function apply(c) {
       if (!c || c.ok !== true) return;
       showNotice(c.notice);
-      applySitePrice(c.price); applySiteLong(c.long); applySiteLimits(c.limits); applySiteUpload(c.upload); applySiteSfx(c.sfx); applySiteVoice(c.voice); { const r = Number(c.ai && c.ai.maxRatio); if (Number.isFinite(r) && r >= 1 && r <= 1.3) window.__rwAiMaxRatio = r; }   /* [2026-12-01] 설정 AI쓰기_글자상한배율 */
+      applySitePrice(c.price); applySiteLong(c.long); applySiteLimits(c.limits); applySiteUpload(c.upload); window.__rwAlbumCfg = c.album || null; applySiteSfx(c.sfx); applySiteVoice(c.voice); { const r = Number(c.ai && c.ai.maxRatio); if (Number.isFinite(r) && r >= 1 && r <= 1.3) window.__rwAiMaxRatio = r; }   /* [2026-12-01] 설정 AI쓰기_글자상한배율 */
       const g = Number(c.signupGrant);
       if (Number.isFinite(g) && g >= 0) document.querySelectorAll('[data-grant]').forEach(el => { el.textContent = String(Math.round(g)); });
       let changed = false;
@@ -5393,7 +5417,13 @@
   document.addEventListener('change', e => { if (e.target && e.target.name === 'df-yart') document.getElementById('df-yart-big').src = e.target.closest('label').querySelector('img').getAttribute('src'); });   // 고른 화풍을 크게 보여 준다
   // 「내 미디어」 4단계: 야담의 소리 칸을 같이 쓰되 문구·아이콘·고를 수 있는 것만 바꾼다 (야담으로 돌아가면 원래대로)
   function 내미디어소리() {
-    const md = 현재종류() === '내자료', 글자만 = md && !!document.querySelector('input[name="df-mread"][value="글자만"]:checked');
+    const md = 현재종류() === '내자료', 앨범 = md && !!(window.RWAlbum && RWAlbum.on());
+    if (앨범) {   // 읽어 주기는 다음 단계라 지금은 「글자만」. 이야기 칸은 앨범에서 쓰지 않는다
+      const 읽기 = document.querySelector('input[name="df-mread"][value=""]'), 글 = document.querySelector('input[name="df-mread"][value="글자만"]');
+      if (읽기 && 글) { 글.checked = true; 읽기.disabled = true; 읽기.closest('label').style.opacity = '.4'; 읽기.parentNode.querySelector('.ccard small').textContent = '준비 중'; }
+    }
+    const 메모 = document.getElementById('df-mediaNote'); if (메모) 메모.closest('.df-field').style.display = 앨범 ? 'none' : '';
+    const 글자만 = md && !!document.querySelector('input[name="df-mread"][value="글자만"]:checked');
     document.querySelectorAll('#df-fields .df-md-only').forEach(e => { e.classList.toggle('df-hide', !md); e.style.display = md ? '' : 'none'; });
     const 바꿈 = (el, v) => { if (!el) return; if (el.dataset.yd === undefined) el.dataset.yd = el.innerHTML; const h = md ? v : el.dataset.yd; if (el.innerHTML !== h) el.innerHTML = h; };
     const yv = document.getElementById('df-yvoice'), 칸 = yv && yv.closest('.df-field');
@@ -6877,6 +6907,16 @@
       const gv = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
       const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
       const 목소리 = document.querySelector('input[name="df-mread"][value="글자만"]:checked') ? '읽지 않음 (글자만)' : gv('df-yvoice') || '자동', A = window.RWAlbum, 아직 = A ? A.cannotSubmit() : '';
+      if (A && A.on()) {   // 앨범: 영상에 그대로 반영되는 것만 보여 준다
+        const q = A.count() ? A.quote() : null, 초 = q ? Math.round(q.초) : 0;
+        const 음 = (document.querySelector('input[name="df-ybgm"]:checked') || {}).value || '';
+        review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
+          row('영상 형태', 롱미디어() ? '롱폼 · 가로 16:9' : '쇼츠 · 세로 9:16', 0) + row('자료', A.summary() || '아직 비어 있어요', 1) + row('예상 길이', q ? (초 >= 60 ? Math.floor(초 / 60) + '분 ' : '') + (초 % 60) + '초' : '아직 비어 있어요', 2) +
+          row('배경음악', 음 === '끔' ? '넣지 않기' : 음 === '내음악' ? '내 음악' : '자동 선택', 3) + row('시작 제목', gv('df-mdTitle') || '비워 둠', 4) + row('끝 인사말', gv('df-mdEnding') || '비워 둠', 4) +
+          (q ? `<div class="pw-cost"><span class="pw-cl"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v7M7.8 8.2c.4-.8 1.2-1.2 2.2-1.2 1.3 0 2.2.6 2.2 1.6 0 2-4.4 1-4.4 3 0 1 .9 1.6 2.2 1.6 1 0 1.8-.4 2.2-1.2"/></svg>사용 예정 포인트</span><b>${q.가격}P</b></div>` : '') +
+          (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">꾸미기에서 고른 모양 그대로 만들어요. 올린 사진·영상은 제작이 끝나면 지워요. 사용 권리는 올린 분에게 있어요.</p>');
+        return;
+      }
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
         row('영상 종류', '내 미디어', 0) + row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + (롱미디어() ? '' : row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2)) + row('목소리', 목소리, 3) + row('시작 제목', gv('df-mdTitle') || '비워 둠', 4) + row('끝 인사말', gv('df-mdEnding') || '비워 둠', 4) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4) +
         (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·멘트·글자 위치·화면 구성·사진 시간은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
@@ -7088,7 +7128,7 @@
       if (active) cardify();
       fields.classList.toggle('pw-on', active); fields.classList.toggle('pw-gn', active && GN()); fields.classList.toggle('pw-pd', active && 현재종류() === '상품쇼츠');
       bar.hidden = nav.hidden = hint.hidden = !active;
-      layoutSec.classList.toggle('df-hide', !active || LONGK()); layoutSec.querySelectorAll('.gl-pd').forEach(e => e.classList.toggle('df-hide', GN() || MD())); layoutSec.querySelectorAll('.gl-gn').forEach(e => e.classList.toggle('df-hide', !GN())); layoutSec.querySelector('.gl-md').classList.toggle('df-hide', !MD()); fields.querySelectorAll('.df-md-only').forEach(e => e.classList.toggle('df-hide', !MD()));
+      layoutSec.classList.toggle('df-hide', !active || LONGK() || (MD() && !!(window.RWAlbum && RWAlbum.on()))); layoutSec.querySelectorAll('.gl-pd').forEach(e => e.classList.toggle('df-hide', GN() || MD())); layoutSec.querySelectorAll('.gl-gn').forEach(e => e.classList.toggle('df-hide', !GN())); layoutSec.querySelector('.gl-md').classList.toggle('df-hide', !MD()); fields.querySelectorAll('.df-md-only').forEach(e => e.classList.toggle('df-hide', !MD()));
       pvSec.classList.toggle('df-hide', !active || !MD()); price.classList.toggle('df-hide', active && MD());   // 내 미디어: 제작 연결 전에는 포인트 상자를 숨긴다
       { const 롱 = 롱미디어(); pvSec.querySelector('h3').textContent = 롱 ? '화면 구성' : '파노라마 미리보기'; pvSec.querySelector('.df-sec-head p').textContent = 롱 ? '영상이 이렇게 흘러가요. 색과 순서를 정해 주세요' : '올린 사진이 이렇게 흘러가요'; pvSec.classList.toggle('al-long', 롱);
         const p = layoutSec.querySelector('.df-sec-head p'); if (!p.dataset.t0) p.dataset.t0 = p.textContent; p.textContent = MD() ? '영상이 놓이는 모양을 정해 주세요. 그대로 두어도 괜찮아요' : p.dataset.t0; }
@@ -7588,6 +7628,15 @@
       if (isMedia) {
         if (window.__pwOn && window.__pwOn()) { const mr = readMedia(); if (mr.err) { window.__pwGo(1); pdShowErr(mr.err, mr.el); return; } }   // 단계 화면에서는 막힌 단계로 돌려보낸다
         else if (!val('df-driveLink')) { alert('드라이브 링크를 입력해주세요.'); return; }
+        if (window.RWAlbum && RWAlbum.on()) {   // 앨범: 상담 챗봇을 거치지 않고 바로 확인 → 신청
+          const why = RWAlbum.cannotSubmit(); if (why) { alert(why); return; }
+          const q = RWAlbum.quote();
+          answers = { albumShort: true, albumSummary: RWAlbum.summary(), form: q.형태, videoLength: String(q.분), estimatedPrice: q.가격 };
+          window.__rwAlbumStamp = RWAlbum.stamp();
+          mode = 'media'; history = [];
+          showChatFromDirectForm(); showSummary(); saveChatState();
+          return;
+        }
         const 아직 = (window.RWAlbum && RWAlbum.cannotSubmit()) || ((document.querySelector('input[name="df-ybgm"]:checked') || {}).value === '내음악' ? '내 음악은 아직 연결 전이에요. 4단계에서 「자동 선택」이나 「넣지 않기」를 골라 주세요.' : (document.querySelector('input[name="df-yamb"]:checked') || {}).value ? '환경음은 아직 연결 전이에요. 4단계에서 「넣지 않기」를 골라 주세요.' : document.querySelector('input[name="df-mread"][value="글자만"]:checked') ? '「글자만」은 아직 연결 전이에요. 4단계에서 「읽어 주기」를 골라 주세요.' : '');
         if (아직) { alert(아직); return; }
         answers = { driveLink: val('df-driveLink') };
@@ -8354,11 +8403,12 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 <script src="./assets/notice-cards.js"></script>
 <script src="./assets/reference-input.js?v=20261108c"></script>
 <script src="./assets/rw-ui.js?v=20261227i"></script>
-<script src="./assets/shared/album-scene.js?v=20261227r"></script>
-<script src="./assets/shared/album-model.js?v=20261227r"></script>
-<script src="./assets/album-canvas.js?v=20261227r"></script>
-<script src="./assets/album-editor.js?v=20261227s"></script>
-<script src="./assets/album.js?v=20261227r"></script>
+<script src="./assets/shared/album-scene.js?v=20261227t"></script>
+<script src="./assets/shared/album-model.js?v=20261227t"></script>
+<script src="./assets/album-canvas.js?v=20261227t"></script>
+<script src="./assets/album-editor.js?v=20261227t"></script>
+<script src="./assets/album-submit.js?v=20261227t"></script>
+<script src="./assets/album.js?v=20261227t"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

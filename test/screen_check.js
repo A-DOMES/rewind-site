@@ -79,6 +79,35 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         종류('야담'); 고름('input[name="df-ybgm"][value="내음악"]'); 고름('input[name="df-yamb"][value="자동"]'); 종류('내자료'); 종류('야담');
         return [...document.querySelectorAll('input[name="df-ybgm"]:checked, input[name="df-yamb"]:checked')].map(x => x.value).join('/'); });
       ok(r.오류.length === 0 && 결과 === '내음악/자동', '야담: 내 미디어를 들러도 고른 내 음악·환경음 유지 ' + 결과); await r.c.close(); }
+    // [2026-12-27] 앨범 신청(설정·기능 공개가 켜진 때): 내 컴퓨터 사진 → 확인 → 올리기 → 접수에 album. 올리기·접수는 가짜
+    { const r = await 열기('new.html', 1280, 900), q = r.p; let 서명 = 0, 올림 = 0, 보낸 = null, 접수 = 0, 느림 = 0;
+      const 답 = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'PUT,POST,OPTIONS' }, body: JSON.stringify(body) });
+      await q.route(/upload-api\.modal\.run\/sign/, async rt => { if (느림) await new Promise(z => setTimeout(z, 느림)); if (rt.request().method() !== 'POST') return 답(rt, {}); 서명++; const n = rt.request().postDataJSON().files.length; 답(rt, { ok: true, files: Array.from({ length: n }, (_, i) => ({ putUrl: 'https://put.test/' + 서명 + '-' + i, readUrl: 'https://x.backblazeb2.com/b/uploads/a1/20261227/abcdefghijk' + i + '.jpg', contentType: 'image/jpeg' })) }); });
+      await q.route(/put\.test/, rt => { if (rt.request().method() === 'PUT') 올림++; 답(rt, {}); });
+      await q.route(/pikapod\.net\/webhook\/(?!site-config)/, rt => { const b = rt.request().method() === 'POST' ? rt.request().postDataJSON() : null; if (b && b.album) { 보낸 = b; 접수++; } 답(rt, b && b.album ? { ok: false, message: '시험 끝' } : {}); });
+      await q.evaluate(() => { window.RWConsent.has = () => true; window.handleGoogleSignIn({ credential: 'x.' + btoa(JSON.stringify({ exp: 4e9, email: 't@t.t', name: 't' })) + '.y' }); window.__rwAlbumCfg = { on: true, base: 30, perMin: 3, maxCount: 200, maxMin: 60 }; window.RWFlags.has = () => true; window.RWFlags.on = () => true;
+        document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await q.waitForTimeout(900);
+      await q.evaluate(() => { const x = document.querySelector('input[name="df-type"][value="내자료"]'); x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); }); await q.waitForTimeout(1200);
+      await q.evaluate(() => window.__pwGo(1, true)); await q.waitForTimeout(800);
+      const png = await q.evaluate(() => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; c.getContext('2d').fillRect(0, 0, 20, 30); return c.toDataURL().split(',')[1]; });
+      await q.setInputFiles('#al-file', ['a.png', 'b.png'].map(name => ({ name, mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }))); await q.waitForTimeout(900);
+      await q.evaluate(() => { const t = document.getElementById('df-mdTitle'); t.value = '제목'; t.dispatchEvent(new Event('input', { bubbles: true })); });
+      await q.evaluate(() => window.__pwGo(6, true)); await q.waitForTimeout(900);
+      const 확인 = await q.evaluate(() => [...document.querySelectorAll('.pw-row, .pw-cost, .pw-note')].filter(e => e.offsetParent).map(e => e.textContent).join(' | '));
+      ok(/예상 길이/.test(확인) && /31P|30P/.test(확인) && !/연결 전|반영되지 않아요/.test(확인), '앨범 확인 화면: 길이·포인트, 옛 안내 없음 ' + 확인.slice(0, 160));
+      await q.click('#df-confirm'); await q.waitForTimeout(700);
+      ok(await q.locator('#terms-consent').count() === 1, '앨범 신청: 챗봇 없이 바로 동의 화면');
+      await q.evaluate(() => { const c = document.getElementById('terms-consent'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); return ''; });
+      await q.click('button:has-text("만들어주세요")', { timeout: 5000 }); await q.waitForTimeout(2500);
+      const b1 = 보낸 || {};
+      await q.click('button:has-text("만들어주세요")', { timeout: 5000 }); await q.waitForTimeout(1500);
+      ok(올림 === 2 && r.오류.length === 0, '앨범 신청: 다시 눌러도 다시 올리지 않음 ' + r.오류.join(' | '));
+      const 제목 = v => q.evaluate(x => { const t = document.getElementById('df-mdTitle'); t.value = x; t.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+      let 전 = 접수; await 제목('바뀜'); await q.click('button:has-text("만들어주세요")', { timeout: 5000 }); await q.waitForTimeout(800);
+      ok(접수 === 전 && /바뀌었어요/.test(await q.textContent('#form-status')), '앨범 신청: 확인한 뒤 내용이 바뀌면 접수하지 않음'); await 제목('제목');
+      전 = 접수; 느림 = 1500; await q.evaluate(() => { const o = Date.now; Date.now = () => o() + 8e7; });
+      await q.click('button:has-text("만들어주세요")', { timeout: 5000 }); await q.waitForTimeout(300); await q.evaluate(() => document.getElementById('new-chat-btn').click()); await q.waitForTimeout(3000);
+      ok(접수 === 전 && 올림 === 4 && r.오류.length === 0, '앨범 신청: 올리는 중 새로 만들기를 누르면 접수하지 않음 ' + [접수 - 전, 올림].join('/') + ' ' + r.오류.join(' | ')); await r.c.close(); }
     // [2026-12-26] 「내 미디어」 앨범 화면 (1단계 영상 모양, 2단계 파노라마 미리보기)
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await p.waitForTimeout(900);

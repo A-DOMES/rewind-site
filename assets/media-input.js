@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   var API = 'https://a-domes--rewind-render-upload-api.modal.run/sign';
-  var LIMITS = { longSide: 2048, quality: 0.88, maxMB: 20, batch: 30, putTries: 2, conc: 3, videoMB: 150, videoMax: 5, audioMB: 30, audioMax: 5 };   // maxMB·videoMB·videoMax 는 기본값이고, 사이트 설정(upload)을 받으면 setLimits 로 덮어쓴다(서버도 같은 시트 값을 쓴다)
+  var LIMITS = { longSide: 2048, quality: 0.88, maxMB: 20, batch: 30, putTries: 2, conc: 3, videoMB: 150, videoMax: 5, videoDay: 10, audioMB: 30, audioMax: 5 };   // maxMB·videoMB·videoMax 는 기본값이고, 사이트 설정(upload)을 받으면 setLimits 로 덮어쓴다(서버도 같은 시트 값을 쓴다)
   var VIDEO_EXT = { mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm' };
   function videoType(f) { var m = /\.([a-z0-9]+)$/i.exec(f.name || ''), e = m ? m[1].toLowerCase() : ''; if (VIDEO_EXT[e]) return VIDEO_EXT[e]; return /^video\/(mp4|quicktime|webm|x-m4v)$/.test(f.type) ? f.type : ''; }
   var AUDIO_EXT = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' };   // 소리 파일(내 음악·내 목소리). 서버(uploadsign.py)가 받는 모양과 같다
@@ -434,6 +434,7 @@
     pick(u.photoMB, 1, 30, function (v) { LIMITS.maxMB = v; });
     pick(u.videoMB, 10, 300, function (v) { LIMITS.videoMB = v; });
     pick(u.videoMax, 1, 10, function (v) { LIMITS.videoMax = v; });
+    pick(u.videoDay, 1, 50, function (v) { LIMITS.videoDay = v; });
     pick(u.audioMB, 1, 100, function (v) { LIMITS.audioMB = v; });
     pick(u.audioMax, 1, 10, function (v) { LIMITS.audioMax = v; });
   }
@@ -454,5 +455,40 @@
       return put(document.createElement('div'), items[0], file).then(function () { return items[0].readUrl; });
     });
   }
-  window.RWMedia = { mount: mount, audio: audio, setLimits: setLimits, uploadOne: uploadOne, uploadFile: uploadFile };
+  // 「내 미디어」 신청 때 한꺼번에 올리기. 사진은 줄이고 영상은 그대로. 올린 것은 it.up 에 남겨 다시 올리지 않는다(20시간).
+  // items = [{ file, video, up? }] · token() = 로그인 값(오래 걸리므로 묶음마다 새로 읽는다) → Promise (하나라도 실패하면 거절)
+  function uploadMany(items, token, progress) {
+    var 남은 = items.filter(function (it) { return !(it.up && Date.now() - it.up.at < 72e6); }), 끝 = items.length - 남은.length;
+    var 알림 = function () { if (progress) progress(끝, items.length); };
+    var 묶음 = [], b = [], v = 0;
+    남은.forEach(function (it) {
+      if (b.length >= LIMITS.batch || (it.video && v >= LIMITS.videoMax)) { 묶음.push(b); b = []; v = 0; }
+      b.push(it); if (it.video) v++;
+    });
+    if (b.length) 묶음.push(b);
+    알림();
+    return 묶음.reduce(function (pr, ch) {
+      return pr.then(function () {
+        return pool(ch, LIMITS.conc, function (it) {
+          if (it.video) return Promise.resolve({ blob: it.file, type: videoType(it.file), name: it.file.name });
+          return shrink(it.file).then(function (bl) { return { blob: bl, type: 'image/jpeg', name: it.file.name.replace(/\.[^.]*$/, '') + '.jpg' }; });
+        }).then(function (up) {
+          return sign({ token: token }, up.map(function (u) { return { name: u.name, type: u.type, size: u.blob.size }; })).then(function (sg) {
+            var 실패 = null;   // 실패해도 같은 묶음의 나머지는 끝까지 올린다(다시 누를 때 덜 올린다)
+            return pool(ch.map(function (it, i) { return i; }), LIMITS.conc, function (i) {
+              var d = document.createElement('div');
+              return put(d, sg[i], up[i].blob).catch(function () { return put(d, sg[i], up[i].blob); })
+                .then(function () { ch[i].up = { u: sg[i].readUrl, at: Date.now() }; 끝++; 알림(); }, function () { 실패 = new Error('올리지 못한 파일이 있어요(' + ch[i].file.name + '). 인터넷을 확인하고 다시 눌러 주세요.'); });
+            }).then(function () { if (실패) throw 실패; });
+          });
+        });
+      });
+    }, Promise.resolve());
+  }
+  function fits(file) {   // 신청 전에 걸러낼 수 있는 것
+    var v = videoType(file);
+    if (v) return file.size > LIMITS.videoMB * 1048576 ? '영상 한 개는 ' + LIMITS.videoMB + 'MB까지예요 (' + file.name + '). 큰 영상은 구글 드라이브 폴더로 넣어 주세요.' : '';
+    return /^video\//.test(file.type) ? '올릴 수 없는 영상 형식이에요 (' + file.name + '). MP4·MOV·WEBM 으로 바꿔 주세요.' : '';
+  }
+  window.RWMedia = { videoDay: function () { return LIMITS.videoDay; }, uploadMany: uploadMany, fits: fits, mount: mount, audio: audio, setLimits: setLimits, uploadOne: uploadOne, uploadFile: uploadFile };
 })();

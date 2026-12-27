@@ -430,6 +430,7 @@
   // 고친 것 중 아직 영상에 못 넣는 것 (있으면 신청이 막힌다 — album.js cannotSubmit 과 같은 기준)
   function pending() {
     var list = items(), out = [];
+    if (window.RWAlbum && window.RWAlbum.on && window.RWAlbum.on()) return out;   // 앨범 신청이 열리면 모두 영상에 반영된다
     if (list.some(function (it) { return it.src === 'local'; })) out.push('내 컴퓨터 자료');
     if (api.partial && api.partial()) out.push('폴더에서 뺀 자료');
     if (장면줄(시간표()).some(function (r) { return r.sc.tt.trim() || r.sc.ct.trim(); })) out.push('소제목·멘트');
