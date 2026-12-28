@@ -749,9 +749,8 @@ html.lite body :is(.paths button.on,.brief .f button.cd.on){border-color:#e2a23c
 html.lite body :is(.paths button.on,.brief .f button.cd.on){position:relative}
 html.lite body :is(.paths button.on,.brief .f button.cd.on)::before{content:"✓";position:absolute;right:8px;top:5px;color:#e2a23c;font-weight:800;font-size:.85rem}
 html.lite body .aiest:empty{display:none}
-/* 직접 설정하기에서 열었을 때: 작성 방식은 입력 칸 아래로 */
-html.lite.fromdirect .dz .sec-h#pathH{order:8;margin-top:20px}
-html.lite.fromdirect .dz .paths{order:9}
+/* 분위기: 일반 영상처럼 「대본 내용」 → 작성 방식 → 나머지 칸 */
+html.lite .dz #descTop{order:-2;margin-bottom:14px}
 </style>
 
 
@@ -1331,7 +1330,7 @@ function init(o){
   cfg.src=o.src==='mine'?'mine':'ai';
   cfg.mode=o.mode==='review'?'review':'pre';
   cfg.narrate=(typeof o.narrate==='boolean')?o.narrate:null;   /* 다시 열기로 들어왔을 때: 이 대본이 원래 만들어진 방식 */
-  cfg.lite=!!o.lite&&o.lite!=='0';document.documentElement.classList.toggle('lite',cfg.lite);document.documentElement.classList.toggle('fromdirect',FROM_DIRECT); /* lite: 내 대본만 쓰는 실사용판 — AI 기능·포인트 표시 숨김 */
+  cfg.lite=!!o.lite&&o.lite!=='0';document.documentElement.classList.toggle('lite',cfg.lite); /* lite: 내 대본만 쓰는 실사용판 — AI 기능·포인트 표시 숨김 */
   cfg.target=o.target||(cfg.type==='short'?1:4);
   cfg.blank=cfg.src==='mine';
   uid=0;undo=[];redo=[];imported=false;spentRewrite=0;spentAI=0;balance=BALANCE0;lastImport=null;q='';matches=[];mi=-1;
@@ -1997,6 +1996,8 @@ function decorate(h){return h.replace(/<label([^>]*)>([^<]+?)(\s*<small>|<\/labe
 var FROM_DIRECT=/[?&]from=direct(&|$)/.test(location.search),YMIN=false;
 /* 직접 설정하기에서 이미 고른 칸은 다시 묻지 않는다(값은 그대로 대본에 반영) */
 function hideDup(){if(!FROM_DIRECT)return;var q=cfg.kind==='mood'?'[data-ch^="mood:"],#brMoodDir,[data-sv="sec"]':cfg.kind==='yadam'?(YMIN?'[data-sv="min"]':''):(cfg.sec?'[data-sv]':'');if(!q)return;document.querySelectorAll('#brief :is('+q+')').forEach(function(e){var f=e.closest('.f');if(!f)return;f.style.display='none';if(f.parentNode.classList.contains('g2'))f.parentNode.style.gridTemplateColumns='minmax(0,1fr)'})}
+function descUp(){var top=$('descTop'),h=$('pathH');if(!top){if(!h)return;top=document.createElement('div');top.id='descTop';top.className='brief';h.parentNode.insertBefore(top,h);top.addEventListener('input',function(e){var k=e.target.dataset.b;if(k)B[k]=e.target.value;if(k==='desc')aiRefresh()})}
+  top.textContent='';var d=cfg.lite&&cfg.kind==='mood'&&document.querySelector('#brief #brDesc');if(d)top.appendChild(d.closest('.f'));top.hidden=!d}
 function renderBrief(){
   var h;
   if(cfg.kind==='mood'){
@@ -2026,7 +2027,7 @@ function renderBrief(){
     $('askSteps').innerHTML='<b>1</b> 요청문을 복사해 AI에 붙여넣어요. 길이와 주제는 이미 들어 있어요.<br><b>2</b> AI가 써 준 글을 <b>붙여넣기·파일</b> 탭의 칸에 붙여넣어요.<br><b>3</b> 인트로가 같이 왔다면 맨 앞에 [인트로] 장으로 자동 정리돼요.';
     $('copyAsk').textContent='대본 요청문 복사 (대본만)';
   }
-  $('brief').innerHTML=decorate(h);hideDup();
+  $('brief').innerHTML=decorate(h);hideDup();descUp();
   $('askSteps').innerHTML=$('askSteps').innerHTML.split('<br>').map(function(t){return '<div class="stp-c">'+t.replace(/^\s*<b>(\d)<\/b>\s*/,'<i>$1</i><span>')+'</span></div>'}).join('');   /* [2026-12-01] 순서 안내를 번호 카드로 */
   if(typeof aiRefresh==='function')aiRefresh()
 }

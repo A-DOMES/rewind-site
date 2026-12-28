@@ -836,11 +836,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       if (폭 > 860) ok(/목표 6분와 같아요|목표 6분과 같아요/.test(await fr.textContent('#verdict')), '야담 「내 대본」: 목표 6분과 견줌');
       if (process.env.SHOT) await q.screenshot({ path: '/tmp/my_' + 폭 + '.png' });
       await fr.evaluate(() => localStorage.clear()); await r.c.close(); }
-    for (const [q0, 직접] of [['&from=direct', true], ['', false]]) {   // [2026-12-29] 직접 설정하기에서 열면: 작성 방식은 입력 칸 아래, 이미 고른 칸은 숨김
+    for (const [q0, 직접] of [['&from=direct', true], ['', false]]) {   // [2026-12-29] 분위기: 대본 내용 → 작성 방식 순서, 직접 설정하기에서 열면 이미 고른 칸은 숨김
       const r = await 열기('script.html?type=long&src=mine&mode=pre&lite=1&kind=mood' + q0, 1280, 900), q = r.p; await q.waitForTimeout(900);
       await q.evaluate(() => document.querySelector('.paths [data-p="ai"]').click()); await q.evaluate(() => document.getElementById('dz').classList.remove('noai')); await q.waitForTimeout(400);
       const v = await q.evaluate(() => ({ 길이: !!document.querySelector('#brief [data-sv="sec"]').offsetParent, 방식: document.querySelector('.paths').getBoundingClientRect().top, 내용: document.querySelector('#brDesc').getBoundingClientRect().top }));
-      ok(직접 ? !v.길이 && v.방식 > v.내용 : v.길이 && v.방식 < v.내용, '대본 만들기(' + (직접 ? '직접 설정' : '단독') + '): 작성 방식 위치·중복 칸'); await r.c.close(); }
+      ok(v.길이 === !직접 && v.내용 < v.방식, '대본 만들기(' + (직접 ? '직접 설정' : '단독') + '): 대본 내용이 작성 방식 위·중복 칸'); await r.c.close(); }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 900)); }
   // 썸네일 편집 화면(2026-12-06 개편): 도구 3묶음 + 윗줄 하위 메뉴 + 왼쪽 후보 목록, 가짜 서버 응답으로 연다
   { const 편집 = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const jwt = 'x.' + Buffer.from(JSON.stringify({ exp: 9999999999 })).toString('base64') + '.y';
