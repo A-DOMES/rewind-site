@@ -224,7 +224,7 @@
     if (v.l === 'frame') return { x: 50, y: 50, w: 100, h: 100, r: 0 };
     b = 띠 ? [0, 0, (띠 === 'pano' ? 94 : tall ? 69 : 78) / S * 100, (띠 === 'film' && tall ? 70 : S) / S * 100] : b[s] || b[0];
     var w = b[2], h = w * R / r;
-    var 꽉 = v.l === 'full' || v.l === 'label' && tall && !it.video && !it.isVideo;
+    var 꽉 = v.l === 'label' && tall && !it.video && !it.isVideo;
     if (꽉 && !띠 ? h < b[3] : h > b[3]) { h = b[3]; w = h * r / R; }
     return { x: 띠 ? 50 : b[0] + b[2] / 2, y: 띠 ? 50 : b[1] + b[3] / 2, w: w, h: h, r: 장수[v.l] && v.fr === 5 ? (s % 2 ? 2 : -2) : 0 };
   }
@@ -284,13 +284,16 @@
     };
     var 본 = 비움 || 놓음.length && !(o.칸 && o.칸[0]) ? null : it;   // 배치 칸에 남아 있는 사진
     if (!o.card && !띠임 && l === 'side') return 사진글(o, { 비움: 비움, 본: 본, 그림: 놓은것() });
-    if (l === 'full') h += 칸(채움, m(본, 'cover', '', o.live));
+    if (l === 'full') {   // 사진을 자르지 않는다: 가장 크게, 남는 곳은 같은 사진의 흐린 모습(영상은 바탕색). --nc = 고정본 시험용 표시
+      if (본 && !본.video && !본.isVideo) h += 칸(채움, pic(본, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(2cqw) brightness(.55);'));
+      h += 칸(채움, m(본, 'contain', '--nc:1;', o.live));
+    }
     else if (l === 'label') {   // 사진을 자르지 않고, 아래에 이름 띠
       var 띠 = o.tt || o.ct;
       // 롱폼: 정사각형·세로 사진은 자르지 않고, 빈 양옆을 같은 사진의 흐린 모습으로 채운다
       if (!o.tall && it && !it.video && !it.isVideo && it.w && it.h && it.w / it.h < 1.45) h += 칸(채움, pic(it, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(2cqw) brightness(.55);'));
       // 쇼츠: 사진으로 세로 화면을 가득 채운다(롱폼·영상은 자르지 않는다)
-      h += 칸(채움, m(본, o.tall && 본 && !본.video && !본.isVideo ? 'cover' : 'contain', '', o.live)) + 놓은것();   // 글은 사진 위에
+      h += 칸(채움, m(본, o.tall && 본 && !본.video && !본.isVideo ? 'cover' : 'contain', o.tall && 본 && !본.video && !본.isVideo ? '--fill:1;' : '', o.live)) + 놓은것();   // 글은 사진 위에
       if (띠 && !d.band) h += 칸('left:0;right:0;bottom:0;height:' + (o.tall ? 30 : 42) + '%', '', 'background:linear-gradient(transparent,rgba(0,0,0,.78))');
     }
     else if (l === 'pano' && o.film) h += 필름띠(o, m);

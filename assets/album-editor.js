@@ -183,8 +183,9 @@
 
   // 움직임(사진 겹만)과 파노라마 흐름
   function 움직이기(el, mv, p) {
-    var move = mv === 1 ? 'scale(' + (1 + 0.1 * p) + ')' : mv === 2 ? 'scale(' + (1.1 - 0.1 * p) + ')' : mv === 3 ? 'scale(1.08) translateX(' + (3 - 6 * p) + '%)' : '';
-    el.querySelectorAll('.ae-m').forEach(function (m) { if (!/blur|scale\(1\.1[25]\)/.test(m.getAttribute('style'))) m.style.transform = move; });
+    var move = mv === 1 ? 'scale(' + (0.91 + 0.09 * p) + ')' : mv === 2 ? 'scale(' + (1 - 0.09 * p) + ')' : mv === 3 ? 'scale(.92) translateX(' + (3 - 6 * p) + '%)' : '';
+    var 꽉움직임 = mv === 1 ? 'scale(' + (1 + 0.1 * p) + ')' : mv === 2 ? 'scale(' + (1.1 - 0.1 * p) + ')' : mv === 3 ? 'scale(1.08) translateX(' + (3 - 6 * p) + '%)' : '';   // 화면 가득(쇼츠 「여행」)
+    el.querySelectorAll('.ae-m').forEach(function (m) { if (!/blur|scale\(1\.1[25]\)/.test(m.getAttribute('style'))) m.style.transform = /--fill:1/.test(m.getAttribute('style')) ? 꽉움직임 : move; });
   }
   function 흘리기(strip, f) { strip.style.transform = (strip.getAttribute('data-v') ? 'translateY(' : 'translateX(') + (-(f - 0.5) * +strip.getAttribute(f < 0.5 ? 'data-a' : 'data-b')) + '%)'; }
   // 넘김 바탕에 깔리는 앞 장면 = 그 장면이 끝난 모습 그대로
