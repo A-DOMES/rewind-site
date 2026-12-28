@@ -1042,3 +1042,14 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-dlg .cz-colpg-c h4 { font-size: .95rem; background: #202b49; border-bottom-color: #34436a; color: #fff; }
 .cz-dlg .cz-shapepg .cz-card > .cz-ch, .cz-dlg .cz-card.cz-blk-card > .cz-ch { background: #202b49 !important; }
 .cz-dlg .cz-shapepg .cz-card, .cz-dlg .cz-card.cz-blk-card { overflow: hidden; margin: 8px; }
+/* 타임라인의 장면 속성(영상·소리·파일)과 자막 글자 모양 묶음도 같은 남색 */
+.cz-dlg .cz-insp-set, .cz-dlg .cz-card:has(.cz-sample) { background: #141b2e !important; border: 1px solid #34436a !important; border-radius: 12px !important; }
+.cz-dlg .cz-insp-set { padding: 10px 6px !important; margin: 0 0 8px; }
+.cz-dlg .cz-insp-set .cz-insp-card-b { padding: 6px 4px; gap: 2px; }
+.cz-dlg .cz-insp-pane:has(> .cz-insp-r) { background: #141b2e; border: 1px solid #34436a; border-radius: 12px; padding: 4px 10px 8px; }
+.cz-dlg .cz-insp-set .cz-insp-card { background: #1b2440; border-color: #34436a; }
+.cz-dlg .cz-insp-set .cz-insp-card-t { background: #202b49; border-bottom-color: #34436a; font-weight: 700; }
+.cz-dlg .cz-insp-set .cz-insp-sh { font-size: .95rem; font-weight: 700; color: #fff; }
+.cz-dlg .cz-card:has(.cz-sample) { overflow: hidden; margin: 8px; }
+.cz-dlg .cz-card:has(.cz-sample) > .cz-ch { background: #202b49 !important; }
+.cz-dlg .cz-insp-set .cz-insp-card-b .cz-insp-sel { font-size: .82rem; padding-left: 2px; padding-right: 0; }
