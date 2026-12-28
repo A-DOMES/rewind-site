@@ -1072,6 +1072,8 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-tl .cz-trk[data-t="소리"] .cz-trk-n::before, .cz-tl .cz-trk[data-t="음악"] .cz-trk-n::before { content: 'A1'; }
 .cz-tl .cz-trk[data-t="효과음"] { --c: #2f8585; }
 .cz-tl .cz-trk[data-t="효과음"] .cz-trk-n::before { content: 'A2'; }
+.cz-tl .cz-trk[data-t="배경음"] .cz-trk-n::before { content: 'A2'; }
+.cz-tl .cz-trk[data-t="원래 소리"] .cz-trk-n::before { content: 'A3'; }
 .cz-tl .cz-ruler .cz-trk-n.cz-tc { display: flex; align-items: center; background: #141519; color: #fff; font: 700 14px ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .cz-tl .cz-seg { border-radius: 4px; }
 .cz-tl .cz-seg span { font-style: normal; font-weight: 600; }
