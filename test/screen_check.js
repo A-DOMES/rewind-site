@@ -336,6 +336,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await p.tap('#ae [data-act="put"]'); await p.waitForTimeout(300); const 넣음 = (await p.evaluate(() => window.RWAlbumEditor.draft().tl.filter(e => e.k === 'sc')[0].p.length));
       ok(오류.length === 0 && 줄.every(Boolean) && 고름.every(Boolean) && 넣음 === 2, '꾸미기 휴대폰: 편집화면 아래 사진 한 줄 · 고르면 「넣기」 ' + [줄, 고름, 넣음].join(' / ') + ' ' + 오류.join(' | '));
       const cdp = await c.newCDPSession(p), 터 = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((v, id) => ({ x: v[0], y: v[1], id })) });
+      await p.evaluate(() => window.RWUI.hide());   // 「넣기」 알림(6초)이 아래 타임라인을 덮어 손가락이 장면에 닿지 않는다
       await p.locator('#ae-tk').evaluate(e => e.scrollIntoView({ block: 'end' })); await p.waitForTimeout(300);
       const 칸 = n => p.locator('#ae-tk .cl[data-s]').nth(n), a = await 칸(1).boundingBox(), 둘 = await 칸(2).boundingBox(), 전 = await 순();
       const y = a.y + a.height * 0.7; await 터('touchStart', [[a.x + a.width * 0.6, y]]); await p.waitForTimeout(500);
