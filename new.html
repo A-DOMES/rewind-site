@@ -2406,6 +2406,9 @@
     html[data-theme="system"] #df-fields .df-field input:not([type=radio]):not([type=checkbox]):not([type=range]), html[data-theme="system"] #df-fields .df-field textarea, html[data-theme="system"] #df-fields .df-field select, html[data-theme="system"] #df-fields .rf-in { background: #ffffff !important; border: 1px solid #d4d4d8 !important; color: #111114 !important; }
     html[data-theme="system"] #df-fields .rf-btn, html[data-theme="system"] .pw-nav .pw-prev { background: #fff !important; border-color: #d4d4d8 !important; color: #3f3f46 !important; }
   }
+  /* [2026-12-29] 대본 카드: 잠긴 단추는 흐리게 · 'AI 대본 자동 쓰기'에 마우스를 올리면 반투명 노란색 */
+  #df-fields .gn-script .sc-opts button:disabled { opacity: .4; cursor: default; transform: none !important; filter: none !important; box-shadow: none !important; }
+  html:root[data-theme] body #df-fields#df-fields #df-gen-script-card .sc-opts button[data-m="skip"]:not(:disabled):hover, html:root body #df-fields#df-fields #df-gen-script-card .sc-opts button[data-m="skip"]:not(:disabled):hover { background: rgba(250,204,21,.34) !important; border-color: #facc15 !important; }
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261222a"></script>
@@ -2414,14 +2417,14 @@
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
 <script src="./assets/guide.js?v=20261108b"></script>
-<link rel="stylesheet" href="./assets/compose.css?v=20261229s">
+<link rel="stylesheet" href="./assets/compose.css?v=20261229u">
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/tlrows.js?v=20261228a"></script>
 <script src="./assets/compose.js?v=20261229s"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261228e">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261229u">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -8223,7 +8226,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     host.innerHTML='<h4>대본</h4><div class="sc-opts"><button type="button" data-m="skip" aria-pressed="'+(mode==='skip')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>AI 대본 자동 쓰기<br><small>대본 내용만 적으면 돼요</small></button><button type="button" data-m="mine" aria-pressed="'+(mode==='mine')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>내 대본<br><small>직접 쓰거나 붙여 넣어요</small></button><button type="button" data-m="lib" aria-pressed="'+(mode==='lib')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg></span>보관함에서 불러오기<br><small>저장해 둔 대본 '+L.length+'개</small></button></div>'+
     '<p class="sc-note">'+({skip:'위에 적은 대본 내용으로 AI가 이야기를 써서 영상으로 만들어요. 만들기 전에 대본을 먼저 보고 고치고 싶다면 "내 대본"을 골라 주세요.',mine:'대본 작업실에서 이야기를 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에만 보관돼요.',lib:L.length?'확정해 둔 대본을 골라요.':'아직 저장해 둔 대본이 없어요. "내 대본"에서 먼저 써 주세요.'})[mode]+'</p>'+
     (mode==='lib'&&L.length?'<div class="sh-lib">'+L.slice(0,5).map(function(x,i){return'<div class="sh-item"><span>'+esc(x.title)+' <small>약 '+x.minutes+'분</small></span><button type="button" data-use="'+i+'">이 대본 쓰기</button></div>'}).join('')+'</div>':'');
-    host.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=b.dataset.m;render();if(mode==='mine')window.__rwOpenStudio('long','mine')}});
+    host.querySelectorAll('[data-m]').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){mode=b.dataset.m;render();if(mode==='mine')window.__rwOpenStudio('long','mine')}});
     host.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){var x=L[+b.dataset.use];window.__rwScript={id:x.id,title:x.title,type:'long',src:'ready',imported:x.imported,minutes:x.minutes};render();redraw()}});
   }
   window.__rwRefreshScriptCard=render;
@@ -8319,7 +8322,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     host.innerHTML='<h4>'+(nv==='글자'?'화면에 보일 글':'읽어 줄 글')+'</h4><div class="sc-opts">'+B('ai','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>','AI 대본 자동 쓰기','적은 내용으로 써 줘요')+B('mine','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','내 대본','직접 쓰거나 붙여 넣어요')+(L.length?B('lib','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>','보관함에서 불러오기','저장해 둔 대본 '+L.length+'개'):'')+'</div>'+
       '<p class="sc-note">'+({'':'영상에서 읽거나 보여 줄 글이에요. 쓰는 방법을 골라 주세요.',ai:'대본 작업실에서 「이야기·분위기」에 적은 내용으로 AI가 써 줘요. 확정하면 여기로 돌아와요. (로그인 필요 · 포인트 사용)',mine:'대본 작업실에서 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 대본을 골라요.'})[moodMode]+'</p>'+
       (moodMode!=='lib'?'':'<div class="sh-lib">'+L.map(function(y,i){return'<div class="sh-item"><span>'+esc(y.title)+' <small>'+moodLen(y)+'</small></span><button type="button" data-use="'+i+'">이 대본 쓰기</button><button type="button" class="sh-del" data-gdel="'+i+'" aria-label="'+esc(y.title)+' 삭제">삭제</button></div>'}).join('')+'</div><button type="button" class="sc-act sh-delall" id="gs-delall">분위기 대본 모두 삭제 ('+L.length+'개)</button>');
-    host.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){moodMode=b.dataset.m;render();if(moodMode!=='lib'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'mood',undefined,undefined,moodMode==='ai'?'ai':undefined)}});
+    host.querySelectorAll('[data-m]').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){moodMode=b.dataset.m;render();if(moodMode!=='lib'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'mood',undefined,undefined,moodMode==='ai'?'ai':undefined)}});
     host.querySelectorAll('[data-gdel]').forEach(function(b){b.onclick=function(){var y=L[+b.dataset.gdel];if(!y||!confirm('"'+(y.title||'대본')+'" 대본을 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete([y.id],'mood');moodSet(window.__rwMoodScript)}});
     var da=host.querySelector('#gs-delall');if(da)da.onclick=function(){if(!confirm('분위기 대본 '+L.length+'개를 모두 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete(L.map(function(y){return y.id}),'mood');moodSet(window.__rwMoodScript)};
     host.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){moodSet(L[+b.dataset.use])}});
@@ -8368,11 +8371,11 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     var ol=olNow;   /* 20초 이하: AI 대본만 막고 내 대본·보관함은 그대로 */
     host.className='sc-card gn-script';
     var nt=note;note='';
-    var 비움=!isProd()&&mode==='skip'&&!ol&&!topicText();   /* [2026-12-29] 대본 내용이 비면 'AI 대본 자동 쓰기'를 잠근다(내 대본을 고르는 중에는 돌아올 수 있게 열어 둔다) */
+    var 비움=!isProd()&&!ol&&!topicText();   /* [2026-12-29] 대본 내용이 비면 'AI 대본 자동 쓰기'를 항상 잠근다 */
     host.innerHTML='<h4>대본</h4><div class="sc-opts"><button type="button" data-m="skip" aria-pressed="'+(mode==='skip'&&!비움)+'"'+(ol?' disabled title="20초 이하는 직접 써요"':비움?' disabled':'')+'>'+'<span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>'+(isProd()?'AI가 써 줘요<br><small>제품 내용으로</small>':'AI 대본 자동 쓰기<br><small>'+(ol?'(20초 이하는 직접 써요)':비움?'대본 내용을 먼저 적어요':'눌러서 지금 써 보기')+'</small>')+'</button><button type="button" data-m="mine" aria-pressed="'+(mode==='mine')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>내 대본<br><small>직접 쓰거나 붙여 넣어요</small></button>'+(L.length?'<button type="button" data-m="lib" aria-pressed="'+(mode==='lib')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg></span>보관함에서 불러오기<br><small>저장해 둔 대본 '+L.length+'개</small></button>':'')+'</div>'+
     '<p class="sc-note">'+({skip:(isProd()?'앞에서 적은 제품 이름과 내용을 바탕으로 AI가 '+f+' 대본을 써서 영상으로 만들어요. 만들기 전에 대본을 먼저 보고 고치고 싶다면 "내 대본"을 골라 주세요.':'"AI 대본 자동 쓰기"를 누르면 지금 '+f+' 대본을 써서 보여 줘요. 누르지 않고 넘어가면 신청 뒤에 AI가 써요.'),mine:'대본 작업실에서 '+f+' 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 '+f+' 대본을 골라요.'})[mode]+(mode==='skip'&&f==='롱폼'?' 이야기·해설처럼 길게 듣는 영상은 "내 대본"을 고르면 낭독형으로도 만들 수 있어요.':'')+(nt?' <b>'+esc(nt)+'</b>':'')+'</p>'+
     (mode==='skip'?'':mode==='lib'?'<div class="sh-lib">'+L.map(function(y,i){return'<div class="sh-item"><span>'+esc(y.title)+' <small>'+(f==='롱폼'&&typeof y.narrate==='boolean'?(y.narrate?'낭독형 · ':'AI 영상형 · '):'')+lenText(y)+'</small></span><button type="button" data-use="'+i+'">이 대본 쓰기</button><button type="button" class="sh-del" data-gdel="'+i+'" aria-label="'+esc(y.title)+' 삭제">삭제</button></div>'}).join('')+'</div>'+(L.length?'<button type="button" class="sc-act sh-delall" id="gs-delall">'+f+' 대본 모두 삭제 ('+L.length+'개)</button>':''):'');
-    host.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=b.dataset.m;render();redraw();if(mode==='mine'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'gen',f);if(mode==='skip'&&!isProd()&&topicText())askAi(f)}});   /* [2026-11-30] 내 대본을 누르면 바로 대본 작업실이 열린다(20초 이하는 이미 선택돼 있어도 다시 눌러서 열림) */
+    host.querySelectorAll('[data-m]').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){mode=b.dataset.m;render();redraw();if(mode==='mine'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'gen',f);if(mode==='skip'&&!isProd()&&topicText())askAi(f)}});   /* [2026-11-30] 내 대본을 누르면 바로 대본 작업실이 열린다(20초 이하는 이미 선택돼 있어도 다시 눌러서 열림) */
     host.querySelectorAll('[data-gdel]').forEach(function(b){b.onclick=function(){var y=L[+b.dataset.gdel];if(!y||!window.__rwGenDelete)return;if(!confirm('"'+(y.title||'대본')+'" 대본을 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete([y.id]);render();redraw()}});
     var da=host.querySelector('#gs-delall');if(da)da.onclick=function(){if(!window.__rwGenDelete||!confirm(f+' 대본 '+L.length+'개를 모두 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete(L.map(function(y){return y.id}));render();redraw()};
     host.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){var y=L[+b.dataset.use];window.__rwGenScript={id:y.id,title:y.title,hook:String(y.hook||''),form:f,chars:y.chars,minutes:y.minutes};if(f==='롱폼'&&typeof y.narrate==='boolean')window.__rwGenScript.mode=y.narrate?'read':'ai';render();redraw()}});
@@ -8380,7 +8383,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   window.__rwRefreshGenCard=render;
   /* [2026-12-29] 'AI 대본 자동 쓰기' = 포인트를 확인하고 지금 쓰기. 쓰기는 대본 작업실의 'AI로 쓰기'를 그대로 쓴다(내 대본이 되므로 신청 때 대본비를 또 받지 않는다). */
   function topicText(){return String((document.getElementById('df-topic')||{}).value||'').trim()}
-  document.addEventListener('input',function(e){if(e.target&&e.target.id==='df-topic'&&isGen()&&!isProd()&&mode==='skip'&&!window.__rwGenScript){var h=document.getElementById('df-gen-script-card'),b=h&&h.querySelector('[data-m="skip"]');if(b&&b.disabled===!!topicText())render()}});
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='df-topic'&&isGen()&&!isProd()&&!window.__rwGenScript){var h=document.getElementById('df-gen-script-card'),b=h&&h.querySelector('[data-m="skip"]');if(b&&b.disabled===!!topicText())render()}});
   function askAi(f){
     if(window.__rwResumeStudio&&window.__rwResumeStudio())return;
     var a=window.__rwAI,sec=window.__rwGenTargetSec?window.__rwGenTargetSec(f):0;
@@ -8393,7 +8396,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     o.innerHTML='<div class="sc-pop-box"><h3>AI 대본을 진행하시겠습니까?</h3><p class="ai-ask-p">사용 포인트 <b>'+값+'P</b></p><p>'+(정식?'충전 포인트':'체험 포인트')+(typeof 보유==='number'?' · 보유 '+보유+'P':'')+' · 쓰기에 실패하면 차감되지 않아요</p><p>다 쓴 글은 「이 대본으로 확정」해야 영상에 쓰여요. 같은 내용으로 쓴 글이 남아 있으면 그 글을 다시 보여 드려요(추가 포인트 없음).</p>'+(못함?'<p class="ai-ask-bad">'+못함+'</p>':'')+'<div class="ai-ask-btns"><button type="button" class="ai-yes"'+(못함?' disabled':'')+'>예</button><button type="button" class="ai-no">아니오</button></div></div>';
     o.querySelector('.ai-no').onclick=function(){o.hidden=true};
     o.querySelector('.ai-yes').onclick=function(){this.disabled=true;o.hidden=true;window.__rwAutoAI=true;window.__rwOpenStudio('long','mine',null,'gen',f,undefined,'ai')};
-    o.hidden=false;o.querySelector('.ai-no').focus();
+    var w=document.getElementById('direct-form-wrap'),y=w?w.scrollTop:0;o.hidden=false;o.querySelector('.ai-no').focus();if(w)w.scrollTop=y;   /* 한글 조합이 끝나며 화면이 대본 칸으로 튀는 것을 되돌린다 */
   }
   window.__rwPickGen=function(id,narrate){
     function find(){return (window.__rwGenLib?window.__rwGenLib():[]).filter(function(z){return z.id===id})[0]}
@@ -8442,7 +8445,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 <script src="./assets/shared/album-scene.js?v=20261228o"></script>
 <script src="./assets/shared/album-model.js?v=20261228a"></script>
 <script src="./assets/album-canvas.js?v=20261227t"></script>
-<script src="./assets/album-editor.js?v=20261229t"></script>
+<script src="./assets/album-editor.js?v=20261229u"></script>
 <script src="./assets/album-submit.js?v=20261227t"></script>
 <script src="./assets/shared/album-ai.js?v=20261228r"></script>
 <script src="./assets/album-ai-ui.js?v=20261229a"></script>

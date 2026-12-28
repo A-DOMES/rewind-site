@@ -62,7 +62,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await q.evaluate(() => { window.RWConsent.has = () => true; window.handleGoogleSignIn({ credential: 'x.' + btoa(JSON.stringify({ exp: 4e9, email: 't@t.t', name: 't' })) + '.y' }); document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await q.waitForTimeout(900);
       await q.evaluate(() => window.__pwGo(3, true)); await q.waitForTimeout(900);
       const 단추 = q.locator('#df-gen-script-card [data-m="skip"]'), 잠김 = await 단추.isDisabled();
-      await q.fill('#df-topic', '아침 스트레칭'); await 단추.click();
+      /* 한글 조합이 끝나지 않은 채 버튼을 눌러도 첫 클릭에 창이 뜨고 화면이 튀지 않아야 한다 */
+      await q.click('#df-topic'); const ime = await q.context().newCDPSession(q); for (const t of ['ㅇ', '아', '아ㅊ']) await ime.send('Input.imeSetComposition', { text: t, selectionStart: t.length, selectionEnd: t.length });
+      await q.waitForTimeout(400); await 단추.scrollIntoViewIfNeeded(); await q.waitForTimeout(500);
+      const 위치 = () => q.evaluate(() => Math.round(document.getElementById('direct-form-wrap').scrollTop)), 전 = await 위치(); await 단추.click(); await q.waitForTimeout(400);
+      ok(await q.isVisible('#ai-ask') && Math.abs(await 위치() - 전) < 5, '일반 영상 5단계: 한글 입력 직후 한 번 눌러 창이 뜨고 화면이 그대로');
       const 창 = await q.innerText('#ai-ask'); await q.click('#ai-ask .ai-no');
       ok(잠김 && /진행하시겠습니까/.test(창) && /\dP/.test(창) && !(await q.isVisible('#ai-ask')), '일반 영상 5단계: AI 대본 자동 쓰기 = 빈 칸 잠금 · 포인트 확인 창 · 아니오로 닫기'); await r.c.close(); }
     // 3) 휴대폰 폭 가로 넘침 없음
