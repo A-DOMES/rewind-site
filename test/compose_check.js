@@ -8,7 +8,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
 const 임시 = fs.mkdtempSync(path.join(os.tmpdir(), 'rwc-')), 영상 = path.join(임시, 'clip.webm');   // 시험용 크롬은 H.264 를 못 틀 수 있어 VP8 webm 을 쓴다
 let 영상있음 = false; try { execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=160x284:rate=10', '-t', '12', '-c:v', 'libvpx', '-b:v', '200k', '-y', 영상]); 영상있음 = true; } catch (e) {}
 const 쪽 = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/compose.css"><body style="background:#000">
-<script src="/assets/shared/layout.js"></script><script src="/assets/shared/phrase.js"></script><script src="/assets/shared/pace.js"></script><script src="/assets/compose.js"></script>
+<script src="/assets/shared/layout.js"></script><script src="/assets/shared/phrase.js"></script><script src="/assets/shared/pace.js"></script><script src="/assets/tlrows.js"></script><script src="/assets/compose.js"></script>
 <script>
 window.cards = [{ 영상: true, src: '', 이름: 'a.mp4', 시작: 0, 끝: 10, 재생주소: '/__clip.webm' }, { 영상: false, src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', 이름: 'b.png', 시작: 0, 끝: 0, 재생주소: '' }];
 const 복 = c => JSON.parse(JSON.stringify(c));
@@ -48,6 +48,18 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { const t = document.querySelectorAll('.cz-lib .cz-wb-t, .cz-lib [data-i]'); if (t[1]) t[1].click(); });
     await p.waitForTimeout(300);
     ok(await p.evaluate(() => { const c = [...document.querySelectorAll('.cz-insp .cz-insp-card')]; return c.length === 2 && c.every(x => x.querySelector('select')); }) || await p.evaluate(() => !document.querySelector('.cz-insp-card')), '속성: 사진 장면의 움직임·장면 길이가 명함카드(영상 장면에는 없음)');
+    // 타임라인: 마지막 트랙은 바닥에 붙고, 줄 사이 선을 끌면 두 줄만 바뀌며, 접기는 속성 칸을 좁힌다
+    const 줄 = () => p.evaluate(() => { const t = document.querySelector('.cz-tl'), a = [...t.querySelectorAll('.cz-trk[data-t]')].filter(x => x.offsetHeight); return { 틈: t.getBoundingClientRect().bottom - a[a.length - 1].getBoundingClientRect().bottom, h: a.map(x => x.offsetHeight), y: a[1].getBoundingClientRect().top, x: a[1].getBoundingClientRect().left + 300 }; });
+    await p.setViewportSize({ width: 1400, height: 1200 }); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('.cz-dlg').style.setProperty('--dock-h', '600px')); await p.waitForTimeout(150);
+    const 전 = await 줄(); ok(Math.abs(전.틈) <= 2, '타임라인: 마지막 트랙이 바닥에 붙음 (' + 전.틈.toFixed(1) + ')');
+    await p.mouse.move(전.x, 전.y); await p.mouse.down(); await p.mouse.move(전.x, 전.y - 20, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(150);
+    const 후 = await 줄(); ok(후.h[0] < 전.h[0] - 10 && 후.h[1] > 전.h[1] + 10 && Math.abs(후.틈) <= 2, '타임라인: 줄 사이 선을 끌면 높이가 바뀜 ' + 전.h.join('/') + ' → ' + 후.h.join('/'));
+    await p.mouse.dblclick(후.x, 후.y); await p.waitForTimeout(150); ok(Math.abs((await 줄()).h[0] - 전.h[0]) <= 2, '타임라인: 선 두 번 누르면 원래 높이');
+    const 폭 = () => p.evaluate(() => [document.querySelector('.cz-pv').offsetWidth, document.querySelector('.cz-insp').offsetWidth]), 펼 = await 폭();
+    await p.click('.cz-inspfold-b'); const 접 = await 폭(); ok(접[1] <= 102 && 접[0] > 펼[0] + 100, '접기: 속성 칸이 좁아지고 미리보기가 넓어짐 ' + 펼 + ' → ' + 접);
+    await p.click('.cz-inspfold-b'); ok((await 폭())[1] === 펼[1], '접기: 펼치면 원래대로');
+    await p.setViewportSize({ width: 1400, height: 900 }); await p.evaluate(() => document.querySelector('.cz-dlg').style.removeProperty('--dock-h')); await p.waitForTimeout(200);
     const 칼 = p.locator('.cz-tl-edit [data-m="칼"]'), 선택 = p.locator('.cz-tl-edit [data-m="선택"]');
     ok(await 선택.getAttribute('aria-pressed') === 'true' && await 칼.getAttribute('aria-pressed') === 'false', '도구: 처음엔 선택 모드');
     await p.keyboard.press('b'); ok(await 칼.getAttribute('aria-pressed') === 'true' && await p.evaluate(() => !!document.querySelector('.cz-tl.cz-knife-on')), '도구: B 키 = 칼 모드');
