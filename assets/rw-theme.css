@@ -270,8 +270,7 @@ html:root[data-theme="dark"] #df-fields.pw-on .vp-auto,
 html:root[data-theme="dark"] #df-fields .ccard,
 html:root[data-theme="dark"] .df-tab,
 html:root[data-theme="dark"] .pw-st{background:var(--bg-raised)!important;border-color:var(--line)!important;box-shadow:none!important;text-shadow:none!important}
-html:root[data-theme="dark"] #df-fields.pw-on[data-pwstep="1"] .df-types .tcard,
-html:root[data-theme="dark"] #df-fields.pw-on[data-pwstep="1"] #gn-forms .tcard{background:var(--bg-raised)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html:root[data-theme="dark"] #df-fields.pw-on[data-pwstep="1"] .df-types .tcard{background:var(--bg-raised)!important;border:1px solid var(--line)!important;box-shadow:none!important}
 html:root[data-theme="dark"] .pw-st:hover,
 html:root[data-theme="dark"] .df-tab:hover,
 html:root[data-theme="dark"] #df-fields .tcard:hover,
@@ -286,7 +285,6 @@ html:root[data-theme="dark"] #df-fields input:checked + .tcard,
 html:root[data-theme="dark"] #df-fields input:checked + .ccard,
 html:root[data-theme="dark"] #df-fields input:checked + .mood-card,
 html:root[data-theme="dark"] #df-fields.pw-on[data-pwstep="1"] .df-types input:checked + .tcard,
-html:root[data-theme="dark"] #df-fields.pw-on[data-pwstep="1"] #gn-forms input:checked + .tcard,
 html:root[data-theme="dark"] #df-fields > .sc-card.gn-script .sc-opts button[aria-pressed="true"],
 html:root[data-theme="dark"] #df-fields.pw-on .vp-card[aria-pressed="true"],
 html:root[data-theme="dark"] #df-fields.pw-on .vp-auto[aria-pressed="true"],
@@ -545,6 +543,8 @@ html:root[data-theme="light"] body #df-fields#df-fields .lp-opt.mc input:checked
 html:root[data-theme] body #df-fields#df-fields .lp-opt.mc:hover .lp-card{border-color:#8a8a94!important}
 /* 화면 구성: 4개를 한 줄로, 미리보기(휴대폰 그림)는 화면 구성 바로 아래 → 그다음 영상 제작 방식 */
 #df-fields .gn-layout .gl-lay .lp-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+#df-fields .gn-layout .gl-lay{container-type:inline-size}
+@container (max-width:400px){#df-fields .gn-layout .gl-lay .lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}   /* 좁으면 2칸: 구성 이름이 겹치지 않게 */
 #df-fields .gn-layout .gl-body{display:flex!important;flex-direction:column;gap:14px}
 #df-fields .gn-layout .gl-fields{display:contents}
 #df-fields .gn-layout .gl-lay{order:1}#df-fields .gn-layout .gl-pv{order:2}#df-fields .gn-layout .gn-motion,#df-fields .gn-layout .gl-pd{order:3}
