@@ -710,7 +710,7 @@
     function 가장원복() { var g = 끌가장; 끌가장 = null; if (!g) return; if (g.종류 !== '제목') opt.구간바꿈(g.i, g.s0, g.e0); }   // 제목은 놓을 때 정하므로 되돌릴 값이 없다(막대는 다시 그려진다)   // 끌던 가장자리를 원래 값으로
     function 잠긴알림(t) { 알리기(t + ' 트랙이 잠겨 있어요 · 줄 왼쪽 자물쇠로 풀어요'); return true; }
     function 잠글수있음(t) { return (t === '영상' && 편집가능()) || (영상종류 === '쇼츠' && (t === '제목' || t === '효과음' || (t === '자막' && 대본켜짐()))); }
-    function 트랙줄(이름, 칸) { var 줄 = el('div', 'cz-trk'), 이름칸 = el('span', 'cz-trk-n', 이름); 줄.appendChild(이름칸);
+    function 트랙줄(이름, 칸) { var 줄 = el('div', 'cz-trk'), 이름칸 = el('span', 'cz-trk-n', 이름); 줄.appendChild(이름칸); 줄.dataset.t = 이름;
       if (잠글수있음(이름)) { 이름칸.classList.add('cz-trk-n-l'); var 잠 = el('button', 'cz-trk-lock'); 잠.type = 'button'; 잠.innerHTML = 잠금아이콘; 잠.title = 이름 + ' 트랙 잠금 · 잠그면 이 줄은 고칠 수 없어요'; 잠.setAttribute('aria-label', 이름 + ' 트랙 잠금'); 잠.setAttribute('aria-pressed', String(잠김(이름))); 줄.classList.toggle('cz-locked', 잠김(이름));
         잠.addEventListener('click', function () { 잠금[이름] = !잠금[이름]; 잠.setAttribute('aria-pressed', String(잠김(이름))); 줄.classList.toggle('cz-locked', 잠김(이름)); 알리기(이름 + ' 트랙을 ' + (잠김(이름) ? '잠갔어요' : '풀었어요')); if (이름 === '영상' || 이름 === '효과음') { 속성키 = ''; 편집고르기(편집장); } else if (이름 === '제목') 눌림갱신(); }); 이름칸.appendChild(잠); }
       if (끔가능(이름)) { 이름칸.classList.add('cz-trk-n-l'); var 끔단추 = el('button', 'cz-trk-lock cz-trk-mute'); 끔단추.type = 'button'; 끔단추.innerHTML = 끔아이콘; var 켜짐끔 = 끔상태(이름); 끔단추.title = 이름 + ' 끔 · 끄면 결과에서도 빠져요'; 끔단추.setAttribute('aria-label', 이름 + ' 끔'); 끔단추.setAttribute('aria-pressed', String(켜짐끔)); 줄.classList.toggle('cz-muted', 켜짐끔); 끔단추.addEventListener('click', function () { 트랙끔(이름, !끔상태(이름)); }); 이름칸.appendChild(끔단추); }
@@ -1277,13 +1277,14 @@
         머리.appendChild(편집줄); 도구버튼.글 = el('span', 'cz-tl-msg', 도구글); 도구버튼.글.setAttribute('role', 'status'); 머리.appendChild(도구버튼.글);
       }
       머리.appendChild(도구); tl.appendChild(머리); 도구갱신(); tl.classList.toggle('cz-knife-on', 칼모드 && 편집가능());
-      var 눈금줄 = el('div', 'cz-trk cz-ruler'); 눈금줄.appendChild(el('span', 'cz-trk-n', '')); var 눈금 = el('div', 'cz-lane'); 눈금줄.appendChild(눈금);
+      var 눈금줄 = el('div', 'cz-trk cz-ruler'); var 시각칸 = el('span', 'cz-trk-n cz-tc', 분초(0)); 눈금줄.appendChild(시각칸); var 눈금 = el('div', 'cz-lane'); 눈금줄.appendChild(눈금);
       var 간격 = 눈금간격(길이); for (var t = 0; t <= 길이 + 1e-6; t += 간격) { var k = el('i', 'cz-tick' + (t / 길이 > 0.94 ? ' cz-tick-end' : '')); k.style.left = (t / 길이 * 100) + '%'; k.appendChild(el('span', '', 시간글(t))); 눈금.appendChild(k); }
       var 끝눈금 = 눈금.querySelector('.cz-tick-end'); if (끝눈금 && 끝눈금.previousElementSibling && 끝눈금.previousElementSibling.classList.contains('cz-tick')) 끝눈금.previousElementSibling.classList.add('cz-tick-pre');   // 좁은 화면에서 끝 글자와 겹치는 바로 앞 눈금 글자(CSS 가 숨김)
       var 헤드 = el('i', 'cz-play'); 눈금.appendChild(헤드); tl.appendChild(눈금줄);
       var 두는곳 = function (f) {   // 재생 위치선: 눈금·트랙을 눌러 옮긴다(리졸브의 플레이헤드). 위치는 다시 그려도 남고, 미리보기 위쪽 줄에 시각·장면이 나온다
         머리비 = Math.min(1, Math.max(0, f)); 헤드.style.left = (머리비 * 100) + '%';
         var 초 = 머리비 * 길이, 장 = Math.min(수, Math.floor(머리비 * 수) + 1);
+        시각칸.textContent = 분초(초);
         뷰시각.textContent = ' · ' + 시간글(초) + (영상종류 === '쇼츠' ? ' · 장면 ' + 장 : ''); 재생시간.textContent = 시간글(초) + ' / ' + 시간글(길이);
         클립목록.forEach(function (c, n) { c.classList.toggle('cz-t-cur', n === 장 - 1); });
         장면바뀜(장); if (Array.isArray(선택.겹침) && 선택.겹침.length) 결과갱신();   // 겹침은 장면 안 시간 창이 있어 재생선이 움직일 때마다 맞춘다
@@ -1344,7 +1345,7 @@
         var 제 = 트랙줄('제목'); if ((문구있음 || 구성 === '제목고정형' || 구성 === '가운데영상형') && 제목끝 > 0) { var 제조각 = 조각(제, 0, 제목끝, 길이, 문구있음 ? String(opt.문구).trim() : '제목', 'cz-t-title'); if (문구시간쓰기 && 화면 !== '제목고정형' && 화면 !== '가운데영상형') { var 제손 = el('b', 'cz-t-edge'); 제손.dataset.k = '제목끝'; 제손.title = '끌어서 문구가 보이는 시간 조절'; 제조각.appendChild(제손); } if (문구시간쓰기 && 종류 !== '상품쇼츠') { var 지움 = el('button', 'cz-t-del', '✕'); 지움.type = 'button'; 지움.title = '제목 숨기기 (Delete)'; 지움.setAttribute('aria-label', '제목 숨기기'); 지움.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); 지움.addEventListener('click', function (e) { e.stopPropagation(); 제목숨기기(); }); 제조각.appendChild(지움); 제조각.tabIndex = 0; 제조각.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); 제목숨기기(); } }); } } else 제.appendChild(el('em', 'cz-empty', '제목 없음'));
       }
       var 수 = Math.max(1, Number(T.사진수) || Number(T.장면수) || (긴 ? Math.min(24, Math.max(3, Math.round(길이 / 300))) : Math.min(12, Math.max(3, Math.round(길이 / 5))))), 영 = 트랙줄(영상종류 === '쇼츠' ? '영상' : '장면'), 썸 = T.사진 || [];
-      클립목록 = []; for (var i = 0; i < 수; i++) { var 새조각 = 조각(영, 길이 * i / 수, 길이 * (i + 1) / 수, 길이, 썸[i] ? '' : String(i + 1), 'cz-t-clip', /^(blob:|https:\/\/|data:image\/)/.test(썸[i] || '') ? 썸[i] : ''), 영상자료 = 편집가능() ? (Array.isArray(opt.자료) ? opt.자료 : [])[i] : null;
+      클립목록 = []; for (var i = 0; i < 수; i++) { var 새조각 = 조각(영, 길이 * i / 수, 길이 * (i + 1) / 수, 길이, 썸[i] ? '' : '장면 ' + (i + 1), 'cz-t-clip', /^(blob:|https:\/\/|data:image\/)/.test(썸[i] || '') ? 썸[i] : ''), 영상자료 = 편집가능() ? (Array.isArray(opt.자료) ? opt.자료 : [])[i] : null;
         if (영상자료 && 영상자료.영상) ['시작', '끝'].forEach(function (k) { var 손 = el('b', 'cz-t-edge'); 손.dataset.k = k; 손.title = '끌어서 쓸 구간의 ' + k + ' 조절'; 새조각.appendChild(손); });
         클립목록.push(새조각); }
       if (영상종류 === '쇼츠' && 편집가능()) { var 겹레인 = 트랙줄('겹침'), 겹줄 = 겹레인.parentNode; tl.insertBefore(겹줄, 영.parentNode); 겹침그리기(겹레인, 길이, 수); if (고른겹침 >= 0 && 겹침목록()[고른겹침]) { var 조절 = el('div', 'cz-ov-bar'); 겹침조절줄(조절); tl.insertBefore(조절, 영.parentNode); } 겹침미리보기(); }   // V2: 영상 줄 바로 위
