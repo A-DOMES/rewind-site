@@ -841,6 +841,19 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await q.evaluate(() => document.querySelector('.paths [data-p="ai"]').click()); await q.evaluate(() => document.getElementById('dz').classList.remove('noai')); await q.waitForTimeout(400);
       const v = await q.evaluate(() => ({ 길이: !!document.querySelector('#brief [data-sv="sec"]').offsetParent, 방식: document.querySelector('.paths').getBoundingClientRect().top, 내용: document.querySelector('#brDesc').getBoundingClientRect().top }));
       ok(v.길이 === !직접 && v.내용 < v.방식, '대본 만들기(' + (직접 ? '직접 설정' : '단독') + '): 대본 내용이 작성 방식 위·중복 칸'); await r.c.close(); }
+    { const r = await 열기('new.html', 1280, 900), q = r.p; await q.waitForTimeout(900);   // [2026-12-29] 「어떤 날」은 대본 단계(영상 분위기 위), 쓰임새에 맞는 것만, 대본 창으로 값 전달
+      await q.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await q.waitForTimeout(700);
+      await q.evaluate(() => window.__pwGo(3, true)); await q.waitForTimeout(700);
+      await q.evaluate(() => document.querySelector('input[name="df-purpose"][value="기념·축하"]').click()); await q.waitForTimeout(400);
+      const v = await q.evaluate(() => { const f = document.getElementById('df-mo-occ-field'); const b = [...f.querySelectorAll('.len-chip')].find(x => x.textContent === '생일'); if (!b || !f.offsetParent) return null; b.click();
+        return { 위: f.getBoundingClientRect().bottom <= document.querySelector('.mood-wrap').getBoundingClientRect().top + 1, 값: document.getElementById('df-mo-occ-v').value }; });
+      ok(v && v.위 && v.값 === '생일', '분위기 대본 단계: 「어떤 날」 = 영상 분위기 위 · 쓰임새별 목록');
+      await q.evaluate(() => window.__rwOpenStudio('long', 'mine', null, 'mood')); await q.waitForTimeout(3000);
+      const f = q.frames().find(x => x.url().includes('script.html'));
+      const w = f ? await f.evaluate(() => ({ 값: document.querySelector('#brief [data-ch="occ:생일"]').classList.contains('on'), 숨김: document.querySelector('#brief [data-ch="occ:생일"]').closest('.f').style.display })) : null;
+      ok(w && w.값 && w.숨김 === 'none', '대본 만들기 창: 「어떤 날」 값 이어받고 다시 묻지 않음');
+      await q.evaluate(() => document.querySelector('input[name="df-type"][value="야담"]')?.click()); await q.waitForTimeout(600);
+      ok(await q.evaluate(() => !document.getElementById('df-mo-occ-field').offsetParent), '다른 종류에서는 「어떤 날」 숨김'); await r.c.close(); }
   } catch (e) { ok(false, '화면 시험 실행 오류: ' + String(e).slice(0, 900)); }
   // 썸네일 편집 화면(2026-12-06 개편): 도구 3묶음 + 윗줄 하위 메뉴 + 왼쪽 후보 목록, 가짜 서버 응답으로 연다
   { const 편집 = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const jwt = 'x.' + Buffer.from(JSON.stringify({ exp: 9999999999 })).toString('base64') + '.y';
