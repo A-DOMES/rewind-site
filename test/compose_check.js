@@ -203,11 +203,11 @@ const srv = http.createServer((q, r) => {
       ok(await p.evaluate(() => window.cards.length) === 2, '넣기: 표시가 없으면 아무것도 넣지 않음');
       }
     }
-    {   // 파일 메뉴(시안): 내 미디어 · 웹 주소 · 처음 모양으로 · 저장하고 나가기
+    {   // 파일 메뉴(시안): 내 미디어 · 웹 주소 · 처음 모양으로 · 저장 후 나가기
       await p.locator('.cz-fm-b').click(); await p.waitForTimeout(100);
       const 메뉴 = () => p.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].map(b => b.textContent.trim()));
-      const m = await 메뉴(); ok(JSON.stringify(m) === '["내 미디어","웹 주소","처음 모양으로","저장하고 나가기"]', '파일 메뉴: 내 미디어 · 웹 주소 · 처음 모양으로 · 저장하고 나가기 ' + JSON.stringify(m));
-      ok(await p.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].every(b => b.querySelector('.cz-fm-ic svg')) && !!document.querySelector('.cz-fm .cz-fm-hr') && !!document.querySelector('.cz-fm .cz-fm-save')), '파일 메뉴: 항목마다 SVG 아이콘 · 구분선 · 저장하고 나가기 강조');
+      const m = await 메뉴(); ok(JSON.stringify(m) === '["내 미디어","웹 주소","처음 모양으로","저장 후 나가기"]', '파일 메뉴: 내 미디어 · 웹 주소 · 처음 모양으로 · 저장 후 나가기 ' + JSON.stringify(m));
+      ok(await p.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].every(b => b.querySelector('.cz-fm-ic svg')) && !!document.querySelector('.cz-fm .cz-fm-hr') && !!document.querySelector('.cz-fm .cz-fm-save')), '파일 메뉴: 항목마다 SVG 아이콘 · 구분선 · 저장 후 나가기 강조');
       const 점 = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.cz-fm-i', { hasText: '내 미디어' }).click()]);
       ok(fc.isMultiple(), '내 미디어: 파일 선택창이 바로 열리고 여러 개 고를 수 있음');
@@ -326,7 +326,7 @@ const srv = http.createServer((q, r) => {
       ok(await p.evaluate(() => [...document.querySelectorAll('.cz-phone > div')].some(d => d.style.fontWeight === '800' && d.textContent === '얼음이\n뜨는')), '제목 문구: 미리보기에서 두 줄로 나뉨');
       await p.locator('.cz-ttl-edit .cz-btn').click(); ok(await 칸.inputValue() === '얼음이|뜨는', '제목 문구: 줄바꿈은 한 번만');
       await 칸.fill('금지어'); await p.waitForTimeout(120);
-      ok(await p.evaluate(() => { const o = document.querySelector('.cz-head-acts .cz-main'); return !!o && o.disabled; }), '제목 문구: 쓸 수 없는 표현이면 적용하기가 막힘');
+      ok(await p.evaluate(() => { const o = document.querySelector('.cz-head-acts .cz-main'); return !!o && o.disabled; }), '제목 문구: 쓸 수 없는 표현이면 저장 후 나가기가 막힘');
       await 칸.fill('얼음이 뜨는 이유'); await p.waitForTimeout(100);
       await p.locator('.cz-head-acts .cz-btn', { hasText: '처음 모양으로' }).click(); await p.waitForTimeout(200);
       ok(await 칸.inputValue() === '제목' && await p.evaluate(() => window.__문구.slice(-1)[0]) === '제목', '제목 문구: 처음 모양으로 = 열 때의 문구로');
@@ -364,11 +364,11 @@ const srv = http.createServer((q, r) => {
       ok(await 칩('장면마다 바뀜').isDisabled(), '제목을 숨기면 제목 방식은 막힘');
       await 칩('계속 보이기').click(); await q.waitForTimeout(150);
       ok(await 칩('장면마다 바뀜').isEnabled() && (await 칩('장면마다 바뀜').getAttribute('aria-pressed')) === 'true', '다시 계속 보이기로 돌리면 고른 값이 남아 있음');
-      await q.locator('.cz-btn.cz-main', { hasText: '적용하기' }).first().click(); await q.waitForTimeout(250);
+      await q.locator('.cz-btn.cz-main', { hasText: '저장 후 나가기' }).first().click(); await q.waitForTimeout(250);
       ok(await q.evaluate(() => window.__끝 && window.__끝.제목방식) === '장면마다', '적용하면 제목방식 = 장면마다 로 돌아옴');
       await q.close();
       const q2 = await c.newPage(); await q2.goto(base + '/__h?t=1&g=' + encodeURIComponent('제목고정형')); await q2.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await q2.locator('.cz-pages button', { hasText: '제목' }).first().click(); await q2.waitForTimeout(300);
-      await q2.locator('.cz-chip', { hasText: '장면마다 바뀜' }).click(); await q2.locator('.cz-chip', { hasText: '숨기기' }).click(); await q2.locator('.cz-btn.cz-main', { hasText: '적용하기' }).first().click(); await q2.waitForTimeout(250);
+      await q2.locator('.cz-chip', { hasText: '장면마다 바뀜' }).click(); await q2.locator('.cz-chip', { hasText: '숨기기' }).click(); await q2.locator('.cz-btn.cz-main', { hasText: '저장 후 나가기' }).first().click(); await q2.waitForTimeout(250);
       ok(await q2.evaluate(() => window.__끝 && window.__끝.제목방식) === '고정', '제목을 숨긴 채 적용하면 제목방식 = 고정');
       await q2.close();
       const q3 = await c.newPage(); await q3.goto(base + '/__h?g=' + encodeURIComponent('제목고정형')); await q3.waitForSelector('.cz-tl-edit', { timeout: 8000 }); await q3.locator('.cz-pages button', { hasText: '제목' }).first().click();
@@ -388,7 +388,7 @@ const srv = http.createServer((q, r) => {
       const 어긋남 = await y.evaluate(() => { const m = e => { const r = e.getBoundingClientRect(); return r.x + r.width / 2; }; const 칸 = document.querySelector('.cz-pane-r'), tp = [...칸.querySelectorAll('.cz-tp')].find(e => e.offsetParent), ph = 칸.querySelector('.cz-phone'); return tp && ph ? Math.round(m(tp.parentElement) - m(ph)) + ',' + Math.round(m(tp) - m(ph)) : '없음'; });
       ok(어긋남 !== '없음' && Math.abs(Number(어긋남.split(',')[1])) <= 60, '가로 화면: 재생 단추·시간이 결과 화면 가운데 (어긋남 px ' + 어긋남 + ')');
       await y.click('.cz-fm-b'); const 메뉴 = await y.evaluate(() => [...document.querySelectorAll('.cz-fm .cz-fm-i')].map(b => b.textContent.trim()).join() + '|' + document.querySelectorAll('.cz-fm-hr').length);
-      ok(메뉴 === '처음 모양으로,저장하고 나가기|0', '일반 롱폼 파일 메뉴: 가져오기 항목 숨김 ' + 메뉴); await y.close();
+      ok(메뉴 === '처음 모양으로,저장 후 나가기|0', '일반 롱폼 파일 메뉴: 가져오기 항목 숨김 ' + 메뉴); await y.close();
     }
     ok(오류.length === 0, '꾸미기 창: 시험 중 오류 없음 ' + 오류.join(' | '));
     await c.close();

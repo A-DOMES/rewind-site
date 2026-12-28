@@ -248,10 +248,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await p.hover('#ae [data-act="close"]'); const 말 = await p.textContent('.rwu-tip');
         await p.click('#ae [data-act="close"]'); const 물음 = await p.isVisible('.rwu-box'); await p.keyboard.press('Escape');
         ok(말 === '닫기' && 물음 && await p.locator('.rwu-box').count() === 0 && await p.locator('#ae').count() === 1, '꾸미기 창: 툴팁 · 닫기 전에 확인창, Esc 면 계속 고치기'); }
-      await p.click('#ae .btn.main'); await p.waitForTimeout(500);
+      await p.click('#ae .btn.save'); await p.waitForTimeout(500);
       ok(/저장했어요/.test(await p.textContent('.rwu-toast')), '꾸미기 창: 저장 토스트');
       ok(await p.locator('#ae').count() === 0 && !(await p.textContent('#al-sum')).includes('기본') && await p.textContent('#al-posstage .ae-tx[data-k="c"]') === '새 멘트 <b>', '꾸미기 창: 적용하면 6단계에 반영');
-      await p.click('#al-compose-open'); await p.click('#ae .btn.rs'); await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '바닷가'); await p.click('#ae .btn.main'); await p.waitForTimeout(500);
+      await p.click('#al-compose-open'); await p.click('#ae .btn.rs'); await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '바닷가'); await p.click('#ae .btn.save'); await p.waitForTimeout(500);
       ok((await p.textContent('#al-sum')).includes('기본'), '꾸미기 창: 처음 모양으로 → 기본');
       { // [2026-12-27] 시작·끝 화면: 빈 칸 없이 위쪽 단추로 열고, 글을 적으면 장면이 되어 편집
         await p.click('#al-compose-open'); await p.waitForTimeout(400);
@@ -292,7 +292,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.locator('#al-drivegrid .al-tile.on').count() === 2 && await p.locator('.al-th').count() === 3, '내 미디어 드라이브: 폴더 안 자료가 보이고 고른 상태');
     { const 누름 = s => p.locator(s).first().evaluate(e => e.click()), 창 = async f => { await 누름('#al-compose-open'); await p.waitForTimeout(300); await f(); }, 길이 = async () => { await p.click('.pw-next'); await p.waitForTimeout(500); const t = await p.textContent('#al-len'); await p.click('.pw-prev'); await p.waitForTimeout(400); return t; };   // 장면 목록: 폴더를 다시 불러와도 글·꾸민 장면이 남고, 길이는 3단계와 꾸미기가 같다
       await p.locator('#al-slist .al-sth').nth(1).evaluate(e => e.click()); await p.fill('.al-pop .al-c', '드라이브 멘트'); await p.click('.al-pop [data-go="0"]');
-      await 창(async () => { await 누름('#ae [data-md] >> nth=1'); await 누름('#ae [data-p="time"]'); await 누름('#ae [data-d="1"]'); await 누름('#ae .btn.main'); });
+      await 창(async () => { await 누름('#ae [data-md] >> nth=1'); await 누름('#ae [data-p="time"]'); await 누름('#ae [data-d="1"]'); await 누름('#ae .btn.save'); });
       const 전 = await 길이(); await 누름('#al-driveload'); const 중 = await p.locator('#al-drivegrid .al-tile').count(); await p.waitForTimeout(1200);
       const 글 = await p.locator('#al-slist input[data-k="cap"]').evaluateAll(a => a.filter(e => e.value === '드라이브 멘트').length), 후 = await 길이(); let 꾸 = ''; await 창(async () => { 꾸 = await p.textContent('#ae-tm'); await 누름('#ae .btn.rs'); await 누름('#ae [data-act="apply"]'); });
       await p.locator('#al-slist .al-sth').nth(1).evaluate(e => e.click()); const 남음 = await p.inputValue('.al-pop .al-c'); await p.fill('.al-pop .al-c', ''); await p.click('.al-pop [data-go="0"]');
@@ -335,6 +335,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 처음 = await p.textContent('#ae-el'); await p.locator('#ae .th').nth(3).tap(); await p.waitForTimeout(600); const 고름 = [await p.textContent('#ae-el') === 처음, await p.isVisible('#ae [data-act="put"]')];
       await p.tap('#ae [data-act="put"]'); await p.waitForTimeout(300); const 넣음 = (await p.evaluate(() => window.RWAlbumEditor.draft().tl.filter(e => e.k === 'sc')[0].p.length));
       ok(오류.length === 0 && 줄.every(Boolean) && 고름.every(Boolean) && 넣음 === 2, '꾸미기 휴대폰: 편집화면 아래 사진 한 줄 · 고르면 「넣기」 ' + [줄, 고름, 넣음].join(' / ') + ' ' + 오류.join(' | '));
+      const 저 = await 높('#ae .btn.save'); ok(저.width > 0 && 저.x + 저.width <= 390 && 저.height <= 44, '꾸미기 휴대폰: 「저장 후 나가기」가 한 줄로 화면 안 ' + [저.x, 저.width, 저.height].map(Math.round).join(','));
       const cdp = await c.newCDPSession(p), 터 = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((v, id) => ({ x: v[0], y: v[1], id })) });
       await p.evaluate(() => window.RWUI.hide());   // 「넣기」 알림(6초)이 아래 타임라인을 덮어 손가락이 장면에 닿지 않는다
       await p.locator('#ae-tk').evaluate(e => e.scrollIntoView({ block: 'end' })); await p.waitForTimeout(300);
@@ -373,7 +374,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 끌기(p.locator('#ae-tk .cl.ch'), 칸(0), 0.2); const 장앞 = await 순(); await p.locator('#ae-tk .cl.ch .xx').click(); const 장뺌 = await 순();
       const a = await 상자(칸(0)); await p.mouse.move(a.x + a.width * 0.7, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + 300, a.y + a.height / 2, { steps: 5 }); await p.keyboard.press('Escape'); await p.mouse.up(); const 취소 = [await 순(), await p.locator('#ae').count(), await p.locator('#ae .drop').count()];
       for (let i = 0; i < 5; i++) await 칸(0).locator('.xx').click(); const 하나 = await 순(); await 칸(0).locator('.xx').click(); const 남음 = await 순();
-      await p.click('#ae .btn.main'); await p.waitForTimeout(400); const 적용 = await p.textContent('#al-len');
+      await p.click('#ae .btn.save'); await p.waitForTimeout(400); const 적용 = await p.textContent('#al-len');
       ok(오류.length === 0 && 지움.join() === '13456,1' && 살림 === '123456' && 선 === 1 && 옮김 === '234156' && 왼 === '231456' && 오 === '234156' && 뺌 === '34156' && 넣음.join() === '234156,0' && 장[0].length === 7 && 장[1].includes('어린 시절') && 장앞[0] === '장' && 장뺌 === '234156' && 취소.join() === '234156,1,0' && 하나.length === 1 && 남음 === 하나, '꾸미기 타임라인: ×·되돌리기 · 끌어 옮기기 · 방향키 · 지운 사진 다시 넣기 · 장 제목 · Esc · 마지막 장면 ' + JSON.stringify({ 지움, 살림, 선, 옮김, 왼, 오, 뺌, 넣음, 장, 장앞, 장뺌, 취소, 하나, 남음, 적용 }) + ' ' + 오류.join(' | '));
       await r.c.close(); }
     // [2026-12-27] 꾸미기 편집화면: 미디어 두 번 누르기·끌어 넣기 · 배치 자동 전환 · 빈 칸(편집에만 점선) · 새 장면 · 편집화면 → 타임라인 · 원래 장면 처리
@@ -396,11 +397,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await 사(3).dblclick(); const 채 = [await 순(), await 말()]; await p.click('.rwu-toast button >> nth=1'); const 채되 = await 순(); await p.waitForTimeout(550); await 칸(2).click(); await p.waitForTimeout(550); await 사(3).dblclick(); await p.click('.rwu-toast button >> nth=0'); const 뺌 = await 순(); await p.waitForTimeout(550); await 칸(1).click(); await p.click('#ae [data-p="txt"]'); await p.click('#ae .sg [data-w="t"]'); await p.fill('#ae-tv', '글'); await 칸(0).click(); await 사(2).dblclick(); const 꾸밈 = [await 순(), await 말()]; await p.click('.rwu-toast button >> nth=0'); const 꾸밈뺌 = await 순();
       ok(오류.length === 0 && 새.join() === '1+3 2 빈 5 4+6,1,장면 3,true' && 다시 === '1+3 2 빈 5 4+6' && 채[0] === '1+3 2 3 5 4+6' && /3번 사진은 장면 1에도 있어요/.test(채[1]) && /거기서 빼기되돌리기$/.test(채[1]) && 채되 === 다시 && 뺌 === '1 2 3 5 4+6' && 꾸밈[0] === '1+2 2 3 5 4+6' && /꾸민 장면 2에도/.test(꾸밈[1]) && 꾸밈뺌 === '1+2 3 5 4+6', '꾸미기 편집화면: 새 장면(하나만, 길이에서 빠짐) · 여러 장·꾸민 장면에도 있는 사진은 알림에서 빼기·되돌리기 ' + JSON.stringify({ 새, 다시, 채, 채되, 뺌, 꾸밈, 꾸밈뺌 }) + ' ' + 오류.join(' | '));
       await 칸(0).click(); const 선 = await 끌(p.locator('#ae .hand'), 칸(2), 0.8, 0.5), 손 = [await 순(), await p.textContent('#ae-el')]; await 끌(E, 칸(0), 0.2, 0.5); const 안 = await 순(); await 끌(E, p.locator('#ae .top'), 0.5, 0.5); const 밖 = await 순();
-      await p.click('#ae [data-act="scene"]'); await p.click('#ae [data-p="style"]'); for (const s of ['[data-p="lay"]', '[data-pano]', '[data-l="four"]', '[data-p="txt"]', '[data-p="time"]']) await p.click('#ae ' + s); const 빈창 = await 점(); await p.click('#ae .btn.main'); await p.waitForTimeout(300); await p.locator('#al-compose-open').evaluate(e => e.click()); await p.waitForTimeout(300); const 적용 = await 순();
+      await p.click('#ae [data-act="scene"]'); await p.click('#ae [data-p="style"]'); for (const s of ['[data-p="lay"]', '[data-pano]', '[data-l="four"]', '[data-p="txt"]', '[data-p="time"]']) await p.click('#ae ' + s); const 빈창 = await 점(); await p.click('#ae .btn.save'); await p.waitForTimeout(300); await p.locator('#al-compose-open').evaluate(e => e.click()); await p.waitForTimeout(300); const 적용 = await 순();
       ok(오류.length === 0 && 선 === 1 && 손.join() === '3 5 1+2 4+6,장면 3' && 안 === '1+2 3 5 4+6' && 밖 === 안 && 빈창 === 4 && 적용 === 안, '꾸미기 편집화면: 「타임라인으로」·화면 안의 사진을 끌면 장면이 옮겨짐 · 빈 장면은 적용할 때 지워짐 ' + JSON.stringify({ 선, 손, 안, 밖, 빈창, 적용 }) + ' ' + 오류.join(' | '));
       // 글만 있는 장면: 「처음 모양으로」에도 남고 되돌릴 수 있음 · 사진 장면을 모두 지우고 적용해도 되살아나지 않음 · 3단계 미리보기·5단계 목록에 나옴
       await p.click('#ae [data-act="scene"]'); await p.click('#ae [data-p="txt"]'); await p.click('#ae .sg [data-w="t"]'); await p.fill('#ae-tv', '글만 장면'); const 글전 = await 순(); await p.click('#ae .btn.rs'); const 처음 = [(await 순()).split(' ').length, await p.locator('#ae-tk .cl[title="글"]').count(), await p.locator('#ae .cl.s', { hasText: '글만 장면' }).count()]; await 되(); const 처음되 = await 순();
-      for (let n = await p.locator('#ae-tk .cl[data-s]:not([title="글"])').count(); n; n--) await p.locator('#ae-tk .cl[data-s]:not([title="글"]) .xx').first().click(); await p.click('#ae .btn.main'); await p.waitForTimeout(300);
+      for (let n = await p.locator('#ae-tk .cl[data-s]:not([title="글"])').count(); n; n--) await p.locator('#ae-tk .cl[data-s]:not([title="글"]) .xx').first().click(); await p.click('#ae .btn.save'); await p.waitForTimeout(300);
       const 목록 = [await p.locator('#al-slist .al-sr').count(), await p.locator('#al-slist input[data-k="title"]').inputValue()]; await p.evaluate(() => window.__pwGo('L', true)); await p.waitForTimeout(400); const 미리 = [await p.textContent('#al-len'), await p.locator('.al-cell').count(), await p.textContent('.al-cell .al-title')]; if (process.env.SHOT_5D) await p.locator('#al-stage').screenshot({ path: process.env.SHOT_5D });
       await p.locator('#al-slist input[data-k="cap"]').evaluate(e => { e.value = '고친 글'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(200); const 고침 = await p.textContent('.al-cell .al-cap');
       ok(오류.length === 0 && 처음.join() === '7,1,1' && 처음되 === 글전 && 목록.join() === '1,글만 장면' && 미리.join() === '3초,1,글만 장면' && 고침 === '고친 글', '꾸미기: 글만 있는 장면은 처음 모양으로에도 남음(되돌리기) · 지운 사진은 적용해도 그대로 지워짐 · 3단계 미리보기·5단계 목록에서 보고 고침 ' + JSON.stringify({ 글전, 처음, 처음되, 목록, 미리, 고침 }) + ' ' + 오류.join(' | '));
@@ -505,9 +506,9 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await p.waitForTimeout(600);
       const 고름 = () => p.evaluate(() => [...document.querySelectorAll('select[aria-label="움직임"], select[aria-label="장면 전환"]')].map(s => s.value).join());
       const 열기꾸 = async () => { await p.evaluate(() => document.getElementById('sl-compose-open').click()); await p.waitForTimeout(900); };
-      await 열기꾸(); const 창제목 = await p.textContent('#cz-title'); await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300); ok(창제목 === '영상 꾸미기', '꾸미기 창 제목: ' + 창제목);
+      await 열기꾸(); const 창제목 = await p.textContent('#cz-title'); await p.click('button.cz-main:has-text("저장 후 나가기")'); await p.waitForTimeout(300); ok(창제목 === '영상 꾸미기', '꾸미기 창 제목: ' + 창제목);
       const 제목옆 = await p.evaluate(() => getComputedStyle(document.querySelector('.direct-form-inner .df-head h2'), '::after').content); ok(제목옆 === '"분위기 영상"', '「직접 설정하기」 옆에 영상 종류: ' + 제목옆);
-      const 적용 = async () => { await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300); };
+      const 적용 = async () => { await p.click('button.cz-main:has-text("저장 후 나가기")'); await p.waitForTimeout(300); };
       await 열기꾸(); await p.selectOption('select[aria-label="움직임"]', '줌인'); await p.selectOption('select[aria-label="장면 전환"]', '컷'); const 처음 = await 고름(); await 적용();
       await p.evaluate(() => document.querySelector('#df-photo-up .mm-au-li:nth-child(2) .pimg-up').click()); await p.waitForTimeout(200);
       await 열기꾸(); const 첫장 = await 고름(); await p.click('.cz-t-clip:nth-of-type(2)').catch(() => {}); await p.waitForTimeout(300); const 둘째 = await 고름(); await 적용();
@@ -522,13 +523,13 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const [고르개] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.locator('.cz-fm-i').first().click()]);
       await 고르개.setFiles({ name: 'c.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmLJwAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(900);
       const 후수 = await p.locator('.cz-wb-t').count(), 단계수 = await p.locator('#df-photo-up .mm-au-li').count(), 조각수 = await p.locator('.cz-t-clip').count();
-      await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300);
-      ok(메뉴 === '내 미디어,처음 모양으로,저장하고 나가기' && 후수 === 전수 + 1 && 단계수 === 후수 && 조각수 === 후수, '분위기 꾸미기 「내 미디어」: 2단계 내 사진에 추가되고 타임라인에 보임 ' + [메뉴, 전수, 후수, 단계수, 조각수].join(' / '));
+      await p.click('button.cz-main:has-text("저장 후 나가기")'); await p.waitForTimeout(300);
+      ok(메뉴 === '내 미디어,처음 모양으로,저장 후 나가기' && 후수 === 전수 + 1 && 단계수 === 후수 && 조각수 === 후수, '분위기 꾸미기 「내 미디어」: 2단계 내 사진에 추가되고 타임라인에 보임 ' + [메뉴, 전수, 후수, 단계수, 조각수].join(' / '));
       await p.locator('#df-photo-up .mm-au-li').last().locator('.mm-au-x').click(); await p.waitForTimeout(200);
       // [2026-12-22] 「글자」 페이지(글꼴·읽는 글자 효과). 음악만 쓰는 분위기 영상은 자막·글자 페이지 없음
       const 쪽 = () => p.evaluate(() => [...document.querySelectorAll('.cz-page')].map(b => b.dataset.k).join());
       const 말 = v => p.evaluate(v => document.querySelector(`input[name="df-nar"][value="${v}"]`).click(), v);
-      const 닫기 = () => p.click('button:has-text("적용하기")').then(() => p.waitForTimeout(300));
+      const 닫기 = () => p.click('button.cz-main:has-text("저장 후 나가기")').then(() => p.waitForTimeout(300));
       const 원말 = await p.evaluate(() => document.querySelector('input[name="df-nar"]:checked')?.value || '없음');
       await 말('없음'); await p.waitForTimeout(300); await 열기꾸(); const 음악만 = await 쪽(); await 닫기();
       await 말('글자'); await p.waitForTimeout(300); await 열기꾸(); const 글있음 = await 쪽();
@@ -608,7 +609,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const [고르개] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.locator('.cz-fm-i', { hasText: '내 미디어' }).click()]);
       await 고르개.setFiles(파일('y2.png')); await p.waitForTimeout(900);
       const 후 = await p.locator('.cz-wb-t').count(), 단계 = await p.locator('#df-yd-photo-up .mm-au-li').count();
-      await p.click('button:has-text("적용하기")'); await p.waitForTimeout(300);
+      await p.click('button.cz-main:has-text("저장 후 나가기")'); await p.waitForTimeout(300);
       ok(전 === 1 && 후 === 2 && 단계 === 2, '야담 꾸미기 「내 미디어」: 2단계 내 사진과 같은 목록 ' + [전, 후, 단계].join(' / ')); }
     ok(오류.length === 0, '야담 7단계: 스크립트 오류 없음 ' + 오류.join(' | '));
     await c.close();

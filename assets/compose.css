@@ -590,7 +590,9 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-fm-hr { margin: 8px 6px; border: 0; border-top: 1px solid #2a2a30; }
 .cz-fm-ic { display: inline-flex; flex: none; width: 22px; justify-content: center; color: #9a9aa6; }
 .cz-fm-i:hover:not(:disabled) .cz-fm-ic, .cz-fm-i:focus-visible .cz-fm-ic { color: var(--ink, #ddd); }
-.cz-fm-save, .cz-fm-save .cz-fm-ic { color: var(--rz-ac); }
+.cz-head-acts .cz-btn.cz-main, .cz-fm .cz-fm-save { background: rgba(59,130,246,.32); box-shadow: inset 0 0 0 1px #3b82f6; border-color: #3b82f6; color: #fff; }   /* 저장 후 나가기: 반투명 청색 */
+.cz-head-acts .cz-btn.cz-main:hover:not(:disabled), .cz-fm .cz-fm-save:hover:not(:disabled), .cz-fm .cz-fm-save:focus-visible { background: rgba(59,130,246,.55); }
+.cz-fm-save .cz-fm-ic, .cz-fm-save:hover:not(:disabled) .cz-fm-ic { color: #fff; }
 /* 파일 ▸ 웹 주소 모달 */
 .cz-modal { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.66); }
 .cz-modal[hidden] { display: none; }

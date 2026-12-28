@@ -380,7 +380,7 @@
     var insp = el('aside', 'cz-insp'); insp.setAttribute('aria-label', '속성');
     // [11-08] 속성 칸 = 다빈치 Inspector: 타임라인 쪽이면 고른 장면의 속성, 제목·자막·색·모양·문구 쪽이면 그 설정을 여기에 보여 준다(아래 칸은 타임라인만 → 스크롤 없이)
     var 장면칸 = el('div', 'cz-insp-scene'), 설정칸 = el('div', 'cz-insp-page'), 설정머리 = el('div', 'cz-insp-h cz-insp-ph2'); insp.appendChild(장면칸); insp.appendChild(설정칸); 설정칸.appendChild(설정머리);   // 오른쪽 속성(Inspector): 재생 위치의 장면 정보(읽기 전용)
-    var acts = el('div', 'cz-head-acts'); var reset = el('button', 'cz-btn', '처음 모양으로'); reset.type = 'button'; var ok = el('button', 'cz-btn cz-main', '적용하기'); ok.type = 'button'; var 속성열기 = el('button', 'cz-btn cz-insp-mbtn', '속성'); 속성열기.type = 'button'; 속성열기.setAttribute('aria-expanded', 'false'); 속성열기.title = '고른 장면의 속성(휴대폰 화면)'; 속성열기.addEventListener('click', function () { 속성창(!dlg.classList.contains('cz-insp-open')); }); acts.appendChild(속성열기); acts.appendChild(reset); acts.appendChild(ok);   // 위쪽 줄 오른쪽(닫기 왼쪽)
+    var acts = el('div', 'cz-head-acts'); var reset = el('button', 'cz-btn', '처음 모양으로'); reset.type = 'button'; var ok = el('button', 'cz-btn cz-main', '저장 후 나가기'); ok.type = 'button'; var 속성열기 = el('button', 'cz-btn cz-insp-mbtn', '속성'); 속성열기.type = 'button'; 속성열기.setAttribute('aria-expanded', 'false'); 속성열기.title = '고른 장면의 속성(휴대폰 화면)'; 속성열기.addEventListener('click', function () { 속성창(!dlg.classList.contains('cz-insp-open')); }); acts.appendChild(속성열기); acts.appendChild(reset); acts.appendChild(ok);   // 위쪽 줄 오른쪽(닫기 왼쪽)
     head.insertBefore(acts, x);
     // 「파일」 메뉴(웹 브라우저의 파일 메뉴처럼): 가져오기 · 처음 모양으로 · 적용하기. 가져오기 동작은 왼쪽 작업장이 만들 때 파일동작 에 달아 둔다
     var 파일동작 = {}, 파일메뉴닫기 = function () {};
@@ -399,7 +399,7 @@
         상자.textContent = ''; 항목들 = [];
         // [이름, 아이콘, 동작, 끔, 닫은 뒤 단추로 포커스 돌리기, 추가 클래스]
         var 구성 = [['내 미디어', 아이콘.미디어, function () { 파일동작.컴퓨터(); }, !파일동작.컴퓨터, true], ['웹 주소', 아이콘.웹, function () { 파일동작.주소(); }, !파일동작.주소, false], null,
-          ['처음 모양으로', 아이콘.처음, function () { reset.click(); }, false, true], ['저장하고 나가기', 아이콘.저장, function () { ok.click(); }, ok.disabled, true, 'cz-fm-save']];
+          ['처음 모양으로', 아이콘.처음, function () { reset.click(); }, false, true], ['저장 후 나가기', 아이콘.저장, function () { ok.click(); }, ok.disabled, true, 'cz-fm-save']];
         if (!파일동작.컴퓨터 && !파일동작.주소) 구성.splice(0, 3); else 구성 = 구성.filter(function (d) { return !d || !((d[0] === '내 미디어' && !파일동작.컴퓨터) || (d[0] === '웹 주소' && !파일동작.주소)); });   // [12-25] 이 창에서 쓸 수 없는 가져오기는 흐리게 두지 않고 숨긴다
         구성.forEach(function (d) {
           if (!d) { 상자.appendChild(el('hr', 'cz-fm-hr')); return; }
