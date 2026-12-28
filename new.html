@@ -739,6 +739,15 @@
   .sc-pop[hidden]{display:none}
   .sc-pop-box{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:12px}
   .sc-pop-box h3{margin:0;font-size:1.1rem;letter-spacing:-.02em}
+  #ai-ask[hidden]{display:none}
+  #ai-ask .sc-pop-box{border:2px solid #c9a24a}
+  #ai-ask .ai-ask-p b{font-size:1.5rem;color:var(--amber);margin-left:8px}
+  #ai-ask .ai-ask-bad{color:#ff8a80}
+  #ai-ask .ai-ask-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  #ai-ask button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+  #ai-ask button:hover{border-color:var(--ink-faint)}
+  #ai-ask .ai-yes{background:var(--coral,#ff6b5a);border-color:transparent;color:#fff}
+  #ai-ask button:disabled{opacity:.4;cursor:default}
   .sc-pop-box p{margin:0;font-size:.92rem;color:var(--ink-dim);line-height:1.55}
   .sc-pop-box .sc-pop-btns{display:flex;flex-direction:column;gap:8px;margin-top:4px}
   .sc-pop-box .sc-pop-btns button{border-radius:999px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
@@ -2250,6 +2259,9 @@
   /* 명함카드: 길이·제작 방식·품질 (모든 종류 공통) */
   #df-fields.pw-on .nc-card { background: var(--nw-card, rgba(255,255,255,.04)); border: 1px solid var(--nw-edge, var(--line)); border-radius: 16px; padding: 14px 16px 16px; margin: 12px 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); border-top-width: 1px; }
   #df-fields.pw-on .nc-card.df-blk { padding-top: 14px; }
+  /* [2026-12-29] 일반 영상 5단계: 2단계 명함카드와 같은 배경 */
+  #df-fields.pw-on.gn-std[data-pwstep="5"] .df-sec.pw-cur > .df-field, #df-fields.pw-on.gn-std[data-pwstep="5"] > .sc-card.gn-script:not(.ready) > .sc-opts { padding: 14px 16px 16px; background: var(--nw-card); border: 1px solid var(--nw-edge, var(--line)); border-radius: 16px; }
+  #df-fields.pw-on.gn-std[data-pwstep="5"] .df-sec.pw-cur > .df-field { padding: 14px 16px 16px; margin: 12px 0; }
   #df-fields.pw-on .nc-card > label, #df-fields.pw-on .nc-card > .df-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.02rem; font-weight: 700; margin: 0 0 12px; }
   #df-fields.pw-on .nc-card > label .opt { font-weight: 400; font-size: .82rem; }
   .nc-ico { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(160deg, rgba(91,140,255,.35), rgba(154,107,255,.3)); border: 1px solid var(--nw-edge, var(--line)); }
@@ -2735,7 +2747,7 @@
   let googleIdToken = null;
   // 스튜디오(iframe)의 'AI로 쓰기'가 로그인 정보·모드·포인트를 읽는 통로
   window.__rwIsAdmin = () => myAdmin;   // 야담 협업 창(script.html): 만드는 중이라 관리자에게만
-  window.__rwAI = { url: 'https://bald-buffalo.pikapod.net/webhook/script-write', token: () => googleIdToken, mode: () => planMode, balance: () => (planMode === 'paid' ? myPoints : myTrial), refresh: () => { if (googleIdToken) loadPoints(googleIdToken); } };
+  window.__rwAI = { url: 'https://bald-buffalo.pikapod.net/webhook/script-write', pm: 0.3, minP: 3, token: () => googleIdToken, mode: () => planMode, balance: () => (planMode === 'paid' ? myPoints : myTrial), refresh: () => { if (googleIdToken) loadPoints(googleIdToken); } };
   let pastProjects = [];
   const params = new URLSearchParams(location.search);
   // [수정] 체험/정식 선택을 브라우저에 기억해서, 새로고침하거나 다른 화면에 다녀와도 체험으로 되돌아가지 않게 한다.
@@ -8083,7 +8095,12 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
   function crumb(t,link,act){if(back)back.hidden=false;if(sep)sep.hidden=false;if(here){here.hidden=false;if(link)here.innerHTML='<button type="button" class="cb-link" data-cb="'+act+'" title="'+link+'(으)로 돌아가기">'+link+'</button>'+t.slice(link.length);else here.textContent=t}if(root)root.classList.remove('is-here')}
   function active(on){document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',on&&b===btn)})}
   function topicQ(){var v='';try{v=((document.getElementById('df-topic')||{}).value||'').trim().slice(0,300)}catch(e){}return v?'&topic='+encodeURIComponent(v):''}   /* [2026-12-14] 직접 설정하기 5단계에 적은 주제를 대본 작업실 주제 칸에 이어 준다 */
-  function openFrame(type,src,from,load,kind,form,narrate,path){document.body.classList.remove('plan-full');
+  /* [2026-12-29] AI가 쓰는 중이면 작업실을 다시 불러오지 않고 그대로 다시 보여 준다(다시 불러오면 같은 대본 값이 두 번 빠질 수 있다) */
+  function resumeBusy(){var b=false;try{b=!!(fr.contentWindow.__rwAiBusy&&fr.contentWindow.__rwAiBusy())}catch(e){}
+    if(!b)return false;document.body.classList.remove('hub-open','plan-full');document.body.classList.add('studio-open');
+    if(ret==='direct')crumb('직접 설정하기 › 대본 만들기','직접 설정하기','direct');else crumb('대본 만들기','대본 만들기','hub');return true}
+  window.__rwResumeStudio=function(){ret='direct';var b=resumeBusy();if(b)active(false);return b};
+  function openFrame(type,src,from,load,kind,form,narrate,path){if(resumeBusy())return;document.body.classList.remove('plan-full');
     ret=from||null;kind=kind==='mood'?'mood':kind==='gen'?'gen':'yadam';form=form==='롱폼'?'롱폼':'쇼츠';
     var tsec=0;if(kind==='gen'){try{tsec=window.__rwGenTargetSec?window.__rwGenTargetSec(form):0}catch(e){tsec=0}}   /* 2단계에서 고른 영상 길이를 대본 만들기의 길이로 이어 준다 */
     fr.setAttribute('src','./script.html?type=long&src=mine&mode=pre&lite=1&kind='+kind+(kind==='gen'?'&form='+encodeURIComponent(form)+(tsec?'&sec='+tsec:''):'')+(kind==='gen'?topicQ():'')+(path==='ai'?'&path=ai':'')+'&t='+Date.now());
@@ -8314,6 +8331,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     var tpf=document.getElementById('df-topic');tpf=tpf&&tpf.closest('.df-field');
     var mmS=document.querySelector('#df-fields .gn-mymedia');
     var ff=document.getElementById('df-fields');
+    if(ff)ff.classList.toggle('gn-std',((document.querySelector('input[name="df-type"]:checked')||{}).value)==='일반');
     if(!gn){if(tpf)tpf.classList.remove('df-hide');if(mmS)mmS.classList.add('gn-mm-off');lock(false);if(ff)ff.classList.remove('gn-pick-script');window.__rwGenMode='skip';if(md)moodRender(host);return}
     var f=curForm(),g=window.__rwGenScript;
     if(mmS)mmS.classList.toggle('gn-mm-off',!((f==='쇼츠'||f==='롱폼')&&window.__pwOn&&window.__pwOn()));   /* 내 사진·영상은 일반 영상(쇼츠·롱폼, 단계 화면)에서만 */
@@ -8350,15 +8368,33 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     var ol=olNow;   /* 20초 이하: AI 대본만 막고 내 대본·보관함은 그대로 */
     host.className='sc-card gn-script';
     var nt=note;note='';
-    host.innerHTML='<h4>대본</h4><div class="sc-opts"><button type="button" data-m="skip" aria-pressed="'+(mode==='skip')+'"'+(ol?' disabled title="20초 이하는 직접 써요"':'')+'>'+'<span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>'+(isProd()?'AI가 써 줘요<br><small>제품 내용으로</small>':'AI 대본 자동 쓰기<br><small>'+(ol?'(20초 이하는 직접 써요)':'주제만 적으면 돼요')+'</small>')+'</button><button type="button" data-m="mine" aria-pressed="'+(mode==='mine')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>내 대본<br><small>직접 쓰거나 붙여 넣어요</small></button>'+(L.length?'<button type="button" data-m="lib" aria-pressed="'+(mode==='lib')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg></span>보관함에서 불러오기<br><small>저장해 둔 대본 '+L.length+'개</small></button>':'')+'</div>'+
-    '<p class="sc-note">'+({skip:(isProd()?'앞에서 적은 제품 이름과 내용을 바탕으로':'아래 주제를 바탕으로')+' AI가 '+f+' 대본을 써서 영상으로 만들어요. 만들기 전에 대본을 먼저 보고 고치고 싶다면 "내 대본"을 골라 주세요.',mine:'대본 작업실에서 '+f+' 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 '+f+' 대본을 골라요.'})[mode]+(mode==='skip'&&f==='롱폼'?' 이야기·해설처럼 길게 듣는 영상은 "내 대본"을 고르면 낭독형으로도 만들 수 있어요.':'')+(nt?' <b>'+esc(nt)+'</b>':'')+'</p>'+
+    var 비움=!isProd()&&mode==='skip'&&!ol&&!topicText();   /* [2026-12-29] 대본 내용이 비면 'AI 대본 자동 쓰기'를 잠근다(내 대본을 고르는 중에는 돌아올 수 있게 열어 둔다) */
+    host.innerHTML='<h4>대본</h4><div class="sc-opts"><button type="button" data-m="skip" aria-pressed="'+(mode==='skip'&&!비움)+'"'+(ol?' disabled title="20초 이하는 직접 써요"':비움?' disabled':'')+'>'+'<span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>'+(isProd()?'AI가 써 줘요<br><small>제품 내용으로</small>':'AI 대본 자동 쓰기<br><small>'+(ol?'(20초 이하는 직접 써요)':비움?'대본 내용을 먼저 적어요':'눌러서 지금 써 보기')+'</small>')+'</button><button type="button" data-m="mine" aria-pressed="'+(mode==='mine')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>내 대본<br><small>직접 쓰거나 붙여 넣어요</small></button>'+(L.length?'<button type="button" data-m="lib" aria-pressed="'+(mode==='lib')+'"><span class="sc-oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg></span>보관함에서 불러오기<br><small>저장해 둔 대본 '+L.length+'개</small></button>':'')+'</div>'+
+    '<p class="sc-note">'+({skip:(isProd()?'앞에서 적은 제품 이름과 내용을 바탕으로 AI가 '+f+' 대본을 써서 영상으로 만들어요. 만들기 전에 대본을 먼저 보고 고치고 싶다면 "내 대본"을 골라 주세요.':'"AI 대본 자동 쓰기"를 누르면 지금 '+f+' 대본을 써서 보여 줘요. 누르지 않고 넘어가면 신청 뒤에 AI가 써요.'),mine:'대본 작업실에서 '+f+' 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 '+f+' 대본을 골라요.'})[mode]+(mode==='skip'&&f==='롱폼'?' 이야기·해설처럼 길게 듣는 영상은 "내 대본"을 고르면 낭독형으로도 만들 수 있어요.':'')+(nt?' <b>'+esc(nt)+'</b>':'')+'</p>'+
     (mode==='skip'?'':mode==='lib'?'<div class="sh-lib">'+L.map(function(y,i){return'<div class="sh-item"><span>'+esc(y.title)+' <small>'+(f==='롱폼'&&typeof y.narrate==='boolean'?(y.narrate?'낭독형 · ':'AI 영상형 · '):'')+lenText(y)+'</small></span><button type="button" data-use="'+i+'">이 대본 쓰기</button><button type="button" class="sh-del" data-gdel="'+i+'" aria-label="'+esc(y.title)+' 삭제">삭제</button></div>'}).join('')+'</div>'+(L.length?'<button type="button" class="sc-act sh-delall" id="gs-delall">'+f+' 대본 모두 삭제 ('+L.length+'개)</button>':''):'');
-    host.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=b.dataset.m;render();redraw();if(mode==='mine'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'gen',f)}});   /* [2026-11-30] 내 대본을 누르면 바로 대본 작업실이 열린다(20초 이하는 이미 선택돼 있어도 다시 눌러서 열림) */
+    host.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=b.dataset.m;render();redraw();if(mode==='mine'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'gen',f);if(mode==='skip'&&!isProd()&&topicText())askAi(f)}});   /* [2026-11-30] 내 대본을 누르면 바로 대본 작업실이 열린다(20초 이하는 이미 선택돼 있어도 다시 눌러서 열림) */
     host.querySelectorAll('[data-gdel]').forEach(function(b){b.onclick=function(){var y=L[+b.dataset.gdel];if(!y||!window.__rwGenDelete)return;if(!confirm('"'+(y.title||'대본')+'" 대본을 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete([y.id]);render();redraw()}});
     var da=host.querySelector('#gs-delall');if(da)da.onclick=function(){if(!window.__rwGenDelete||!confirm(f+' 대본 '+L.length+'개를 모두 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete(L.map(function(y){return y.id}));render();redraw()};
     host.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){var y=L[+b.dataset.use];window.__rwGenScript={id:y.id,title:y.title,hook:String(y.hook||''),form:f,chars:y.chars,minutes:y.minutes};if(f==='롱폼'&&typeof y.narrate==='boolean')window.__rwGenScript.mode=y.narrate?'read':'ai';render();redraw()}});
   }
   window.__rwRefreshGenCard=render;
+  /* [2026-12-29] 'AI 대본 자동 쓰기' = 포인트를 확인하고 지금 쓰기. 쓰기는 대본 작업실의 'AI로 쓰기'를 그대로 쓴다(내 대본이 되므로 신청 때 대본비를 또 받지 않는다). */
+  function topicText(){return String((document.getElementById('df-topic')||{}).value||'').trim()}
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='df-topic'&&isGen()&&!isProd()&&mode==='skip'&&!window.__rwGenScript){var h=document.getElementById('df-gen-script-card'),b=h&&h.querySelector('[data-m="skip"]');if(b&&b.disabled===!!topicText())render()}});
+  function askAi(f){
+    if(window.__rwResumeStudio&&window.__rwResumeStudio())return;
+    var a=window.__rwAI,sec=window.__rwGenTargetSec?window.__rwGenTargetSec(f):0;
+    /* 길이·요금 계산은 대본 작업실(script.html aiMinutes·aiPrice)과 같다 */
+    var 분=f==='롱폼'?(sec>0?[2,3,5,7,10].reduce(function(x,y){return Math.abs(y-sec/60)<Math.abs(x-sec/60)?y:x}):5):Math.round(Math.min(180,Math.max(15,sec||60))/60*100)/100;
+    var 값=Math.max(a.minP,Math.round(분*a.pm*10)/10),정식=a.mode()==='paid',보유=a.balance?a.balance():null;
+    var 못함=!a.token()?'로그인한 뒤에 쓸 수 있어요.':(!정식&&분>3)?'체험은 3분까지 지금 쓸 수 있어요.':분>6?'지금 바로 쓰기는 6분까지예요. 그냥 진행하면 신청 뒤에 AI가 써요.':(typeof 보유==='number'&&보유<값)?'포인트가 부족해요.':'';
+    var o=document.getElementById('ai-ask');
+    if(!o){o=document.createElement('div');o.id='ai-ask';o.className='sc-pop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o)o.hidden=true});document.addEventListener('keydown',function(e){if(e.key==='Escape')o.hidden=true})}
+    o.innerHTML='<div class="sc-pop-box"><h3>AI 대본을 진행하시겠습니까?</h3><p class="ai-ask-p">사용 포인트 <b>'+값+'P</b></p><p>'+(정식?'충전 포인트':'체험 포인트')+(typeof 보유==='number'?' · 보유 '+보유+'P':'')+' · 쓰기에 실패하면 차감되지 않아요</p><p>다 쓴 글은 「이 대본으로 확정」해야 영상에 쓰여요. 같은 내용으로 쓴 글이 남아 있으면 그 글을 다시 보여 드려요(추가 포인트 없음).</p>'+(못함?'<p class="ai-ask-bad">'+못함+'</p>':'')+'<div class="ai-ask-btns"><button type="button" class="ai-yes"'+(못함?' disabled':'')+'>예</button><button type="button" class="ai-no">아니오</button></div></div>';
+    o.querySelector('.ai-no').onclick=function(){o.hidden=true};
+    o.querySelector('.ai-yes').onclick=function(){this.disabled=true;o.hidden=true;window.__rwAutoAI=true;window.__rwOpenStudio('long','mine',null,'gen',f,undefined,'ai')};
+    o.hidden=false;o.querySelector('.ai-no').focus();
+  }
   window.__rwPickGen=function(id,narrate){
     function find(){return (window.__rwGenLib?window.__rwGenLib():[]).filter(function(z){return z.id===id})[0]}
     function set(y){window.__rwGenScript={id:y.id,title:y.title,hook:String(y.hook||''),form:y.form,chars:y.chars,minutes:y.minutes,mode:narrate?'read':'ai'};render();redraw()}

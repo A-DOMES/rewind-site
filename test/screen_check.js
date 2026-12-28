@@ -57,6 +57,14 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     // 2) 롱폼: 이름 "대본 제목", 설명 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 롱폼, 1280, 900));
     ok(오류.length === 0 && /대본 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(롱폼): "대본 제목", 설명 없음 ' + 오류.join(' | ')); await c.close();
+    // [2026-12-29] 일반 영상 5단계: 대본 내용이 비면 'AI 대본 자동 쓰기' 잠금, 적고 누르면 포인트 확인 창(아니오 = 닫기)
+    { const r = await 열기('new.html', 1280, 900), q = r.p;
+      await q.evaluate(() => { window.RWConsent.has = () => true; window.handleGoogleSignIn({ credential: 'x.' + btoa(JSON.stringify({ exp: 4e9, email: 't@t.t', name: 't' })) + '.y' }); document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await q.waitForTimeout(900);
+      await q.evaluate(() => window.__pwGo(3, true)); await q.waitForTimeout(900);
+      const 단추 = q.locator('#df-gen-script-card [data-m="skip"]'), 잠김 = await 단추.isDisabled();
+      await q.fill('#df-topic', '아침 스트레칭'); await 단추.click();
+      const 창 = await q.innerText('#ai-ask'); await q.click('#ai-ask .ai-no');
+      ok(잠김 && /진행하시겠습니까/.test(창) && /\dP/.test(창) && !(await q.isVisible('#ai-ask')), '일반 영상 5단계: AI 대본 자동 쓰기 = 빈 칸 잠금 · 포인트 확인 창 · 아니오로 닫기'); await r.c.close(); }
     // 3) 휴대폰 폭 가로 넘침 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 390, 844)); ok(await 넘침(p), '대본 작업실(휴대폰 폭): 가로 넘침 없음'); await c.close();
     // 4) 신청 화면: 오류 없음 + 휴대폰 폭 넘침 없음

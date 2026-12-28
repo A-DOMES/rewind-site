@@ -51,10 +51,14 @@ const 걸림 = [];
 for (const f of [...htmls, ...jss]) { const s = fs.readFileSync(path.join(R, f), 'utf8'); 금지.forEach(re => { if (re.test(s)) 걸림.push(f + ' ← ' + re.source.slice(0, 12)); }); }
 ok(!걸림.length, '비밀값·시트 ID 없음' + (걸림.length ? '\n   ' + 걸림.join('\n   ') : ''));
 
+// AI 대본 확인 창의 요금 = 대본 작업실 요금 (2026-12-29)
+{ const n = require('fs').readFileSync(require('path').join(__dirname, '..', 'new.html'), 'utf8'), s = require('fs').readFileSync(require('path').join(__dirname, '..', 'script.html'), 'utf8');
+  const a = n.match(/pm: ([\d.]+), minP: ([\d.]+)/), b = s.match(/var AI_PM=([\d.]+),AI_MIN_P=([\d.]+)/);
+  ok(!!a && !!b && +a[1] === +b[1] && +a[2] === +b[2], 'AI 대본 요금: 확인 창 = 대본 작업실'); }
 // 5) 한마디 영상(20초 이하) — 20초 이상과 같은 대본 단계, AI 대본만 막힘 (통합 설계서 2026-11-29)
 ok(!/payload\.script = \{ title: t\.slice/.test(nw), '한마디: 주제 칸을 대본으로 보내는 예전 처리 없음');
 ok(/function 한마디중\(\) \{[\s\S]{0,420}return gnSnapLen\(inp\.value\) <= ONE_LINE_MAX;/.test(nw) && !/!inp \|\| window\.__rwGenScript\) return false/.test(nw), '한마디: 내 대본이 있어도 길이만 보고 판정');
-ok(/data-m="skip" aria-pressed="'\+\(mode==='skip'\)\+'"'\+\(ol\?' disabled/.test(nw) && /if\(!g&&olNow&&mode==='skip'\)\{mode='mine'/.test(nw), '한마디: AI 대본 버튼만 막고 시작은 내 대본');
+ok(/data-m="skip" aria-pressed="'\+\(mode==='skip'&&!비움\)\+'"'\+\(ol\?' disabled/.test(nw) && /if\(!g&&olNow&&mode==='skip'\)\{mode='mine'/.test(nw), '한마디: AI 대본 버튼만 막고 시작은 내 대본');
 ok(/window\.__rwOneKeep/.test(nw) && /function genLen\(x,opt\)\{[^\n]*__rwOneKeep\(charsOf\(x\),sp\)[^\n]*Math\.round\(k\/60\*1000\)\/1000/.test(nw), '한마디: 대본이 고른 길이 안이면 길이 그대로 — 고르는 식은 genLen 한 곳');
 ok(/\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(x, \{/.test(nw) && /\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(gx, \{/.test(nw) && /function lenText\(x\)\{return fmtUm\(x\.form,genLen\(x\)\)\}/.test(nw), '길이 정하기: pinGen·신청 값·길이 글이 모두 genLen');
 // 행동 시험: genLen·__rwOneKeep 을 꺼내 가짜 화면으로 돌린다 (10초·49자 → 10초 유지, 20초·150자 → 대본 길이, 긴 대본·롱폼 불변)

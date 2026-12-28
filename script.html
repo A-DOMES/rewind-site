@@ -2152,6 +2152,7 @@ function aiRefresh(){
   ;if(typeof PL!=='undefined')PL.sync();if(typeof YP!=='undefined'&&YP)YP.sync()
 }
 var aiBusy=false,aiStop=false,aiFitted=false,mediaHint='';
+window.__rwAiBusy=function(){return aiBusy};   /* 쓰는 중에는 부모 화면이 이 창을 다시 불러오지 않는다(이중 차감 방지) */
 /* 고객이 2단계에 넣은 사진·영상(부모 화면)을 대본에 반영한다: 사진은 AI가 한 줄로 살펴본 설명, 영상은 길이만. 화면에 나오는 순서대로 */
 async function mediaHintBuild(){
   var P=null;try{P=window.parent&&window.parent!==window?window.parent:null}catch(e){}
@@ -2464,7 +2465,11 @@ var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:t
   var u={};try{new URLSearchParams(location.search).forEach(function(v,k){u[k]=v})}catch(e){}
   init({type:u.type||'long',kind:u.kind,form:u.form,sec:u.sec,topic:u.topic,src:u.src||'ai',mode:u.mode||'pre',lite:u.lite,target:u.target?+u.target:0});
   applyRail();syncRwBtn();tell({type:'rw-plan-full',on:false});
-  if(u.path==='ai'){var pb=document.querySelector('.paths button[data-p="ai"]');if(pb)pb.click()}   /* 다시 불러와도 전체 화면이 남지 않게(비판자 4) */
+  if(u.path==='ai'){var pb=document.querySelector('.paths button[data-p="ai"]');if(pb)pb.click();
+    /* [2026-12-29] 직접 설정하기에서 '예'를 누르고 왔으면 바로 쓴다(한 번만). 같은 내용·길이로 다 쓴 대본이 남아 있으면 새로 쓰지 않고 그 글을 다시 올린다(추가 차감 없음) */
+    var P=null;try{P=inFrame?window.parent:null}catch(e){}
+    if(P&&P.__rwAutoAI){P.__rwAutoAI=false;var d=aiDraftLoad(),같음=d&&d.done&&d.texts.length&&String((d.B||{}).topic||'').trim()===String(B.topic||'').trim()&&Math.abs(d.parts.reduce(function(t,m){return t+m},0)-aiMinutes())<0.05;
+      if(같음){aiFinish(d.texts,0,d.meta);toast('지난번에 쓴 대본이에요 · 추가 포인트 없음')}else if(!$('aiRun').disabled)aiRun()}}   /* 다시 불러와도 전체 화면이 남지 않게(비판자 4) */
 })();
 var _stats=stats;stats=function(){var r=_stats();syncRwBtn();return r};
 })();
