@@ -108,6 +108,33 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       전 = 접수; 느림 = 1500; await q.evaluate(() => { const o = Date.now; Date.now = () => o() + 8e7; });
       await q.click('button:has-text("만들어주세요")', { timeout: 5000 }); await q.waitForTimeout(300); await q.evaluate(() => document.getElementById('new-chat-btn').click()); await q.waitForTimeout(3000);
       ok(접수 === 전 && 올림 === 4 && r.오류.length === 0, '앨범 신청: 올리는 중 새로 만들기를 누르면 접수하지 않음 ' + [접수 - 전, 올림].join('/') + ' ' + r.오류.join(' | ')); await r.c.close(); }
+    // [2026-12-28] AI 자동 편집(가짜 답): 평소 주소에는 안 보이고 ?aimock=1 에서만. 안내 창 → 채우기 → 되돌리기
+    for (const [주소, w] of [['new.html', 1280], ['new.html?aimock=1', 1280], ['new.html?aimock=1', 390]]) {
+      const r = await 열기(주소, w, 844), q = r.p, 시험 = /aimock/.test(주소);
+      await q.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await q.waitForTimeout(900);
+      await q.evaluate(() => { const x = document.querySelector('input[name="df-type"][value="내자료"]'); x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); }); await q.waitForTimeout(1200);
+      await q.evaluate(() => window.__pwGo(1, true)); await q.waitForTimeout(800);
+      const png = await q.evaluate(() => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; c.getContext('2d').fillRect(0, 0, 20, 30); return c.toDataURL().split(',')[1]; });
+      await q.setInputFiles('#al-file', ['a.png', 'b.png', 'c.png', 'd.png', 'e.png'].map(name => ({ name, mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }))); await q.waitForTimeout(900);
+      await q.evaluate(() => window.__pwGo(4, true)); await q.waitForTimeout(700);
+      if (!시험) { ok(await q.locator('#al-ai').count() === 0, 'AI 편집: 평소 주소에는 안 보임'); await r.c.close(); continue; }
+      const 상태 = () => q.evaluate(() => [document.getElementById('df-mdTitle').value, document.getElementById('al-sum').textContent, document.querySelector('#al-posstage').textContent].join('|'));
+      const 전 = await 상태();
+      await q.click('#al-ai [data-ai="open"]'); ok(await q.isDisabled('#ai-go') && await q.locator('.ai-two section').count() === 2, `AI 편집(${w}): 안내 창, 분위기를 고르기 전에는 시작 잠김 · 장점·한계`);
+      await q.click('#ai-mood [data-m="추모"]'); if (process.env.SHOTAI) await q.screenshot({ path: process.env.SHOTAI + w + 'a.png' });
+      ok(await q.evaluate(() => { const b = document.querySelector('.ai-box'); return b.scrollWidth <= b.clientWidth; }), `AI 편집(${w}): 안내 창 가로 넘침 없음`);
+      await q.click('#ai-go'); await q.waitForTimeout(2500);
+      ok(await q.locator('.ai-back').count() === 0 && await q.inputValue('#df-mdTitle') === '우리의 소중한 날' && await q.isVisible('#al-ai [data-ai="undo"]'), `AI 편집(${w}): 채우기 · 결과 줄`);
+      if (process.env.SHOTAI) await q.locator('#al-pos').screenshot({ path: process.env.SHOTAI + w + 'b.png' });
+      await q.click('#al-ai [data-ai="compose"]'); await q.waitForTimeout(600);
+      ok(await q.locator('#ae .th .mk').count() === 3, `AI 편집(${w}): 꾸미기 창에 비슷한·확인할 사진 표시 ` + await q.locator('#ae .th .mk').count());
+      await q.click('#ae [data-act="close"]'); await q.waitForTimeout(300); if (await q.locator('.rwu-box').count()) await q.click('.rwu-box [data-a="1"]');
+      await q.click('#al-ai [data-ai="open"]'); await q.click('#ai-mood [data-m="여행"]'); await q.click('#ai-go'); await q.waitForTimeout(2500);
+      await q.evaluate(() => { const t = document.getElementById('df-mdTitle'); t.value = '직접 고침'; t.dispatchEvent(new Event('input', { bubbles: true })); });
+      await q.click('#al-ai [data-ai="undo"]'); ok(await q.isVisible('.rwu-box'), `AI 편집(${w}): 직접 고친 뒤 되돌리면 먼저 물음`); await q.click('.rwu-box [data-a="1"]'); await q.waitForTimeout(500);
+      const 후 = await 상태();
+      ok(전 === 후 && r.오류.length === 0, `AI 편집(${w}): 되돌리면 처음과 같음 ` + (전 === 후 ? '' : 전 + ' ≠ ' + 후) + r.오류.join(' | ')); await r.c.close();
+    }
     // [2026-12-26] 「내 미디어」 앨범 화면 (1단계 영상 모양, 2단계 파노라마 미리보기)
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
     await p.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoGen('쇼츠'); }); await p.waitForTimeout(900);

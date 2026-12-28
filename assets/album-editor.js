@@ -41,6 +41,7 @@
     '#ae .med{grid-area:m;border-right:1px solid #292b31;background:#0c0d0f;display:flex;flex-direction:column;min-height:0}#ae .mg{padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(112px,100%),1fr));grid-auto-rows:92px;gap:8px;overflow:auto;flex:1;min-height:0;align-content:start}',
     '#ae .th{position:relative;border-radius:8px;border:2px solid transparent;overflow:hidden;background:#111;cursor:pointer}#ae .th:hover{border-color:#7b6233}#ae .th.on{border-color:#e2a23c}#ae .th .ae-m{pointer-events:none}',
     '#ae .th b{position:absolute;left:4px;top:4px;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:6px;background:rgba(0,0,0,.75);font-size:14px;font-weight:600}#ae .th.on b{background:#e2a23c;color:#1a1204}',
+    '#ae .th .mk{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);color:#f6cf86;font-style:normal;font-size:12px;line-height:18px;text-align:center}#ae .ai-draft{margin:6px 0 0;color:#f6cf86;font-size:13px}',
     '#ae .th .del{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.75);font-size:15px;line-height:24px}#ae .th .del:hover{background:#c0392b}',
     '#ae .med>.btn{margin:10px 12px 12px;padding:0}',
     '#ae .pv{grid-area:p;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 14px;padding:10px 14px;min-width:0;min-height:0;background:#000}',
@@ -355,7 +356,7 @@
       if (U.who !== 't' && U.who !== 'c' && !M.글찾기(sc, U.who)) U.who = 'c';
       var w = U.who, 덧 = M.글찾기(sc, w);
       h = '<div class="sg"><button type="button" class="' + on(w === 't') + '" data-w="t">' + ic('txt') + '소제목</button><button type="button" class="' + on(w === 'c') + '" data-w="c">' + ic('cc') + '멘트</button>' + (sc.add || []).map(function (a, n) { return '<button type="button" class="' + on(w === a.id) + '" data-w="' + a.id + '">' + ic('plus') + '글 ' + (n + 1) + '</button>'; }).join('') + '</div>'
-        + '<input class="in" id="ae-tv" type="text" maxlength="' + (w === 't' ? 20 : 40) + '" aria-label="' + (덧 ? '글' : w === 't' ? '소제목' : '멘트') + '" placeholder="' + (덧 ? '비우면 이 글은 빠져요' : w === 't' ? '새 묶음이 시작될 때만 적어 주세요' : '비워 두면 사진만 나와요') + '" value="' + esc(덧 ? 덧.tx : w === 't' ? sc.tt : sc.ct) + '">' + 글설정(sc, v, U.who);
+        + '<input class="in" id="ae-tv" type="text" maxlength="' + (w === 't' ? 20 : 40) + '" aria-label="' + (덧 ? '글' : w === 't' ? '소제목' : '멘트') + '" placeholder="' + (덧 ? '비우면 이 글은 빠져요' : w === 't' ? '새 묶음이 시작될 때만 적어 주세요' : '비워 두면 사진만 나와요') + '" value="' + esc(덧 ? 덧.tx : w === 't' ? sc.tt : sc.ct) + '">' + (!덧 && window.RWAlbumAI && window.RWAlbumAI.초안인가(sc, w === 't' ? 'tt' : 'ct') ? '<p class="ai-draft">AI 초안 · 확인해 주세요</p>' : '') + 글설정(sc, v, U.who);
     } else if (page === 'time') {
       h = card('clk', '보이는 시간', r.영상 ? '<p class="note">영상은 영상 길이 그대로(앞뒤 1초) 보여요.</p>' : '<div class="sec"><button type="button" data-d="-1" data-tip="1초 줄이기" aria-label="1초 줄이기">−</button><output>' + (v.sec || api.sec) + '초</output><button type="button" data-d="1" data-tip="1초 늘리기" aria-label="1초 늘리기">+</button></div>', '', r.영상 ? '' : 'sec')
         + card('mov', '움직임', '<div class="g2">' + 움직임.map(function (k, n) { return '<div class="op f' + on(v.mv === n) + '" role="button" tabindex="0" data-m="' + n + '" style="line-height:38px">' + k + '</div>'; }).join('') + '</div>', '', 'mv');
@@ -400,8 +401,9 @@
     var mg = q('#ae-mg');
     q('[data-act="put"]').hidden = !고른사진;
     var 왼 = mg.scrollLeft;
+    var 표시 = (api && api.marks && api.marks()) || {};
     setStage(mg, list.map(function (it, n) {
-      return '<div class="th' + on(폰 ? it.id === U.md : n === i) + (M.장면찾기(D, it.id) ? '' : ' out') + '" role="button" tabindex="0" data-md="' + it.id + '" aria-label="' + (n + 1) + '번">' + pic(it, 채움, 'cover', 색필터[D.color]) + '<b>' + (n + 1) + '</b>'
+      return '<div class="th' + on(폰 ? it.id === U.md : n === i) + (M.장면찾기(D, it.id) ? '' : ' out') + '" role="button" tabindex="0" data-md="' + it.id + '" aria-label="' + (n + 1) + '번">' + pic(it, 채움, 'cover', 색필터[D.color]) + '<b>' + (n + 1) + '</b>' + (표시[it.id] ? '<em class="mk">' + 표시[it.id] + '</em>' : '')
         + (list.length > 1 ? '<button type="button" class="del" data-del="' + it.id + '" data-tip="빼기" aria-label="' + (n + 1) + '번 빼기">×</button>' : '') + '</div>';
     }).join(''));
     mg.scrollLeft = 왼;   // 휴대폰의 사진 한 줄: 다시 그려도 넘긴 자리 그대로

@@ -93,8 +93,8 @@
   function shotAt(f) {
     return f.slice(0, 131072).arrayBuffer().then(function (buf) {
       var s = new TextDecoder('latin1').decode(buf), m = /(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(s);
-      return m && +m[1] > 1800 ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : f.lastModified;
-    }).catch(function () { return f.lastModified; });
+      return m && +m[1] > 1800 ? { at: new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime(), ok: true } : { at: f.lastModified, ok: false };
+    }).catch(function () { return { at: f.lastModified, ok: false }; });
   }
   function load(it) {
     return new Promise(function (ok) {
@@ -114,7 +114,7 @@
     var bad = all.filter(function (f) { return !/^(image|video)\//.test(f.type); }).length;
     Promise.all(list.map(function (f) {
       var it = { id: ++S.seq, src: 'local', name: f.name, video: /^video\//.test(f.type), url: URL.createObjectURL(f), at: 0, file: f };
-      return shotAt(f).then(function (at) { it.at = at; return load(it); }).then(function (good) { if (good) return it; bad++; URL.revokeObjectURL(it.url); return null; });
+      return shotAt(f).then(function (d) { it.at = d.at; it.atOk = d.ok; return load(it); }).then(function (good) { if (good) return it; bad++; URL.revokeObjectURL(it.url); return null; });
     })).then(function (got) {
       S.items = S.items.concat(got.filter(Boolean));
       S.msg = (over > 0 ? MAX + '개까지만 넣었어요. ' : '') + (bad ? '열 수 없는 파일 ' + bad + '개는 뺐어요. 아이폰 HEIC 사진은 JPG로 바꿔 주세요.' : '');
@@ -142,7 +142,7 @@
         var files = (d.files || []).slice(0, Math.max(0, MAX - S.items.length));
         if ((d.files || []).length && !files.length) { D.state = 'error'; D.msg = MAX + '개가 이미 찼어요. 올린 파일을 지우고 다시 불러와 주세요.'; draw(); return; }
         return Promise.all(files.map(function (f) {
-          var it = { id: ++S.seq, src: 'drive', fid: f.id, dsec: f.sec || 0, dw: f.w || 0, dh: f.h || 0, name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0 };
+          var it = { id: ++S.seq, src: 'drive', fid: f.id, dsec: f.sec || 0, dw: f.w || 0, dh: f.h || 0, name: f.name, video: false, isVideo: f.type === 'video', url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w1600', at: f.takenAt ? Date.parse(f.takenAt) || 0 : 0, atOk: !!(f.takenAt && Date.parse(f.takenAt)) };
           return load(it).then(function (good) { return good ? it : null; });
         })).then(function (got) {
           if (D.seq !== seq) return;
@@ -379,6 +379,7 @@
     if (!E() || !장면줄().length) return;
     play(false);
     E().open({
+      marks: function () { return window.RWAlbumAIUI ? window.RWAlbumAIUI.표시() : {}; },
       items: sel, sec: S.sec, color: S.color, album: 앨범(), tall: S.form === '쇼츠',
       music: function () { var r = document.querySelector('input[name="df-ybgm"]:checked'), v = r ? r.value : ''; return v === '내음악' ? '내 음악' : /없/.test(v) ? '음악 없음' : '배경음악'; },
       musicFile: function () {   // 4단계에서 올린 내 음악(미리 듣기). 없으면 null
@@ -397,6 +398,29 @@
       }
     });
   }
+  // AI 자동 편집(album-ai-ui.js)이 쓰는 값
+  function 초칩() { ui.sec.querySelectorAll('button').forEach(function (x) { var on = +x.dataset.n === S.sec; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); }
+  function 새앨범넣기(al, sec, 순서유지) {
+    play(false); S.al = al; S.sec = sec; S.t = 0; 초칩();
+    [['df-mdTitle', al.title], ['df-mdEnding', al.ending]].forEach(function (p) { var e = input(p[0]); if (e) e.value = p[1] || ''; });
+    if (!순서유지) S.items = M.장면순서(S.al, S.items); draw();
+    var e = input('df-mdTitle'); if (e) e.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  var AI = {
+    list: sel, tall: function () { return S.form === '쇼츠'; }, 꾸미기: openEditor, 꾸몄나: changed,
+    price: function (초) { var c = 설정(); return c && c.base != null && window.RWAlbumSubmit ? window.RWAlbumSubmit.가격(초, c) : 0; },
+    snapshot: function () { return JSON.parse(JSON.stringify({ al: 앨범(), 순서: S.items.map(function (i) { return i.url; }), sec: S.sec })); },
+    restore: function (v) {
+      // 주소로 맞춘다: 드라이브 폴더를 다시 불러오면 번호(id)가 바뀐다
+      var 자리 = function (i) { var n = v.순서.indexOf(i.url); return n < 0 ? v.순서.length : n; };
+      S.items.sort(function (a, b) { return 자리(a) - 자리(b); });
+      M.자료잇기(v.al, S.items);   // 먼저 이어야 새 번호의 장면·글이 남는다
+      var 있음 = S.items.map(function (i) { return String(i.id); });
+      Object.keys(v.al.url).forEach(function (k) { if (있음.indexOf(k) < 0) M.자료빼기(v.al, +k); });
+      새앨범넣기(v.al, v.sec, true);
+    },
+    apply: 새앨범넣기
+  };
   function draw(keepScript) {
     if (!root) return;
     양쪽(function (al) { M.자료잇기(al, S.items); });   // 새로 온 자료는 맨 뒤 장면으로
@@ -409,6 +433,7 @@
     layout(); thumbs();
     if (keepScript !== true) script();
     position();
+    var six = document.getElementById('al-pos'); if (six && window.RWAlbumAIUI) window.RWAlbumAIUI.그리기(six, AI);
     if (E()) E().refresh();
     ui.drivemsg.dispatchEvent(new Event('change', { bubbles: true }));   // 마법사가 「다음」 버튼을 다시 판단한다
   }
@@ -573,6 +598,7 @@
     ['#al-root', '#al-photo', '#al-preview'].forEach(function (s) { var r = fields.querySelector(s); if (r && r.classList.contains('df-hide') === on) r.classList.toggle('df-hide', !on); });
     if (S.play && !(on && fields.dataset.pwstep === '3')) play(false);
     if (!on && E()) E().close();
+    if (!on && window.RWAlbumAIUI) window.RWAlbumAIUI.닫기();
   }
   var queued = 0;
   var soon = function () { if (!queued) queued = requestAnimationFrame(function () { queued = 0; sync(); }); };
