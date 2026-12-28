@@ -5836,8 +5836,8 @@
         <input type="checkbox" id="df-yl-nointro" hidden>
         <div class="len-read" id="df-yl-intro-read"></div><p class="df-hint" id="df-yl-intro-note"></p></div>
       <div class="df-field df-blk nc-card" data-pw="3"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.800 6.400.700-4.800 4.300 1.300 6.200L12 16.800 6.500 20l1.300-6.200L3 9.500l6.400-.700z"/></svg></span><span>품질 등급</span></div><div class="df-chipset" role="radiogroup" aria-label="품질 등급">${tier('경제형')}${tier('표준형')}${tier('고급형')}</div></div>
-      <div class="df-field df-blk nc-card df-md-only df-hide" id="df-mread-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><span>멘트</span><span class="cmb-hint">2단계에서 사진마다 쓴 글</span></div>
-        <div class="df-comp" role="radiogroup" aria-label="멘트"><label><input type="radio" name="df-mread" value="" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></span><b>읽어 주기</b><small>글자를 보이고 목소리로 읽어요</small></span></label><label><input type="radio" name="df-mread" value="글자만"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><b>글자만</b><small>목소리 없이 글자만 보여요</small></span></label></div></div>
+      <div class="df-field df-blk nc-card df-md-only df-hide" id="df-mread-field" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><span>소제목·설명</span><span class="cmb-hint">5단계에서 사진마다 쓰는 글</span></div>
+        <div class="df-comp" role="radiogroup" aria-label="소제목·설명"><label><input type="radio" name="df-mread" value="" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></span><b>읽어 주기</b><small>글자를 보이고 목소리로 읽어요</small></span></label><label><input type="radio" name="df-mread" value="글자만"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><b>글자만</b><small>목소리 없이 글자만 보여요</small></span></label></div></div>
       <div class="df-field" data-pw="4"><label>이야기꾼 목소리</label><select id="df-yvoice"><option value="남성">남성 · 차분한 이야기꾼</option><option value="여성">여성 · 부드러운 이야기꾼</option></select></div>
       <div class="df-field df-blk nc-card" data-pw="4"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><span>배경음악</span></div>
         <div class="df-comp" role="radiogroup" aria-label="배경음악" id="df-ybgm"><label><input type="radio" name="df-ybgm" value="자동" checked><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span><b>자동 선택</b><small>이야기에 맞는 국악</small></span></label><label><input type="radio" name="df-ybgm" value="끔"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 20 20 4"/></svg></span><b>넣지 않기</b><small>목소리만 들려줘요</small></span></label><label><input type="radio" name="df-ybgm" value="내음악"><span class="ccard"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg></span><b>내 음악</b><small>올린 곡 1개를 써요</small></span></label></div>
@@ -6736,7 +6736,7 @@
   const PW_NAMES_GN = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 쇼츠·롱폼: 소리(길이·속도)가 정해진 뒤에 대본을 만들고, 그 제목이 꾸미기로 이어진다
   const PW_NAMES_LONG = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 분위기 영상·야담: 쇼츠·롱폼과 같은 7단계 (구성 = 영상 구성·그림 방식·품질 등)
   const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '화면 모양과 문구를 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
-  const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상을 골라 주세요 (내 컴퓨터 또는 드라이브 폴더)', '화면 구성을 정해 주세요 (그대로 두어도 돼요)', '소리를 정해 주세요 (그대로 두어도 돼요)', '제목·멘트·인사말을 확인해 주세요 (비워 두어도 돼요)', '「꾸미기」를 눌러 모양을 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
+  const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상을 골라 주세요 (내 컴퓨터 또는 드라이브 폴더)', '화면 구성을 정해 주세요 (그대로 두어도 돼요)', '소리를 정해 주세요 (그대로 두어도 돼요)', '제목·설명·인사말을 확인해 주세요 (비워 두어도 돼요)', '「꾸미기」를 눌러 모양을 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '영상 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '대본 내용을 적고 대본 방식을 골라 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
     '수면음악': { 2: ['길이와 그림', '영상 길이와 그림을 정해 주세요'], 3: ['영상 구성', '무엇을 담을지 정해 주세요. 고른 것에 맞춰 필요한 칸만 보여요'], 4: ['소리', '소리와 목소리를 정해 주세요'], 6: ['화면 꾸미기', '화면 모양과 문구 · 그대로 두어도 괜찮아요'] },
@@ -6920,7 +6920,7 @@
           확인카드('01', '규격', '영상 규격', PW_ICON[0], '#ff5a5f', 0, row('영상 종류', '내 미디어 영상', 0) + (롱미디어() ? '' : row('화면 구성', (document.querySelector('input[name="df-layout"]:checked') || {}).value || '자동', 2))) +
           확인카드('02', '자료·글', '올린 자료와 글', PW_ICON[2], '#8ea2ff', 1, row('자료', (A && A.summary()) || gv('df-driveLink').slice(0, 70) || '아직 비어 있어요', 1) + row('시작 제목', gv('df-mdTitle') || '비워 둠', 4) + row('끝 인사말', gv('df-mdEnding') || '비워 둠', 4) + row('이야기·분위기', gv('df-mediaNote').slice(0, 70) || '비워 둠 (AI가 정해요)', 4)) +
           확인카드('03', '소리', '목소리', PW_ICON[4], '#f5a54a', 3, row('목소리', 목소리, 3)) +
-        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·멘트·글자 위치·화면 구성·사진 시간은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
+        (아직 ? `<p class="pw-note">${esc(아직)}</p>` : '<p class="pw-note">순서·색·소제목·설명·글자 위치·화면 구성·사진 시간은 아직 영상에 반영되지 않아요. 지금은 폴더의 자료를 이름순으로 써요.</p>');
     }
     // 일반 영상 요약: 고른 것을 한눈에 보고, 고칠 곳은 "고치기"로 그 단계에 돌아간다
     function buildReviewGn() {
@@ -8409,8 +8409,8 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
 <script src="./assets/album-editor.js?v=20261228t"></script>
 <script src="./assets/album-submit.js?v=20261227t"></script>
 <script src="./assets/shared/album-ai.js?v=20261228r"></script>
-<script src="./assets/album-ai-ui.js?v=20261228s"></script>
-<script src="./assets/album.js?v=20261228q"></script>
+<script src="./assets/album-ai-ui.js?v=20261228t"></script>
+<script src="./assets/album.js?v=20261228t"></script>
 <script src="./assets/gate-slides.js" defer></script>
 <script>
 /* 참고 영상 → 신청 칸 미리 채우기. 분석이 끝나면 서버가 준 값(fill: 확신 있는 것만)을 아직 건드리지 않은 칸에만 넣고, 어디에 넣었는지 알려 준다.

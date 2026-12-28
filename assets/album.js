@@ -54,7 +54,6 @@
     '.al-tile b{position:absolute;left:4px;top:4px;min-width:20px;height:20px;padding:0 2px;border-radius:6px;border:1.5px solid #fff;background:rgba(0,0,0,.6);color:#1a1306;font-size:.8rem;line-height:18px;text-align:center}.al-tile.on b{background:#e2a23c;border-color:#e2a23c}',
     '.al-tile i{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-style:normal;font-size:.8rem;line-height:20px;text-align:center}.al-tile i:hover{background:#c0392b}',
     '.al-tile span{position:absolute;left:3px;bottom:2px;font-size:.66rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}',
-    '.al-tile em{position:absolute;right:3px;bottom:3px;width:26px;height:26px;border-radius:7px;background:rgba(0,0,0,.75);color:#fff;display:grid;place-items:center}.al-tile em .al-i{width:15px;height:15px}.al-tile em:hover{background:#8a63e0}.al-tile em.has{background:#e2a23c;color:#1a1306}',
     '.al-cap{position:absolute;left:50%;transform:translateX(-50%);width:max(100%,9em);box-sizing:border-box;bottom:0;padding:6px 8px;text-shadow:0 1px 3px #000,0 0 8px #000;text-align:center;color:#f4efe6;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}',
     '.al-pop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.4);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px}.al-box{width:min(560px,100%);max-height:100%;overflow-y:auto;background:linear-gradient(rgba(242,193,78,.2),rgba(242,193,78,.2)),rgba(22,22,24,.62);border:2px solid rgba(242,193,78,.65);border-radius:14px;padding:14px}',
     'html[data-theme="light"] .al-box{background:#fff8e6}html[data-theme="light"] .al-box .al-in{background:#fff;color:#111}',
@@ -85,8 +84,8 @@
     // 휴대폰 한 대를 세우거나 눕힌다: 긴 쪽 L · 짧은 쪽 S 는 쇼츠·롱폼이 같고, 눕힌 것은 세운 높이의 가운데
     + '.al-phone{--L:min(100cqw - 4px,480px);--S:calc((var(--L) - 20px) * 9 / 16 + 20px);box-sizing:border-box;width:var(--L);height:var(--S);margin:calc((var(--L) - var(--S)) / 2) auto;padding:10px;border-radius:36px;background:#0a0908;box-shadow:0 0 0 1.5px #3a322b}.al-posstage.tall .al-phone{width:var(--S);height:var(--L);margin:0 auto}.al-screen{container-type:size;width:100%;height:100%;border-radius:27px;overflow:hidden;display:grid;place-items:center}.al-screen .ae-mini{border-radius:0}',
     '.al-posgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
-    '.al-slist{max-height:420px;overflow-y:auto;display:grid;gap:8px;margin-top:8px;padding:2px}.al-sr{display:flex;gap:10px;align-items:flex-start}.al-sf{flex:1;min-width:0;display:grid;gap:6px}',
-    '.al-sth{position:relative;flex:none;width:72px;height:72px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.al-sth:hover{border-color:#e2a23c}.al-sth img,.al-sth video{width:100%;height:100%;object-fit:contain;pointer-events:none}.al-sth span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}'
+    '.al-slist{max-height:420px;overflow-y:auto;display:grid;gap:8px;margin-top:8px;padding:2px}.al-sr{display:flex;gap:10px;align-items:flex-start}.al-sf{flex:1;min-width:0;display:grid;gap:6px}.al-sl{display:flex;gap:8px;align-items:center;margin:0}.al-sl>span{display:flex;gap:4px;align-items:center;flex:none;width:76px;font-size:.85rem;color:var(--ink-dim)}.al-sl .al-in{flex:1;min-width:0}',
+    '.al-sth{position:relative;flex:none;width:88px;height:88px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.al-sth:hover{border-color:#e2a23c}.al-sth img,.al-sth video{width:100%;height:100%;object-fit:contain;pointer-events:none}.al-sth span{position:absolute;left:3px;bottom:2px;font-size:.68rem;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 4px}'
   ].join('');
 
   // ── 촬영 날짜(JPEG EXIF DateTimeOriginal). 없으면 파일 수정 시각 ──
@@ -258,10 +257,8 @@
       b.insertBefore(media(it), b.firstChild); b.title = it.name;
       if (it.video || it.isVideo) b.appendChild(el('<span>영상</span>'));
       if (src === 'local') b.appendChild(el('<i aria-label="지우기">×</i>'));
-      if (!it.off && 장면(it)) b.appendChild(el('<em aria-label="소제목·멘트 쓰기" title="소제목·멘트 쓰기"' + (글있음(장면(it)) ? ' class="has"' : '') + '>' + ico(I.pen) + '</em>'));
       b.addEventListener('click', function (e) {
         play(false);
-        if (e.target.closest('em')) return caption(it.id);
         if (e.target.tagName === 'I') { S.items.splice(at(it.id), 1); 양쪽(function (al) { M.자료빼기(al, it.id); }); URL.revokeObjectURL(it.url); } else it.off = !it.off;
         if (S.sel === it.id && (it.off || at(it.id) < 0)) S.sel = null;
         draw();
@@ -269,13 +266,13 @@
       box.appendChild(b);
     });
   }
-  // 소제목·멘트가 사진의 어디에 나오는지 보여 주는 작은 예시 (글 창 안)
-  var EXAMPLE = '<figure class="al-ex"><svg viewBox="0 0 200 122" role="img" aria-label="예시: 소제목은 사진 위, 멘트는 사진 아래"><rect width="200" height="122" rx="6" fill="#4a5a6a"/><circle cx="72" cy="62" r="13" fill="#c9a98a"/><path d="M54 100q18-34 36 0z" fill="#2f3a46"/><circle cx="130" cy="68" r="11" fill="#c9a98a"/><path d="M115 100q15-28 30 0z" fill="#6a4a4a"/><rect width="200" height="24" fill="#000" fill-opacity=".45"/><rect y="100" width="200" height="22" fill="#000" fill-opacity=".45"/><g fill="#fff" text-anchor="middle"><text x="100" y="17" font-size="13">어린 시절</text><text x="100" y="115" font-size="10">마당에서 동생과</text></g></svg><figcaption>예시 · 위 = 소제목, 아래 = 멘트</figcaption></figure>';
-  // 글 창: 큰 사진 + 소제목·멘트 두 칸 + 예시 그림. 이전·다음으로 고른 자료를 이어서 쓴다(화면은 길어지지 않는다)
+  // 소제목·설명이 사진의 어디에 나오는지 보여 주는 작은 예시 (글 창 안)
+  var EXAMPLE = '<figure class="al-ex"><svg viewBox="0 0 200 122" role="img" aria-label="예시: 소제목은 사진 위, 설명은 사진 아래"><rect width="200" height="122" rx="6" fill="#4a5a6a"/><circle cx="72" cy="62" r="13" fill="#c9a98a"/><path d="M54 100q18-34 36 0z" fill="#2f3a46"/><circle cx="130" cy="68" r="11" fill="#c9a98a"/><path d="M115 100q15-28 30 0z" fill="#6a4a4a"/><rect width="200" height="24" fill="#000" fill-opacity=".45"/><rect y="100" width="200" height="22" fill="#000" fill-opacity=".45"/><g fill="#fff" text-anchor="middle"><text x="100" y="17" font-size="13">어린 시절</text><text x="100" y="115" font-size="10">마당에서 동생과</text></g></svg><figcaption>예시 · 위 = 소제목, 아래 = 설명</figcaption></figure>';
+  // 글 창: 큰 사진 + 소제목·설명 두 칸 + 예시 그림. 이전·다음으로 고른 자료를 이어서 쓴다(화면은 길어지지 않는다)
   function caption(id) {
     var list = sel(), i = list.findIndex(function (x) { return x.id === id; });
     if (i < 0) return;
-    var pop = el('<div class="al-pop" role="dialog" aria-modal="true" aria-label="장면 꾸미기"><div class="al-box"><div class="al-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M3 17l5-5 4 4 2-2 4 4"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L15 12l-3.5.5.5-3.5z"/></svg><span>장면 꾸미기</span></div><div class="al-big"></div><label class="al-lab">' + ico(I.text) + '소제목 <small>새 묶음이 시작될 때만</small></label><input type="text" class="al-in al-t" maxlength="20" placeholder="예: 어린 시절"><label class="al-lab">' + ico(I.pen) + '멘트 <small>이 사진 설명</small></label><input type="text" class="al-in al-c" maxlength="40" placeholder="비워 두면 사진만 나와요">' + EXAMPLE + '<div class="al-bar al-mvbar"><span>순서</span><button type="button" class="al-b" data-mv="-1">◀ 앞으로</button><button type="button" class="al-b" data-mv="1">뒤로 ▶</button></div><div class="al-bar"><button type="button" class="al-b" data-go="-1">이전</button><small></small><button type="button" class="al-b" data-go="1">다음</button><button type="button" class="al-b" data-go="0">닫기</button></div></div></div>');
+    var pop = el('<div class="al-pop" role="dialog" aria-modal="true" aria-label="장면 꾸미기"><div class="al-box"><div class="al-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M3 17l5-5 4 4 2-2 4 4"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L15 12l-3.5.5.5-3.5z"/></svg><span>장면 꾸미기</span></div><div class="al-big"></div><label class="al-lab">' + ico(I.text) + '소제목 <small>새 묶음이 시작될 때만</small></label><input type="text" class="al-in al-t" maxlength="20" placeholder="예: 어린 시절"><label class="al-lab">' + ico(I.pen) + '설명 <small>이 사진 설명</small></label><input type="text" class="al-in al-c" maxlength="40" placeholder="비워 두면 사진만 나와요">' + EXAMPLE + '<div class="al-bar al-mvbar"><span>순서</span><button type="button" class="al-b" data-mv="-1">◀ 앞으로</button><button type="button" class="al-b" data-mv="1">뒤로 ▶</button></div><div class="al-bar"><button type="button" class="al-b" data-go="-1">이전</button><small></small><button type="button" class="al-b" data-go="1">다음</button><button type="button" class="al-b" data-go="0">닫기</button></div></div></div>');
     var inp = pop.querySelector('.al-c'), tin = pop.querySelector('.al-t');
     var show = function () {
       var it = list[i], big = pop.querySelector('.al-big');
@@ -322,27 +319,26 @@
       ui.thumbs.appendChild(b);
     });
   }
-  // 5단계 「화면 멘트」: 장면의 글을 영상 순서대로 읽고 고친다(2단계 연필 창·꾸미기와 같은 값)
+  // 5단계 「화면 소제목·설명」: 장면의 글을 영상 순서대로 읽고 고친다(꾸미기와 같은 값). 사진 오른쪽에 두 칸
   function counted() { var n = 장면줄().length; ui.scount.textContent = n ? caps() + ' / ' + n + '장 작성' : ''; }
   function script() {
     var list = 장면줄(); ui.slist.textContent = ''; counted();
     if (!list.length) return ui.slist.appendChild(el('<p class="al-note">2단계에서 사진을 고르면 여기에 모여요.</p>'));
     list.forEach(function (r, i) {
       var it = r.it, sc = r.sc;
-      var row = el('<div class="al-sr"><button type="button" class="al-sth" aria-label="' + (i + 1) + '번 장면 꾸미기" title="크게 보고 소제목 넣기"><span>' + (i + 1) + (!it ? ' 글' : it.video || it.isVideo ? ' 영상' : '') + '</span></button><div class="al-sf"></div></div>');
+      var row = el('<div class="al-sr"><button type="button" class="al-sth" aria-label="' + (i + 1) + '번 장면 꾸미기" title="크게 보기"><span>' + (i + 1) + (!it ? ' 글' : it.video || it.isVideo ? ' 영상' : '') + '</span></button><div class="al-sf"></div></div>');
       var b = row.firstChild, box = row.lastChild, m = it && media(it);
       if (it) {
         if (!it.video) m.loading = 'lazy';
         b.insertBefore(m, b.firstChild);
         b.addEventListener('click', function () { play(false); caption(it.id); });
       } else { b.disabled = true; b.title = '글만 있는 장면'; b.style.cssText = 'cursor:default;border-color:var(--line)'; }
-      [['title', 20, '소제목', 'tt'], ['cap', 40, '멘트', 'ct']].forEach(function (f) {
-        if (f[0] === 'title' && !sc.tt && it) return;   // 소제목은 있는 장면만(새로 넣을 때는 사진을 눌러서)
-        var inp = el('<input type="text" class="al-in" data-k="' + f[0] + '" maxlength="' + f[1] + '" aria-label="' + (i + 1) + '번 ' + f[2] + '" placeholder="' + (f[0] === 'cap' ? '비워 두면 사진만 나와요' : '소제목') + '">');
+      [['title', 20, '소제목', 'tt', I.text], ['cap', 40, '설명', 'ct', I.pen]].forEach(function (f) {
+        var inp = el('<input type="text" class="al-in" data-k="' + f[0] + '" maxlength="' + f[1] + '" aria-label="' + (i + 1) + '번 ' + f[2] + '" placeholder="' + (f[0] === 'cap' ? '사진 아래 설명 (비워도 돼요)' : '사진 위 소제목 (비워도 돼요)') + '">');
         inp.value = sc[f[3]];
         inp.addEventListener('input', function () { (S.al.tl.filter(function (e) { return e.id === sc.id; })[0] || 장면(it))[f[3]] = inp.value.trim(); counted(); });
         inp.addEventListener('change', function () { draw(true); });   // 목록은 다시 그리지 않는다(다음 칸의 커서 유지)
-        box.appendChild(inp);
+        var 줄칸 = el('<label class="al-sl"><span>' + ico(f[4]) + f[2] + '</span></label>'); 줄칸.appendChild(inp); box.appendChild(줄칸);
       });
       ui.slist.appendChild(row);
     });
@@ -420,6 +416,13 @@
       새앨범넣기(v.al, v.sec, true);
     },
     apply: 새앨범넣기,
+    // 글이 하나도 없는 사진. 쓰면 5단계와 같은 값에 들어간다
+    빈사진: function () {
+      var 고객 = function (sc, k) { return !!(sc[k] || '').trim(); };   // 화면에 글이 보이면 빈 사진이 아니다
+      return 장면줄().filter(function (r) { return r.it && !(r.it.video || r.it.isVideo) && !고객(r.sc, 'tt') && !고객(r.sc, 'ct'); }).map(function (r) { return { id: r.sc.id, it: r.it }; });
+    },
+    글쓰기: function (id, k, v) { var e = S.al.tl.filter(function (x) { return x.id === id; })[0]; if (e) e[k] = v; },
+    그림: function (it) { return media(it); }, 다시그리기: draw,
     whole: function () { return D.state === 'whole'; },   // 드라이브 폴더 안을 아직 못 본 상태
     upload: function (list, token, progress) { return window.RWMedia.uploadMany(list.filter(function (i) { return i.src === 'local' && !i.video; }), token, progress); }
   };
@@ -448,18 +451,18 @@
       + '<div class="al-lenrow"><b id="al-len">0:00</b><span id="al-count"></span></div>'
       + '<div class="al-lenbar" aria-hidden="true"><div><i id="al-fill"></i></div></div><div class="al-ticks" id="al-ticks"></div>');
     var photo = card('al-photo', head(I.photo, '내 미디어', '<button type="button" class="mm-pick" id="al-pick">내 컴퓨터에서 가져오기</button><input type="file" id="al-file" accept="image/*,video/*" multiple hidden>')
-      + '<p class="df-hint">올린 순서대로 영상에 나와요. 번호가 영상 순서예요. 끌어서 바꾸고, 눌러서 고르고 빼요. 연필로 소제목·멘트를 써요.<span id="al-oldhint"> 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</span></p>'
+      + '<p class="df-hint">올린 순서대로 영상에 나와요. 번호가 영상 순서예요. 끌어서 바꾸고, 눌러서 고르고 빼요. 소제목·설명은 5단계에서 써요.<span id="al-oldhint"> 내 컴퓨터 자료는 지금 미리보기만 되고, 신청은 드라이브 폴더로 해 주세요.</span></p>'
       + '<div class="al-foot"><span>사진·영상 · 최대 ' + MAX + '개</span><span>선택 · 이 칸에 끌어다 놓아도 돼요</span></div><p class="al-note" id="al-note" role="status"></p>'
       + bar('al-localbar') + '<div class="al-grid" id="al-localgrid"></div>');
     var preview = card('al-preview', head(I.frame, '파노라마 미리보기')
       + '<div class="al-stage" id="al-stage"><div class="al-strip" id="al-strip"></div></div>'
       + '<div class="al-ctl"><button type="button" class="al-b" id="al-play">' + ico(I.play) + '재생</button><input type="range" id="al-seek" min="0" max="1" step="0.1" value="0" aria-label="재생 위치"><span class="al-time" id="al-time">0:00 / 0:00</span></div>'
-      + '<div class="al-bar">' + ico(I.clock) + '<span>사진 한 장</span><div class="len-chips" id="al-sec" role="group" aria-label="사진 한 장 시간">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button type="button" class="len-chip' + (n === S.sec ? ' on' : '') + '" aria-pressed="' + (n === S.sec) + '" data-n="' + n + '">' + n + '초</button>'; }).join('') + '</div></div><p class="al-note" id="al-sechint" hidden>멘트가 길면 4초 이상을 권장해요.</p>'
+      + '<div class="al-bar">' + ico(I.clock) + '<span>사진 한 장</span><div class="len-chips" id="al-sec" role="group" aria-label="사진 한 장 시간">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<button type="button" class="len-chip' + (n === S.sec ? ' on' : '') + '" aria-pressed="' + (n === S.sec) + '" data-n="' + n + '">' + n + '초</button>'; }).join('') + '</div></div><p class="al-note" id="al-sechint" hidden>설명이 길면 4초 이상을 권장해요.</p>'
       + '<div class="al-bar"><div class="al-row" id="al-color">' + ['원본', '흑백', '세피아'].map(function (c) { return '<button type="button" class="al-b" data-c="' + c + '">' + ico(I.color) + c + '</button>'; }).join('') + '</div><button type="button" class="al-b" id="al-bydate">' + ico(I.date) + '촬영 날짜순</button></div>'
       + '<div class="al-thumbs" id="al-thumbs"></div>'
       + '<p class="al-note">아래 줄에서 끌어서 순서를 바꿔요. ×를 누르면 빠지고, 2단계에서 다시 고를 수 있어요.</p>');
-    var cuts = el('<div class="df-field df-blk nc-card" data-pw="5" id="al-script">' + head('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', '화면 멘트', '<span class="cmb-hint" id="al-scount"></span>')
-      + '<p class="df-hint">영상 순서대로예요. 사진을 누르면 크게 보고 소제목도 넣을 수 있어요.</p><div class="al-slist" id="al-slist"></div></div>');
+    var cuts = el('<div class="df-field df-blk nc-card" data-pw="5" id="al-script">' + head('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', '화면 소제목·설명', '<span class="cmb-hint" id="al-scount"></span>')
+      + '<p class="df-hint">영상 순서대로예요. 쓰고 싶은 사진만 적으세요. 사진을 누르면 크게 보고 순서도 바꿀 수 있어요.</p><div class="al-slist" id="al-slist"></div></div>');
     var ending = host.querySelector('#df-mdEnding').closest('.df-field'); ending.parentNode.insertBefore(cuts, ending);
     var six = el('<div class="df-field df-blk nc-card" data-pw="6" id="al-pos"><div class="cz-entry"><i class="cz-entry-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h10M7 15h5"/><path d="M17.5 14.2l.6 1.2 1.2.6-1.2.6-.6 1.2-.6-1.2-1.2-.6 1.2-.6z"/></svg></i><div class="cz-entry-txt"><b>영상 꾸미기</b><small>스타일 · 장면 모양 · 글자 · 시간</small><span class="cz-sum" id="al-sum" aria-live="polite"></span></div><button type="button" class="cz-btn" id="al-compose-open">꾸미기</button></div><div class="al-posstage" id="al-posstage"></div></div>');
     host.appendChild(six);
@@ -566,7 +569,7 @@
     on: 켜짐, quote: 값, stamp: 표, payload: 보낼것,
     count: function () { var v = document.getElementById('df-driveLink'), same = folderId(v ? v.value : '') === D.id; return sel().filter(function (i) { return same || i.src !== 'drive'; }).length + (D.state === 'whole' && same ? 1 : 0); },
     driveMsg: function () { return D.state === 'error' || D.state === 'loading' ? D.msg : ''; },
-    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 멘트 ' + caps() + '개' : '') + (n ? ' · 사진 한 장 ' + S.sec + '초' : '') + (n && S.edited ? ' · 꾸미기 ' + summaryLine() : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
+    summary: function () { var n = sel().length; return (n ? '고른 사진·영상 ' + n + '개' : '') + (caps() ? ' · 설명 ' + caps() + '개' : '') + (n ? ' · 사진 한 장 ' + S.sec + '초' : '') + (n && S.edited ? ' · 꾸미기 ' + summaryLine() : '') + (D.state === 'whole' ? (n ? ' + ' : '') + '드라이브 폴더 전체' : ''); },
     cannotSubmit: function () {
       if (켜짐()) return 막힘();
       var v = document.getElementById('df-driveLink');
@@ -574,9 +577,9 @@
       if (!folderId(v ? v.value : '')) return '지금은 구글 드라이브 폴더로만 신청할 수 있어요. 폴더 링크를 넣어 주세요.';
       if (S.items.some(function (i) { return i.src === 'drive' && i.off; })) return '폴더에서 일부만 골라 만드는 기능은 아직 연결 전이에요. 모두 고르거나, 쓸 파일만 담은 폴더 링크를 넣어 주세요.';
       if (장면줄().some(function (r) { return (r.sc.add || []).length; })) return '추가한 글을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 꾸미기 편집화면에서 추가한 글을 지워 주세요.';
-      if (장면줄().some(function (r) { return 글있음(r.sc); })) return '소제목·멘트를 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 2단계에서 소제목·멘트를 비워 주세요.';
+      if (장면줄().some(function (r) { return 글있음(r.sc); })) return '소제목·설명을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 5단계에서 소제목·설명을 비워 주세요.';
       if (['df-mdTitle', 'df-mdEnding'].some(function (id) { var e = document.getElementById(id); return e && e.value.trim(); })) return '시작 제목·끝 인사말을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 5단계에서 비워 주세요.';
-      if (changed()) return '꾸미기에서 고른 모양을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 6단계 꾸미기에서 「처음 모양으로」를 누르고 적용해 주세요.';
+      if (changed()) return '꾸미기에서 고른 모양을 영상에 넣는 기능은 아직 연결 전이에요. 지금 신청하려면 6단계 꾸미기에서 「처음 모양으로」를 누르고 저장해 주세요.';
       return '앨범 영상 제작은 준비 중이에요. 화면에서 고른 모양 그대로 만들어지도록 연결하고 있어요.';
     }
   };

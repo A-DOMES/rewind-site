@@ -120,20 +120,33 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       if (!시험) { ok(await q.locator('#al-ai').count() === 0, 'AI 편집: 평소 주소에는 안 보임'); await r.c.close(); continue; }
       const 상태 = () => q.evaluate(() => [document.getElementById('df-mdTitle').value, document.getElementById('al-sum').textContent, document.querySelector('#al-posstage').textContent].join('|'));
       const 전 = await 상태();
-      await q.click('#al-ai [data-ai="open"]'); ok(await q.isDisabled('#ai-go') && await q.locator('.ai-two section').count() === 2, `AI 편집(${w}): 안내 창, 분위기를 고르기 전에는 시작 잠김 · 장점·한계`);
-      await q.click('#ai-mood [data-m="추모"]'); if (process.env.SHOTAI) await q.screenshot({ path: process.env.SHOTAI + w + 'a.png' });
-      ok(await q.evaluate(() => { const b = document.querySelector('.ai-box'); return b.scrollWidth <= b.clientWidth; }), `AI 편집(${w}): 안내 창 가로 넘침 없음`);
-      await q.click('#ai-go'); await q.waitForTimeout(2500);
-      ok(await q.locator('.ai-back').count() === 0 && await q.inputValue('#df-mdTitle') === '우리의 소중한 날' && await q.isVisible('#al-ai [data-ai="undo"]'), `AI 편집(${w}): 채우기 · 결과 줄`);
+      const 닫고 = async () => { await q.click('#ae [data-act="close"]'); await q.waitForTimeout(300); if (await q.locator('.rwu-box').count()) await q.click('.rwu-box [data-a="1"]'); };
+      await q.click('#al-ai [data-ai="open"]'); ok(!(await q.isDisabled('#ai-go')) && await q.getAttribute('#ai-mood [data-m="일상"]', 'aria-pressed') === 'true' && await q.locator('.ai-two section').count() === 2 && await q.isVisible('.ai-box .ai-x'), `AI 편집(${w}): 안내 창, 일상이 미리 골라짐 · ✕ · 장점·한계`);
+      await q.click('.ai-box .ai-x'); ok(await q.locator('.ai-back').count() === 0 && await 상태() === 전, `AI 편집(${w}): ✕ 는 아무것도 바꾸지 않음`);
+      await q.click('#al-ai [data-ai="open"]'); await q.click('#ai-mood [data-m="추모"]'); if (process.env.SHOTAI) await q.screenshot({ path: process.env.SHOTAI + w + 'a.png' });
+      ok((await q.getAttribute('#ai-memo', 'placeholder')).includes('아버지') && await q.evaluate(() => { const b = document.querySelector('.ai-box'); return b.scrollWidth <= b.clientWidth; }), `AI 편집(${w}): 분위기별 예시 · 가로 넘침 없음`);
+      await q.click('#ai-go');
+      ok(await q.locator('.ai-blank > div').count() === 5 && await q.textContent('[data-b="go"]') === '비워 두고 시작', `AI 편집(${w}): 시작 전에 글 없는 사진 5장을 물음`);
+      if (process.env.SHOTAI) await q.screenshot({ path: process.env.SHOTAI + w + 'c.png' });
+      await q.click('[data-b="ai"]'); await q.waitForTimeout(3000);
+      ok(await q.locator('.ai-back').count() === 0 && await q.isVisible('#ae') && await q.locator('#ae .th .mk').count() === 3, `AI 편집(${w}): 끝나면 꾸미기가 바로 열림 · 비슷한·확인할 사진 표시`);
+      await 닫고();
+      ok(await q.inputValue('#df-mdTitle') === '우리의 소중한 날' && await q.isVisible('#al-ai [data-ai="compose"]') && await q.isVisible('#al-ai [data-ai="again"]') && !(await q.isVisible('#al-ai [data-ai="open"]')) && !(await q.isVisible('#al-compose-open')), `AI 편집(${w}): 채우기 · 「꾸미기 열기」 줄`);
       if (process.env.SHOTAI) await q.locator('#al-pos').screenshot({ path: process.env.SHOTAI + w + 'b.png' });
-      await q.click('#al-ai [data-ai="compose"]'); await q.waitForTimeout(600);
-      ok(await q.locator('#ae .th .mk').count() === 3, `AI 편집(${w}): 꾸미기 창에 비슷한·확인할 사진 표시 ` + await q.locator('#ae .th .mk').count());
-      await q.click('#ae [data-act="close"]'); await q.waitForTimeout(300); if (await q.locator('.rwu-box').count()) await q.click('.rwu-box [data-a="1"]');
-      await q.click('#al-ai [data-ai="open"]'); await q.click('#ai-mood [data-m="여행"]'); await q.click('#ai-go'); await q.waitForTimeout(2500);
+      await q.click('#al-ai [data-ai="again"]'); await q.waitForTimeout(600); ok(await q.isVisible('.ai-box.ai-msg') && await q.evaluate(() => document.activeElement.textContent) === '취소', `AI 편집(${w}): 다시 편집은 먼저 묻고 기본은 취소`);
+      if (process.env.SHOTAI) await q.screenshot({ path: process.env.SHOTAI + w + 'd.png' });
+      await q.click('.ai-msg .ai-row button:has-text("다시 편집하기")'); await q.click('#ai-mood [data-m="여행"]'); await q.click('#ai-go');
+      if (await q.locator('[data-b="ai"]').count()) await q.click('[data-b="ai"]');
+      await q.waitForTimeout(3000); await 닫고();
       await q.evaluate(() => { const t = document.getElementById('df-mdTitle'); t.value = '직접 고침'; t.dispatchEvent(new Event('input', { bubbles: true })); });
       await q.click('#al-ai [data-ai="undo"]'); ok(await q.isVisible('.rwu-box'), `AI 편집(${w}): 직접 고친 뒤 되돌리면 먼저 물음`); await q.click('.rwu-box [data-a="1"]'); await q.waitForTimeout(500);
-      const 후 = await 상태();
-      ok(전 === 후 && r.오류.length === 0, `AI 편집(${w}): 되돌리면 처음과 같음 ` + (전 === 후 ? '' : 전 + ' ≠ ' + 후) + r.오류.join(' | ')); await r.c.close();
+      const 되돌림 = await 상태();
+      ok(전 === 되돌림, `AI 편집(${w}): 되돌리면 처음과 같음 ` + (전 === 되돌림 ? '' : 전 + ' ≠ ' + 되돌림));
+      await q.click('#al-ai [data-ai="open"]'); await q.click('#ai-go'); await q.locator('.ai-blank input').nth(1).fill('내가 쓴 설명'); ok(await q.textContent('[data-b="go"]') === '적은 대로 시작', `AI 편집(${w}): 적으면 단추 이름이 바뀜`);
+      await q.click('[data-b="go"]'); await q.waitForTimeout(3000); await 닫고();
+      const 글들 = await q.evaluate(() => [...document.querySelectorAll('#al-slist input[data-k]')].map(i => i.value).filter(Boolean));
+      ok(글들.length === 1 && 글들[0] === '내가 쓴 설명', `AI 편집(${w}): 「적은 대로」 = 내가 쓴 글만, AI 는 빈 곳을 안 씀 ` + 글들.join(','));
+      ok(r.오류.length === 0, `AI 편집(${w}): 화면 오류 없음 ` + r.오류.join(' | ')); await r.c.close();
     }
     // [2026-12-26] 「내 미디어」 앨범 화면 (1단계 영상 모양, 2단계 파노라마 미리보기)
     ({ c, p, 오류 } = await 열기('new.html', 1280, 900));
@@ -145,14 +158,14 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(await p.isDisabled('.pw-next') && await p.isVisible('#al-photo') && await p.isVisible('#df-md-drive-field') && !(await p.isVisible('#al-root')) && !(await p.isVisible('.df-price')) && !(await p.locator('#df-md-drive-field details').getAttribute('open')), '내 미디어 2단계: 길이·내 사진·드라이브 카드 · 공유 방법은 접힘 · 고르기 전에는 「다음」 잠김');
     await p.setInputFiles('#al-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     ok(오류.length === 0 && await p.locator('#al-localgrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 1, '내 미디어 2단계: 올린 사진이 자료 칸·사진 줄에 ' + 오류.join(' | '));
-    await p.click('#al-localgrid .al-tile em'); ok(await p.isVisible('.al-pop .al-t') && await p.isVisible('.al-pop .al-ex svg'), '내 미디어 2단계: 연필 창에 소제목·멘트 칸과 예시');
-    ok((await p.textContent('.al-pop .al-head')).includes('장면 꾸미기') && await p.isVisible('.al-head svg'), '내 미디어 2단계: 연필 창 위에 아이콘과 「장면 꾸미기」');
+    ok(await p.locator('#al-localgrid .al-tile em').count() === 0, '내 미디어 2단계: 글쓰기 연필 없음'); await p.locator('#al-slist .al-sth').first().evaluate(e => e.click()); ok(await p.isVisible('.al-pop .al-t') && await p.isVisible('.al-pop .al-ex svg'), '내 미디어 5단계: 크게 보기 창에 소제목·설명 칸과 예시');
+    ok((await p.textContent('.al-pop .al-head')).includes('장면 꾸미기') && await p.isVisible('.al-head svg'), '내 미디어 5단계: 크게 보기 창 위에 아이콘과 「장면 꾸미기」');
     if (process.env.SHOT) await p.locator('.al-box').screenshot({ path: process.env.SHOT });
     await p.fill('.al-pop .al-c', '바닷가'); await p.fill('.al-pop .al-t', '어린 시절'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(300);
-    ok(await p.locator('#al-localgrid .al-tile.on em.has').count() === 1, '내 미디어 2단계: 연필 → 멘트 저장');
+    ok(await p.locator('#al-slist input[data-k="cap"]').first().inputValue() === '바닷가' && await p.locator('#al-slist input[data-k="title"]').first().inputValue() === '어린 시절', '내 미디어 5단계: 창에서 쓴 글이 사진 옆 두 칸에');
     { await p.setInputFiles('#al-file', { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
       const 순 = () => p.locator('#al-localgrid .al-tile').evaluateAll(a => a.map(e => e.title).join()); await p.dragAndDrop('#al-localgrid .al-tile[title="b.png"]', '#al-localgrid .al-tile[title="a.png"]'); const 끌기 = await 순();
-      await p.click('#al-localgrid .al-tile[title="b.png"] em'); await p.click('.al-pop [data-mv="1"]'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(200);
+      await p.locator('#al-slist .al-sth').first().evaluate(e => e.click()); await p.click('.al-pop [data-mv="1"]'); await p.click('.al-pop [data-go="0"]'); await p.waitForTimeout(200);
       ok(끌기 === 'b.png,a.png' && await 순() === 'a.png,b.png' && (await p.locator('#al-localgrid .al-tile b').allTextContents()).join() === '1,2' && await p.isVisible('#al-localbar [data-bydate]'), '내 미디어 2단계: 번호·끌어서·앞뒤 단추로 순서 바꾸기 ' + 끌기);
       await p.click('#al-localgrid .al-tile[title="b.png"] i'); await p.waitForTimeout(300); }
     ok(!(await p.isVisible('#al-preview')) && !(await p.isVisible('#al-root')), '내 미디어 2단계: 미리보기·길이는 3단계에');
@@ -228,7 +241,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
         await p.click('#ae [data-act="close"]'); const 물음 = await p.isVisible('.rwu-box'); await p.keyboard.press('Escape');
         ok(말 === '닫기' && 물음 && await p.locator('.rwu-box').count() === 0 && await p.locator('#ae').count() === 1, '꾸미기 창: 툴팁 · 닫기 전에 확인창, Esc 면 계속 고치기'); }
       await p.click('#ae .btn.main'); await p.waitForTimeout(500);
-      ok(/적용했어요/.test(await p.textContent('.rwu-toast')), '꾸미기 창: 적용 토스트');
+      ok(/저장했어요/.test(await p.textContent('.rwu-toast')), '꾸미기 창: 저장 토스트');
       ok(await p.locator('#ae').count() === 0 && !(await p.textContent('#al-sum')).includes('기본') && await p.textContent('#al-posstage .ae-tx[data-k="c"]') === '새 멘트 <b>', '꾸미기 창: 적용하면 6단계에 반영');
       await p.click('#al-compose-open'); await p.click('#ae .btn.rs'); await p.click('#ae [data-p="txt"]'); await p.click('#ae [data-w="c"]'); await p.fill('#ae-tv', '바닷가'); await p.click('#ae .btn.main'); await p.waitForTimeout(500);
       ok((await p.textContent('#al-sum')).includes('기본'), '꾸미기 창: 처음 모양으로 → 기본');
@@ -270,11 +283,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.fill('#df-driveLink', 'https://drive.google.com/drive/folders/abcdefghij12345'); await p.waitForTimeout(1500);
     ok(await p.locator('#al-drivegrid .al-tile.on').count() === 2 && await p.locator('.al-th').count() === 3, '내 미디어 드라이브: 폴더 안 자료가 보이고 고른 상태');
     { const 누름 = s => p.locator(s).first().evaluate(e => e.click()), 창 = async f => { await 누름('#al-compose-open'); await p.waitForTimeout(300); await f(); }, 길이 = async () => { await p.click('.pw-next'); await p.waitForTimeout(500); const t = await p.textContent('#al-len'); await p.click('.pw-prev'); await p.waitForTimeout(400); return t; };   // 장면 목록: 폴더를 다시 불러와도 글·꾸민 장면이 남고, 길이는 3단계와 꾸미기가 같다
-      await p.locator('#al-drivegrid .al-tile em').first().click(); await p.fill('.al-pop .al-c', '드라이브 멘트'); await p.click('.al-pop [data-go="0"]');
+      await p.locator('#al-slist .al-sth').nth(1).evaluate(e => e.click()); await p.fill('.al-pop .al-c', '드라이브 멘트'); await p.click('.al-pop [data-go="0"]');
       await 창(async () => { await 누름('#ae [data-md] >> nth=1'); await 누름('#ae [data-p="time"]'); await 누름('#ae [data-d="1"]'); await 누름('#ae .btn.main'); });
       const 전 = await 길이(); await 누름('#al-driveload'); const 중 = await p.locator('#al-drivegrid .al-tile').count(); await p.waitForTimeout(1200);
-      const 글 = await p.locator('#al-drivegrid .al-tile em.has').count(), 후 = await 길이(); let 꾸 = ''; await 창(async () => { 꾸 = await p.textContent('#ae-tm'); await 누름('#ae .btn.rs'); await 누름('#ae [data-act="apply"]'); });
-      await p.locator('#al-drivegrid .al-tile em').first().click(); const 남음 = await p.inputValue('.al-pop .al-c'); await p.fill('.al-pop .al-c', ''); await p.click('.al-pop [data-go="0"]');
+      const 글 = await p.locator('#al-slist input[data-k="cap"]').evaluateAll(a => a.filter(e => e.value === '드라이브 멘트').length), 후 = await 길이(); let 꾸 = ''; await 창(async () => { 꾸 = await p.textContent('#ae-tm'); await 누름('#ae .btn.rs'); await 누름('#ae [data-act="apply"]'); });
+      await p.locator('#al-slist .al-sth').nth(1).evaluate(e => e.click()); const 남음 = await p.inputValue('.al-pop .al-c'); await p.fill('.al-pop .al-c', ''); await p.click('.al-pop [data-go="0"]');
       ok(오류.length === 0 && 중 === 0 && 글 === 1 && 남음 === '드라이브 멘트' && 전 === 후 && 전 === (+꾸.split('/ ')[1].split(':')[1]) + '초', '내 미디어 드라이브: 다시 불러와도 글·꾸민 장면이 남음 · 길이는 3단계 = 꾸미기 ' + [전, 후, 꾸].join(' ') + ' ' + 오류.join(' | ')); }
     await p.locator('#al-drivegrid .al-tile').first().click(); await p.waitForTimeout(300);
     ok(await p.locator('#al-drivegrid .al-tile.on').count() === 1 && await p.locator('.al-th').count() === 2, '내 미디어 드라이브: 눌러서 빼기');
