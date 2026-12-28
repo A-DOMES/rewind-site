@@ -1281,6 +1281,8 @@
       var 간격 = 눈금간격(길이); for (var t = 0; t <= 길이 + 1e-6; t += 간격) { var k = el('i', 'cz-tick' + (t / 길이 > 0.94 ? ' cz-tick-end' : '')); k.style.left = (t / 길이 * 100) + '%'; k.appendChild(el('span', '', 시간글(t))); 눈금.appendChild(k); }
       var 끝눈금 = 눈금.querySelector('.cz-tick-end'); if (끝눈금 && 끝눈금.previousElementSibling && 끝눈금.previousElementSibling.classList.contains('cz-tick')) 끝눈금.previousElementSibling.classList.add('cz-tick-pre');   // 좁은 화면에서 끝 글자와 겹치는 바로 앞 눈금 글자(CSS 가 숨김)
       var 헤드 = el('i', 'cz-play'); 눈금.appendChild(헤드); tl.appendChild(눈금줄);
+      var 선맞춤 = function () { var 줄 = tl.querySelectorAll('.cz-trk[data-t]'); if (줄.length && 헤드.isConnected) 헤드.style.bottom = (눈금.getBoundingClientRect().bottom - 줄[줄.length - 1].getBoundingClientRect().bottom) + 'px'; };   // 재생선은 마지막 트랙 끝까지만
+      if (tl._선관찰) tl._선관찰.disconnect(); try { tl._선관찰 = new ResizeObserver(선맞춤); tl._선관찰.observe(tl); tl._선관찰.observe(눈금); } catch (x) {}
       var 두는곳 = function (f) {   // 재생 위치선: 눈금·트랙을 눌러 옮긴다(리졸브의 플레이헤드). 위치는 다시 그려도 남고, 미리보기 위쪽 줄에 시각·장면이 나온다
         머리비 = Math.min(1, Math.max(0, f)); 헤드.style.left = (머리비 * 100) + '%';
         var 초 = 머리비 * 길이, 장 = Math.min(수, Math.floor(머리비 * 수) + 1);
@@ -1403,7 +1405,7 @@
         if (!원.querySelector('.cz-seg')) 원.appendChild(el('em', 'cz-empty', '원래 소리 안 씀'));
       }
       if (영상종류 === '야담' && !document.querySelector('input[name="df-ybgm"][value="끔"]:checked')) { var 배 = 트랙줄('배경음'); 조각(배, 0, 길이, 길이, '잔잔한 배경음', 'cz-t-bgm'); }
-      두는곳(머리비); 편집고르기(편집장); tl.scrollLeft = 옛왼쪽; 도구갱신();
+      두는곳(머리비); 편집고르기(편집장); tl.scrollLeft = 옛왼쪽; 도구갱신(); 선맞춤();
       function 장면가기(방향) {   // 이전·다음 장면의 시작으로 재생선을 옮긴다
         var 지금 = Math.min(수 - 1, Math.floor(머리비 * 수 + 1e-6)), 시작쪽 = 지금 / 수, 목표 = 방향 > 0 ? 지금 + 1 : (머리비 - 시작쪽 > 0.002 ? 지금 : 지금 - 1);
         두는곳(Math.min(1, Math.max(0, 목표 / 수 + 1e-4))); 편집고르기(Math.min(수, Math.max(0, 목표)) + 1);   // 이전·다음 장면 버튼은 재생선과 고른 장면을 함께 옮긴다(키보드로도 장면을 고를 수 있게)
