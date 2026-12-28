@@ -77,7 +77,7 @@ ok(/\(window\.__rwGenLen \|\| window\.__rwGenMin\)\(x, \{/.test(nw) && /\(window
 ok(/가운데\.disabled = on/.test(nw), '한마디: 가운데영상형 선택 막음');
 ok(/function 한마디제목채우기\(on\)/.test(nw) && /gnHookShow = h\.value\.trim\(\) \? 'all' : '0s'/.test(nw), '한마디: 주제·내 대본 제목을 꾸미기 위쪽 문구에 채우고, 제목이 있으면 보이기가 기본');
 ok(!/df-ol-est|한마디분량|df-oneline-note/.test(nw) && /tb\.id = 'df-ol-title'/.test(nw), '한마디: 예전 전용 흐리기·분량 안내 없음, 제목 숨기기·보이기 카드는 있음');
-ok(/function 제목카드쓰기\(/.test(nw) && /tb\.hidden = !제목카드쓰기\(\)/.test(nw), '제목 카드: 일반 쇼츠 전체에서 보임(롱폼·상품쇼츠 제외)');
+ok(/function 제목카드쓰기\(/.test(nw) && /tb\.hidden = !\(제목카드쓰기\(\) && on\)/.test(nw), '제목 카드: 일반 쇼츠 20초 이하에서만 보임(2026-12-28 결정)');
 ok(!/webhook\/hook-suggest|후크추천받기|df-ol-ai|data-cand/.test(nw), '신청 화면: AI 후크 추천 버튼 없음(대본 작업실에서만, 2026-11-29 결정)');
 ok(/id="df-ol-hook"/.test(nw) && /h\.value = e\.target\.value/.test(nw) && /비워 두면 AI가 만들어요/.test(nw), '영상 제목: 직접 쓰기 칸이 위쪽 문구(df-hookText) 한 곳으로 모임, 비우면 AI');
 ok(/class="lbi"[^>]*><svg[\s\S]{0,200}<\/i>대본 내용 /.test(nw) && /<\/i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요/.test(nw) && /어떤 이야기로 만들지 핵심 내용을 적어주세요/.test(nw), '대본 내용·영상 제목 라벨: 색감 아이콘 + 설명 문구(2026-12-20 시안)');

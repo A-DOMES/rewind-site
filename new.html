@@ -2402,11 +2402,11 @@
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
 <script src="./assets/guide.js?v=20261108b"></script>
-<link rel="stylesheet" href="./assets/compose.css?v=20261225b">
+<link rel="stylesheet" href="./assets/compose.css?v=20261228a">
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
-<script src="./assets/compose.js?v=20261225b"></script>
+<script src="./assets/compose.js?v=20261228a"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261228e">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -5220,7 +5220,8 @@
   }
   // [한마디] 20초 이하: 대본 단계는 20초 이상과 같다(통합 설계서 2026-11-29). 여기서는 제목 숨김 기본·가운데영상형 막기·안내 한 줄만 한다. AI 대본 버튼은 대본 카드(render)가 막는다
   let 한마디표식 = '', 한마디구성알림 = '', 문구자동 = '';
-  // [제목 카드] 일반 쇼츠(한마디 포함)에서 보인다. 롱폼·상품쇼츠는 제목 흐름이 따로라 쓰지 않는다(설계서 제목모드_AI후크 §결정 1)
+  let 카드숨김 = false, 숨김전구성 = '';   // 5단계 제목 카드에서 숨긴 것(카드는 20초 이하에서만 보이므로, 길이를 늘리면 되돌린다)
+  // [제목 카드] 일반 쇼츠 중 한마디(20초 이하)에서만 보인다. 롱폼·상품쇼츠는 제목 흐름이 따로라 쓰지 않는다(설계서 제목모드_AI후크 §결정 1)
   function 제목카드쓰기() {
     const k = (document.querySelector('input[name="df-type"]:checked') || {}).value, f = document.getElementById('df-form');
     return k === '일반' && !(f && f.value === '롱폼');
@@ -5237,6 +5238,10 @@
     if ((h.value === '' && !제목비움) || (문구자동 && h.value === 문구자동)) { if (h.value !== 후보) { h.value = 후보; h.dispatchEvent(new Event('input', { bubbles: true })); } 문구자동 = 후보; }
     if (on && !gnHookTouched) gnHookShow = h.value.trim() ? 'all' : '0s';   // 제목이 있으면 보이기, 없으면 숨기기가 기본(영상 꾸미기에서 바꿈)
     else if (!on && !gnHookTouched && gnHookShow === '0s') gnHookShow = 'all';
+    if (!on && 카드숨김) {
+      if (gnHookShow === '0s') { gnHookShow = 'all'; gnHookTouched = false; const 전 = 숨김알림글 && 숨김전구성 && document.querySelector('input[name="df-layout"][value="' + 숨김전구성 + '"]'); 카드숨김 = false; 숨김알림글 = ''; if (전) { 전.disabled = false; 전.checked = true; 전.dispatchEvent(new Event('change', { bubbles: true })); } }
+      카드숨김 = false;
+    }
   }
   window.__rwOneDraw = () => 한마디그리기();
   // [12-01] 위쪽 문구 직접 줄바꿈: '|' 를 caret 자리에 넣는다(한 번만, 최대 2줄 — 서버 문구줄·compose 제목줄과 같은 규칙)
@@ -5264,11 +5269,11 @@
       tb = document.createElement('div'); tb.id = 'df-ol-title'; tb.className = 'ol-title';
       tb.innerHTML = '<div class="ol-t-card"><span class="ol-t-lab"><i class="lbi" style="--c:#5b8cff" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5"/></svg></i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요</span></span><div class="ol-t-seg" role="group" aria-label="영상 제목"><button type="button" data-v="hide"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph full" aria-hidden="true"><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>숨기기</b><small>문장만</small></button><button type="button" data-v="show"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph" aria-hidden="true"><span class="ol-ph-tb">제목</span><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>보이기</b><small>맨 위 제목</small></button></div><div class="ol-t-edit"><div class="ol-t-row"><input type="text" id="df-ol-hook" maxlength="18" placeholder="비워 두면 AI가 만들어요" aria-label="영상 맨 위 제목"></div><p class="df-hint ol-t-msg" id="df-ol-msg" role="status"></p></div></div><p class="df-hint ol-t-hint"></p>';
       주제칸.parentElement.appendChild(tb);
-      tb.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; gnHookTouched = true; gnHookShow = b.dataset.v === 'hide' ? '0s' : 'all'; 숨김알림글 = 숨김구성맞추기(); 한마디그리기(); b.dispatchEvent(new Event('change', { bubbles: true })); });
+      tb.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; gnHookTouched = true; gnHookShow = b.dataset.v === 'hide' ? '0s' : 'all'; 카드숨김 = b.dataset.v === 'hide'; if (카드숨김) 숨김전구성 = (document.querySelector('input[name="df-layout"]:checked') || {}).value || ''; 숨김알림글 = 숨김구성맞추기(); 한마디그리기(); b.dispatchEvent(new Event('change', { bubbles: true })); });
       tb.addEventListener('input', e => { if (e.target.id !== 'df-ol-hook') return; const h = document.getElementById('df-hookText'); if (!h) return; h.value = e.target.value; h.dispatchEvent(new Event('input', { bubbles: true })); 제목비움 = h.value.trim() === ''; 문구자동 = ''; const m = document.getElementById('df-ol-msg'); if (m) m.textContent = pdHookProblem(h.value); });
     }
     if (tb) {
-      tb.hidden = !제목카드쓰기();
+      tb.hidden = !(제목카드쓰기() && on);   // [12-28] 20초 이하(한마디)에서만 보인다. 긴 영상의 제목은 6단계·꾸미기
       const 제목상태 = gnHookShow === '0s' ? 'hide' : 'show';
       tb.querySelectorAll('button[data-v]').forEach(b => { const 고름 = b.dataset.v === 제목상태; b.classList.toggle('on', 고름); b.setAttribute('aria-pressed', 고름 ? 'true' : 'false'); });
       const 편집 = tb.querySelector('.ol-t-edit'); if (편집) 편집.hidden = 제목상태 !== 'show';
