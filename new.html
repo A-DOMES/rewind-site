@@ -1527,6 +1527,21 @@
   .pw-review .pw-ic b { display: block; margin-bottom: 2px; font-size: .88rem; color: var(--ink); }
   .pw-review .pw-ic p { margin: 0; font-size: .82rem; line-height: 1.55; }
   .pw-review .pw-note { margin: 8px 0 12px; font-size: .84rem; line-height: 1.55; color: var(--ink-dim); }
+  /* [2026-12-28] 확인 화면 시간선 카드(일반 영상) */
+  .pw-review .pw-tl { position: relative; padding: 0 0 18px 28px; }
+  .pw-review .pw-tl::before { content: ''; position: absolute; left: 4px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--gc); }
+  .pw-review .pw-tl::after { content: ''; position: absolute; left: 8px; top: 22px; bottom: -6px; width: 2px; background: var(--line); }
+  .pw-review .pw-tl:not(:has(~ .pw-tl))::after { display: none; }
+  .pw-review .pw-tl .pw-gh { display: inline-flex; margin: 0; padding: 4px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gc) 55%, transparent); background: color-mix(in srgb, var(--gc) 14%, transparent); font-size: .9rem; }
+  .pw-review .pw-tlsub { margin: 6px 0 8px; font-size: .9rem; color: var(--ink-dim); }
+  .pw-review .pw-card { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); }
+  .pw-review .pw-rows { flex: 1; min-width: 0; }
+  #df-fields .pw-review .pw-tl .pw-row { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 6px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+  #df-fields .pw-review .pw-tl .pw-row:hover, #df-fields .pw-review .pw-tl .pw-row:focus-visible { border-color: var(--amber); }
+  #df-fields .pw-review .pw-tl .pw-k { width: auto; grid-column: 1; grid-row: 1; }
+  #df-fields .pw-review .pw-tl .pw-v { grid-column: 2; grid-row: 1; }
+  /* 폰: 값이 좁게 접히지 않게 「고치기」를 카드 아래 오른쪽으로 */
+  @media (max-width: 560px) { .pw-review .pw-card { flex-direction: column; align-items: stretch; } .pw-review .pw-card > .pw-fix { align-self: flex-end; } }
   /* ===== [상품쇼츠] 영상 제작 방식 · 꾸미기 단계 ===== */
   .pd-motion { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .pd-motion .lp-card svg { width: 34px; height: 60px; }
@@ -2418,7 +2433,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261225b"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261227a">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261228a">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -6926,7 +6941,9 @@
       const r = readGeneral(), d = r.data, paid = planMode === 'paid';
       const vv = (window.RWVoice && RWVoice.value()) || {};
       const gv = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-      const row = (k, v, go) => `<div class="pw-row" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span><button type="button" class="pw-fix" data-go="${새번호(go)}">고치기</button></div>`;
+      const row = (k, v, go) => `<div class="pw-row pw-jump" role="button" tabindex="0" data-go="${새번호(go)}" style="--sc:${PW_COLOR[namesOf()[새번호(go)]] || '#8a8a94'}"><span class="pw-k"><svg class="pw-ki" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconOf(새번호(go)) || PW_ICON[0]}"/></svg>${k}</span><span class="pw-v${v === '아직 비어 있어요' ? ' pw-empty' : ''}">${esc(v)}</span></div>`;
+      // [2026-12-28] 시안: 세로 연결선 + 번호 카드. 「고치기」는 카드마다 하나(첫 단계로), 줄을 누르면 그 항목의 단계로
+      const tl = (번호, 이름, 설명, 그림, 색, go, 내용) => `<section class="pw-tl" style="--gc:${색}"><h4 class="pw-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg>${번호} ${이름}</h4><p class="pw-tlsub">${설명}</p><div class="pw-card"><div class="pw-rows">${내용}</div><button type="button" class="pw-fix" data-go="${새번호(go)}" aria-label="${이름} 고치기">고치기</button></div></section>`;
       const 롱폼 = d.form === '롱폼';
       const 참고상태 = (window.RWReference && RWReference.state) ? RWReference.state() : null;   // 참고 영상: 분석이 끝났으면 사실만 적고, 주소만 넣고 분석하지 않았으면 쓰이지 않는다고 알린다
       const 참고줄 = (참고상태 && 참고상태.visible) ? (참고상태.phase === 'done' ? row('참고 영상', '이 영상에 맞춰 만들어요 (화면·자막·말 속도, 직접 고른 값이 먼저)', 0) : (참고상태.urlOk ? row('참고 영상', '주소만 넣고 분석하지 않아서 쓰이지 않아요', 0) : '')) : '';
@@ -6939,19 +6956,18 @@
       const 광고 = d.link && (gnSeller === 'affiliate' || (document.querySelector('input[name="gn-seller"]:checked') || {}).value === 'affiliate' || pdLooksAffiliate(d.link)) ? ' 대가가 있는 영상이라 제목 앞 "(광고)", 영상 안 "유료 광고 포함", 설명란 맨 앞 안내가 들어가요. 직접 올릴 때는 "유료 프로모션 포함"도 체크해 주세요.' : '';
       const 숨김 = gnHookShow === '0s', 고른 = document.querySelector('input[name="df-layout"]:checked')?.value || '자동';   // [제목 숨기기] 신청 때처럼 띠 있는 구성은 전체화면형·문구 없이
       const 포인트글 = ((document.querySelector('#df-price-amt .val') || {}).textContent || '').trim();   // 가격 카드와 같은 값(구성 단계 이후엔 자동의 실제 금액)
-      const grp = (제목, 그림, 색, 내용) => 내용 ? `<section class="pw-grp" style="--gc:${색}"><h4 class="pw-gh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg>${제목}</h4>${내용}</section>` : '';
       const info = (그림, 제목, 글) => `<div class="pw-ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${그림}"/></svg><div><b>${제목}</b><p>${esc(글)}</p></div></div>`;
       const 미리 = 롱폼 ? '' : pdPvSvg({ layout: 숨김 && (고른 === '자동' || 고른 === '제목고정형' || 고른 === '가운데영상형') ? '전체화면형' : (고른 === '자동' ? '제목고정형' : 고른), /* 자동 = 렌더링 기본 제목고정형(일반 쇼츠) */ hook: 숨김 ? '' : gv('df-hookText'), hookShow: 숨김 ? '0s' : 'all', pos: (document.querySelector('input[name="df-captionPos"]:checked')?.value || '자동') === '자동' ? '하단' : document.querySelector('input[name="df-captionPos"]:checked').value, size: vv.subtitleSize || '크게', sub: vv.subtitleStyle || '구절형', off: !!vv.subtitleOff });
       review.innerHTML = `<div class="df-sec-head"><span class="df-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><h3 data-n="${LAST + 1}">이대로 만들까요?</h3><p>고칠 곳이 있으면 "고치기"를 눌러 그 단계로 돌아가세요</p></div></div>` +
-        '<div class="pw-topw"><div class="pw-top">' + (롱폼 ? '' : `<div class="pw-pv" role="img" aria-label="고른 화면 모양 미리보기">${미리}<small>${숨김 ? '고른 화면 모양이에요. 제목은 숨겨요' : gv('df-hookText') ? '고른 화면 모양이에요. 위쪽 문구는 "' + esc(gv('df-hookText').replace(/\|/g, ' ')) + '"' : '고른 화면 모양이에요. 위쪽 문구가 비어 있으면 AI가 대본에서 정해요'}</small></div>`) +
-        grp('영상 설정', PW_ICON[0], '#5b9dff',
+        (롱폼 ? '' : `<div class="pw-pv" role="img" aria-label="고른 화면 모양 미리보기">${미리}<small>${숨김 ? '고른 화면 모양이에요. 제목은 숨겨요' : gv('df-hookText') ? '고른 화면 모양이에요. 위쪽 문구는 "' + esc(gv('df-hookText').replace(/\|/g, ' ')) + '"' : '고른 화면 모양이에요. 위쪽 문구가 비어 있으면 AI가 대본에서 정해요'}</small></div>`) +
+        tl('01', '규격', '영상 규격 및 방식', PW_ICON[0], '#ff5a5f', 0,
           row('영상 형태', 롱폼 ? '롱폼 · 가로 16:9' : '쇼츠 · 세로 9:16', 0) + 참고줄 +
-          row('영상 길이', lenLabel(분) + (parseFloat(d.len) > 0 ? '' : ' (기본)'), 1) + (롱폼 ? '' : row('화면 구성', document.querySelector('input[name="df-layout"]:checked')?.value || '자동', 'L')) + row('영상 제작 방식', 움직임 + (paid ? '' : ' (체험판)'), 'L')) + '</div></div>' +
-        grp('대본·장면', PW_ICON[6], '#a78bfa',
+          row('영상 길이', lenLabel(분) + (parseFloat(d.len) > 0 ? '' : ' (기본)'), 1) + (롱폼 ? '' : row('화면 구성', document.querySelector('input[name="df-layout"]:checked')?.value || '자동', 'L')) + row('영상 제작 방식', 움직임 + (paid ? '' : ' (체험판)'), 'L')) +
+        tl('02', '대본·장면', '대본 구성 및 비주얼', PW_ICON[6], '#8ea2ff', 3,
           (d.script ? row('내 대본', d.script.title + ' · ' + ((window.__rwGenChars ? window.__rwGenChars(d.script) : Number(d.script.chars)) || 0).toLocaleString('ko-KR') + '자', 3) : '') + row('대본 내용', d.topic || (d.script ? '대본 제목을 써요' : '아직 비어 있어요'), 3) +
           (gv('df-style') ? row('영상 분위기', gv('df-style'), 3) : '') + (document.getElementById('df-characterUse')?.checked ? row('캐릭터', '영상 내내 같은 캐릭터', 3) : '') +
           (gv('df-directorNote') ? row('꼭 넣을 연출', gv('df-directorNote'), 3) + (d.script || d.topic ? '<div id="dj-box" class="dj" aria-live="polite"></div>' : '') : '') + row('내 사진·영상', (d.media && d.media.length) ? pdMediaSummary({ media: d.media }) + ' · 올린 순서대로 장면에 써요' + ((n => n > 0 && d.media.length > n ? ' · ⚠ 대본이 ' + n + '장면이라 ' + d.media.length + '개 중 앞에서부터 ' + n + '개만 쓰여요. 다 쓰려면 대본을 늘리거나 사진·영상을 줄여 주세요' : '')(d.script ? 대본장면수(d.script) : 0)) : 'AI가 장면 그림을 만들어요', 1)) +
-        grp('소리·꾸미기', PW_ICON[4], '#f472b6', row('목소리', 목소리, 2) + row('화면 꾸미기', 꾸밈, 4) + row('썸네일', 썸네일, 4)) +
+        tl('03', '사운드·출력', '사운드 및 최종 출력', PW_ICON[4], '#f5a54a', 2, row('목소리', 목소리, 2) + row('화면 꾸미기', 꾸밈, 4) + row('썸네일', 썸네일, 4)) +
         (포인트글 ? `<div class="pw-cost"><span class="pw-cl"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v7M7.8 8.2c.4-.8 1.2-1.2 2.2-1.2 1.3 0 2.2.6 2.2 1.6 0 2-4.4 1-4.4 3 0 1 .9 1.6 2.2 1.6 1 0 1.8-.4 2.2-1.2"/></svg>사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
         `<div class="pw-info">` +
           info('M3 6.5h14v8H3z M8.5 8.5v4l3.5-2z', '유튜브 표시', 'AI 목소리가 들어간 영상은 유튜브에 올릴 때 "변경된 콘텐츠" 표시를 확인해 주세요.' + ((!d.narrate && 움직임 !== '이미지 중심') ? ' AI 영상 장면이 있어서 "합성된 콘텐츠"로도 표시해야 하고, 완성된 영상에서 제품 모양·글자가 실제와 같은지 꼭 확인해 주세요.' : '') + 광고) +
@@ -7190,7 +7206,8 @@
       if (b.classList.contains('done') || b.classList.contains('redo')) { go(parseInt(b.dataset.go, 10), true); return; }
       if (b.classList.contains('todo')) showErr('앞 단계를 먼저 마쳐 주세요.');
     });
-    review.addEventListener('click', e => { const b = e.target.closest('.pw-fix'); if (b) go(parseInt(b.dataset.go, 10), true); });
+    review.addEventListener('click', e => { const b = e.target.closest('.pw-fix, .pw-jump'); if (b) go(parseInt(b.dataset.go, 10), true); });
+    review.addEventListener('keydown', e => { const b = (e.key === 'Enter' || e.key === ' ') && e.target.closest('.pw-jump'); if (b) { e.preventDefault(); go(parseInt(b.dataset.go, 10), true); } });
     let raf = 0;
     // 입력하면 막힘 안내를 지우고 남은 항목을 다시 센다. 칸을 벗어날 때(change)는 안내를 지우지 않는다 ("다음"을 누르는 순간과 겹쳐 안내가 사라지는 일을 막는다)
     const soon = clear => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!on()) return; if (clear) showErr(''); else { const bx = nav.querySelector('.pw-err'), cm = bx && bx.dataset.msg; if (cm && !readerOf().probs.some(x => x.msg === cm)) showErr(''); }   // 안내한 문제가 이미 풀렸으면(붙여넣기·목록 선택처럼 입력 이벤트가 없는 경우도) 안내를 지운다

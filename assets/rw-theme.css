@@ -926,4 +926,9 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-row{paddin
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-k{font-size:1.02rem!important;font-weight:700!important;color:var(--ink)!important}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-row .pw-fix{min-height:40px!important;padding:0 18px!important;border-radius:10px!important;border:1px solid rgba(226,162,60,.7)!important;background:rgba(226,162,60,.14)!important;font-weight:600!important}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-row .pw-fix:hover{border-color:#e2a23c!important;background:rgba(226,162,60,.3)!important;color:var(--ink)!important}
+/* [2026-12-28] 확인 화면 시간선 카드(일반 영상) */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-tl .pw-gh{display:inline-flex!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-tl .pw-row{padding:5px 6px!important;border-bottom:1px solid transparent!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-tl .pw-row:is(:hover,:focus-visible){border-color:#e2a23c!important}
+html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-tl .pw-k{font-size:.95rem!important;font-weight:500!important;color:var(--ink-dim)!important}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review p.pw-note{padding:14px 16px!important;border:1px solid rgba(226,162,60,.4)!important;border-radius:12px!important;background:rgba(226,162,60,.08)!important;color:var(--ink)!important}
