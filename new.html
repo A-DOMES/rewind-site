@@ -2406,7 +2406,7 @@
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
-<script src="./assets/compose.js?v=20261228a"></script>
+<script src="./assets/compose.js?v=20261228b"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261228e">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -5214,7 +5214,7 @@
   function 숨김구성맞추기() {
     if (gnHookShow !== '0s') return '';
     const 지금 = document.querySelector('input[name="df-layout"]:checked'), 전체 = document.querySelector('input[name="df-layout"][value="전체화면형"]');
-    if (!지금 || !전체 || (지금.value !== '제목고정형' && 지금.value !== '가운데영상형')) return '';
+    if (!지금 || !전체 || (지금.value !== '제목고정형' && 지금.value !== '가운데영상형' && !(지금.value === '자동' && 제목카드쓰기()))) return '';   // 일반 쇼츠의 '자동' = 제목고정형
     전체.checked = true; 전체.dispatchEvent(new Event('change', { bubbles: true }));   // 사람이 누른 것이 아니므로(isTrusted=false) 제목을 다시 켜지 않는다
     return '제목을 숨겨서 화면 구성을 전체화면형으로 바꿨어요.';
   }
@@ -5269,7 +5269,7 @@
       tb = document.createElement('div'); tb.id = 'df-ol-title'; tb.className = 'ol-title';
       tb.innerHTML = '<div class="ol-t-card"><span class="ol-t-lab"><i class="lbi" style="--c:#5b8cff" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5"/></svg></i>영상 제목 <span class="lb-note">영상 상단에 보이는 제목이에요</span></span><div class="ol-t-seg" role="group" aria-label="영상 제목"><button type="button" data-v="hide"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph full" aria-hidden="true"><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>숨기기</b><small>문장만</small></button><button type="button" data-v="show"><span class="ol-ck" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ol-ph" aria-hidden="true"><span class="ol-ph-tb">제목</span><span class="ol-ph-img"></span><span class="ol-ph-sb"></span></span><b>보이기</b><small>맨 위 제목</small></button></div><div class="ol-t-edit"><div class="ol-t-row"><input type="text" id="df-ol-hook" maxlength="18" placeholder="비워 두면 AI가 만들어요" aria-label="영상 맨 위 제목"></div><p class="df-hint ol-t-msg" id="df-ol-msg" role="status"></p></div></div><p class="df-hint ol-t-hint"></p>';
       주제칸.parentElement.appendChild(tb);
-      tb.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; gnHookTouched = true; gnHookShow = b.dataset.v === 'hide' ? '0s' : 'all'; 카드숨김 = b.dataset.v === 'hide'; if (카드숨김) 숨김전구성 = (document.querySelector('input[name="df-layout"]:checked') || {}).value || ''; 숨김알림글 = 숨김구성맞추기(); 한마디그리기(); b.dispatchEvent(new Event('change', { bubbles: true })); });
+      tb.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; gnHookTouched = true; gnHookShow = b.dataset.v === 'hide' ? '0s' : 'all'; 카드숨김 = b.dataset.v === 'hide'; const 고른칸 = () => (document.querySelector('input[name="df-layout"]:checked') || {}).value || '', 전구성 = 고른칸(); if (카드숨김) { const 알림 = 숨김구성맞추기(); if (알림) { 숨김전구성 = 전구성; 숨김알림글 = 알림; } } else { const 전 = 숨김알림글 && 숨김전구성 && 전구성 === '전체화면형' && document.querySelector('input[name="df-layout"][value="' + 숨김전구성 + '"]'); 숨김알림글 = ''; if (전 && !전.disabled) { 전.checked = true; 전.dispatchEvent(new Event('change', { bubbles: true })); } } 한마디그리기(); b.dispatchEvent(new Event('change', { bubbles: true })); });
       tb.addEventListener('input', e => { if (e.target.id !== 'df-ol-hook') return; const h = document.getElementById('df-hookText'); if (!h) return; h.value = e.target.value; h.dispatchEvent(new Event('input', { bubbles: true })); 제목비움 = h.value.trim() === ''; 문구자동 = ''; const m = document.getElementById('df-ol-msg'); if (m) m.textContent = pdHookProblem(h.value); });
     }
     if (tb) {
