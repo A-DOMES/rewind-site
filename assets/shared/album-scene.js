@@ -124,7 +124,7 @@
     var 흐림 = function (x) { return pic(x, 채움, 'cover', f + 'transform:scale(1.12);filter:blur(1.6cqw) brightness(.3);'); };
     if (o.card === 'cover') {
       var x = o.it;
-      h += 금테칸(x, o.tall ? [10, 8, 80, 50] : [6, 12, 46, 76], o.tall, 금, pic(x, 채움, 'cover', f));
+      h += 금테칸(x, o.tall ? [10, 8, 80, 50] : [6, 12, 46, 76], o.tall, 금, pic(x, 채움, 'contain', f + '--nc:1;'));
       h += 글칸(o.tall ? 'left:6%;right:6%;top:60%;bottom:5%' : 'left:55%;right:5%;top:10%;bottom:10%', 제목(5, T0.제, 명, 'font-weight:700') + 줄 + 글(o.sub, 2.6, T0.글, 고));
     } else if (o.card === 'chapter') {
       h += 흐림(o.it) + 글칸('left:8%;right:8%;top:0;bottom:0', 글(String(o.no || 1), 2.4, 금, 명) + 줄 + 글(o.tt, 6, T0.밝, 명, 'font-weight:700;text-shadow:0 .3cqw 1cqw #000'));
@@ -157,7 +157,7 @@
     var b = 배치칸('side', o.tall, v.sw)[0];
     var 글자리 = o.tall ? (v.sw ? 'left:6%;right:6%;top:5%;bottom:62%' : 'left:6%;right:6%;top:62%;bottom:5%') : (v.sw ? 'left:5%;right:55%;top:10%;bottom:10%' : 'left:55%;right:5%;top:10%;bottom:10%');
     var h = '<div class="ae-bg" style="position:absolute;inset:0;background:' + (T0 ? T0.바탕 : d.bg) + '"></div>'
-      + (놓은.비움 ? '' : 금테칸(놓은.본, b, o.tall, 금, pic(놓은.본, 채움, 'cover', 색필터[o.color] || '', o.live))) + 놓은.그림;
+      + (놓은.비움 ? '' : 금테칸(놓은.본, b, o.tall, 금, pic(놓은.본, 채움, 'contain', (색필터[o.color] || '') + '--nc:1;', o.live))) + 놓은.그림;
     var 색 = function (k) { return !T0 || v.own[k] ? v[k].color : k === 't' ? T0.제 : T0.글; };
     var tx = function (k, text, base, 숨) {   // 숨 = 손으로 옮긴 글이 있던 자리(보이지 않게 두어 다른 글과 밑줄이 따라 움직이지 않는다)
       if (!text) return '';
@@ -259,7 +259,7 @@
     // 액자 한 장 = 화면 가득. 비율이 거의 같을 때만 채우고, 다르면 자르지 않고 여백(매트)을 둔다
     var 꽉액자 = function (x, live, 놓, hh) {   // 놓·hh = 손으로 놓은 자리와 높이
       var R = (o.tall ? 9 / 16 : 16 / 9) * (놓 ? 놓.w / hh : 1), r = x && x.w && x.h ? x.w / x.h : 4 / 3, 맞음 = Math.max(r / R, R / r) <= 1.03;
-      return 칸(놓 ? 네모(놓, hh) : 채움, 칸(맞음 ? 채움 : 'inset:2%', m(x, 맞음 ? 'cover' : 'contain', '', live)) + 모서리들(놓), 'box-sizing:border-box;' + 돌림(놓) + 배(놓, 테CSS[v.fr] || 테CSS[0]) + ';background:' + (d.종이 || 종이));
+      return 칸(놓 ? 네모(놓, hh) : 채움, 칸(맞음 ? 채움 : 'inset:2%', m(x, 'contain', 맞음 ? '--nc:1;' : '', live)) + 모서리들(놓), 'box-sizing:border-box;' + 돌림(놓) + 배(놓, 테CSS[v.fr] || 테CSS[0]) + ';background:' + (d.종이 || 종이));
     };
     var 모서리들 = function (놓) {
       return v.fr !== 4 ? '' : ['left:0;top:0;clip-path:polygon(0 0,100% 0,0 100%)', 'right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%)', 'left:0;bottom:0;clip-path:polygon(0 0,100% 100%,0 100%)', 'right:0;bottom:0;clip-path:polygon(100% 0,100% 100%,0 100%)']
@@ -269,7 +269,7 @@
       var R = o.tall ? 9 / 16 : 16 / 9, r = x && x.w && x.h ? x.w / x.h : 4 / 3, w = bw, hh = w * R / r;
       if (hh > bh) { hh = bh; w = hh * r / R; }
       var 인화 = 각 != null ? (각 ? 'transform:rotate(' + 각 + 'deg);' : '') : v.fr === 5 ? 'transform:rotate(' + (기울기 % 2 ? 2 : -2) + 'deg);' : '';
-      return 칸('left:' + (bx + (bw - w) / 2) + '%;top:' + (by + (bh - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', m(x, 'cover', '', live) + 모서리들(놓), 'box-sizing:border-box;' + 인화 + 배(놓, 테CSS[v.fr] || 테CSS[0]) + ';background:#fff;box-shadow:' + 배(놓, '0 .8cqw 2.4cqw') + ' rgba(40,28,10,.35)');
+      return 칸('left:' + (bx + (bw - w) / 2) + '%;top:' + (by + (bh - hh) / 2) + '%;width:' + w + '%;height:' + hh + '%', m(x, 'contain', '--nc:1;', live) + 모서리들(놓), 'box-sizing:border-box;' + 인화 + 배(놓, 테CSS[v.fr] || 테CSS[0]) + ';background:#fff;box-shadow:' + 배(놓, '0 .8cqw 2.4cqw') + ' rgba(40,28,10,.35)');
     };
     // 손으로 놓은 사진: 가운데 x·y, 폭 w, 각도 r. 배치 칸에 있던 사진(s 있음)은 그 배치의 모습 그대로, 밖에 놓은 사진은 액자
     var 놓음 = o.놓음 || [], 비움 = 놓음.some(function (y) { return y.s != null; });
@@ -277,7 +277,7 @@
       return 놓음.map(function (y) {
         var L = o.v.l, hh = 놓은높이(y, y.it, L, o.tall), 구 = 구성[v.st] && 구성[v.st].카드;
         if (y.s == null || 장수[L]) return 액자(y.it, y.x - y.w / 2, y.y - hh / 2, y.w, hh, o.live, 0, y.r || 0, y);
-        if (L === 'side') return 금테칸(y.it, [y.x - y.w / 2, y.y - hh / 2, y.w, hh], o.tall, 구 ? 구.선 : '#d9b56a', m(y.it, 'cover', '', o.live), y);
+        if (L === 'side') return 금테칸(y.it, [y.x - y.w / 2, y.y - hh / 2, y.w, hh], o.tall, 구 ? 구.선 : '#d9b56a', m(y.it, 'contain', '--nc:1;', o.live), y);
         if (L === 'frame') return 꽉액자(y.it, o.live, y, hh);
         return 칸(네모(y, hh), m(y.it, 'cover', '', o.live), 돌림(y));
       }).join('');
