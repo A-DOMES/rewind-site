@@ -2,7 +2,7 @@
 // 원본은 본부 album-model.js, 사이트 assets/shared/album-model.js 는 사본(본부 test/site_sync_test.js). 설계: 본부 docs/내미디어_편집화면_설계_v1.md §3
 //
 // 앨범 = { v:2, title, ending, sub, all:{ st, film, band, … }, tl:[ 장면 · 장 제목 ], url:{ 자료 id: 주소 }, seq, prev }
-//   all = 「모두 적용」한 영상 전체 값(배치 l 은 없다) · tr = 전환 번호 또는 'pano'(파노라마)
+//   all = 「모두 적용」한 영상 전체 값(배치 l 은 AI 편집만 넣는다) · tr = 전환 번호 또는 'pano'(파노라마)
 //   장 제목 = { k:'ch', id, tx, auto: 1 이면 완성 구성이 넣은 것 }
 //   장면   = { k:'sc', id, tt, ct, p:[{ i: 자료 id, s: 칸 번호, 원? } 또는 { i, s?, x, y, w, r, b, h?, 원? }(손으로 놓은 자리: 가운데 x·y, 폭 w, %, 각도 r, 처음 폭 b. s = 옮기기 전의 칸, 없으면 배치 밖에 놓은 사진)],
 //              pos:{ t·c: { x, y, r, w? } }(소제목·멘트를 손으로 옮겼을 때만), own:{ 직접 고른 값 }, auto:{ 구성이 넣은 값 } }
@@ -32,7 +32,7 @@
   function 값(al, sc) {
     var own = sc.own || {}, auto = sc.auto || {}, all = al.all, st = own.st, ed = st ? { st: st } : {};
     var 고름 = function (k, 전체) { var v = own[k] !== undefined ? own[k] : auto[k] !== undefined ? auto[k] : 전체 ? all[k] : undefined; if (v !== undefined) ed[k] = v; };
-    고름('l', false); 고름('tr', !st);
+    고름('l', !st); 고름('tr', !st);
     ['t', 'c'].forEach(function (k) { ed[k] = Object.assign({}, st ? null : all[k], auto[k], own[k]); });
     ['fr', 'mv', 'sec', 'sw', 'ul', 'uw', 'ulen'].forEach(function (k) { 고름(k, true); });
     return A.look(all.st, ed);
@@ -51,13 +51,14 @@
   var 카드있나 = function (al, k) { return !!al[k === 'end' ? 'ending' : 'title'].trim() || !!(al.card && al.card[k] && 덧(al.card[k])); };
   // 카드의 모양 = 영상 전체 스타일 + 이 카드에서 직접 고른 것(스타일·글)
   function 카드모양(al, k) {
-    var own = 카드장면(al, k).own, ed = {};
-    if (own.st) ed.st = own.st;
+    var e = 카드장면(al, k), own = e.own, st = own.st || (e.auto || {}).st, ed = {};   // auto.st = AI 편집이 고른 끝 화면
+    if (st) ed.st = st;
     if (own.t) ed.t = own.t;
     var v = A.look(al.all.st, ed), 구 = A.구성 && A.구성[v.st];
     if (구) v.t = Object.assign({}, v.t, { size: 0, font: 구.카드.글꼴, color: k === 'end' ? 구.카드.밝 : 구.카드.제 }, own.t || {});   // 완성 구성 카드의 처음 값(그림과 속성 칸이 같게)
     return v;
   }
+  var 카드자동비움 = function (al) { ['start', 'end'].forEach(function (k) { if (al.card && al.card[k]) al.card[k].auto = {}; }); };
   function 카드그릴것(al, list, k, 화면) {
     var e = 카드장면(al, k), m = 표(list), 고른 = e.p[0] && m[e.p[0].i];
     return { it: 고른 ? 고른.it : list[k === 'end' ? list.length - 1 : 0], v: 카드모양(al, k), tt: e.tt, ct: '', add: e.add, pos: e.pos, style: al.all.st, color: 화면.color, tall: 화면.tall, card: k === 'end' ? 'end' : 'cover', sub: al.sub, all: list, 고친: e.own.t };
@@ -105,7 +106,7 @@
       if (!장면인가(e) || !e.p.length) return 줄.push({ 그대로: e });
       e.p.forEach(function (x, k) {
         var 원 = k ? x.원 || { id: 새이름(al, 's'), own: {}, auto: {} } : e;
-        줄.push({ id: 원.id, i: x.i, 칸: x, own: 원.own, auto: 원.auto, tt: k ? '' : e.tt, ct: k ? '' : e.ct, pos: k ? null : e.pos, add: k ? null : e.add, 묶음: e.id });
+        줄.push({ id: 원.id, i: x.i, 칸: x, own: 원.own, auto: 원.auto, tt: k ? '' : e.tt, ct: k ? '' : e.ct, pos: k ? null : e.pos, add: k ? null : e.add, ai: k ? null : e.ai, 묶음: e.id });
       });
     });
     return 줄;
@@ -120,6 +121,7 @@
       if (e.그대로) return al.tl.push(e.그대로);
       var sc = { k: 'sc', id: e.id, tt: e.tt, ct: e.ct, p: [], own: e.own, auto: e.auto }, 수 = A.장수[값(al, sc).l] || 1, 들 = [], 찬 = {}, 칸수 = 0;
       if (e.pos) sc.pos = e.pos;
+      if (e.ai) sc.ai = e.ai;   // AI 가 넣은 글(초안 표시)
       for (var k = n; k < 줄.length; k++) {
         var b = 줄[k];
         if (b.그대로) break;
@@ -414,9 +416,9 @@
         if (e.own.st || v.st === al.all.st) return;
         e.own.st = al.all.st;
         ['t', 'c'].forEach(function (k) { if (al.all[k]) e.auto[k] = Object.assign({}, al.all[k], e.auto[k]); });
-        if (al.all.tr !== undefined && e.auto.tr === undefined) e.auto.tr = al.all.tr;
+        ['tr', 'l'].forEach(function (k) { if (al.all[k] !== undefined && e.auto[k] === undefined) e.auto[k] = al.all[k]; });
       });
-      al.all.st = v.st; ['t', 'c', 'tr'].forEach(function (k) { delete al.all[k]; });
+      al.all.st = v.st; ['t', 'c', 'tr', 'l'].forEach(function (k) { delete al.all[k]; }); 카드자동비움(al);
       return 모두.forEach(function (e) { 스타일비우기(e); });
     }
     var 둔전 = 둔.map(function (e) { return 값(al, e); });
@@ -485,7 +487,8 @@
   // 직접 넣거나 고친 장 제목이 있으면 그것만 쓰고, 없으면 구성이 장을 나눈다
   function 구성넣기(al, list, o, key, 전부) {
     var m = 표(list), 내장 = al.tl.some(function (e) { return e.k === 'ch' && !e.auto; }), 들 = [], 장들 = {}, 줄 = [];
-    if (!al.prev) al.prev = copy({ all: al.all, tl: al.tl, title: al.title, ending: al.ending });
+    if (!al.prev) al.prev = copy({ all: al.all, tl: al.tl, title: al.title, ending: al.ending, 끝: al.card && al.card.end && al.card.end.auto });
+    카드자동비움(al);
     al.tl.forEach(function (e) {
       if (e.k === 'ch') { if (내장 && !e.auto) { 줄.push({ 그대로: e }); 장들[들.length] = '-'; } return; }
       if (빈장면(e)) return;
@@ -532,6 +535,7 @@
     });
     var 글만 = 지금.filter(function (c) { return 글만장면(c) && !p.tl.some(function (e) { return e.id === c.id; }); });   // 사진 없이 글만 있는 장면도
     al.tl = p.tl; al.all = Object.assign({}, p.all, { band: al.all.band }); al.prev = null;
+    if (al.card && al.card.end) al.card.end.auto = p.끝 || {};
     ['title', 'ending'].forEach(function (k) { if (자동글인가(k, al[k])) al[k] = p[k]; });
     var 줄 = 펼치기(al);
     지금.forEach(function (c) { c.p.forEach(function (x, k) { if (!장면찾기(al, x.i)) 줄.push({ id: 새이름(al, 's'), i: x.i, own: {}, auto: {}, tt: k ? '' : c.tt, ct: k ? '' : c.ct, add: k ? null : c.add }); }); });
@@ -542,7 +546,7 @@
   // 처음 모양으로: 글만 남기고 꾸민 것·장 제목을 모두 지운다
   function 처음모양(al, list) {
     al.all = { st: A.기본, film: 0, band: {} }; al.sub = ''; al.prev = null;
-    ['start', 'end'].forEach(function (k) { var c = al.card && al.card[k]; if (c) { c.own = {}; c.p = []; delete c.pos; } });
+    ['start', 'end'].forEach(function (k) { var c = al.card && al.card[k]; if (c) { c.own = {}; c.auto = {}; c.p = []; delete c.pos; } });
     ['title', 'ending'].forEach(function (k) { if (자동글인가(k, al[k])) al[k] = ''; });
     // 사진마다 1장 장면을 자료 순서로(지운 사진은 되살리고, 글 없는 겹친 장면은 뺀다). 빼 둔 사진의 장면은 뒤에 남긴다
     // 사진 없이 글만 있는 장면은 앞에 있던 사진 뒤에 그대로 남긴다
