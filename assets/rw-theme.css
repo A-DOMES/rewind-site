@@ -936,3 +936,6 @@ html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-tl .pw-row
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-tl .pw-row:is(:hover,:focus-visible){border-color:#e2a23c!important}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review .pw-tl .pw-k{font-size:.95rem!important;font-weight:500!important;color:var(--ink-dim)!important}
 html:root[data-theme] body :is(#df-fields#df-fields,*) .pw-review p.pw-note{padding:14px 16px!important;border:1px solid rgba(226,162,60,.4)!important;border-radius:12px!important;background:rgba(226,162,60,.08)!important;color:var(--ink)!important}
+/* [12-28] 내 사진·영상 칸: 제목은 상품쇼츠와 같게, 안내 글은 조금 크고 밝게 */
+html:root[data-theme] body :is(#df-fields#df-fields,*) .gn-mymedia .pimg-card .pimg-top b{font-size:1.1rem;font-weight:700;color:var(--ink)}
+html:root[data-theme] body :is(#df-fields#df-fields,*) :is(.gn-mymedia,.pd-media) .pimg-card :is(.mm-hint,.mm-count){font-size:.88rem;color:var(--ink-dim)}
