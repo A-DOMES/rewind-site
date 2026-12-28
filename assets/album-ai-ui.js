@@ -180,7 +180,7 @@
     if (막힘) return 실패(막힘);
     var jobId = 새번호(), fp = 지문(list), w = 기다림(list, jobId, { m: 고른.m, 글: 고객글 }, price + 'P'), 쓰기 = w.쓰기, 받음 = w.받음, 묻기 = w.묻기, 끝내기 = w.끝내기;
     쓰기('사진 올리는 중…');
-    host.upload(list, token, function (n, 전체) { 쓰기('사진 올리는 중 ' + n + ' / ' + 전체 + '…'); }).then(function () {
+    host.upload(list, 토큰, function (n, 전체) { 쓰기('사진 올리는 중 ' + n + ' / ' + 전체 + '…'); }).then(function () {
       var photos = list.map(function (it) {
         var 영상 = !!(it.video || it.isVideo), o = { w: Math.round(it.dw || it.w) || 0, h: Math.round(it.dh || it.h) || 0, at: it.at || 0, atOk: !!it.atOk, video: 영상 };
         if (!영상) { if (it.src === 'drive') o.f = it.fid; else o.u = it.up && it.up.u; }
