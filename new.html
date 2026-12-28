@@ -5521,7 +5521,6 @@
   function 선택카드(fields, 켬) {
     const t = document.getElementById('df-topic'), 칸 = t && t.closest('.df-field'); if (!칸) return;
     let 카드 = document.getElementById('mo-picks'), 더 = document.getElementById('mo-more');
-    날칸(켬);
     if (!카드) {
       카드 = document.createElement('div'); 카드.id = 'mo-picks'; 칸.before(카드);
       더 = document.createElement('button'); 더.type = 'button'; 더.id = 'mo-more'; 칸.parentNode.appendChild(더);
@@ -5529,6 +5528,7 @@
       더.addEventListener('click', () => { 더정하기 = !더정하기; if (window.__pwRefresh) window.__pwRefresh(); });
     }
     카드.hidden = 더.hidden = !켬;
+    { const 날 = document.getElementById('df-mo-occ-field'); if (날 && 켬 && 날.nextElementSibling !== 칸) 칸.before(날); 날칸(켬); }   // 순서: 선택 항목 → 어떤 날 → 이야기·분위기
     칸.classList.toggle('df-mo-topic', 켬); 주제글자수();
     if (!켬) { fields.classList.remove('mo-more-shut'); return; }
     const ck = id => document.getElementById(id)?.checked, 내 = 현재말() === '내목소리';
@@ -5565,7 +5565,7 @@
     document.getElementById('df-mo-occ-c').classList.toggle('df-hide', v.value !== '직접');
     box.textContent = '';
     목록.forEach(d => { const b = document.createElement('button'); b.type = 'button'; b.className = 'len-chip' + (v.value === d ? ' on' : ''); b.textContent = d; b.setAttribute('aria-pressed', String(v.value === d));
-      b.addEventListener('click', () => { v.value = v.value === d ? '' : d; 날칸(true); if (현재말() === '목소리') applyToneDefault(); }); box.appendChild(b); });
+      b.addEventListener('click', () => { v.value = v.value === d ? '' : d; 날칸(true); document.dispatchEvent(new Event('rw-day')); if (현재말() === '목소리') applyToneDefault(); }); box.appendChild(b); });
   }
   function 목소리값() {
     const g = n => document.querySelector(`input[name="${n}"]:checked`)?.value;
@@ -6804,10 +6804,12 @@
       '힐링·수면': ['비 오는 밤 오두막의 빗소리', '창밖에 비가 내리고 난로가 타는 작은 오두막, 책을 덮고 잠들기 좋은 밤'],
       '기념·축하': ['어머니의 예순 번째 생신', '평생 가족을 챙겨 온 어머니께, 함께한 날들을 돌아보며 전하는 감사'],
       '추모·회고': ['할머니와 보낸 여름', '마당의 평상과 수박, 늘 먼저 웃어 주시던 할머니를 그리며'] };
+    const DAY_EX = { '생일': ['어머니의 예순 번째 생신', '평생 가족을 챙겨 온 어머니께, 함께한 날들을 돌아보며 전하는 생신 축하'], '기념일': ['결혼 10주년', '처음 만난 날부터 오늘까지, 곁을 지켜 준 배우자에게 전하는 고마움'], '승진': ['팀장이 된 동생', '늦은 밤까지 애쓴 시간을 알기에 더 기쁜 승진 축하'], '출산': ['첫아이가 태어난 친구에게', '작은 손을 처음 잡은 날, 새 가족을 맞은 친구에게 전하는 축하'], '결혼': ['친구의 결혼식', '학창 시절부터 함께한 친구의 새 출발을 축복하는 마음'], '졸업': ['딸의 대학 졸업', '포기하지 않고 끝까지 해낸 딸에게 전하는 뿌듯함과 응원'], '감사': ['선생님께 드리는 감사', '힘든 시절 믿어 주신 선생님께 뒤늦게 전하는 감사 인사'], '응원': ['시험을 앞둔 아들에게', '지금까지의 노력을 믿는다고, 편히 다녀오라는 응원'], '위로': ['지친 친구에게', '괜찮아지지 않아도 된다고, 곁에 있겠다고 전하는 위로'], '그리움': ['고향 집의 저녁', '밥 짓는 냄새와 부르던 목소리, 다시 가 보고 싶은 그 저녁'], '부고·추모': ['아버지를 기리며', '묵묵히 가족을 지켜 온 아버지의 삶을 돌아보며 전하는 작별 인사'] };
+    document.addEventListener('rw-day', () => 분위기예문());
     function 분위기예문() {
       const t = document.getElementById('df-topic'); if (!t) return;
       if (t.dataset.ph === undefined) t.dataset.ph = t.placeholder;
-      const 예 = MO() && MO_EX[(document.querySelector('input[name="df-purpose"]:checked') || {}).value || '힐링·수면'];
+      const 예 = MO() && (DAY_EX[document.getElementById('df-mo-occ-v')?.value] || MO_EX[(document.querySelector('input[name="df-purpose"]:checked') || {}).value || '힐링·수면']);
       t.placeholder = 예 ? '짧은 예: ' + 예[0] + '\n긴 예: ' + 예[1] : t.dataset.ph;
     }
     document.addEventListener('change', e => { if (e.target && e.target.name === 'df-purpose') 분위기예문(); });
