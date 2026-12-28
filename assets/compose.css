@@ -1102,11 +1102,11 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-dlg .cz-insp .cz-body > .cz-card[data-tab] .cz-nc, .cz-dlg .cz-insp .cz-body > .cz-card[data-tab] .cz-nc > .cz-nch { background: #101114 !important; border-color: #292b31 !important; }
 /* [12-28] 마지막 트랙(음악·효과음)은 바닥에 붙인다 */
 @media (min-width: 901px) { .cz-dlg .cz-dockbody > .cz-tl { padding-bottom: 0; } }
-/* [12-28] 접기: 오른쪽 속성 칸 → 좁은 띠 */
+/* [12-29] 접기 = 내 미디어 꾸미기와 같게: 펼치면 속성 칸이 맨 아래까지, 접으면 타임라인 위까지만 두고 타임라인이 전체 폭 */
 .cz-inspfold-b { display: none; }
 @media (min-width: 901px) {
   .cz-inspfold-b { display: inline-flex; align-items: center; gap: 4px; grid-area: insp; justify-self: end; align-self: start; z-index: 6; margin: 4px 8px 0 0; min-height: 30px !important; padding: 0 10px; font-size: .85rem; }
   .cz-insp-h { padding-right: 96px; }
-  .cz-dlg.cz-inspfold { grid-template-columns: var(--lib-w, minmax(250px, 21%)) minmax(380px, 1fr) 100px; }
-  .cz-dlg.cz-inspfold .cz-insp > *, .cz-dlg.cz-inspfold .cz-colgrip-insp { display: none !important; }
+  .cz-dlg { grid-template-areas: "head head head" "lib pv insp" "dock dock insp"; }
+  .cz-dlg.cz-inspfold { grid-template-areas: "head head head" "lib pv insp" "dock dock dock"; }
 }

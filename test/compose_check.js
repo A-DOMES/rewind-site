@@ -56,9 +56,10 @@ const srv = http.createServer((q, r) => {
     await p.mouse.move(전.x, 전.y); await p.mouse.down(); await p.mouse.move(전.x, 전.y - 20, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(150);
     const 후 = await 줄(); ok(후.h[0] < 전.h[0] - 10 && 후.h[1] > 전.h[1] + 10 && Math.abs(후.틈) <= 2, '타임라인: 줄 사이 선을 끌면 높이가 바뀜 ' + 전.h.join('/') + ' → ' + 후.h.join('/'));
     await p.mouse.dblclick(후.x, 후.y); await p.waitForTimeout(150); ok(Math.abs((await 줄()).h[0] - 전.h[0]) <= 2, '타임라인: 선 두 번 누르면 원래 높이');
-    const 폭 = () => p.evaluate(() => [document.querySelector('.cz-pv').offsetWidth, document.querySelector('.cz-insp').offsetWidth]), 펼 = await 폭();
-    await p.click('.cz-inspfold-b'); const 접 = await 폭(); ok(접[1] <= 102 && 접[0] > 펼[0] + 100, '접기: 속성 칸이 좁아지고 미리보기가 넓어짐 ' + 펼 + ' → ' + 접);
-    await p.click('.cz-inspfold-b'); ok((await 폭())[1] === 펼[1], '접기: 펼치면 원래대로');
+    const 배치 = () => p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), d = r('.cz-dlg'), k = r('.cz-dock'), i = r('.cz-insp'); return { 창: Math.round(d.width), 독: Math.round(k.width), 속: Math.round(i.width), 속바닥: Math.round(i.bottom), 독바닥: Math.round(k.bottom), 독위: Math.round(k.top) }; }), 펼 = await 배치();
+    ok(Math.abs(펼.속바닥 - 펼.독바닥) <= 2 && 펼.독 < 펼.창 - 펼.속 + 4, '펼침: 속성 칸이 맨 아래까지 · 타임라인은 그 왼쪽까지 ' + JSON.stringify(펼));
+    await p.click('.cz-inspfold-b'); const 접 = await 배치(); ok(접.독 >= 접.창 - 4 && 접.속 === 펼.속 && Math.abs(접.속바닥 - 접.독위) <= 2, '접기: 속성 칸은 타임라인 위까지만 · 타임라인 전체 폭 ' + JSON.stringify(접));
+    await p.click('.cz-inspfold-b'); ok((await 배치()).독 === 펼.독, '접기: 펼치면 원래대로');
     await p.setViewportSize({ width: 1400, height: 900 }); await p.evaluate(() => document.querySelector('.cz-dlg').style.removeProperty('--dock-h')); await p.waitForTimeout(200);
     const 칼 = p.locator('.cz-tl-edit [data-m="칼"]'), 선택 = p.locator('.cz-tl-edit [data-m="선택"]');
     ok(await 선택.getAttribute('aria-pressed') === 'true' && await 칼.getAttribute('aria-pressed') === 'false', '도구: 처음엔 선택 모드');

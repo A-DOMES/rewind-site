@@ -421,11 +421,11 @@
     })();
     var dock = el('section', 'cz-dock'), 그립 = el('div', 'cz-dockgrip'), 독몸 = el('div', 'cz-dockbody'); 그립.setAttribute('role', 'separator'); 그립.setAttribute('aria-orientation', 'horizontal'); 그립.setAttribute('aria-label', '아래 칸 높이 (끌거나 위·아래 화살표)'); 그립.tabIndex = 0; 독몸.appendChild(body); 독몸.appendChild(tl); dock.appendChild(그립); dock.appendChild(독몸);
     dlg.appendChild(head); dlg.appendChild(lib); dlg.appendChild(pv); dlg.appendChild(insp); dlg.appendChild(dock); ov.appendChild(dlg);
-    // [12-28] 접기: 오른쪽 속성 칸을 좁은 띠로 접고 미리보기를 넓힌다(이 브라우저에 기억). 페이지 막대를 누르면 다시 펼친다
+    // [12-29] 접기: 내 미디어 꾸미기와 같게 — 속성 칸을 타임라인 위까지만 두고 타임라인을 전체 폭으로(이 브라우저에 기억)
     var 속성접기 = el('button', 'cz-btn cz-inspfold-b'); 속성접기.type = 'button'; dlg.appendChild(속성접기);
     function 접힘(접, 기억) {
       dlg.classList.toggle('cz-inspfold', 접); 속성접기.setAttribute('aria-pressed', String(접));
-      속성접기.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="' + (접 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6') + '" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + (접 ? '펼치기' : '접기');
+      속성접기.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="' + (접 ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6') + '" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + (접 ? '펼치기' : '접기');
       if (기억) { try { localStorage.setItem('rw_cz_fold', 접 ? '1' : '0'); } catch (e) { } window.dispatchEvent(new Event('resize')); }
     }
     속성접기.addEventListener('click', function () { 접힘(!dlg.classList.contains('cz-inspfold'), true); });
@@ -2011,7 +2011,6 @@
       var 쪽그림 = { '타임라인': 'M4 7h16M4 12h10M4 17h13', '제목': 'M5 6h14M12 6v13M9 19h6', '자막': 'M4 6h16v12H4zM8 11h8M8 14.5h5', '글자': 'M5 18l5-12 5 12M7 14h6M17 8h4M19 8v10', '색': 'M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '모양': 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', '문구': 'M12 3v8M8.5 11h7l-1.5 4h-4zM12 15v6' };
       var 쪽목록 = ['타임라인', '제목', '자막', '글자', '색', '모양', '문구'].filter(function (n) { return n === '타임라인' || n === '색' || (n === '모양' ? !!모양판 && !opt.자막없음 : 있는탭.indexOf(n) >= 0); });
       function 페이지보기(k) {
-        if (k !== '타임라인' && dlg.classList.contains('cz-inspfold')) 접힘(false, true);
         var 글자쪽 = 있는탭.indexOf(k) >= 0; dlg.dataset.pg = 글자쪽 ? 'text' : ({ '타임라인': 'tl', '색': 'color', '모양': 'shape' })[k] || 'tl'; dlg.dataset.tab = 글자쪽 ? k : ''; if (글자쪽) 탭보이기(k); 선택바갱신();   // tab: 선택 줄에서 이 쪽과 관계없는 칩을 숨긴다(제목 쪽에는 자막 칩 없음)
         Array.prototype.forEach.call(페이지줄.children, function (b) { var 선 = b.dataset.k === k; b.setAttribute('aria-selected', String(선)); b.tabIndex = 선 ? 0 : -1; }); if (k === '색') 눌림갱신();
         설정머리.textContent = ''; var 머리그림 = ({ '제목': ['M5 6V4h14v2M12 4v16M9 20h6', '#f0c060'], '자막': ['M4 6h16v12H4zM7 14h5M14 14h3', '#6ee7a0'], '글자': ['M5 18l5-12 5 12M7 14h6M17 8h4M19 8v10', '#74b6ff'], '색': ['M12 3a9 9 0 100 18c1.4 0 2-1 2-2s-.6-1.6-.6-2.6S14.6 14 16 14h2a3 3 0 003-3c0-4.4-4-8-9-8zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', '#ff7ab8'], '모양': ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', '#74b6ff'], '문구': ['M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z', '#b69cff'] })[k]; if (머리그림) { var 머리아이콘 = el('i', 'cz-nci cz-hico'); 머리아이콘.setAttribute('aria-hidden', 'true'); 머리아이콘.style.setProperty('--sc', 머리그림[1]); 머리아이콘.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + 머리그림[0] + '"/></svg>'; 설정머리.appendChild(머리아이콘); } 설정머리.appendChild(el('b', '', k === '문구' ? '문구·로고' : k)); var 장면으로 = el('button', 'cz-insp-btn', '장면 속성'); 장면으로.type = 'button'; 장면으로.addEventListener('click', function () { 페이지보기('타임라인'); }); 설정머리.appendChild(장면으로);
