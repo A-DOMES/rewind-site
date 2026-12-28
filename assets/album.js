@@ -419,7 +419,9 @@
       Object.keys(v.al.url).forEach(function (k) { if (있음.indexOf(k) < 0) M.자료빼기(v.al, +k); });
       새앨범넣기(v.al, v.sec, true);
     },
-    apply: 새앨범넣기
+    apply: 새앨범넣기,
+    whole: function () { return D.state === 'whole'; },   // 드라이브 폴더 안을 아직 못 본 상태
+    upload: function (list, token, progress) { return window.RWMedia.uploadMany(list.filter(function (i) { return i.src === 'local' && !i.video; }), token, progress); }
   };
   function draw(keepScript) {
     if (!root) return;

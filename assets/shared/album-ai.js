@@ -51,7 +51,7 @@
   }
 
   // ── 글: 너무 길거나 지어낸 숫자·가족 호칭이 있으면 버린다(자르면 문장이 깨진다) ──
-  var 펴기 = function (s) { return typeof s === 'string' ? s.normalize('NFKC').replace(/[\x00-\x1f\x7f\s]+/g, ' ').trim() : ''; };
+  var 펴기 = function (s) { return typeof s === 'string' ? s.normalize('NFKC').replace(/[\x00-\x1f\x7f\s]+/g, ' ').replace(/\p{Surrogate}/gu, '').trim() : ''; };
   function 쓸글(tx, 길이, 고객글) {
     var s = 펴기(tx);
     var 지어냄 = [/\d+/g, 호칭].some(function (re) { var 쓴 = 낱말(고객글, re); return 낱말(s, re).some(function (w) { return 쓴.indexOf(w) < 0; }); });
