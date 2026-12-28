@@ -1527,21 +1527,15 @@
   .pw-review .pw-ic b { display: block; margin-bottom: 2px; font-size: .88rem; color: var(--ink); }
   .pw-review .pw-ic p { margin: 0; font-size: .82rem; line-height: 1.55; }
   .pw-review .pw-note { margin: 8px 0 12px; font-size: .84rem; line-height: 1.55; color: var(--ink-dim); }
-  /* [2026-12-28] 확인 화면 시간선 카드(일반 영상) */
-  .pw-review .pw-tl { position: relative; padding: 0 0 18px 28px; }
-  .pw-review .pw-tl::before { content: ''; position: absolute; left: 4px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--gc); }
-  .pw-review .pw-tl::after { content: ''; position: absolute; left: 8px; top: 22px; bottom: -6px; width: 2px; background: var(--line); }
-  .pw-review .pw-tl:not(:has(~ .pw-tl))::after { display: none; }
+  /* [2026-12-28] 확인 화면: 번호마다 명함카드 한 장, 「고치기」는 번호표 오른쪽(일반 영상) */
+  .pw-review .pw-tl { position: relative; margin: 12px 0; padding: 14px 14px 10px; border: 1px solid color-mix(in srgb, var(--gc) 35%, var(--line)); border-radius: 16px; background: rgba(255,255,255,.045); }
   .pw-review .pw-tl .pw-gh { display: inline-flex; margin: 0; padding: 4px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gc) 55%, transparent); background: color-mix(in srgb, var(--gc) 14%, transparent); font-size: .9rem; }
-  .pw-review .pw-tlsub { margin: 6px 0 8px; font-size: .9rem; color: var(--ink-dim); }
-  .pw-review .pw-card { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); }
-  .pw-review .pw-rows { flex: 1; min-width: 0; }
+  .pw-review .pw-tlsub { margin: 8px 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--ink-dim); }
+  .pw-review .pw-card > .pw-fix { position: absolute; top: 12px; right: 12px; }
   #df-fields .pw-review .pw-tl .pw-row { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 6px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
   #df-fields .pw-review .pw-tl .pw-row:hover, #df-fields .pw-review .pw-tl .pw-row:focus-visible { border-color: var(--amber); }
   #df-fields .pw-review .pw-tl .pw-k { width: auto; grid-column: 1; grid-row: 1; }
   #df-fields .pw-review .pw-tl .pw-v { grid-column: 2; grid-row: 1; }
-  /* 폰: 값이 좁게 접히지 않게 「고치기」를 카드 아래 오른쪽으로 */
-  @media (max-width: 560px) { .pw-review .pw-card { flex-direction: column; align-items: stretch; } .pw-review .pw-card > .pw-fix { align-self: flex-end; } }
   /* ===== [상품쇼츠] 영상 제작 방식 · 꾸미기 단계 ===== */
   .pd-motion { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .pd-motion .lp-card svg { width: 34px; height: 60px; }
