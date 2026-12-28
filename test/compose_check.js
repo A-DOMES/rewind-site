@@ -60,6 +60,8 @@ const srv = http.createServer((q, r) => {
     ok(Math.abs(펼.속바닥 - 펼.독바닥) <= 2 && 펼.독 < 펼.창 - 펼.속 + 4, '펼침: 속성 칸이 맨 아래까지 · 타임라인은 그 왼쪽까지 ' + JSON.stringify(펼));
     await p.click('.cz-inspfold-b'); const 접 = await 배치(); ok(접.독 >= 접.창 - 4 && 접.속 === 펼.속 && Math.abs(접.속바닥 - 접.독위) <= 2, '접기: 속성 칸은 타임라인 위까지만 · 타임라인 전체 폭 ' + JSON.stringify(접));
     await p.click('.cz-inspfold-b'); ok((await 배치()).독 === 펼.독, '접기: 펼치면 원래대로');
+    /* 글자 폭이 넓은 환경에서도 타임라인 머리줄의 글이 세로로 쌓이지 않아야 한다 */
+    { const st = await p.addStyleTag({ content: '*{letter-spacing:.09em !important}' }); await p.waitForTimeout(150); const h = await p.evaluate(() => document.querySelector('.cz-tl-h').offsetHeight); ok(h < 90, '타임라인 머리줄: 글자가 넓어도 세로로 안 쌓임 (' + h + ')'); await st.evaluate(e => e.remove()); }
     await p.setViewportSize({ width: 1400, height: 900 }); await p.evaluate(() => document.querySelector('.cz-dlg').style.removeProperty('--dock-h')); await p.waitForTimeout(200);
     const 칼 = p.locator('.cz-tl-edit [data-m="칼"]'), 선택 = p.locator('.cz-tl-edit [data-m="선택"]');
     ok(await 선택.getAttribute('aria-pressed') === 'true' && await 칼.getAttribute('aria-pressed') === 'false', '도구: 처음엔 선택 모드');
