@@ -2408,7 +2408,7 @@
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/compose.js?v=20261225b"></script>
 <script src="./assets/rw-consent.js"></script>
-<link rel="stylesheet" href="./assets/rw-theme.css?v=20261228d">
+<link rel="stylesheet" href="./assets/rw-theme.css?v=20261228e">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
 </head>
 <body>
@@ -6442,7 +6442,7 @@
     }
     function draw() {
       const s = cur(), f = (s - MIN) / (MAX - MIN), label = pdLenLabel(s);
-      if (kind === 'bar') { nodes.rng.value = s; nodes.out.textContent = label; nodes.rng.setAttribute('aria-valuetext', label); nodes.rng.style.setProperty('--f', (f * 100) + '%'); nodes.rng.style.setProperty('--p', f); }
+      if (kind === 'bar') { nodes.rng.value = s; nodes.out.textContent = label; nodes.rng.setAttribute('aria-valuetext', label); nodes.rng.style.setProperty('--f', (f * 100) + '%'); nodes.rng.style.setProperty('--p', Math.max(0, f)); }
       else {
         nodes.vl.style.strokeDasharray = (f * 100) + ' 100';
         const [x, y] = pt(135 + 270 * f); nodes.kn.setAttribute('cx', x.toFixed(1)); nodes.kn.setAttribute('cy', y.toFixed(1));
