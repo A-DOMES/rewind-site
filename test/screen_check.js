@@ -68,7 +68,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 위치 = () => q.evaluate(() => Math.round(document.getElementById('direct-form-wrap').scrollTop)), 전 = await 위치(); await 단추.click(); await q.waitForTimeout(400);
       ok(await q.isVisible('#ai-ask') && Math.abs(await 위치() - 전) < 5, '일반 영상 5단계: 한글 입력 직후 한 번 눌러 창이 뜨고 화면이 그대로');
       const 창 = await q.innerText('#ai-ask'); await q.click('#ai-ask .ai-no');
-      ok(잠김 && /진행하시겠습니까/.test(창) && /\dP/.test(창) && !(await q.isVisible('#ai-ask')), '일반 영상 5단계: AI 대본 자동 쓰기 = 빈 칸 잠금 · 포인트 확인 창 · 아니오로 닫기'); await r.c.close(); }
+      ok(잠김 && /진행하시겠습니까/.test(창) && /\dP/.test(창) && !(await q.isVisible('#ai-ask')), '일반 영상 5단계: AI 대본 자동 쓰기 = 빈 칸 잠금 · 포인트 확인 창 · 아니오로 닫기'); 
+      let 요청 = ''; await q.route('**/webhook/script-write', x => { 요청 = x.request().postData() || ''; x.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":false}' }); });
+      await q.evaluate(() => { document.getElementById('df-style').value = '분위기: 포근하고 따뜻한\n시골 아침'; window.__rwAutoAI = true; window.__rwOpenStudio('long', 'mine', null, 'gen', '쇼츠', undefined, 'ai'); }); await q.waitForTimeout(3000);
+      ok(요청.includes('- 영상 분위기: 포근하고 따뜻한, 시골 아침'), '일반 영상 AI 대본 요청에 고른 영상 분위기가 들어감 ' + 요청.length);
+      await r.c.close(); }
     // 3) 휴대폰 폭 가로 넘침 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 390, 844)); ok(await 넘침(p), '대본 작업실(휴대폰 폭): 가로 넘침 없음'); await c.close();
     // 4) 신청 화면: 오류 없음 + 휴대폰 폭 넘침 없음
