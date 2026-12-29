@@ -66,6 +66,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     // [2026-12-29] 시안 대조: 챕터 위·찾기 아래, 말투 버튼은 작게(설명 숨김), 붙여넣기 카드 한 겹, 순서 안내 3칸
     ({ c, p, 오류 } = await 열기(기본 + 'kind=yadam', 1280, 900));
     ok(await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), v = s => !!document.querySelector(s).offsetParent; return r('.lp-in>.lp-scroll').bottom <= r('.lp-in>.tool-card').top && !v('#pasteH') && !v('#dzP') && v('#pasteGo'); }) && !오류.length, '대본 작업실: 챕터 카드 위·찾기 아래, 붙여넣기 카드 한 겹');
+    ok(await p.evaluate(async () => { const d = document.getElementById('dz'), w = d.querySelector('.paste-wrap'), c = () => getComputedStyle(w).borderTopColor, 전 = c(); d.classList.add('over'); await new Promise(r => setTimeout(r, 300)); const 중 = c(); d.classList.remove('over'); return 전 !== 중 && 중 === 'rgb(201, 162, 74)'; }), '대본 작업실: 파일을 끌어 올리면 붙여넣기 카드가 금색으로');
     await p.click('.paths button[data-p="other"]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => { const s = [...document.querySelectorAll('#askSteps .stp-c')].map(e => Math.round(e.getBoundingClientRect().top)), b = document.querySelector('#brief [data-ch^="mood:"]'); return s.length === 3 && new Set(s).size === 1 && b.offsetHeight < 60 && !b.querySelector('small').offsetParent && !!b.querySelector('.ci svg'); }), '대본 작업실(다른 AI): 분위기 버튼 작게(아이콘+이름), 순서 안내 3칸');
     await c.close();
