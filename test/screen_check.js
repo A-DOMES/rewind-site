@@ -850,7 +850,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await q.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await q.waitForTimeout(700);
       await q.evaluate(() => window.__pwGo(3, true)); await q.waitForTimeout(700);
       await q.evaluate(() => document.querySelector('input[name="df-purpose"][value="기념·축하"]').click()); await q.waitForTimeout(400);
-      const v = await q.evaluate(() => { const f = document.getElementById('df-mo-occ-field'); const b = [...f.querySelectorAll('.len-chip')].find(x => x.textContent === '생일'); if (!b || !f.offsetParent) return null; b.click();
+      const v = await q.evaluate(() => { const f = document.getElementById('df-mo-occ-field'); const b = f.querySelector('.day-tile[data-day="생일"]'); if (!b || !f.offsetParent) return null; b.click();
         return { 위: f.getBoundingClientRect().bottom <= document.getElementById('df-topic').getBoundingClientRect().top + 1, 예문: /생신/.test(document.getElementById('df-topic').placeholder), 값: document.getElementById('df-mo-occ-v').value }; });
       ok(v && v.위 && v.예문 && v.값 === '생일', '분위기 대본 단계: 「어떤 날」 = 이야기·분위기 위 · 쓰임새별 목록 · 예문');
       await q.evaluate(() => window.__rwOpenStudio('long', 'mine', null, 'mood')); await q.waitForTimeout(3000);
