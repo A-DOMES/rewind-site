@@ -174,6 +174,17 @@
   #df-ck-group input:checked + .ccard::after { content: "✓"; position: absolute; top: 5px; right: 6px; width: 17px; height: 17px; border-radius: 50%; background: var(--amber); color: #111; font-size: .72rem; font-weight: 800; line-height: 17px; text-align: center; }
   .cmb-hint { margin-left: auto; font-size: .78rem; font-weight: 400; letter-spacing: 0; color: var(--ink-faint); text-align: right; }
   .cmb-now { position: relative; margin: 0 0 8px; }
+  /* 내 사진 카드(12-30 클로드 디자인 시안) */
+  #df-myphoto-field .df-h .hi { color:#ff8a73; }
+  #df-myphoto-field:has(.mm-au-li) #df-myphoto-lead { display:none; }
+  #df-myphoto-field .df-h .cmb-hint { margin-left:0; }
+  html:root #df-fields #df-myphoto-add { margin-left:auto; min-height:42px; padding:0 16px; display:flex; align-items:center; gap:8px; border-radius:999px; border:1px solid rgba(255,90,60,.65) !important; background:rgba(255,90,60,.22) !important; color:#ffd9d0 !important; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; }
+  html:root #df-fields #df-myphoto-add:hover, html:root #df-fields #df-myphoto-add:focus-visible { background:rgba(255,90,60,.36) !important; }
+  #df-myphoto-add svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  :root[data-theme="light"] #df-myphoto-add { color:#8f2413 !important; }
+  @media (prefers-color-scheme: light) { :root[data-theme="system"] #df-myphoto-add { color:#8f2413 !important; } }
+  #df-sp-내사진 { border-left:0; padding-left:0; }
+  #df-myphoto-field #df-want { margin-top:12px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, #5b63d6 16%, transparent); }
   #df-bg-big { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; margin-bottom:8px; }
   #df-bg-big.df-hide { display:none; }
   #df-bg-cats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
@@ -2430,7 +2441,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261222a"></script>
-<script src="./assets/media-input.js?v=20261230l"></script>
+<script src="./assets/media-input.js?v=20261230m"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -5492,7 +5503,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   function 올린소리(id) { const a = document.getElementById(id) && document.getElementById(id).__au; return a ? { urls: a.urls(), names: a.names(), busy: a.busy(), failed: a.failed() } : { urls: [], names: [], busy: false, failed: false }; }
   function 소리올리기붙이기() {
     if (!window.RWMedia || !RWMedia.audio) return;
-    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true], ['df-yd-photo-up', 100, true], ['df-yd-music-up', 1]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, token: () => googleIdToken, changed: () => { if (id === 'df-photo-up') { 분위기설정옮김(); 내사진반영(); if (window.__rwPoolRefresh) window.__rwPoolRefresh(); } if (id === 'df-yd-photo-up') { if (drawYadam) drawYadam(); if (window.__rwPoolRefresh) window.__rwPoolRefresh(); } } }); });
+    [['df-music-up', 5], ['df-voice-up', 1], ['df-photo-up', 100, true], ['df-yd-photo-up', 100, true], ['df-yd-music-up', 1]].forEach(([id, max, image]) => { const b = document.getElementById(id); if (b) RWMedia.audio(b, { max, image: !!image, grid: id === 'df-photo-up', token: () => googleIdToken, changed: () => { if (id === 'df-photo-up') { 분위기설정옮김(); 내사진반영(); if (window.__rwPoolRefresh) window.__rwPoolRefresh(); } if (id === 'df-yd-photo-up') { if (drawYadam) drawYadam(); if (window.__rwPoolRefresh) window.__rwPoolRefresh(); } } }); });
     document.getElementById('df-bg-field')?.addEventListener('click', 배경누름);
     document.querySelectorAll('input[name="df-type"]').forEach(r => r.addEventListener('change', 배경표시));
     내사진반영();
@@ -5514,6 +5525,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     const n = document.querySelectorAll('#df-photo-up .mm-au-li').length, c = 장수계산();
     const 초글 = s => s >= 90 ? `${Math.round(s / 60)}분` : `${Math.round(s)}초`;
     칸.value = c.원함;
+    document.getElementById('df-myphoto-n').textContent = n ? `${n} / 100장` : '선택 · 최대 100장';
     const ai = !n && 현재그림() === 'AI', 닫음 = !n && (ai || 쓰임새() === '힐링·수면');   // 힐링·수면은 아래 「사진은 몇 장」이, AI 그림은 자동이 정한다
     document.getElementById('df-want').style.display = 닫음 ? 'none' : '';
     const 대본 = 대본이끄는길이(), 약 = 대본 ? '대본 길이에 따라 달라져요. ' : '';
@@ -5521,7 +5533,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     if (!n) 글 = c.추천 > c.한도 ? `이 길이는 ${c.추천}장이 알맞지만 올릴 수 있는 것은 ${c.한도}장까지예요.` : `이 길이에는 ${c.추천}장이 알맞아요.`;
     else if (n > c.한도) 글 = `올린 ${n}장 중 이 길이에는 앞의 ${c.한도}장까지만 들어가요.`;
     else if (n >= c.원함) 글 = `올린 ${n}장으로 충분해요 · 한 장에 약 ${초글(c.총초 / n)}`;
-    else 글 = `${c.원함 - n}장 모자라요 · 지금은 올린 ${n}장을 한 장에 약 ${초글(c.총초 / n)}씩 보여 줘요`;
+    else 글 = `지금 ${n}장 · 한 장에 약 ${초글(c.총초 / n)}씩 보여 줘요`;
     if (닫음) 글 = ai && 쓰임새() !== '힐링·수면' ? 'AI 그림은 아직 장수를 고를 수 없어요. 길이에 맞춰 자동으로 정해요.' : '';
     document.getElementById('df-want-note').textContent = 글 ? 약 + 글 : '';
     return 글;
@@ -5854,11 +5866,12 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         <p class="df-hint">준비된 배경을 누르면 아래 「내 사진」에 들어가요. 다시 누르면 빠져요.</p>
         <img id="df-bg-big" class="df-hide" alt="고른 배경 미리보기">
         <div id="df-bg-cats"></div><div id="df-bg-grid"></div></div>
-      <div class="df-field df-blk" id="df-myphoto-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>내 사진</span><span class="cmb-hint">선택 · 최대 100장</span></div>
-        <p class="df-hint">넣으면 올린 순서대로 영상이 돼요. 비워 두면 아래 「그림 방식」에서 실제 사진이나 AI 그림을 골라요.</p>
+      <div class="df-field df-blk" id="df-myphoto-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>내 사진</span><span class="cmb-hint" id="df-myphoto-n">선택 · 최대 100장</span><button type="button" id="df-myphoto-add" onclick="document.querySelector('#df-photo-up .mm-file').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>사진 올리기</button></div>
+        <p class="df-hint" id="df-myphoto-lead">넣으면 올린 순서대로 영상이 돼요. 비워 두면 아래 「그림 방식」에서 실제 사진이나 AI 그림을 골라요.</p>
         <div class="df-soundpanel" id="df-sp-내사진">
+          <div id="df-photo-up"></div>
           <div class="len-pick" id="df-want"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M17 3H5a2 2 0 0 0-2 2v12"/></svg></span><span class="len-unit">원하는 장수</span><div class="len-box"><button type="button" data-want="-1" aria-label="장수 줄이기">−</button><input type="number" id="df-want-n" readonly aria-label="원하는 사진 장수"><button type="button" data-want="1" aria-label="장수 늘리기">＋</button></div><span class="len-unit">장</span></div>
-          <p class="df-hint" id="df-want-note"></p><div id="df-photo-up"></div>
+          <p class="df-hint" id="df-want-note"></p>
           <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-photoRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 사진의 사용 권리가 본인에게 있음을 확인합니다.</span></label></div></div>
       <div class="df-field df-blk" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>그림 방식</span></div>
         <p class="df-hint df-hide" id="df-img-mine"></p><div class="df-sound" role="radiogroup" aria-label="그림 방식">
