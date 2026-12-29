@@ -54,6 +54,10 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const t = await fr.textContent('#len');
       ok(보임 ? /말 속도 ×1\.2 \(×1이면 약 \d+초\)/.test(t) : !/말 속도/.test(t), '대본 작업실(속도 ×' + 속도 + '): 길이 줄 ' + (보임 ? '"(×1이면 약 N초)" 보임' : '속도 안내 없음')); await c.close();
     }
+    // [2026-12-29] 대본 작업실 시안 1단계: AI 칸은 넓은 화면에서 두 줄, 요청문 버튼은 진한 코랄+흰 글씨
+    ({ c, p, 오류 } = await 열기(기본 + 'kind=mood', 1280, 900));
+    await p.click('.paths button[data-p="other"]'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const g = getComputedStyle(document.getElementById('brief')), b = getComputedStyle(document.getElementById('copyAsk')); return g.display === 'grid' && g.gridTemplateColumns.split(' ').length === 2 && b.backgroundColor === 'rgb(207, 63, 29)' && b.color === 'rgb(255, 255, 255)'; }), '대본 작업실: AI 칸 두 줄 · 코랄 버튼 흰 글씨'); await c.close();
     // 2) 롱폼: 이름 "대본 제목", 설명 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 롱폼, 1280, 900));
     ok(오류.length === 0 && /대본 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(롱폼): "대본 제목", 설명 없음 ' + 오류.join(' | ')); await c.close();
