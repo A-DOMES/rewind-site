@@ -18,7 +18,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ok(오류.length === 0, '대본 작업실(쇼츠): 스크립트 오류 없음 ' + 오류.join(' | '));
     ok(/영상 제목/.test(await p.innerText('.ttl-lb')) && await p.isVisible('#ttlNote'), '대본 작업실(쇼츠): 왼쪽 "영상 제목" + 설명 보임');
     ok(await p.isVisible('#topicIn') && (await p.locator('.paths button:not([hidden])').count()) === 3, '대본 작업실(쇼츠): 주제 칸 + 시작 방법 카드 3개');
-    ok(await p.evaluate(() => { const l = document.querySelector('.lp-head').getBoundingClientRect().top, r = document.querySelector('#topicBar').getBoundingClientRect().top; return Math.abs(l - r) <= 2; }), '대본 작업실(쇼츠): 왼쪽 영상 제목 카드와 오른쪽 대본 내용 카드 윗선이 같음');
+    ok(await p.evaluate(() => { const h = document.querySelector('.lp-head').getBoundingClientRect(), r = document.querySelector('#topicBar').getBoundingClientRect(); return h.bottom <= r.top; }), '대본 작업실(쇼츠): 영상 제목 카드는 위쪽 줄, 대본 내용 카드는 그 아래');
     ok(!(await p.isVisible('#ttlAiRow')), '대본 작업실(쇼츠): 대본이 없으면 AI 후크 추천 줄 숨김');
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(await p.isVisible('#ttlAiRow') && /영상 제목 추천/.test(await p.innerText('#ttlAi')), '대본 작업실(쇼츠): 대본을 쓰면 "AI가 영상 제목 추천" 버튼 보임'); await c.close();
@@ -33,8 +33,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&sec=30&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요. 먼저 목을 천천히 돌려 줍니다.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(/목표보다 .*짧아요 · 약 \d+자 늘리면 맞아요/.test(await p.textContent('#verdict')) && !(await p.isDisabled('#approve')), '대본 작업실(쇼츠 30초 목표): 내 대본이 짧으면 부족한 글자 수를 알려 주고 막지는 않음');
-    { const 팁 = await p.locator('.lp-foot').boundingBox(), 합 = await p.locator('.lp-sum').boundingBox();   // [2026-11-30] '영상 예상 길이' 카드가 확정 버튼 바로 위에 있고 라벨이 바뀜
-      ok(await p.isVisible('#shortTip') && /영상 예상 길이/.test(await p.innerText('#lenLbl')) && 팁 && 합 && 팁.y - (합.y + 합.height) < 24 && 팁.y > 합.y, '대본 작업실(쇼츠): "영상 예상 길이" 카드가 확정 버튼 바로 위에 있음(사이 ' + (합 && 팁 ? Math.round(팁.y - 합.y - 합.height) : '?') + 'px)'); }
+    { const 팁 = await p.locator('.lp-foot').boundingBox(), 합 = await p.locator('.lp-sum').boundingBox();   // [2026-12-29] 넓은 화면: '영상 예상 길이' 카드가 아래 줄에서 확정 버튼 왼쪽
+      ok(await p.isVisible('#shortTip') && /영상 예상 길이/.test(await p.innerText('#lenLbl')) && 팁 && 합 && 합.x + 합.width <= 팁.x && Math.abs((합.y + 합.height / 2) - (팁.y + 팁.height / 2)) < 40, '대본 작업실(쇼츠): "영상 예상 길이" 카드가 확정 버튼 왼쪽(아래 줄)'); }
     await c.close(); ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&sec=30&form=' + 쇼츠, 1280, 900));
     await p.fill('#pasteBox', '안녕하세요. '.repeat(40)); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(/목표보다 .*길어요 · 약 \d+자 줄이면 맞아요/.test(await p.textContent('#verdict')), '대본 작업실(쇼츠 30초 목표): 내 대본이 길면 줄일 글자 수를 알려 줌'); await c.close();
@@ -58,6 +58,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     ({ c, p, 오류 } = await 열기(기본 + 'kind=mood', 1280, 900));
     await p.click('.paths button[data-p="other"]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => { const g = getComputedStyle(document.getElementById('brief')), b = getComputedStyle(document.getElementById('copyAsk')); return g.display === 'grid' && g.gridTemplateColumns.split(' ').length === 2 && b.backgroundColor === 'rgb(207, 63, 29)' && b.color === 'rgb(255, 255, 255)'; }), '대본 작업실: AI 칸 두 줄 · 코랄 버튼 흰 글씨'); await c.close();
+    // [2026-12-29] 시안 2단계: 넓은 화면은 제목·도구가 위, 확정이 아래. 좁아지면 원래 배치칸
+    ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900));
+    const 배치칸 = () => p.evaluate(() => [!!document.querySelector('#v2top #ttl'), !!document.querySelector('#v2top #tUndo'), !!document.querySelector('#v2bot #approve'), !!document.querySelector('.lp-in #approve'), !!document.querySelector('.lp-in #ttl')].map(Number).join(''));
+    const 넓음 = await 배치칸(); await p.setViewportSize({ width: 800, height: 900 }); await p.waitForTimeout(300);
+    ok(넓음 === '11100' && await 배치칸() === '00011' && !오류.length, '대본 작업실: 넓으면 제목·도구 위/확정 아래, 좁으면 원래 자리'); await c.close();
     // 2) 롱폼: 이름 "대본 제목", 설명 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 롱폼, 1280, 900));
     ok(오류.length === 0 && /대본 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(롱폼): "대본 제목", 설명 없음 ' + 오류.join(' | ')); await c.close();

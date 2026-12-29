@@ -420,7 +420,7 @@ h4 b{color:var(--amber);margin-left:2px}
 .lite .dz[data-path=paste] .paste-wrap{padding:14px;border:1px solid rgba(255,106,61,.5);border-radius:18px;background:linear-gradient(180deg,rgba(255,106,61,.12),rgba(255,106,61,.03));box-shadow:0 0 24px rgba(255,106,61,.12)}
 .lite .dz[data-path=paste] .paste-wrap .sec-h{margin:0 0 10px;padding:0 2px}
 .lite .dz[data-path=paste] .paste-wrap .paste-card{border-color:var(--line2);box-shadow:none}
-.lp .lp-sum:has(.verdict.ok){background:linear-gradient(180deg,rgba(61,220,132,.12),rgba(61,220,132,.02)),var(--raised);border-color:rgba(61,220,132,.4)}
+.lp .lp-sum:has(.verdict.ok),#v2bot .lp-sum:has(.verdict.ok){background:linear-gradient(180deg,rgba(61,220,132,.12),rgba(61,220,132,.02)),var(--raised);border-color:rgba(61,220,132,.4)}
 /* [2026-12-20] AI로 쓰기 화면: 카드 간격 12px · 카드 바탕 · 말투 카드 6장(아이콘 왼쪽) · 길이 조절 · 쓰는 방식 카드 */
 .lite .dz[data-path=ai]:not(.noai) .aigo{display:flex;flex-direction:column;gap:12px}
 .lite .aigo .opt-card{margin:0}
@@ -760,6 +760,47 @@ html.lite .askai .brief>*{margin:0;min-width:0}
 html.lite .askai .brief>:not(.f){grid-column:1/-1}
 html.lite .grab::after{opacity:.55}
 html.lite .grab:hover::after,html.lite .grab.on::after{opacity:1}
+/* [2026-12-29] 시안 2단계: 넓은 화면(1000px 이상)에서 제목·도구는 위, 챕터·찾기는 왼쪽, 길이·확정은 아래. 요소는 그대로 두고 자리만 옮긴다(맨 아래 스크립트) */
+#v2top,#v2bot{display:none}
+html.lite .studio.v2{display:grid;grid-template-columns:var(--lpw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+html.lite .studio.v2>#v2top{display:flex;grid-column:1/-1;grid-row:1;align-items:flex-start;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+html.lite .studio.v2>#v2bot{display:flex;grid-column:1/-1;grid-row:3;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line)}
+html.lite .studio.v2>.lp{grid-column:1;grid-row:2;width:auto;min-width:0;min-height:0}
+html.lite .studio.v2>.rp{grid-column:2;grid-row:2;min-height:0}
+html.lite .studio.v2>:is(.grab,.fold){grid-column:1/-1;grid-row:2}
+html.lite .studio.v2.focus>:is(#v2top,#v2bot){display:none}
+html.lite .studio.v2 #v2top .lp-head{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1;min-width:0;margin:0;padding:8px 12px;position:relative}
+html.lite .studio.v2 #v2top .lp-head>*{margin:0}
+html.lite .studio.v2 #v2top .lp-head>input.ttl{flex:1 1 180px;width:auto;min-width:0}
+html.lite .studio.v2 #v2top .lp-head>.metabox{flex:0 1 230px;position:relative}
+/* 펼친 설명·태그와 추천 제목 목록은 편집 칸을 밀지 않고 위에 겹쳐 뜬다 */
+html.lite .studio.v2 #v2top :is(.metabox[open]>.mb-in,.ttlpick:not([hidden])){position:absolute;top:calc(100% + 6px);z-index:40;width:min(440px,80vw);max-height:min(56vh,430px);overflow:auto;padding:12px;background:var(--raised);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+html.lite .studio.v2 #v2top .metabox[open]>.mb-in{left:0}
+html.lite .studio.v2 #v2top .ttlpick:not([hidden]){left:0;margin:0}
+html.lite .studio.v2 #v2top .lp-head>.ttlcard{padding:0;border:0;background:none}
+@media (max-width:1199px){
+  html.lite .studio.v2 #v2top .tbtn{min-width:44px}
+  html.lite .studio.v2 #v2top #ttlNote{display:none}
+}
+@media (max-height:760px){   /* 낮은 화면(노트북)에서는 위·아래 줄을 얇게 */
+  html.lite .studio.v2>:is(#v2top,#v2bot){padding:6px 10px}
+  html.lite .studio.v2 #v2top .lp-head{padding:5px 10px;gap:4px 10px}
+  html.lite .studio.v2 #v2top>.tool-card{padding:4px}
+  html.lite .studio.v2 #v2top .tbtn{padding:3px 2px;gap:2px}
+  html.lite .studio.v2 #v2top .tbtn b{width:22px;height:22px}
+  html.lite .studio.v2 #v2bot .lp-sum{padding:5px 12px}
+  html.lite .studio.v2 #v2bot .lp-foot .approve{padding-top:9px;padding-bottom:9px}
+}
+html.lite .studio.v2 #v2top>.tool-card{display:block!important;flex:none;margin:0;padding:6px;position:relative}
+html.lite .studio.v2 #v2top .trow{display:flex!important;padding:0}
+html.lite .studio.v2 #v2top .tbtn{min-width:62px}
+html.lite .studio.v2 #v2bot .lp-sum{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 18px;flex:1;min-width:0;margin:0;padding:8px 14px}
+html.lite .studio.v2 #v2bot .lp-sum>*{margin:0}
+html.lite .studio.v2 #v2bot .lp-sum>.lrow{gap:10px}
+html.lite .studio.v2 #v2bot .lp-sum>.gauge{flex:1 1 220px}
+html.lite .studio.v2 #v2bot .lp-sum>.pts{gap:10px}
+html.lite .studio.v2 #v2bot .lp-sum:has(.verdict.ok){border-color:rgba(61,220,132,.4)!important}
+html.lite .studio.v2 #v2bot .lp-foot{display:block!important;flex:0 0 280px;padding:0}
 </style>
 
 
@@ -2501,5 +2542,21 @@ var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:t
       if(같음){aiFinish(d.texts,0,d.meta);toast('지난번에 쓴 대본이에요 · 추가 포인트 없음')}else if(!$('aiRun').disabled)aiRun()}}   /* 다시 불러와도 전체 화면이 남지 않게(비판자 4) */
 })();
 var _stats=stats;stats=function(){var r=_stats();syncRwBtn();return r};
+})();
+</script>
+<script>
+/* [2026-12-29] 시안 2단계 배치: 같은 요소를 옮기기만 한다(id·동작 그대로). 좁아지면 원래 자리로 */
+(function(){
+  if(!document.documentElement.classList.contains('lite'))return;
+  var st=document.getElementById('studio'),inn=st.querySelector('.lp-in'),head=inn.querySelector('.lp-head'),tc=inn.querySelector('.tool-card'),
+      row=tc.querySelector('.trow'),fin=document.getElementById('fin'),sum=inn.querySelector('.lp-sum'),foot=inn.querySelector('.lp-foot');
+  var top=document.createElement('div'),bot=document.createElement('div'),box=document.createElement('div');
+  top.id='v2top';bot.id='v2bot';box.className='tool-card';top.appendChild(box);st.appendChild(top);st.appendChild(bot);
+  var mq=window.matchMedia('(min-width:1000px)');
+  function place(){
+    if(mq.matches){top.insertBefore(head,box);box.appendChild(row);box.appendChild(fin);bot.appendChild(sum);bot.appendChild(foot);st.classList.add('v2')}
+    else{st.classList.remove('v2');inn.insertBefore(head,inn.firstChild);tc.appendChild(row);tc.appendChild(fin);inn.appendChild(sum);inn.appendChild(foot)}
+  }
+  mq.addEventListener('change',place);place();
 })();
 </script>
