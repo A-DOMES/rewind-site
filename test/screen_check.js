@@ -16,9 +16,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     // 1) 대본 작업실 쇼츠 일반: 이름·설명·시작 화면 칸, 후크 추천 줄은 대본이 없으면 숨김
     let { c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900);
     ok(오류.length === 0, '대본 작업실(쇼츠): 스크립트 오류 없음 ' + 오류.join(' | '));
-    ok(/영상 제목/.test(await p.innerText('.ttl-lb')) && await p.isVisible('#ttlNote'), '대본 작업실(쇼츠): 왼쪽 "영상 제목" + 설명 보임');
-    ok(await p.isVisible('#topicIn') && (await p.locator('.paths button:not([hidden])').count()) === 3, '대본 작업실(쇼츠): 주제 칸 + 시작 방법 카드 3개');
-    ok(await p.evaluate(() => { const h = document.querySelector('.lp-head').getBoundingClientRect(), r = document.querySelector('#topicBar').getBoundingClientRect(); return h.bottom <= r.top; }), '대본 작업실(쇼츠): 영상 제목 카드는 위쪽 줄, 대본 내용 카드는 그 아래');
+    ok(/영상 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(쇼츠): 위쪽 띠에 "영상 제목"(설명 줄 없음)');
+    ok(!(await p.isVisible('#topicIn')) && (await p.locator('.paths button:not([hidden])').count()) === 3, '대본 작업실(쇼츠): 붙여넣기 탭은 주제 칸 없이 시작 방법 카드 3개');
+    await p.click('.paths button[data-p="other"]'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), t = r('#topicBar'), b = r('#brief'); return r('.lp-head').bottom <= r('.paths').top && r('.paths').bottom <= t.top && t.right <= b.left && Math.abs(t.top - b.top) < 20; }), '대본 작업실(쇼츠): 제목 띠 → 시작 방법 → 주제(왼쪽) · 옵션(오른쪽)');
+    await p.click('.paths button[data-p="paste"]'); await p.waitForTimeout(300);
     ok(!(await p.isVisible('#ttlAiRow')), '대본 작업실(쇼츠): 대본이 없으면 AI 후크 추천 줄 숨김');
     await p.fill('#pasteBox', '안녕하세요. 오늘은 아침에 하면 좋은 스트레칭 두 가지를 알려 드릴게요.'); await p.click('#pasteGo'); await p.waitForTimeout(800);
     ok(await p.isVisible('#ttlAiRow') && /영상 제목 추천/.test(await p.innerText('#ttlAi')), '대본 작업실(쇼츠): 대본을 쓰면 "AI가 영상 제목 추천" 버튼 보임'); await c.close();
@@ -57,7 +59,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     // [2026-12-29] 대본 작업실 시안 1단계: AI 칸은 넓은 화면에서 두 줄, 요청문 버튼은 진한 코랄+흰 글씨
     ({ c, p, 오류 } = await 열기(기본 + 'kind=mood', 1280, 900));
     await p.click('.paths button[data-p="other"]'); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => { const g = getComputedStyle(document.getElementById('brief')), b = getComputedStyle(document.getElementById('copyAsk')); return g.display === 'grid' && g.gridTemplateColumns.split(' ').length === 2 && b.backgroundColor === 'rgb(207, 63, 29)' && b.color === 'rgb(255, 255, 255)'; }), '대본 작업실: AI 칸 두 줄 · 코랄 버튼 흰 글씨'); await c.close();
+    ok(await p.evaluate(() => { const g = getComputedStyle(document.getElementById('brief')), b = getComputedStyle(document.getElementById('copyAsk')); return g.display === 'flex' && document.getElementById('brief').getBoundingClientRect().left > document.getElementById('descTop').getBoundingClientRect().left && b.backgroundColor === 'rgb(207, 63, 29)' && b.color === 'rgb(255, 255, 255)'; }), '대본 작업실: AI 칸 두 열(내용·옵션) · 코랄 버튼 흰 글씨'); await c.close();
     // [2026-12-29] 시안 2단계: 넓은 화면은 제목·도구가 위, 확정이 아래. 좁아지면 원래 배치칸
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900));
     const 배치칸 = () => p.evaluate(() => [!!document.querySelector('#v2top #ttl'), !!document.querySelector('#v2top #tUndo'), !!document.querySelector('#v2bot #approve'), !!document.querySelector('.lp-in #approve'), !!document.querySelector('.lp-in #ttl')].map(Number).join(''));
@@ -857,11 +859,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       if (폭 > 860) ok(/목표 6분와 같아요|목표 6분과 같아요/.test(await fr.textContent('#verdict')), '야담 「내 대본」: 목표 6분과 견줌');
       if (process.env.SHOT) await q.screenshot({ path: '/tmp/my_' + 폭 + '.png' });
       await fr.evaluate(() => localStorage.clear()); await r.c.close(); }
-    for (const [q0, 직접] of [['&from=direct', true], ['', false]]) {   // [2026-12-29] 분위기: 대본 내용 → 작성 방식 순서, 직접 설정하기에서 열면 이미 고른 칸은 숨김
+    for (const [q0, 직접] of [['&from=direct', true], ['', false]]) {   // [2026-12-29] 분위기: 작성 방식 → 대본 내용 순서(시안), 직접 설정하기에서 열면 이미 고른 칸은 숨김
       const r = await 열기('script.html?type=long&src=mine&mode=pre&lite=1&kind=mood' + q0, 1280, 900), q = r.p; await q.waitForTimeout(900);
       await q.evaluate(() => document.querySelector('.paths [data-p="ai"]').click()); await q.evaluate(() => document.getElementById('dz').classList.remove('noai')); await q.waitForTimeout(400);
       const v = await q.evaluate(() => ({ 길이: !!document.querySelector('#brief [data-sv="sec"]').offsetParent, 방식: document.querySelector('.paths').getBoundingClientRect().top, 내용: document.querySelector('#brDesc').getBoundingClientRect().top }));
-      ok(v.길이 === !직접 && v.내용 < v.방식, '대본 만들기(' + (직접 ? '직접 설정' : '단독') + '): 대본 내용이 작성 방식 위·중복 칸'); await r.c.close(); }
+      ok(v.길이 === !직접 && v.내용 > v.방식, '대본 만들기(' + (직접 ? '직접 설정' : '단독') + '): 작성 방식 아래 대본 내용·중복 칸'); await r.c.close(); }
     { const r = await 열기('new.html', 1280, 900), q = r.p; await q.waitForTimeout(900);   // [2026-12-29] 「어떤 날」은 대본 단계(이야기·분위기 위), 쓰임새에 맞는 것만, 대본 창으로 값 전달
       await q.evaluate(() => { document.getElementById('gate').style.display = 'none'; document.getElementById('app').style.display = 'block'; window.__rwGoMood(); }); await q.waitForTimeout(700);
       await q.evaluate(() => window.__pwGo(3, true)); await q.waitForTimeout(700);

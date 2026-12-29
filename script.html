@@ -777,6 +777,79 @@ html.lite .studio.v2 #askSteps .stp-c{margin:0}
 /* [2026-12-29] 파일을 끌어 올리면 붙여넣기 카드 테두리·바탕이 금색(명함카드 색 !important 보다 뒤·우선) */
 html.lite body #dz.over[data-path=paste] .paste-wrap{border-color:#c9a24a!important;box-shadow:0 0 0 2px #c9a24a!important;background:var(--wash)!important}
 #v2top,#v2bot{display:none}
+/* [2026-12-29] 대본 만들기 = 시안 그대로(넓은 화면): 얇은 위·아래 띠, 남색 카드, 시작 방법 탭이 맨 위, 주제 왼쪽 · 옵션 오른쪽 */
+html.lite .studio.v2{--mc:#0e1020;--mbar:#09090a;--mb:#1a1a1f;--ml:#34343c;--mtl:#2c2f45;--mon:#1d2040;--mbg:#000}
+html.lite[data-theme="light"] .studio.v2{--mc:var(--raised);--mbar:var(--raised);--mb:var(--raised);--ml:var(--line);--mtl:var(--line);--mon:var(--wash);--mbg:var(--bg)}
+@media (prefers-color-scheme:light){html.lite[data-theme="system"] .studio.v2{--mc:var(--raised);--mbar:var(--raised);--mb:var(--raised);--ml:var(--line);--mtl:var(--line);--mon:var(--wash);--mbg:var(--bg)}}
+html.lite:not([data-theme="light"]) .studio.v2{--nv:var(--mc);--nvb:rgba(160,170,210,.28);--nvo:var(--mb);--nvob:var(--ml);--nvon:var(--mon)}
+html.lite body .studio.v2 #v2top{padding:10px 14px}
+html.lite body .studio.v2 #v2top :is(.lp-head,.tool-card){background:none!important;border:0!important;padding:0}
+html.lite body .studio.v2 #v2top #ttlNote{display:none}
+html.lite body .studio.v2 #v2top .tbtn{flex-direction:row;gap:6px;min-height:44px;min-width:0;padding:0 12px;background:var(--mb);border:1px solid var(--ml);border-radius:12px;font-size:.88rem;white-space:nowrap}
+html.lite body .studio.v2 #v2top .tbtn b{width:18px;height:18px;background:none;border:0}
+html.lite body .studio.v2 #v2top .trow{gap:8px}
+html.lite body .studio.v2 #v2bot{background:var(--mbar)}
+html.lite body .studio.v2 #v2bot .lp-sum{background:none!important;border:0!important;padding:0 4px}
+html.lite body .studio.v2 #v2bot .lp-foot{flex:0 0 auto}
+html.lite body .studio.v2 #v2bot .lp-foot .approve{border-radius:999px;min-height:48px;padding:0 34px;width:auto}
+html.lite body .studio.v2[data-rail=wide] .lp-in>.lp-scroll{background:var(--mc);border-color:var(--nvb)}
+html.lite body .studio.v2[data-rail=wide] #lp .lp-in>.tool-card{background:none!important;border:0!important;padding:0 10px}
+html.lite body .studio.v2[data-rail=wide] .lp-in>.tool-card .card-h{display:none}
+html.lite body .studio.v2 .paths button{min-height:72px;background:var(--mc)!important;border:2px solid var(--mtl)!important}
+html.lite body .studio.v2 .paths button.on{background:var(--mon)!important;border-color:#c9a24a!important}
+html.lite body .studio.v2 #pathH,html.lite body .studio.v2 #briefHead{display:none}
+html.lite body .studio.v2 #dz[data-path]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:14px;row-gap:0}
+html.lite body .studio.v2 #dz[data-path]>*,html.lite body .studio.v2 #dz .askai>*{grid-column:1/-1;min-width:0;margin-top:12px;position:relative;z-index:1}
+html.lite body .studio.v2 #dz>.dzback{grid-row:1;margin-top:0}
+html.lite body .studio.v2 #dz>.paths{grid-row:2;margin-top:0}
+html.lite body .studio.v2 #dz>.aisoon{grid-row:3}
+html.lite body .studio.v2 #dz>:is(#topicBar,#descTop){grid-row:4}
+html.lite body .studio.v2 #dz[data-path=paste]>:is(#topicBar,#descTop){display:none}
+html.lite body .studio.v2 #dz[data-path=paste]>.paste-wrap{grid-row:5}
+html.lite body .studio.v2 #dz[data-path=other] .askai,html.lite body .studio.v2 #dz[data-path=ai]:not(.noai) .askai{display:contents}
+html.lite body .studio.v2 #dz .askai>#brief{grid-row:4;display:flex;flex-direction:column;align-items:stretch;gap:10px;align-self:start}
+html.lite body .studio.v2 #dz:is([data-path=other],[data-path=ai]:not(.noai)):has(>:is(#topicBar,#descTop):not([hidden]))>:is(#topicBar,#descTop){grid-column:1}
+html.lite body .studio.v2 #dz:is([data-path=other],[data-path=ai]:not(.noai)):has(>:is(#topicBar,#descTop):not([hidden])) .askai>#brief{grid-column:2}
+html.lite body .studio.v2 #dz .askai>.copyreqs{grid-row:5}
+html.lite body .studio.v2 #dz .askai>#askSteps{grid-row:6}
+html.lite body .studio.v2 #dz .askai>.aigo{grid-row:7}
+html.lite body .studio.v2 #dz>.guardnote{grid-row:8}
+html.lite body .studio.v2 #dz>:is(#topicBar,#descTop),html.lite body .studio.v2 #descTop .f{background:none!important;border:0!important;box-shadow:none!important;padding:0;align-self:start}
+html.lite body .studio.v2 #dz :is(#topicIn,#brDesc){min-height:260px;background:var(--mbg)!important;border:1px solid var(--ml)!important;border-radius:12px;padding:16px}
+html.lite body .studio.v2 #brief .f{background:var(--mc)!important;padding:12px;margin:0;border-radius:14px}
+html.lite body .studio.v2 #brief .g2{gap:10px}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai) .aigo{display:contents}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai) .aigo>*{grid-column:1/-1;margin-top:12px;min-width:0;position:relative;z-index:1}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai)>:is(#topicBar,#descTop):not([hidden]){grid-row:4/8}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>:is(#aiMode,#aiMetaCard,#aiIntroWrap,#aiPlanSum){grid-column:2}
+html.lite body .studio.v2 #dz[data-path=ai] .aigo>#aiIntroWrap{grid-row:5}
+html.lite body .studio.v2 #dz[data-path=ai] .aigo>#aiMode{grid-row:6}
+html.lite body .studio.v2 #dz[data-path=ai] .aigo>#aiMetaCard{grid-row:7}
+html.lite body .studio.v2 #dz[data-path=ai] .aigo>#aiPlanSum{grid-row:8}
+html.lite body .studio.v2 #dz[data-path=ai] .aigo>#aiEst{grid-row:9}
+html.lite body .studio.v2 #dz[data-path=ai] .aigo>.reqs{grid-row:10}
+html.lite body .studio.v2 #dz[data-path=ai] .aigo>#aiProg{grid-row:11}
+html.lite body .studio.v2 #dz[data-path=ai]>.guardnote{grid-row:12}
+html.lite body .studio.v2 #aiMode:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;background:var(--mc);border:1px solid var(--nvb);border-radius:14px}
+html.lite body .studio.v2 #aiMode button{min-height:44px;padding:6px 8px;text-align:center;align-items:center;background:var(--mb);border:2px solid var(--mtl);border-radius:10px;box-shadow:none}
+html.lite body .studio.v2 #aiMode button[aria-checked=true]{background:var(--mon);border-color:#c9a24a}
+html.lite body .studio.v2 #aiMode button b{color:var(--ink)}
+html.lite body .studio.v2 #aiMode button small,html.lite body .studio.v2 #aiMetaNote{display:none}
+html.lite body .studio.v2 #aiMetaCard{background:var(--mc)!important;padding:10px 14px;border-radius:14px}
+html.lite body .studio.v2 #aiMetaCard::after{content:"추가 포인트는 없어요";display:block;font-size:.8rem;color:var(--dim)}
+html.lite body .studio.v2 #aiEst{padding:10px 14px}
+html.lite body .studio.v2 #aiRun{width:100%;min-height:48px;border-radius:999px}
+html.lite body .studio.v2 #dz[data-path=other]>.paste-wrap{grid-row:9}
+html.lite body .studio.v2 #dz[data-path=paste] #pasteBox{min-height:340px}
+html.lite body .studio.v2 #brief .g2{grid-template-columns:minmax(0,1fr)}
+html.lite body .studio.v2 #brief .f .cgrid.cgrid:has([data-ch^="occ:"]){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html.lite body .studio.v2 #brief .f .cgrid.cgrid:has([data-ch^="mood:"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html.lite body .studio.v2 #brief .f .cgrid:has([data-ch^="mood:"],[data-ch^="occ:"]) button.cd{min-height:44px;padding:6px 8px;justify-content:center}
+html.lite body .studio.v2 #brief .f .cgrid:has([data-ch^="mood:"]) button.cd small{display:none}
+html.lite body .studio.v2 #brief>*{width:100%;box-sizing:border-box}
+html.lite body .studio.v2 #dz[data-path=paste]:not(.over) .paste-wrap{background:none!important;border:0!important;padding:0;box-shadow:none!important}
+/* 편집 중: 오른쪽 전체가 테두리 있는 한 판 */
+html.lite body .studio.v2 .rp:has(#sheet:not(:empty)){margin:12px;background:var(--mbg);border:1px solid var(--ml);border-radius:16px;overflow:hidden}
 html.lite .studio.v2{display:grid;grid-template-columns:var(--lpw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 html.lite .studio.v2>#v2top{display:flex;grid-column:1/-1;grid-row:1;align-items:flex-start;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
 html.lite .studio.v2>#v2bot{display:flex;grid-column:1/-1;grid-row:3;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line)}
@@ -816,6 +889,8 @@ html.lite .studio.v2 #v2bot .lp-sum>.gauge{flex:1 1 220px}
 html.lite .studio.v2 #v2bot .lp-sum>.pts{gap:10px}
 html.lite .studio.v2 #v2bot .lp-sum:has(.verdict.ok){border-color:rgba(61,220,132,.4)!important}
 html.lite .studio.v2 #v2bot .lp-foot{display:block!important;flex:0 0 280px;padding:0}
+html.lite body .studio.v2 #v2top .tbtn{flex:0 0 auto}
+html.lite body .studio.v2 #dz:is([data-path=other],[data-path=ai]:not(.noai)):not(:has(#brief>.f:not([hidden]):not([style*="none"])))>#descTop:not([hidden]){grid-column:1/-1}
 </style>
 
 
@@ -2267,7 +2342,7 @@ function aiAsk(i,parts,withIntro,plot,tail){
   }finally{B.min=save}
   return p.replace('"[ ','"[')
 }
-function aiShow(html,acts){var el=$('aiProg');el.hidden=false;el.innerHTML=html+(acts?'<div class="acts">'+acts+'</div>':'')}
+function aiShow(html,acts){var el=$('aiProg');el.hidden=false;el.innerHTML=html+(acts?'<div class="acts">'+acts+'</div>':'');if(el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
 function aiFinish(texts,charged,m){
   var all=texts.join('\n\n').trim();
   if(!all){toast('쓴 글이 없어요');return}
