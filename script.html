@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600&display=swap">
 <script src="./theme.js"></script>
 <script src="./assets/script-guard.js?v=20261025"></script>
-<script src="./assets/yadam-plan.js?v=20261225a"></script>
+<script src="./assets/yadam-plan.js?v=20261229a"></script>
 <style>
 :root{
   --bg:#fafafa;--raised:#ffffff;--input:#f2f2f4;--line:#e4e4e7;--line2:#d4d4d8;--side:#f2f2f4;
@@ -736,6 +736,7 @@ h4 b{color:var(--amber);font-size:1rem;margin-left:0}
 </style>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261229u">
 <link rel="stylesheet" href="./assets/yadam-plan.css?v=20261224k">
+<link rel="stylesheet" href="./assets/collab-calm.css?v=20261229a">
 <style>
 /* [2026-12-29] 대본 만들기 창 = 직접 설정하기 2단계·꾸미기 오른쪽과 같은 색(new.html --nw-card). 색은 명함카드 바탕에만, 안의 선택 버튼은 무채색·입력칸은 검정·고른 것은 금색. 테마 파일 뒤에 둬야 덮이지 않는다 */
 html.lite{--nv:linear-gradient(160deg,rgba(44,48,64,.88),rgba(17,18,26,.94));--nvb:rgba(160,170,210,.28);--nvin:#000;--nvo:#1a1a1f;--nvob:#34343c;--nvon:#2a2a31}
@@ -1101,14 +1102,14 @@ html.lite body .studio.v2 #dz[data-path=ai] :is(#topicIn,#brDesc){min-height:cla
   <p class="ex-sub" id="recoSub"></p><div class="ex-cards" id="recoList" aria-live="polite"></div>
 </div></div>
 <div class="pl-ov" id="plOv" hidden role="dialog" aria-modal="true" aria-label="협업 대본 쓰기"><div class="pl-box">
-  <div class="pl-head"><b>협업 대본 쓰기</b><small>AI가 초안을 먼저 채웠어요. 오른쪽 기획서는 눌러서 바로 고칠 수 있어요</small><button type="button" class="pl-x" id="plX" aria-label="닫기">×</button></div>
+  <div class="pl-head"><b>협업 대본 쓰기</b><nav class="cw-nav" id="plSteps"></nav><span class="cw-acts"><button type="button" class="yp-new" id="plList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>이전 대본 목록</button><button type="button" class="yp-new" id="plNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>처음부터 새로</button><button type="button" class="pl-x" id="plX" aria-label="닫기">×</button></span></div>
   <div class="pl-tabs" role="tablist"><button type="button" role="tab" data-t="chat" aria-selected="true">대화</button><button type="button" role="tab" data-t="plan" aria-selected="false">기획서</button></div>
   <div class="pl-ws" id="plWs" data-t="chat">
     <div class="pl-chat"><div class="pl-pt">AI와 대화</div><div class="pl-msgs" id="plMsgs" aria-live="polite"></div>
       <div class="pl-quick"><small>자주 하는 요청 (누르면 입력칸에 들어가요)</small><div class="pl-chips"><button type="button" data-q="첫 부분을 짧게 해 주세요">첫 부분을 짧게</button><button type="button" data-q="마무리를 조금 길게 해 주세요">마무리를 길게</button><button type="button" data-q="더 쉬운 말로 바꿔 주세요">더 쉬운 말로</button><button type="button" data-q="숫자를 더 강조해 주세요">숫자를 더 강조</button></div></div>
       <div class="pl-in"><input id="plIn" maxlength="600" placeholder="바꾸고 싶은 점을 말해 주세요" aria-label="기획 대화 입력"><button type="button" id="plSend" disabled>보내기</button></div>
       <div class="pl-turn" id="plTurn"></div></div>
-    <div class="pl-card"><div class="pl-body" id="plBody"></div><div class="pl-foot"><button type="button" class="pl-go" id="plGo" disabled>이 기획으로 대본 쓰기</button></div></div>
+    <div class="pl-card"><div class="yp-len yp-len-m" id="plLen"></div><div class="pl-body" id="plBody"></div><div class="pl-foot" id="plFoot"></div></div>
   </div></div></div>
 
 <script>
@@ -2360,6 +2361,7 @@ function aiShow(html,acts){var el=$('aiProg');el.hidden=false;el.innerHTML=html+
 function aiFinish(texts,charged,m){
   var all=texts.join('\n\n').trim();
   if(!all){toast('쓴 글이 없어요');return}
+  if(typeof PL!=='undefined'&&PL){if(PL.take(texts,charged,m))return;texts=texts.map(PL.clean);all=PL.clean(all)}   /* 협업 대본은 3단계 창에서 구간별로 */
   if(cfg.blank){   /* [2026-12-01] 시작 화면: 쓴 글을 입력 칸에 올려 영상 예상 길이를 먼저 보여 주고, '이 글로 시작'이 최종 선택 */
     stagePut(all);staged={raw:all,texts:texts,charged:charged,m:m,fitted:aiFitted};aiFitted=false;$('aiProg').hidden=true;
     toast('대본을 만들었어요'+(charged?' · '+Math.round(charged*10)/10+'P 사용':'')+' · 길이를 확인하고 "이 글로 시작"을 눌러 주세요');return
@@ -2541,59 +2543,131 @@ document.addEventListener('keydown',function(e){
    일반 쇼츠·롱폼(낭독형·상품쇼츠 제외)에서 'AI로 쓰기'의 두 번째 방식. 기획 AI(script-plan, Gemini)와 대화로 기획서를 맞추고,
    확정한 기획서(+ 수용·조정된 연출만, 불가 제외)를 대본 요청문 끝 [기획서] 블록으로 넘긴다. 기획서는 이 브라우저에만(localStorage) */
 var PL=(function(){
-  var 주소='https://bald-buffalo.pikapod.net/webhook/script-plan',mode='quick',P=null,J=[],H=[],busy=false,left=null,done=false,prev=null,읽은키='',mq=window.matchMedia?window.matchMedia('(max-width:860px)'):null;
+  var 주소='https://bald-buffalo.pikapod.net/webhook/script-plan',mode='quick',P=null,J=[],H=[],busy=false,left=null,done=false,prev=null,읽은키='',읽은주제='',새로=false,mq=window.matchMedia?window.matchMedia('(max-width:860px)'):null;
+  var step=1,W=null,sel=0,meta=null,pick=false,옛=null,넘김=false;   /* [2026-12-29 협업 새 디자인] 3단계 · 구간 글(W) · 이전 대본 */
+  var MAX=10,DAYS=30,PRE='rw_plan:';
   function br(){try{return window.parent&&window.parent!==window&&window.parent.__rwPlanBrief?window.parent.__rwPlanBrief()||{}:{}}catch(e){return{}}}
   function avail(){var b=br();return cfg.kind==='gen'&&!narrOn()&&!!aiCtx()&&!b.상품}
   function sec(){return cfg.form==='롱폼'?Math.round(B.min*60):Math.round(B.sec||60)}
-  function topic(){return String((B&&B.topic)||br().주제||'').trim()}
-  function key(){var t=topic(),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'rw_plan:'+cfg.form+':'+h}   /* 주제가 바뀌면 다른 기획 */
-  function save(){try{localStorage.setItem(key(),JSON.stringify({P:P,J:J,H:H.slice(-20),done:done,t:Date.now()}))}catch(e){}}
-  function fresh(){if(읽은키!==key())load()}   /* 주제·형식이 바뀌면 그 기획서로(비판자 1) */
-  function load(){읽은키=key();P=null;J=[];H=[];done=false;left=null;try{var o=JSON.parse(localStorage.getItem(key())||'null');if(o&&Date.now()-o.t<7*864e5){P=o.P||null;J=o.J||[];H=o.H||[];done=!!o.done}}catch(e){}}
+  function topic(){if(옛&&B&&B.topic!==옛.topic)옛=null;return String((옛&&옛.topic)||(B&&B.topic)||br().주제||'').trim()}
+  function key(){var t=topic(),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return PRE+aiHash(who())+':'+cfg.form+':'+h}   /* 주제가 바뀌면 다른 기획 */
+  function who(){var a=aiCtx();if(!a)return '';try{return JSON.parse(atob(a.token().split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch(x){return ''}}
+  /* 이 계정·이 형식의 저장본(최근 것부터). 30일 지난 것과 10개 넘는 것은 지운다. 주제 없이 남은 옛 저장본은 목록에 안 보임 */
+  function saved(){var a=[],w=who(),drop=[];
+    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(PRE)!==0)continue;var o=null;try{o=JSON.parse(localStorage.getItem(k))}catch(x){}
+      if(!o||Date.now()-o.t>DAYS*864e5){drop.push(k);continue}
+      if(o.topic&&o.who===w&&k.indexOf(PRE+aiHash(w)+':'+cfg.form+':')===0)a.push({k:k,o:o})}
+      a.sort(function(x,y){return y.o.t-x.o.t});a.slice(MAX).forEach(function(x){drop.push(x.k)});drop.forEach(function(k){localStorage.removeItem(k)})}catch(x){}
+    return a.slice(0,MAX)}
+  function save(){if(!P||!읽은키)return;try{localStorage.setItem(읽은키,JSON.stringify({P:P,J:J,H:H.slice(-20),done:done,W:W,meta:meta,step:step,topic:읽은주제,len:sec(),who:who(),t:Date.now()}))}catch(x){}}
+  function fresh(){if(읽은키!==key())load()}
+  function load(){if(busy)return;   /* 쓰는 중에는 바꿔 읽지 않는다(결과가 버려지지 않게) */
+    읽은키=key();읽은주제=topic();P=null;J=[];H=[];done=false;left=null;W=null;sel=0;meta=null;step=1;try{var o=JSON.parse(localStorage.getItem(읽은키)||localStorage.getItem(읽은키.replace(PRE+aiHash(who())+':',PRE))||'null');if(o&&Date.now()-o.t<DAYS*864e5&&(!o.who||o.who===who())){P=o.P||null;J=o.J||[];H=o.H||[];done=!!o.done;W=o.W||null;meta=o.meta||null;step=o.step||1}}catch(x){}}
   function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function ic(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
+  var I={핵심:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',시청자:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',훅:'<path d="M4 12s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/><circle cx="12" cy="12" r="2.5"/>',말투:'<path d="M4 5h16v11H9l-5 4z"/>',글:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',흐름:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',길이:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
   function sync(){
     var m=$('aiMode');if(!m)return;fresh();var ok=avail();m.hidden=!ok;if(!ok&&mode==='plan')mode='quick';
     m.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.m===mode));b.classList.toggle('on',b.dataset.m===mode)});
     var sum=$('aiPlanSum');sum.hidden=!(mode==='plan'&&done&&P);
     if(!sum.hidden)sum.innerHTML='<span>기획서 적용됨 · '+e(P.핵심||'')+'</span><button type="button" id="plEdit">기획 고치기</button>';
-    $('aiRun').textContent=mode==='plan'?(done&&P?'이 기획으로 대본 만들기':'기획 시작'):'대본 만들기';
+    $('aiRun').textContent=mode==='plan'?(done&&P?(W?'쓴 대본 열기':'이 기획으로 대본 만들기'):'기획 시작'):'대본 만들기';
   }
-  function wantOpen(){fresh();return mode==='plan'&&avail()&&!(done&&P)}
-  function open(){load();tell({type:'rw-plan-full',on:true});$('plOv').hidden=false;render();if(!P&&!busy)send('');setTimeout(function(){var i=$('plIn');if(i)i.focus()},50)}
-  function close(){$('plOv').hidden=true;tell({type:'rw-plan-full',on:false});sync()}
+  function wantOpen(){fresh();return mode==='plan'&&avail()&&!(done&&P&&!W)}
+  function show(){tell({type:'rw-plan-full',on:true});$('plOv').hidden=false}
+  function start(){pick=false;render();if(!P&&!busy)send('')}
+  function open(){옛=null;load();show();if(!busy&&saved().length&&!(P&&saved().length===1)){pick=true;render()}else start();setTimeout(function(){var i=$('plIn');if(i&&!pick)i.focus()},50)}
+  function close(){save();$('plOv').hidden=true;tell({type:'rw-plan-full',on:false});sync()}
   function tab(t){var ws=$('plWs');ws.dataset.t=t;document.querySelectorAll('#plOv .pl-tabs [data-t]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.t===t))})}
   function hl(f){return prev&&P&&JSON.stringify(prev[f])!==JSON.stringify(P[f])?' hl':''}
-  var TAG={'수용':'ok','조정':'adj','불가':'no'};
+  var TAG={'수용':'ok','조정':'adj','불가':'no'},RC=['#ff7a59','#74b6ff','#5fd38d'];
+  function flow(){return P.흐름=(Array.isArray(P.흐름)?P.흐름:[]).map(function(x){return{구간:x&&x.구간,초:Math.max(1,Math.round(+(x&&x.초)||1)),내용:x&&x.내용}})}
+  /* 쓴 글의 길이(초) = 글자 ÷ 분당 글자 */
+  function took(t){return Math.round(String(t||'').length/PACE*60)}
+  function mmss(s){return s<60?s+'초':Math.floor(s/60)+'분'+(s%60?' '+(s%60)+'초':'')}
+  function lenHtml(){
+    if(!P||pick||step===1)return '';
+    var w=step===3&&W,L=w?W:flow(),T=sec(),sum=L.reduce(function(a,x){return a+(w?took(x.x):x.초)},0);
+    return '<div class="yp-lr"><span>'+ic(I.길이)+' 영상 길이</span><b>지금 '+mmss(sum)+' / 목표 '+mmss(T)+'</b></div><div class="cw-bar">'+L.map(function(x,i){var s=w?took(x.x):x.초;return '<i style="flex:'+Math.max(1,s)+';border-color:'+(w&&i===sel?'#f2c14e':RC[i===0?0:i===L.length-1?2:1])+'">'+(i+1)+' '+e(x.구간||x.t||'')+' · '+mmss(s)+'</i>'}).join('')+'</div>';
+  }
+  function fld(k,lab){return '<div class="pl-sec" style="--c:#f2c14e"><div class="pl-k yp-k">'+ic(I[k])+lab+'</div><div class="pl-ed'+hl(k)+'" tabindex="0" role="button" data-f="'+k+'" aria-label="'+lab+' 고치기">'+e(P[k]||'')+'</div></div>'}
+  function step1(){return fld('핵심','한 줄 핵심')+fld('시청자','보는 사람')+fld('훅','첫 3초 (첫 장면 의도)')+fld('말투','말투')+
+    (J.length?'<div class="pl-sec" style="--c:#4fd1c5"><div class="pl-k">연출 요청 판정</div>'+J.map(function(x){return '<div class="pl-j"><span class="pl-tag pl-'+TAG[x.판정]+'">'+e(x.판정)+'</span><div>'+e(x.요청)+(x.판정==='조정'&&x.바꾼안?'<small>→ '+e(x.바꾼안)+'</small>':'')+(x.판정==='불가'&&x.이유?'<small>'+e(x.이유)+(x.다음==='내미디어'?' 내 사진·영상 단계에서 올리면 쓸 수 있어요.':'')+'</small>':'')+'</div></div>'}).join('')+'</div>':'')}
+  function step2(){var fl=flow();return '<div class="pl-flow'+hl('흐름')+'" style="display:block">'+fl.map(function(x,i){return '<div class="pl-sec" style="--c:'+RC[i===0?0:i===fl.length-1?2:1]+'"><div class="pl-k">'+(i+1)+' '+e(x.구간)+' · 약 '+x.초+'초</div><div class="pl-ed" tabindex="0" role="button" data-seg="'+i+'" aria-label="'+e(x.구간)+' 내용 고치기">'+e(x.내용||'')+'</div><div class="cw-row"><button type="button" data-mv="'+i+':-1"'+(i?'':' disabled')+'>↑ 위로</button><button type="button" data-mv="'+i+':1"'+(i<fl.length-1?'':' disabled')+'>↓ 아래로</button><button type="button" data-rm="'+i+'"'+(fl.length>2?'':' disabled')+'>빼기</button></div></div>'}).join('')+'</div><button type="button" class="cw-add" data-add="1"'+(fl.length<6?'':' disabled')+'>＋ 구간 추가</button><div class="pl-est">구간 내용은 눌러서 고쳐요. 초는 <abbr title="실제 길이는 대본 글자 수와 목소리 속도로 정해져요. 비중은 대화로 말해 주세요.">어림값</abbr>이에요.</div>'}
+  function step3(){var x=W[sel]||W[0];return '<div class="cw-secs"><div class="cw-list">'+W.map(function(s,i){return '<button type="button" data-sec="'+i+'" aria-current="'+(i===sel)+'"><span>'+(i+1)+' '+e(s.t)+'</span><small>'+mmss(took(s.x))+'</small></button>'}).join('')+'</div><div class="cw-text"><div class="pl-pt">'+ic(I.글)+(sel+1)+'. '+e(x.t)+'</div><textarea id="plSec" aria-label="'+e(x.t)+' 대본"'+(busy?' disabled':'')+'>'+e(x.x)+'</textarea><div class="cw-row"><button type="button" data-rw="1"'+(busy?' disabled':'')+'>이 구간 다시 쓰기 · 1P</button></div></div></div>'}
+  function pickHtml(){var L=saved();return '<div class="yp-ch"><b>'+ic(I.글)+'어떤 대본으로 시작할까요?</b><button type="button" class="new" data-new="1"><strong>'+ic('<path d="M12 5v14M5 12h14"/>')+'새 대본 만들기</strong><small>지금 적은 내용: '+e(String((B&&B.topic)||br().주제||'').slice(0,40))+'</small></button>'+
+    L.map(function(x){var o=x.o,d=new Date(o.t);return '<div class="yp-saved'+(x.k===읽은키?' on':'')+'"><button type="button" data-use="'+e(x.k)+'"><strong>'+ic(I.글)+e(o.P&&o.P.핵심||o.topic)+'</strong><small>'+mmss(o.len||60)+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 · '+(o.W?'대본 있음':'기획 중')+'</small></button><button type="button" class="del" data-del="'+e(x.k)+'" aria-label="삭제">'+ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')+'</button></div>'}).join('')+'<p>이전 대본은 이 브라우저에만 저장돼요 (최근 '+MAX+'개 · '+DAYS+'일).</p></div>'}
   function render(){
+    if($('plOv').hidden)return;
+    if(step===3&&!W)step=1;
     var ms=$('plMsgs');
     ms.innerHTML=H.map(function(h,i){var last=i===H.length-1&&h.role==='ai';
-      return '<div class="pl-m '+(h.role==='ai'?'ai':'me')+'">'+e(h.text)+(last&&Array.isArray(h.질문)&&h.질문.length?h.질문.filter(function(q){return q&&Array.isArray(q.보기)}).map(function(q){return '<div class="pl-q">'+e(q.말)+'<div class="pl-chips">'+q.보기.map(function(v){return '<button type="button" data-a="'+e(v)+'">'+e(v)+'</button>'}).join('')+'</div></div>'}).join(''):'')+'</div>'}).join('')+(busy?'<div class="pl-m ai pl-wait">기획서를 고치는 중…</div>':'');
+      return '<div class="pl-m '+(h.role==='ai'?'ai':'me')+'">'+e(h.text)+(last&&Array.isArray(h.질문)&&h.질문.length?h.질문.filter(function(q){return q&&Array.isArray(q.보기)}).map(function(q){return '<div class="pl-q">'+e(q.말)+'<div class="pl-chips">'+q.보기.map(function(v){return '<button type="button" data-a="'+e(v)+'">'+e(v)+'</button>'}).join('')+'</div></div>'}).join(''):'')+'</div>'}).join('')+(busy?'<div class="pl-m ai pl-wait">'+(step===3?'구간을 다시 쓰는 중…':'기획서를 고치는 중…')+'</div>':'');
     ms.scrollTop=ms.scrollHeight;
-    $('plTurn').innerHTML=(left!=null?'<span>남은 대화 '+left+'번</span>':'<span></span>')+'<span>횟수를 다 써도 지금 기획서로 바로 쓸 수 있어요</span>';
-    var b=$('plBody');
-    if(!P){b.innerHTML='<div class="pl-pt">기획서</div><p class="pl-empty">'+(busy?'초안을 만들고 있어요…':'초안을 만들지 못했어요. 아래에 원하는 영상을 적어 보내 주세요.')+'</p>';$('plGo').disabled=true;return}
-    var fl=(Array.isArray(P.흐름)?P.흐름:[]).map(function(x){return{구간:x&&x.구간,초:Math.max(1,Math.round(+(x&&x.초)||1)),내용:x&&x.내용}}),T=fl.reduce(function(a,x){return a+x.초},0)||1;P.흐름=fl;   /* 숫자 보장(비판자 5) */
-    var fld=function(k,lab,c){return '<div class="pl-sec" style="--c:'+c+'"><div class="pl-k">'+lab+'</div><div class="pl-ed'+hl(k)+'" tabindex="0" role="button" data-f="'+k+'" aria-label="'+lab+' 고치기">'+e(P[k]||'')+'</div></div>'},RC=['#ff7a59','#74b6ff','#5fd38d'],rc=function(i){return fl.length>=3?RC[i===0?0:i===fl.length-1?2:1]:RC[1]};   /* [2026-11-23] 항목마다 색 — 한눈에 구분(민구 님) */
-    b.innerHTML='<div class="pl-pt">기획서</div>'+fld('핵심','한 줄 핵심','#f2c14e')+fld('시청자','보는 사람','#74b6ff')+fld('훅','첫 3초 (첫 장면 의도)','#ff7a59')+
-      '<div class="pl-sec" style="--c:#5fd38d"><div class="pl-k">흐름</div><div class="pl-flow'+hl('흐름')+'">'+fl.map(function(x,i){return '<div class="pl-seg" style="flex:'+Math.max(1,x.초)+';--sc:'+rc(i)+'"><b>'+e(x.구간)+'</b><small>약 '+x.초+'초</small><span class="pl-ed" tabindex="0" role="button" data-seg="'+i+'" aria-label="'+e(x.구간)+' 내용 고치기">'+e(x.내용||'')+'</span></div>'}).join('')+'</div>'+
-      (fl.length>=3?'<div class="pl-role"><span style="flex:'+fl[0].초+'">도입</span><span style="flex:'+Math.max(1,T-fl[0].초-fl[fl.length-1].초)+'">전개</span><span style="flex:'+fl[fl.length-1].초+'">마무리</span></div>':'')+
-      '<div class="pl-est">구간 내용은 눌러서 고쳐요. 초는 <abbr title="실제 길이는 대본 글자 수와 목소리 속도로 정해져요. 비중은 대화로 말해 주세요.">어림값</abbr>이에요.</div></div>'+
-      fld('말투','말투','#b48cff')+
-      (J.length?'<div class="pl-sec" style="--c:#4fd1c5"><div class="pl-k">연출 요청 판정</div>'+J.map(function(x){return '<div class="pl-j"><span class="pl-tag pl-'+TAG[x.판정]+'">'+e(x.판정)+'</span><div>'+e(x.요청)+(x.판정==='조정'&&x.바꾼안?'<small>→ '+e(x.바꾼안)+'</small>':'')+(x.판정==='불가'&&x.이유?'<small>'+e(x.이유)+(x.다음==='내미디어'?' 내 사진·영상 단계에서 올리면 쓸 수 있어요.':'')+'</small>':'')+'</div></div>'}).join('')+'</div>':'');
-    $('plGo').disabled=busy;
+    $('plTurn').innerHTML=step===3?'<span>고른 구간을 고쳐요 · 한 번에 1P</span>':(left!=null?'<span>남은 대화 '+left+'번</span>':'<span></span>')+'<span>횟수를 다 써도 지금 기획서로 바로 쓸 수 있어요</span>';
+    $('plSteps').innerHTML=['기획','구간 구성','대본 쓰기'].map(function(n,i){var k=i+1,ok=k<step&&!!P;return '<button type="button" data-step="'+k+'" class="'+(step===k?'on':ok?'done':'')+'"'+(pick||busy||!P||(k===3&&!W)?' disabled':'')+'><i>'+(ok?'✓':k)+'</i>'+n+'</button>'}).join('');
+    $('plList').hidden=$('plNew').hidden=pick;$('plList').disabled=$('plNew').disabled=busy;
+    ['plMsgs','plIn'].forEach(function(id){$(id).inert=pick});
+    var b=$('plBody'),f=$('plFoot');$('plLen').innerHTML=lenHtml();
+    if(pick){b.innerHTML=pickHtml();f.innerHTML='';return}
+    if(!P){b.innerHTML='<p class="pl-empty">'+(busy?'초안을 만들고 있어요…':'초안을 만들지 못했어요. 아래에 원하는 영상을 적어 보내 주세요.')+'</p>';f.innerHTML='';return}
+    b.innerHTML=step===3?step3():step===2?step2():step1();
+    var d=busy?' disabled':'';
+    f.innerHTML=step===1?'<button type="button" class="pl-go" data-step="2"'+d+'>다음: 구간 구성</button>':
+      step===2?(W?'<button type="button" class="yp-ghost" data-step="3"'+d+'>쓴 대본 보기</button>':'')+'<button type="button" class="pl-go" id="plGo"'+d+'>이 구성으로 대본 쓰기</button>':
+      '<button type="button" class="pl-go" data-out="1"'+d+'>작업실로 옮기기</button>';
   }
   function send(msg){
     if(busy)return;var a=aiCtx();if(!a){toast('로그인한 뒤에 쓸 수 있어요');return}
     var b=br();if(msg)H.push({role:'me',text:msg});busy=true;render();
-    var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},30000);
+    var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},30000),mine=읽은키;
     fetch(주소,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify({idToken:a.token(),mode:'chat',형식:cfg.form,초:sec(),주제:topic(),분위기:[B.tone?'말투: '+B.tone:'',b.분위기].filter(Boolean).join(' · '),   /* 말투를 앞에(서버 200자 자름 — 비판자 3) */연출요청:b.연출요청||'',사진수:b.사진수||0,history:H.slice(-10).map(function(h){return{role:h.role==='ai'?'ai':'me',text:h.text}}),message:msg,기획서:P})})
       .then(function(r){if(r.status===404)return{ok:false,message:'기획 기능을 아직 준비 중이에요. 자동 AI 쓰기로 써 주세요.'};return r.json().catch(function(){return{ok:false,message:'답을 받지 못했어요.'}})})   /* n8n 404 는 영어 JSON(비판자 4) */
-      .then(function(j){clearTimeout(tm);busy=false;
+      .then(function(j){clearTimeout(tm);busy=false;if(mine!==읽은키){render();return}
         if(j&&j.ok&&j.기획서){prev=P;P=j.기획서;if(j.연출판정)J=j.연출판정;left=j.남은턴;H.push({role:'ai',text:j.reply||'기획서를 고쳤어요.',질문:j.질문||[]});done=false;save()}
         else H.push({role:'ai',text:(j&&j.message)||'답을 받지 못했어요. 다시 해 주세요.'});
         render();setTimeout(function(){prev=null},2300)})
       .catch(function(){clearTimeout(tm);busy=false;H.push({role:'ai',text:'답을 받지 못했어요(시간 초과). 다시 해 주세요.'});render()});
   }
+  /* 3단계: 고른 구간만 다시 쓰기(대본_AI쓰기 kind=rewrite, 1P). 같은 요청을 다시 누르면 같은 번호 → 이중 차감 없음 */
+  async function redo(req){
+    if(busy||aiBusy||!W)return;var a=aiCtx();if(!a){toast('로그인한 뒤에 쓸 수 있어요');return}
+    var i=sel,s=W[i],have=a.balance?a.balance():null,list=W;
+    if(have!==null&&have<1){toast('포인트가 부족해요. 필요 1P / 보유 '+have+'P');return}
+    if(!confirm('「'+s.t+'」 구간을 다시 쓸까요? 1P가 들어요.'))return;
+    req=req||s.req||'';
+    var p='아래는 '+cfg.form+' 영상 나레이션 대본의 한 구간이에요. 요청대로 이 구간만 다시 써 주세요.\n- 고친 글만 내요. 제목, 설명, 괄호 지시문은 쓰지 않아요.\n- 확인되지 않은 사실이나 숫자를 새로 지어내지 않아요.\n- 분량은 지금 글과 비슷하게(약 '+s.x.length+'자), 앞뒤 구간과 자연스럽게 이어지게 써요.'+(P&&P.말투?'\n- 말투: '+P.말투:'')+'\n\n구간: '+s.t+'\n요청: '+(req||'더 매끄럽고 귀에 잘 들어오게')+(i?'\n앞 구간의 끝: '+W[i-1].x.slice(-200):'\n이 구간은 영상의 첫머리예요. 첫 문장에서 바로 관심을 끌어요.')+(W[i+1]?'\n다음 구간의 처음: '+W[i+1].x.slice(0,200):'')+'\n\n지금 글:\n'+s.x;
+    var sig=aiHash(p);if(!s.id||s.sig!==sig){s.id=aiReqId();s.sig=sig}
+    if(req){H.push({role:'me',text:req});s.req=req;$('plIn').value=''}busy=true;aiBusy=true;save();render();
+    var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},260000);
+    try{
+      var r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify({idToken:a.token(),planMode:a.mode(),kind:'rewrite',reqId:s.id,prompt:p,minutes:Math.min(6,Math.max(.25,Math.round(took(s.x)/60*100)/100))})});
+      var d=await r.json().catch(function(){return null});
+      if(!r.ok||!d||!d.ok){if(d&&d.expired)s.id='';throw new Error((d&&d.message)||'다시 쓰지 못했어요.')}
+      var t=String(d.text||'').trim();if(!t)throw new Error('빈 답을 받았어요. 다시 해 주세요.');
+      s.x=t;delete s.id;delete s.sig;delete s.req;H.push({role:'ai',text:'「'+s.t+'」 구간을 다시 썼어요.'});if(a.refresh)a.refresh();
+    }catch(x){H.push({role:'ai',text:(x&&x.name==='AbortError')?'답을 받지 못했어요(시간 초과). 다시 눌러 주세요.':(x&&x.message)||'다시 쓰지 못했어요.'})}
+    clearTimeout(tm);busy=false;aiBusy=false;if(W===list){save()}render();aiRefresh();
+  }
+  /* 한 번에 쓴 글을 @@번호 줄로 구간에 나눈다. 표시가 없거나 어긋나면 문단을 초 비율로 나눈다 */
+  function split(all){
+    var fl=flow(),parts=[],m=all.split(/^[ \t]*@@[ \t]*\d+[ \t]*$/m).map(function(t){return t.trim()}).filter(Boolean);
+    if(m.length===fl.length)parts=m;else{
+      var ps=clean(all).split(/\n\s*\n|\n/).map(function(t){return t.trim()}).filter(Boolean),T=fl.reduce(function(a,x){return a+x.초},0)||1,L=ps.join('').length,acc=0,cum=0,k=0;
+      fl.forEach(function(x,i){cum+=x.초;var buf=[];while(k<ps.length&&(i===fl.length-1||!buf.length||acc+ps[k].length/2<=L*cum/T)){acc+=ps[k].length;buf.push(ps[k]);k++}parts.push(buf.join('\n\n'))})}
+    return parts.map(function(t,i){return{t:(fl[i]&&fl[i].구간)||((i+1)+'구간'),x:t}}).filter(function(s){return s.x});
+  }
+  function clean(t){return String(t||'').replace(/^[ \t]*@@[ \t]*\d+[ \t]*\n?/gm,'').trim()}
+  /* 대본이 다 써지면 aiFinish 가 먼저 묻는다: 협업이면 3단계 창으로 받고 true */
+  function take(texts,charged,m){
+    if(넘김||mode!=='plan'||!done||!P||cfg.kind!=='gen')return false;
+    var w=split(texts.join('\n\n').trim());if(!w.length)return false;
+    if(W&&!새로&&!confirm('협업 창의 구간 글을 이 글로 바꿀까요? 직접 고친 내용은 사라져요.'))return false;
+    새로=false;W=w;sel=0;meta=m||null;step=3;pick=false;$('aiProg').hidden=true;
+    H.push({role:'ai',text:'대본을 '+W.length+'구간으로 나눠 보여 드려요. 고칠 구간을 고르세요.'});save();show();tab('plan');render();
+    var a=aiCtx();if(a&&a.refresh)a.refresh();if(charged)toast('대본을 만들었어요 · '+Math.round(charged*10)/10+'P 사용');return true;
+  }
+  function out(){var t=W.map(function(s){return s.x.trim()}).filter(Boolean).join('\n\n');close();넘김=true;try{aiFinish([t],0,meta)}finally{넘김=false}}
   function edit(el){
     if(el.querySelector('input'))return;var f=el.dataset.f,si=el.dataset.seg,old=f?(P[f]||''):((P.흐름[+si]||{}).내용||'');
     el.innerHTML='<input class="pl-input" maxlength="80" value="'+e(old)+'">';var i=el.querySelector('input');i.focus();i.select();
@@ -2601,18 +2675,34 @@ var PL=(function(){
     i.addEventListener('keydown',function(ev){if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Enter'){ev.preventDefault();fin(true)}else if(ev.key==='Escape'){ev.preventDefault();fin(false)}});
     i.addEventListener('blur',function(){fin(true)});
   }
+  function changed(){done=false;save();render()}
   document.addEventListener('click',function(ev){
     var t=ev.target;if(!t.closest)return;
-    var m=t.closest('#aiMode [data-m]');if(m){mode=m.dataset.m;if(mode==='plan')load();sync();return}
+    var m=t.closest('#aiMode [data-m]');if(m){mode=m.dataset.m;옛=null;if(mode==='plan')load();sync();return}
     if(t.closest('#plEdit')){open();return}
     if(!t.closest('#plOv'))return;
+    var bt=t.closest('button');if(bt&&bt.disabled)return;var d=bt?bt.dataset:{};
     if(t.closest('#plX')){close();return}
     var tb=t.closest('.pl-tabs [data-t]');if(tb){tab(tb.dataset.t);return}
-    var q=t.closest('[data-q]');if(q){var i=$('plIn');i.value=(i.value?i.value+' ':'')+q.dataset.q;i.dispatchEvent(new Event('input'));i.focus();return}
-    var an=t.closest('.pl-q [data-a]');if(an){send(an.dataset.a);return}
-    if(t.closest('#plSend')){var v=$('plIn').value.trim();if(v){$('plIn').value='';$('plSend').disabled=true;send(v)}return}
+    if(t.closest('#plList')){save();pick=true;tab('plan');render();return}
+    if(t.closest('#plNew')){if(!confirm('지금 주제로 처음부터 다시 기획할까요? 지금 기획서와 대본은 지워져요.'))return;try{localStorage.removeItem(읽은키);localStorage.removeItem(읽은키.replace(PRE+aiHash(who())+':',PRE))}catch(x){}옛=null;load();start();return}
+    if(d.new){옛=null;load();start();return}
+    if(d.use){var o=null;try{o=JSON.parse(localStorage.getItem(d.use))}catch(x){}if(o){옛={topic:o.topic};B.topic=o.topic;if(cfg.form==='롱폼')B.min=o.len/60;else B.sec=o.len;load();start();if(typeof renderBrief==='function')renderBrief();if(typeof topicBarRefresh==='function')topicBarRefresh();aiRefresh()}return}
+    if(d.del){if(confirm('이 대본을 삭제할까요? 되돌릴 수 없어요.')){try{localStorage.removeItem(d.del)}catch(x){}if(d.del===읽은키){P=null;J=[];H=[];W=null;done=false}render()}return}
+    if(d.step){step=+d.step;save();render();return}
+    if(d.sec!=null){sel=+d.sec;render();return}
+    if(d.rw){redo('');return}
+    if(d.out){out();return}
+    if(d.mv){var x=d.mv.split(':'),i=+x[0],c=P.흐름.splice(i,1)[0];P.흐름.splice(i+(+x[1]),0,c);changed();return}
+    if(d.rm!=null){P.흐름.splice(+d.rm,1);changed();return}
+    if(d.add){P.흐름.splice(Math.max(0,P.흐름.length-1),0,{구간:'추가 구간',초:Math.max(5,Math.round(sec()/10)),내용:'눌러서 적어 주세요'});changed();return}
+    var q=t.closest('[data-q]');if(q){var inp=$('plIn');inp.value=(inp.value?inp.value+' ':'')+q.dataset.q;inp.dispatchEvent(new Event('input'));inp.focus();return}
+    var an=t.closest('.pl-q [data-a]');if(an){step=1;send(an.dataset.a);return}
+    if(t.closest('#plSend')){var v=$('plIn').value.trim();if(v){if(step===3)redo(v);else{$('plIn').value='';$('plSend').disabled=true;send(v)}}return}
     var ed=t.closest('.pl-ed');if(ed&&P){edit(ed);return}
-    if(t.closest('#plGo')&&P&&!busy){done=true;save();close();if($('aiRun').disabled){toast('포인트가 부족하거나 지금은 쓸 수 없어요. 아래 안내를 확인해 주세요');return}aiRun()}   /* 포인트 검사(비판자 2) */
+    if(t.closest('#plGo')&&P&&!busy){
+      if(W&&!confirm('대본을 새로 쓸까요? 지금 쓴 글은 바뀌고, 대본 값이 다시 들어요.'))return;
+      done=true;새로=true;save();close();if($('aiRun').disabled){toast('포인트가 부족하거나 지금은 쓸 수 없어요. 아래 안내를 확인해 주세요');return}aiRun()}   /* 포인트 검사(비판자 2) */
   });
   document.addEventListener('keydown',function(ev){
     if($('plOv').hidden||ev.isComposing||ev.keyCode===229)return;   /* 한글 조합 중 Enter(비판자 3) */
@@ -2620,16 +2710,17 @@ var PL=(function(){
     if(ev.key==='Enter'&&ev.target&&ev.target.id==='plIn'){ev.preventDefault();$('plSend').click();return}
     if(ev.key==='Enter'&&ev.target&&ev.target.classList&&ev.target.classList.contains('pl-ed')&&P){ev.preventDefault();edit(ev.target)}
   });
-  document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='plIn')$('plSend').disabled=!ev.target.value.trim()||busy});
+  document.addEventListener('input',function(ev){var t=ev.target;if(!t)return;if(t.id==='plIn')$('plSend').disabled=!t.value.trim()||busy;else if(t.id==='plSec'&&W&&W[sel]){W[sel].x=t.value;$('plLen').innerHTML=lenHtml();save()}});
   if(mq){var re=function(){if(!mq.matches)tab('chat')};mq.addEventListener?mq.addEventListener('change',re):mq.addListener(re)}   /* 넓어지면 둘 다 보임(탭은 좁을 때만 뜻이 있음) */
   function block(){
     fresh();if(mode!=='plan'||!done||!P)return '';
-    var f=(P.흐름||[]).map(function(x){return x.구간+' 약 '+x.초+'초'+(x.내용?'('+x.내용+')':'')}).join(' → ');
+    var fl=P.흐름||[],f=fl.map(function(x){return x.구간+' 약 '+x.초+'초'+(x.내용?'('+x.내용+')':'')}).join(' → ');
     var ok=J.filter(function(x){return x.판정!=='불가'}).map(function(x){return x.판정==='조정'&&x.바꾼안?x.바꾼안:x.요청});   /* 불가는 넣지 않음(대본의 전제가 되지 않게) */
-    return '\n\n[기획서] 고객과 함께 정한 기획이에요. 이 방향과 분량 비중에 맞춰 쓰세요. 첫 문장은 위 규칙대로 직접 쓰고, 첫 장면 의도는 참고만 해요.'+[['보는 사람',P.시청자],['핵심',P.핵심],['첫 장면 의도',P.훅],['흐름(분량 비중)',f]].filter(function(x){return String(x[1]||'').trim()}).map(function(x){return '\n- '+x[0]+': '+x[1]}).join('')+(ok.length?'\n- 글로 자연스럽게 살릴 연출: '+ok.join(' / '):'');
+    return '\n\n[기획서] 고객과 함께 정한 기획이에요. 이 방향과 분량 비중에 맞춰 쓰세요. 첫 문장은 위 규칙대로 직접 쓰고, 첫 장면 의도는 참고만 해요.'+[['보는 사람',P.시청자],['핵심',P.핵심],['첫 장면 의도',P.훅],['흐름(분량 비중)',f]].filter(function(x){return String(x[1]||'').trim()}).map(function(x){return '\n- '+x[0]+': '+x[1]}).join('')+(ok.length?'\n- 글로 자연스럽게 살릴 연출: '+ok.join(' / '):'')+
+      (fl.length>1?'\n- 구간 표시: 흐름의 구간마다 그 글 바로 앞에 "@@1", "@@2"처럼 번호만 있는 줄을 하나씩 넣으세요(모두 '+fl.length+'개). 이 줄은 화면과 목소리에 나오지 않아요.':'');
   }
   function tone(){fresh();return mode==='plan'&&done&&P&&String(P.말투||'').trim()?String(P.말투).trim():''}   /* [2026-11-23] 말투는 한 곳: 협업 대본이면 기획서 말투가 최종(카드에서 고른 말투는 기획서 초안에 들어감) */
-  return {sync:sync,wantOpen:wantOpen,open:open,block:block,tone:tone};
+  return {sync:sync,wantOpen:wantOpen,open:open,block:block,tone:tone,take:take,clean:clean};
 })();
 
 var YP=window.rwYadamPlan?rwYadamPlan({$:$,cfg:cfg,aiCtx:aiCtx,tell:tell,toast:toast,brief:function(){return B},cpm:function(){return yadamCpm()},apply:function(x,t,p){planDoc=p||'';if(t&&!String(title||'').trim()){title=t;$('ttl').value=t}aiFinish([x],0,null)}}):null;   /* [12-24] 야담 협업(assets/yadam-plan.js) */

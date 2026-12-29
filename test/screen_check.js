@@ -851,7 +851,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ok(await fr.isVisible('[data-go="fresh"]') && await fr.isVisible('[data-use]'), '협업 창(' + 폭 + '): 대본 내용이 달라지면 새로 만들기 / 저장한 설계서 고르기');
       await fr.click('[data-use]');
       ok(/장별로 대본 쓰기/.test(await fr.textContent('#ypDo')), '협업 창(' + 폭 + '): 제목 옆에 지금 할 일');
-      const 막대 = await fr.locator(폭 > 860 ? '#ypLen' : '#ypLenM');
+      ok(/기획[\s\S]*구간 구성[\s\S]*대본 쓰기/.test(await fr.textContent('.pl-head #ypSteps')), '협업 창(' + 폭 + '): 머리에 3단계');
+      const 막대 = await fr.locator('#ypLenM');   /* [12-29] 새 디자인: 길이 막대는 오른쪽 위 한 곳 */
       ok(await 막대.isVisible() && /지금 4\.8분 \/ 목표 10분/.test(await 막대.innerText()), '협업 창(' + 폭 + '): 영상 길이 막대 "지금 4.8분 / 목표 10분"');
       if (process.env.SHOT) await q.screenshot({ path: '/tmp/yp_' + 폭 + '.png' });
       await fr.click('#ypX'); await fr.click('.paths button[data-p="paste"]'); await fr.fill('#pasteBox', '가'.repeat(2340)); await fr.click('#pasteGo'); await q.waitForTimeout(700);
