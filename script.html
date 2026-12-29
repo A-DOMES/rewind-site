@@ -906,6 +906,16 @@ html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descT
 html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden]))>.guardnote{grid-row:12}
 html.lite body .studio.v2 #dz[data-path=ai] :is(#topicIn,#brDesc){min-height:clamp(230px,calc(100vh - 564px),440px)!important;font-size:1.15rem;line-height:1.7}
 @media (max-height:860px){html.lite body .studio.v2 #dz[data-path=ai] .scrcard small{display:none}}   /* 낮은 화면: 버튼이 잘리지 않게 안내 둘째 줄 생략 */
+/* [2026-12-29] AI로 쓰기 빈틈 없애기(분위기 영상 제외): 고를 것은 길이 바로 아래, 두 열의 아래 끝을 맞춤 */
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])){grid-template-rows:repeat(3,auto) auto auto auto auto 1fr}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .askai>#brief{grid-row:4}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden]))>:is(#topicBar,#descTop):not([hidden]){align-self:stretch;display:flex;flex-direction:column}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden]))>#descTop>.f{flex:1;display:flex;flex-direction:column}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) :is(#topicIn,#brDesc){flex:1 1 auto;height:0;min-height:150px!important}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>:is(#aiMode,#aiIntroWrap){grid-row:5}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiMetaCard{grid-row:6}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiPlanSum{grid-row:7}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>:is(#aiEst,#aiMode,#aiMetaCard,.reqs){align-self:stretch}
 /* [2026-12-29] 다른 AI로 쓰기: ① 대본 내용 → ② 요청문 복사 → ③ 붙여넣기를 한 화면에. AI 쓰기 칸은 이 탭에서 숨김 */
 .ostep,.onum,#pasteGo .g-o{display:none}
 html.lite body .studio.v2 #dz[data-path=other] .ostep{display:flex;align-items:center;gap:8px;width:100%;font-size:.9rem}
