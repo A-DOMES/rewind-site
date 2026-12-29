@@ -107,7 +107,7 @@
     var ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 20000) : 0;
     return fetch(API, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac ? ac.signal : undefined,
-      body: JSON.stringify({ idToken: token, files: items.map(function (x) { return { name: x.name, type: x.type || 'image/jpeg', size: x.size }; }) })
+      body: JSON.stringify({ idToken: token, files: items.map(function (x) { return { name: x.name, type: x.type || 'image/jpeg', size: x.size, bg: x.bg }; }) })
     }).then(function (r) { clearTimeout(tm); return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, d: d }; }); },
       function () { clearTimeout(tm); throw new Error('연결이 불안정해요. 잠시 뒤 다시 시도해 주세요.'); })
       .then(function (r) {
@@ -339,7 +339,7 @@
     }
     function upOne(it) {
       it.state = 'busy'; paint(it); changed();
-      var g = it.sig && Date.now() - it.sig.at < 800 * 1000 ? Promise.resolve(it.sig.it) : sign({ token: o.token }, [{ name: it.file.name, size: (it.blob || it.file).size, type: it.type }]).then(function (a) { it.sig = { it: a[0], at: Date.now() }; return a[0]; });
+      var g = it.sig && Date.now() - it.sig.at < 800 * 1000 ? Promise.resolve(it.sig.it) : sign({ token: o.token }, [{ name: it.file.name, size: (it.blob || it.file).size, type: it.type, bg: it.file.rwBg }]).then(function (a) { it.sig = { it: a[0], at: Date.now() }; return a[0]; });
       return g.then(function (sg) {
         return put(it.li, sg, it.blob || it.file).catch(function () { return put(it.li, sg, it.blob || it.file); }).then(function () { it.url = sg.readUrl; it.state = 'ok'; }, function () { it.sig = null; throw new Error('올리지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.'); });
       }).catch(function (e) { it.state = 'fail'; it.msg = e.message || '올리기에 실패했어요.'; }).then(function () { if (it.li.isConnected) paint(it); changed(); });
@@ -381,7 +381,7 @@
         changed();
         return chunks.reduce(function (pr, ch) {
           return pr.then(function () {
-            return sign({ token: o.token }, ch.map(function (it) { return { name: it.file.name, size: (it.blob || it.file).size, type: it.type }; })).then(function (a) {
+            return sign({ token: o.token }, ch.map(function (it) { return { name: it.file.name, size: (it.blob || it.file).size, type: it.type, bg: it.file.rwBg }; })).then(function (a) {
               ch.forEach(function (it, i) { it.sig = { it: a[i], at: Date.now() }; });
               return pool(ch, LIMITS.conc, upOne);
             }, function (e) { ch.forEach(function (it) { it.state = 'fail'; it.msg = e.message || '올리기에 실패했어요.'; if (it.li.isConnected) paint(it); }); changed(); });
