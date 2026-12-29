@@ -926,20 +926,27 @@ html.lite body .studio.v2 #dz[data-path=other] #descTop label>span:nth-child(2):
 html.lite body .studio.v2 #dz[data-path=other] :is(.aigo,#askSteps,#scrCard,#dzH,#dzP,#pasteH,#startTyping,#ex2,#pasteGo .g-a){display:none}
 html.lite body .studio.v2 #dz[data-path=other] #pasteGo .g-o{display:inline}
 html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])){grid-template-rows:repeat(3,auto) auto auto auto 1fr;flex:0 0 auto}
-html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) .askai>#brief{grid-row:4/8}
-html.lite body .studio.v2 #dz[data-path=other] :is(#topicIn,#brDesc){height:clamp(80px,14vh,130px);min-height:80px;flex:none}
-html.lite body .studio.v2 #dz[data-path=other] .askai>.copyreqs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;align-self:start}
+html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) .askai>#brief{grid-row:4/8;align-self:stretch;gap:14px}
+html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>*{flex:0 0 auto}
+html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>.f:has([data-ch^="tone:"]),html.lite body:not(.mood) .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>.f:has([data-ch^="mood:"]){flex:1 0 auto;padding:16px 12px;display:flex;flex-direction:column}
+html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>.f:has([data-ch^="tone:"])>.cgrid,html.lite body:not(.mood) .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>.f:has([data-ch^="mood:"])>.cgrid{flex:1;align-content:space-evenly;row-gap:10px}
+html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>.f [data-ch^="tone:"]{min-height:64px}
+html.lite body:not(.mood) .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>.f [data-ch^="mood:"]{min-height:58px}
+html.lite body.short .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) #brief>.f:last-child{flex:.7 0 auto;display:flex;flex-direction:column;justify-content:center}
+html.lite body .studio.v2 #dz[data-path=other] :is(#topicIn,#brDesc){height:clamp(150px,23.5vh,300px);min-height:150px;flex:none}
+html.lite body .studio.v2 #dz[data-path=other]:has(#brief>.g2) :is(#topicIn,#brDesc){height:clamp(130px,19vh,260px);min-height:130px}
+html.lite body.mood .studio.v2 #dz[data-path=other] :is(#topicIn,#brDesc){height:clamp(160px,26vh,340px);min-height:160px}
+html.lite body .studio.v2 #dz[data-path=other] .askai>.copyreqs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;align-self:start}
 html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden])) .askai>.copyreqs{grid-column:1}
 html.lite body .studio.v2 #dz[data-path=other] .askai>.copyreqs>button{flex:1;min-width:0;width:auto;font-size:.86rem;padding-left:8px;padding-right:8px}
-html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden]))>.paste-wrap{grid-column:1;grid-row:6/8;align-self:stretch;display:flex;flex-direction:column;gap:8px;margin-top:14px}
+html.lite body .studio.v2 #dz[data-path=other]:has(>:is(#topicBar,#descTop):not([hidden]))>.paste-wrap{grid-column:1;grid-row:6/8;align-self:stretch;display:flex;flex-direction:column;gap:8px;margin-top:18px}
 html.lite body .studio.v2 #dz[data-path=other] .paste-card{flex:1;display:flex;flex-direction:column;margin:0;padding:10px 14px 8px}
 html.lite body .studio.v2 #dz[data-path=other] .paste-card::after{display:none}
-html.lite body .studio.v2 #dz[data-path=other] #pasteBox{flex:1;height:auto;min-height:70px;margin-bottom:8px}
+html.lite body .studio.v2 #dz[data-path=other] #pasteBox{flex:1;height:auto;min-height:clamp(110px,18vh,260px);margin-bottom:8px}
+html.lite body .studio.v2 #dz[data-path=other]:has(#brief>.g2) #pasteBox{min-height:clamp(90px,12.6vh,200px)}
 html.lite body .studio.v2 #dz[data-path=other] .paste-card .btns{justify-content:center;margin:0}
 html.lite body .studio.v2 #dz[data-path=other] .paste-card .btns>.btn{height:40px;min-height:40px;padding-top:0;padding-bottom:0}
 .short #copyAskFull{display:none}
-html.lite body.mood .studio.v2 #dz[data-path=other]:has(>#descTop:not([hidden]))>.paste-wrap,html.lite body .studio.v2 #dz[data-path=other]:has(#brief>.f:nth-child(4)):has(>#descTop:not([hidden]))>.paste-wrap{align-self:start}
-html.lite body.mood .studio.v2 #dz[data-path=other] #pasteBox{flex:none;height:120px;min-height:120px}
 .lite .dz[data-path=other] .aigo{display:none}
 </style>
 
@@ -2151,7 +2158,7 @@ function topicBarRefresh(){var k=screenKind(),tb=$('topicBar'),sc=$('scrCard');i
   ti.value=B.topic||'';ti.placeholder=yd?'누가, 어디서, 무슨 일인지 적어 주세요.\n\n주제만 적어도 돼요.\n핵심 내용을 적으면 더 잘 만들어져요.':'무엇에 대한 영상인가요?';
   $('topicSm').textContent=cfg.kind==='yadam'?'AI로 쓸 때 꼭 필요해요':'어떤 방법으로 시작해도 같이 쓰여요';
   sc.innerHTML='이 대본은 <b>'+(k==='쇼츠'?'세로 9:16 쇼츠':'가로 16:9')+'</b> 화면으로 만들어져요.<small>화면 구성과 자막 위치는 대본을 확정한 뒤 다음 단계에서 고를 수 있어요.</small>'}
-function resetBrief(){B={vf:'',topic:'',mood:'',tone:'',min:(cfg.kind==='gen'?(cfg.form==='롱폼'?5:10):10),intro:0,occ:'',occCustom:'',desc:'',moodDir:'',sec:60}}
+function resetBrief(){B={vf:'',topic:'',mood:'',tone:'',min:(cfg.kind==='gen'?(cfg.form==='롱폼'?5:10):10),intro:10,occ:'',occCustom:'',desc:'',moodDir:'',sec:60}}
 function minList(){return cfg.kind==='gen'?(B.vf==='낭독형'?[2,3,5,7,10,15,20,30,45,60,90,120]:[2,3,5,7,10]):[1,2,3,5,10,15,20,30,45,60,90,120,180]}
 function stpNote(k){return k==='min'?'약 '+Math.round(B.min*PACE).toLocaleString('ko-KR')+'자':k==='sec'?(cfg.kind==='gen'?'약 '+Math.round(B.sec*PACE/60)+'자':'약 '+Math.round(B.sec*6)+'자'):''}   /* renderBrief 의 길이 안내와 같은 식 */
 function stp(k,val,unit,note){return '<div class="stp"><button type="button" data-st="'+k+':-1" aria-label="줄이기">−</button><label class="stp-v"><input type="number" inputmode="numeric" data-sv="'+k+'" value="'+val+'" aria-label="길이 직접 입력">'+unit+'</label><button type="button" data-st="'+k+':1" aria-label="늘리기">＋</button>'+(note?'<small>'+note+'</small>':'')+'</div>'}
@@ -2174,7 +2181,8 @@ var LAB_ICO={
  '받는 사람':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
  '알릴 내용':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
  '전하고 싶은 말':'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
- '말투':'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ '영상 형태':'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+'말투':'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
  '길이':'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
  '주제':'<path d="M20 12l-8 8-9-9V4h7z"/><circle cx="8" cy="8" r="1.2"/>',
  '대본 내용':'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
@@ -2194,7 +2202,7 @@ function descUp(){var top=$('descTop'),h=$('pathH');if(!top){if(!h)return;top=do
 function renderBrief(){
   var h;
   if(cfg.kind==='mood'){
-    h='<div class="f"><label for="brDesc">대본 내용 <small>300자 · 어떤 이야기로 만들지 핵심 내용을 적어 주세요</small></label><textarea id="brDesc" data-b="desc" rows="5" maxlength="300" placeholder="짧은 예: 아침에 일어나자마자 하면 좋은 스트레칭 3가지&#10;긴 예: 바쁜 아침 시간, 5분만 투자해도 하루 종일 몸이 가벼워지는 초보자용 전신 스트레칭 루틴과 호흡법 안내">'+esc(B.desc)+'</textarea></div>'+
+    h='<div class="f"><label for="brDesc">대본 내용 <small>300자 · 어떤 이야기로 만들지 핵심 내용을 적어 주세요</small></label><textarea id="brDesc" data-b="desc" rows="5" maxlength="300" placeholder="짧은 예: 어머니의 일흔 번째 생신 축하&#10;긴 예: 30년을 함께한 선배의 퇴직을 맞아, 그동안 고마웠던 마음과 앞으로의 응원을 전하는 영상">'+esc(B.desc)+'</textarea></div>'+
       '<div class="f"><label>어떤 날인가요? <small>고르지 않으면 AI가 알아서</small></label>'+cards(OCCS.concat(['직접']),'occ',B.occ,null,'cs')+(B.occ==='직접'?'<input type="text" id="brOccC" data-b="occCustom" value="'+esc(B.occCustom)+'" maxlength="30" placeholder="예: 환갑, 퇴임, 입대" style="margin-top:8px">':'')+'</div>'+
       '<div class="f"><label>영상 분위기 <small>고르지 않으면 AI가 알아서</small></label>'+cards(MOODS_M,'mood',B.mood,MOOD_MD)+'</div>'+
       '<div class="f"><label for="brMoodDir">분위기 직접 입력 <small>300자 · 원하는 느낌이 없다면 직접 적어 주세요</small></label><textarea id="brMoodDir" data-b="moodDir" rows="4" maxlength="300" placeholder="비워 두면 대본에 맞게 AI가 자동으로 맞춰요&#10;직접 입력 예: 포근하고 따뜻하며 경쾌하되 서정적인 느낌으로">'+esc(B.moodDir)+'</textarea></div>'+
