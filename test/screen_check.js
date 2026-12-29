@@ -142,6 +142,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       if (process.env.SHOTAI) await q.screenshot({ path: process.env.SHOTAI + w + 'c.png' });
       await q.click('[data-b="ai"]'); await q.waitForTimeout(3000);
       ok(await q.locator('.ai-back').count() === 0 && await q.isVisible('#ae') && await q.locator('#ae .th .mk').count() === 3, `AI 편집(${w}): 끝나면 꾸미기가 바로 열림 · 비슷한·확인할 사진 표시`);
+      { const y = await q.evaluate(() => { window.RWUI.toast('확인'); const t = document.querySelector('.rwu-toast').getBoundingClientRect().top; window.RWUI.hide(); return t; }); ok(w > 900 || y < 120, `내 미디어 꾸미기(${w}): 휴대폰 알림은 위에 ` + Math.round(y)); }
       await 닫고();
       ok(await q.inputValue('#df-mdTitle') === '우리의 소중한 날' && await q.isVisible('#al-ai [data-ai="compose"]') && await q.isVisible('#al-ai [data-ai="again"]') && !(await q.isVisible('#al-ai [data-ai="open"]')) && !(await q.isVisible('#al-compose-open')), `AI 편집(${w}): 채우기 · 「꾸미기 열기」 줄`);
       if (process.env.SHOTAI) await q.locator('#al-pos').screenshot({ path: process.env.SHOTAI + w + 'b.png' });
