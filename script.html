@@ -761,6 +761,19 @@ html.lite .askai .brief>:not(.f){grid-column:1/-1}
 html.lite .grab::after{opacity:.55}
 html.lite .grab:hover::after,html.lite .grab.on::after{opacity:1}
 /* [2026-12-29] 시안 2단계: 넓은 화면(1000px 이상)에서 제목·도구는 위, 챕터·찾기는 왼쪽, 길이·확정은 아래. 요소는 그대로 두고 자리만 옮긴다(맨 아래 스크립트) */
+/* [2026-12-29] 시안 대조(넓은 화면): 왼쪽 = 챕터 카드 위·찾기 아래, 말투·분위기 = 아이콘+이름 작은 버튼, 붙여넣기 = 카드 한 겹, 「다른 AI」 순서 3칸 */
+html.lite .studio.v2[data-rail=wide] .lp-in>.lp-scroll{order:0;flex:0 1 auto;margin:10px;padding:12px 10px;background:var(--nv);border:1px solid var(--nvb);border-radius:16px}
+html.lite .studio.v2[data-rail=wide] .lp-in>.tool-card{order:2;flex:none;margin-top:auto;margin-bottom:10px}
+html.lite .studio.v2 .askai .brief .f .cgrid.cgrid:has([data-ch^="tone:"],[data-ch^="mood:"] .ci){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html.lite .studio.v2 .askai .brief .f .cgrid.cgrid:has([data-ch^="tone:"],[data-ch^="mood:"] .ci) button.cd{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:6px 24px 6px 8px}
+html.lite .studio.v2 .askai .brief .f .cgrid.cgrid:has([data-ch^="tone:"],[data-ch^="mood:"] .ci) button.cd .ci{flex:none;margin:0;width:28px;height:28px}
+html.lite .studio.v2 .askai .brief .f .cgrid.cgrid:has([data-ch^="tone:"],[data-ch^="mood:"] .ci) button.cd b{align-self:center}
+html.lite .studio.v2 .askai .brief .f .cgrid.cgrid:has([data-ch^="tone:"],[data-ch^="mood:"] .ci) button.cd small{display:none}
+html.lite body .studio.v2 #dz[data-path=paste] .paste-wrap .paste-card{border:0!important;padding:4px 2px}
+html.lite .studio.v2 #dz[data-path=paste] :is(#pasteH,#dzP){display:none}
+html.lite .studio.v2 #dz[data-path=paste] .paste-card::after{display:none}
+html.lite .studio.v2 #dz:not([data-path=ai]) #askSteps:not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.lite .studio.v2 #askSteps .stp-c{margin:0}
 #v2top,#v2bot{display:none}
 html.lite .studio.v2{display:grid;grid-template-columns:var(--lpw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 html.lite .studio.v2>#v2top{display:flex;grid-column:1/-1;grid-row:1;align-items:flex-start;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}

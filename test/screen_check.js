@@ -63,6 +63,12 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     const 배치칸 = () => p.evaluate(() => [!!document.querySelector('#v2top #ttl'), !!document.querySelector('#v2top #tUndo'), !!document.querySelector('#v2bot #approve'), !!document.querySelector('.lp-in #approve'), !!document.querySelector('.lp-in #ttl')].map(Number).join(''));
     const 넓음 = await 배치칸(); await p.setViewportSize({ width: 800, height: 900 }); await p.waitForTimeout(300);
     ok(넓음 === '11100' && await 배치칸() === '00011' && !오류.length, '대본 작업실: 넓으면 제목·도구 위/확정 아래, 좁으면 원래 자리'); await c.close();
+    // [2026-12-29] 시안 대조: 챕터 위·찾기 아래, 말투 버튼은 작게(설명 숨김), 붙여넣기 카드 한 겹, 순서 안내 3칸
+    ({ c, p, 오류 } = await 열기(기본 + 'kind=yadam', 1280, 900));
+    ok(await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), v = s => !!document.querySelector(s).offsetParent; return r('.lp-in>.lp-scroll').bottom <= r('.lp-in>.tool-card').top && !v('#pasteH') && !v('#dzP') && v('#pasteGo'); }) && !오류.length, '대본 작업실: 챕터 카드 위·찾기 아래, 붙여넣기 카드 한 겹');
+    await p.click('.paths button[data-p="other"]'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const s = [...document.querySelectorAll('#askSteps .stp-c')].map(e => Math.round(e.getBoundingClientRect().top)), b = document.querySelector('#brief [data-ch^="mood:"]'); return s.length === 3 && new Set(s).size === 1 && b.offsetHeight < 60 && !b.querySelector('small').offsetParent && !!b.querySelector('.ci svg'); }), '대본 작업실(다른 AI): 분위기 버튼 작게(아이콘+이름), 순서 안내 3칸');
+    await c.close();
     // 2) 롱폼: 이름 "대본 제목", 설명 없음
     ({ c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 롱폼, 1280, 900));
     ok(오류.length === 0 && /대본 제목/.test(await p.innerText('.ttl-lb')) && !(await p.isVisible('#ttlNote')), '대본 작업실(롱폼): "대본 제목", 설명 없음 ' + 오류.join(' | ')); await c.close();
