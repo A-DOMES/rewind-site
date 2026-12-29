@@ -513,6 +513,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
     await p.evaluate(() => window.__pwGo(1, true)); await p.waitForTimeout(300);
     const 사진칸 = await p.evaluate(() => [!!document.querySelector('#df-myphoto-field #df-photo-up .mm-pick'), [...document.querySelectorAll('input[name="df-img"]')].filter(r => r.closest('label').offsetParent).map(r => r.value).join()]);
     ok(사진칸.join('|') === 'true|무료사진,AI', '분위기 영상: 사진 올리기는 2단계 「내 사진」 카드, 그 아래 그림 방식은 실제 사진·AI 두 가지 ' + JSON.stringify(사진칸));
+    // [12-30] 배경 고르기: 누르면 「내 사진」에 들어가고 다시 누르면 빠짐, 배경만이면 권리 확인 칸 숨김
+    { const 수 = () => p.locator('#df-photo-up .mm-au-li').count(), 첫 = '#df-bg-grid [data-bg="rain-yard"]'; await p.locator(첫).evaluate(e => e.click()); await p.waitForTimeout(700); const 넣음 = await 수(), 숨김 = await p.evaluate(() => document.getElementById('df-photoRights').closest('label').style.display === 'none'); await p.locator(첫).evaluate(e => e.click()); await p.waitForTimeout(300); ok(넣음 === 1 && 숨김 && await 수() === 0, '분위기 배경 고르기: 넣고 빼기 ' + [넣음, 숨김, await 수()].join(' / ')); }
     // [12-23] 움직이는 그림: 체험·기능 닫힘에서는 카드가 없고, 정식 + 기능공개 '분위기움직임' 에서 고르면 그림 방식 AI·장면 수 칸
     { const 상태 = await p.evaluate(() => [...document.querySelectorAll('#df-mm-card')].map(c => [c.hidden, c.style.display, !!c.offsetParent, !!(window.RWFlags && window.RWFlags.has('분위기움직임'))])); ok(상태.length === 1 && !상태[0][2], '움직이는 그림: 열리지 않은 계정에는 카드 없음 ' + JSON.stringify(상태)); }
     { const m = await 열기('new.html?mode=paid', 1280, 900), q = m.p;
