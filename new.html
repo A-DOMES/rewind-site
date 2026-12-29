@@ -2185,6 +2185,7 @@
   #df-fields .yd-cards label > .tcard { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
   #df-fields .yd-art { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
   #df-fields .yd-mini { width: 64px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #df-fields .df-field:not(:has(input[name="df-img"][value="AI"]:checked)) > #df-mart-field { display: none; }
   #df-fields .yd-cards input:disabled + .tcard { opacity: .5; cursor: default; }
   #df-fields .df-chipset:has(input[name="df-ytier"]) label > .tcard { flex: 1; width: 100%; }
   html:root[data-theme] body #df-fields#df-fields .mood-cards { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)) !important; }
@@ -2782,7 +2783,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     topic: '주제', productLink: '제품 링크', productImageUrl: '제품 이미지', productImageCount: '제품 이미지', productMediaCount: '사진·영상', productSeller: '판매 유형', productInfoLen: '제품 내용', target: '타겟', form: '영상 형태', tempo: '말하기 속도',
     voiceGender: '목소리', voiceAge: '목소리 연령대', directorNote: '연출 메모', style: '분위기·스타일', characterUse: '캐릭터 통일',
     driveLink: '드라이브 링크', mediaNote: '분위기 메모', voiceSummary: '목소리·자막',
-    albumSummary: '자료', sceneCount: '장면 수', videoLength: '영상 길이', estimatedPrice: '필요 포인트', scriptTitle: '내 대본', narrate: '영상 제작 방식', yadamKind: '야담 방식', yadamArt: '화풍', yadamMotion: '제작 방식', narration: '말', voiceUrl: '내 목소리 녹음', voiceTone: '목소리 기분', voiceSpeed: '읽는 속도', introSeconds: '인트로 영상', hookText: '화면 상단 문구',
+    albumSummary: '자료', sceneCount: '장면 수', videoLength: '영상 길이', estimatedPrice: '필요 포인트', scriptTitle: '내 대본', narrate: '영상 제작 방식', yadamKind: '야담 방식', moodArt: '화풍', yadamArt: '화풍', yadamMotion: '제작 방식', narration: '말', voiceUrl: '내 목소리 녹음', voiceTone: '목소리 기분', voiceSpeed: '읽는 속도', introSeconds: '인트로 영상', hookText: '화면 상단 문구',
     layout: '화면 구성', captionPos: '자막 위치', motion: '영상 제작 방식',
     videoType: '영상 종류', tier: '품질 등급', screenMode: '화면 움직임', imageSource: '그림 방식', photoCount: '사진 장수', subtitles: '자막', soundRequest: '소리 요청', sceneSeconds: '그림 바뀌는 간격(초)', soundMode: '소리', musicFolderUrl: '내 음악 폴더'
   };
@@ -4184,6 +4185,8 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
       // 야담 화풍 카드: 기본(반실사 회화)은 아무것도 보내지 않고(제작 워크플로의 기본값), 고른 때만 분위기·스타일 칸 앞에 붙인다
       const 화풍글 = { '영화 실사': '영화 실사 사진풍(photorealistic cinematic film still), 테두리 없음', '수묵·한지': '은은한 수묵·한지 질감의 조선 회화풍, 테두리 없음' }[answers.yadamArt];
       if (answers.videoType === '야담' && 화풍글) payload.style = [화풍글, answers.style].filter(Boolean).join(' / ').slice(0, 300);
+      // 분위기 AI 그림 화풍: 기본은 실사. 고객이 분위기·스타일에 적은 그림풍이 있으면 그것을 따른다
+      if (answers.videoType === '수면음악' && answers.imageSource === 'AI') payload.style = [{ '반실사 회화': '반실사 회화풍(semi-realistic digital painting), 테두리 없음', '수묵·한지': '은은한 수묵·한지 질감의 회화풍, 테두리 없음', '동화 일러스트': '부드러운 동화 일러스트풍(soft painterly storybook illustration), 테두리 없음' }[answers.moodArt] || '그림풍을 따로 적지 않았다면 실사 사진풍(photorealistic photograph, natural textures), 테두리 없음', answers.style].filter(Boolean).join(' / ').slice(0, 300);
       // [캐릭터 통일 체크는 없앴다] 상품 고정은 상품쇼츠의 상품 이미지로 한다. characterUse 는 보내지 않는다.
       // [썸네일] 정식에서 고객이 원한다고 한 경우에만 만든다 (기본은 만들지 않음). 체험판은 만들지 않는다.
       if (planMode === 'paid' && /^(true|예|네|응|yes|y|1|원해요|만들어)/i.test(String(answers.thumbnail ?? '').trim())) payload.thumbnail = 'TRUE';
@@ -5805,6 +5808,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
           <label><input type="radio" name="df-img" value="AI"><span class="scard"><span class="dot"></span><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15v6M16 18h6"/></svg></i><span><b>AI가 장면을 새로 그려요</b><small>"비 오는 밤 작은 오두막"처럼 구체적인 장면을 원할 때 좋아요</small></span></span></label>
           <label style="display:none"><input type="radio" name="df-img" value="내사진"><span class="scard"><span class="dot"></span><span><b>내 사진을 쓸게요</b><small>내 컴퓨터에 있는 사진을 올리면 올린 순서대로 영상이 돼요</small></span></span></label>
         </div>
+        <div class="df-subfield" id="df-mart-field"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5h2.5a3.5 3.5 0 0 0 3.5-3.5C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/></svg></span><span>화풍</span></div><div class="df-chipset yd-cards two" role="radiogroup" aria-label="화풍"><label><input type="radio" name="df-mart" value="" checked><span class="tcard"><img class="yd-art" src="assets/art-photo.jpg" alt="" width="688" height="384" loading="lazy"><b>실사 사진</b><small>실제 사진처럼</small></span></label><label><input type="radio" name="df-mart" value="반실사 회화"><span class="tcard"><img class="yd-art" src="assets/art-semi.jpg" alt="" width="688" height="384" loading="lazy"><b>반실사 회화</b><small>깊은 색감</small></span></label><label><input type="radio" name="df-mart" value="수묵·한지"><span class="tcard"><img class="yd-art" src="assets/art-ink.jpg" alt="" width="688" height="384" loading="lazy"><b>수묵·한지</b><small>은은한 옛 그림</small></span></label><label><input type="radio" name="df-mart" value="동화 일러스트"><span class="tcard"><img class="yd-art" src="assets/art-story.jpg" alt="" width="688" height="384" loading="lazy"><b>동화 일러스트</b><small>부드러운 그림책</small></span></label></div><p class="df-hint">AI가 새로 그리는 그림에 적용돼요.</p></div>
         <div class="df-subfield" id="df-pc-field" hidden><label>사진은 몇 장 쓸까요 <span class="opt">자동이 가장 좋아요</span></label>
           <div class="df-chipset" id="df-pc-chips" role="radiogroup" aria-label="사진 장수"></div><p class="df-hint" id="df-pc-note"></p></div></div>
       <p class="df-hint df-hide" id="mo-lenauto3" data-pw="3">음성이나 자막을 고르면 영상 길이는 앞 단계에서 정한 값이 아니라 대본 길이에 맞춰져요.</p>
@@ -6920,7 +6924,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         const vv = (말 === '목소리' && window.RWVoice && RWVoice.value()) || {};
         const 목소리글 = 말 === '목소리' ? [목소리값().성별, 목소리값().기분, vv.speed ? '×' + vv.speed : '', vv.pitch ? '음높이 ' + (vv.pitch > 0 ? '+' : '') + vv.pitch : '', vv.pause ? '쉼 ' + vv.pause : '', vv.pronounce && vv.pronounce.length ? '발음 사전 ' + vv.pronounce.length + '개' : ''].filter(Boolean).join(' · ') : '';
         review.innerHTML = head +
-          확인카드('01', '영상 설정', '영상 규격 및 방식', PW_ICON[0], '#ff5a5f', 0, row('영상 모양', (document.querySelector('input[name="df-sl-shape"]:checked') || {}).value === '세로' ? '쇼츠 · 세로 9:16' : '롱폼 · 가로 16:9', 0) + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('영상 길이', 길이, 1) + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img') + (현재그림() === '내사진' ? ' · ' + 올린소리('df-photo-up').urls.length + '장 올림' : ''), 'L')) +
+          확인카드('01', '영상 설정', '영상 규격 및 방식', PW_ICON[0], '#ff5a5f', 0, row('영상 모양', (document.querySelector('input[name="df-sl-shape"]:checked') || {}).value === '세로' ? '쇼츠 · 세로 9:16' : '롱폼 · 가로 16:9', 0) + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('영상 길이', 길이, 1) + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img') + (현재그림() === 'AI' ? ' · ' + lab('df-mart') : '') + (현재그림() === '내사진' ? ' · ' + 올린소리('df-photo-up').urls.length + '장 올림' : ''), 'L')) +
           확인카드('02', '이야기', '담을 이야기', PW_ICON[6], '#8ea2ff', 3, row('이야기·분위기', gv('df-topic') || (대본 ? 대본제목(대본) : '아직 비어 있어요'), 3) + (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (gv('df-mo-occ-v') ? row('어떤 날', gv('df-mo-occ-v') === '직접' ? gv('df-mo-occ-c') || '직접' : gv('df-mo-occ-v'), 3) : '') + (gv('df-style') ? row('영상 분위기', gv('df-style'), 3) : '') + (gv('df-mo-note') && 연출반영() ? row('꼭 넣을 연출', gv('df-mo-note').slice(0, 60), 3) : '') + (YD() && gv('df-directorNote') ? row('꼭 넣을 연출', gv('df-directorNote').slice(0, 60), 3) : '')) +
           확인카드('03', '소리·꾸미기', '사운드 및 최종 출력', PW_ICON[4], '#f5a54a', 2, (소리칸 ? (말 === '목소리' && 현재소리() === '없음' ? row('배경음악', '넣지 않기', 2) : row('소리', 소리이름[현재소리()] || 현재소리(), 2)) : '') + (목소리글 ? row('목소리', 목소리글, 2) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 꾸미기', (document.getElementById('sl-compose-sum') || {}).textContent || '기본 모양', 4) + row('썸네일', planMode !== 'paid' ? '체험판은 제공하지 않아요' : document.getElementById('df-thumbnail')?.checked ? 'AI 썸네일 3장 함께 만들기' : '만들지 않음', 4)) +
           (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
@@ -7773,6 +7777,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         if (현재구성() === '그림+음성') answers.subtitles = '끄기';
         if (소리 === '내음악') { if (올린음악.length) answers.customMusicUrls = 올린음악; else answers.musicFolderUrl = 폴더; answers.musicRights = true; }
         if (움직임장면수()) { answers.motionScenes = 움직임장면수(); answers.imageSource = 'AI'; }
+        if (answers.imageSource === 'AI') answers.moodArt = document.querySelector('input[name="df-mart"]:checked')?.value || '실사 사진';
         answers.estimatedPrice = longPrice('수면음악', answers.tier, 분, 0, 말 === '목소리') + 사진추가P();
         if (사진고른장수()) answers.photoCount = 사진고른장수() + '장';
         mode = 'topic';
