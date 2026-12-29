@@ -891,6 +891,20 @@ html.lite .studio.v2 #v2bot .lp-sum:has(.verdict.ok){border-color:rgba(61,220,13
 html.lite .studio.v2 #v2bot .lp-foot{display:block!important;flex:0 0 280px;padding:0}
 html.lite body .studio.v2 #v2top .tbtn{flex:0 0 auto}
 html.lite body .studio.v2 #dz:is([data-path=other],[data-path=ai]:not(.noai)):not(:has(#brief>.f:not([hidden]):not([style*="none"])))>#descTop:not([hidden]){grid-column:1/-1}
+/* [2026-12-29] AI로 쓰기: 「대본 만들기」를 왼쪽 대본 내용 바로 아래로, 입력 글자·칸 키움 */
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])){grid-template-rows:repeat(3,auto) auto auto auto 1fr}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden]))>:is(#topicBar,#descTop):not([hidden]){grid-row:4}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .askai>#brief{grid-row:4/8}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiEst{grid-column:1;grid-row:5;align-self:start}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>.reqs{grid-column:1;grid-row:6;align-self:start}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiProg{grid-column:1;grid-row:7;align-self:start}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiIntroWrap{grid-row:8}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiMode{grid-row:9}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiMetaCard{grid-row:10}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden])) .aigo>#aiPlanSum{grid-row:11}
+html.lite body .studio.v2 #dz[data-path=ai]:not(.noai):has(>:is(#topicBar,#descTop):not([hidden]))>.guardnote{grid-row:12}
+html.lite body .studio.v2 #dz[data-path=ai] :is(#topicIn,#brDesc){min-height:clamp(230px,calc(100vh - 564px),440px)!important;font-size:1.15rem;line-height:1.7}
+@media (max-height:860px){html.lite body .studio.v2 #dz[data-path=ai] .scrcard small{display:none}}   /* 낮은 화면: 버튼이 잘리지 않게 안내 둘째 줄 생략 */
 </style>
 
 
