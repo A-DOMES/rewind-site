@@ -229,7 +229,48 @@
     function 장면효과(장) { var k = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].효과; return 효과파일[k] && !효과막힘(장, k) ? k : ''; }
     function 효과막힘(장, k) { return (k === '눈' || k === '비' || k === '보슬비') && !(typeof opt.강수가능 === 'function' && opt.강수가능(Number(장), k)); }   // 실내·처마 밑에는 눈·비를 넣지 않는다(결정 12-30)
     function 효과재생(틀) { [].forEach.call(틀.querySelectorAll('.cz-fx video'), function (v) { v.muted = true; var 약속 = v.play(); if (약속 && 약속.catch) 약속.catch(function () {}); }); }
+    // ── [12-31] 불빛 숨쉬기: 선택.장면별[장].불빛 = [{x, y, r}] (화면 비율 0~1). 렌더 lamp.js 가 그 자리의 밝기를 천천히 흔든다
+    var 불빛고름 = 0, 불빛크기 = 0.07;
+    function 불빛가능(장) { return 분위기편() && !(typeof opt.준비배경 === 'function' && opt.준비배경(Number(장))) && !(((Array.isArray(opt.자료) ? opt.자료 : [])[장 - 1] || {}).영상); }
+    function 불빛들(장) { var v = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].불빛; return Array.isArray(v) && 불빛가능(장) ? v : []; }
+    function 불빛정하기(장, 목록) {
+      var 전 = 불빛들(장).slice(), 넣기 = function (v) {
+        var 모두 = Object.assign({}, 선택.장면별 || {}), 이것 = Object.assign({}, 모두[장] || {});
+        if (v.length) 이것.불빛 = v; else delete 이것.불빛;
+        if (Object.keys(이것).length) 모두[장] = 이것; else delete 모두[장];
+        if (Object.keys(모두).length) 선택.장면별 = 모두; else delete 선택.장면별;
+        속성키 = ''; 타임라인그리기();
+      };
+      넣기(목록); 기록하기({ 이름: '불빛', undo: function () { 넣기(전); }, redo: function () { 넣기(목록); } });
+    }
+    function 불빛겹(틀, 장) {
+      var 겹 = 틀.querySelector('.cz-lamp');
+      if (!겹) { 겹 = el('div', 'cz-lamp'); 틀.insertBefore(겹, 틀.querySelector('.cz-fx')); }
+      var 목 = 불빛들(장), k = JSON.stringify(목);
+      if (겹.dataset.k !== k) {
+        겹.dataset.k = k; 겹.textContent = '';
+        목.forEach(function (p, i) { var d = el('i'); d.style.left = p.x * 100 + '%'; d.style.top = p.y * 100 + '%'; d.style.width = p.r * 400 + '%'; d.style.animationDelay = (-1.7 * i) + 's'; 겹.appendChild(d); });
+      }
+      if (틀 === phone) 불빛누름층(장);
+    }
+    function 불빛누름층(장) {   // 고르는 동안만: 편집 화면을 누르면 불빛이 생기고, 표시의 × 로 뺀다
+      var 층 = phone.querySelector('.cz-lamp-pick');
+      if (불빛고름 !== Number(장) || !불빛가능(장)) { if (층) 층.remove(); return; }
+      if (!층) {
+        층 = el('div', 'cz-lamp-pick'); phone.appendChild(층);
+        ['pointerdown', 'mousedown', 'touchstart', 'dblclick'].forEach(function (ev) { 층.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+        층.addEventListener('click', function (e) {
+          e.stopPropagation(); var n = 불빛고름, 목 = 불빛들(n), q = 층.getBoundingClientRect(), x = e.target.closest('button');
+          if (x) return 불빛정하기(n, 목.filter(function (_, i) { return i !== Number(x.dataset.i); }));
+          if (목.length >= 8) return 알리기('불빛은 한 장면에 8개까지 넣을 수 있어요');
+          불빛정하기(n, 목.concat([{ x: Math.round((e.clientX - q.left) / q.width * 1000) / 1000, y: Math.round((e.clientY - q.top) / q.height * 1000) / 1000, r: 불빛크기 }]));
+        });
+      }
+      층.textContent = '';
+      불빛들(장).forEach(function (p, i) { var b = el('button', 'cz-lamp-x', '×'); b.type = 'button'; b.dataset.i = i; b.title = '불빛 빼기'; b.style.left = p.x * 100 + '%'; b.style.top = p.y * 100 + '%'; 층.appendChild(b); });
+    }
     function 효과겹(틀, 장) {
+      불빛겹(틀, 장);
       var 겹 = 틀.querySelector('.cz-fx'); if (!겹) return;
       var k = 분위기편() ? 장면효과(장) : ''; if ((겹.dataset.k || '') === k) return;
       겹.dataset.k = k; 겹.textContent = ''; if (!k) return;
@@ -361,7 +402,7 @@
     function 결과갱신() {
       if (결과예약) return; 결과예약 = requestAnimationFrame(function () {
         결과예약 = 0; if (가로 && 보기 === '편집') return; if (!결과칸.offsetParent) return;   // 안 보이는 동안(휴대폰·가로의 편집 탭)은 복제하지 않는다
-        var c = phone.cloneNode(false); [].forEach.call(phone.childNodes, function (n) { if (n !== 편집영상 && n !== 소스뷰 && !(n.classList && n.classList.contains('cz-ttl-inl'))) { var 복 = n.cloneNode(true); if (복.classList && 복.classList.contains('cz-ttx')) 복.style.visibility = ''; [].forEach.call(복.querySelectorAll ? 복.querySelectorAll('.cz-ttx') : [], function (x) { x.style.visibility = ''; }); c.appendChild(복); } /* 고치는 중인 제목 편집 칸은 결과 화면에 복사하지 않고, 편집 중 숨긴 제목도 결과 화면에는 보인다 */ }); c.classList.add('cz-result'); c.classList.remove('cz-sel-out'); c.setAttribute('aria-hidden', 'true'); c.inert = true; [].forEach.call(c.querySelectorAll('[tabindex],[role]'), function (n) { n.removeAttribute('tabindex'); n.removeAttribute('role'); }); [].forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); }); 결과장면맞춤(c);   // 편집 영상은 복제하지 않는다(복제본이 영상을 다시 받지 않게)
+        var c = phone.cloneNode(false); [].forEach.call(phone.childNodes, function (n) { if (n !== 편집영상 && n !== 소스뷰 && !(n.classList && (n.classList.contains('cz-ttl-inl') || n.classList.contains('cz-lamp-pick')))) { var 복 = n.cloneNode(true); if (복.classList && 복.classList.contains('cz-ttx')) 복.style.visibility = ''; [].forEach.call(복.querySelectorAll ? 복.querySelectorAll('.cz-ttx') : [], function (x) { x.style.visibility = ''; }); c.appendChild(복); } /* 고치는 중인 제목 편집 칸은 결과 화면에 복사하지 않고, 편집 중 숨긴 제목도 결과 화면에는 보인다 */ }); c.classList.add('cz-result'); c.classList.remove('cz-sel-out'); c.setAttribute('aria-hidden', 'true'); c.inert = true; [].forEach.call(c.querySelectorAll('[tabindex],[role]'), function (n) { n.removeAttribute('tabindex'); n.removeAttribute('role'); }); [].forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); }); 결과장면맞춤(c);   // 편집 영상은 복제하지 않는다(복제본이 영상을 다시 받지 않게)
         if (결과폰) 결과칸.replaceChild(c, 결과폰); else 결과칸.insertBefore(c, ctlR.parentNode === 결과칸 ? ctlR : null); 결과폰 = c; 효과재생(c);
       });
     }
@@ -958,6 +999,23 @@
           if (수 > 1) { var 모 = el('button', 'cz-insp-btn', '전체 장면에 적용'); 모.type = 'button'; 모.addEventListener('click', function () { var 다 = []; for (var i = 1; i <= Math.min(수, 40); i++) 다.push(i); 효과정하기(다, 장면효과(장0)); }); 칸.appendChild(모); }
           if (지금) 칸.appendChild(el('p', 'cz-hint', '효과를 넣은 장면은 사진을 움직이지 않고 만들어요.'));
           몸.appendChild(칸);
+          if (((Array.isArray(opt.자료) ? opt.자료 : [])[장0 - 1] || {}).영상) return;
+          var 불칸 = el('div', 'cz-insp-set'), 불머 = el('div', 'cz-insp-sh'), 목 = 불빛들(장0);
+          불머.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>불빛 숨쉬기'; 불칸.appendChild(불머);
+          if (!불빛가능(장0)) 불칸.appendChild(el('p', 'cz-hint', '준비된 배경은 따로 넣지 않아요. 내 사진에서 쓸 수 있어요.'));
+          else {
+            var 고르는중 = 불빛고름 === Number(장0), 누 = el('button', 'cz-insp-btn cz-lamp-btn', 고르는중 ? '다 골랐어요' : '사진에서 불빛 누르기'); 누.type = 'button'; 누.setAttribute('aria-pressed', String(고르는중));
+            누.addEventListener('click', function () { 불빛고름 = 고르는중 ? 0 : Number(장0); 속성키 = ''; 타임라인그리기(); }); 불칸.appendChild(누);
+            불칸.appendChild(el('p', 'cz-hint', 고르는중 ? '편집 화면에서 등불·스탠드·촛불을 누르세요 (' + 목.length + '/8)' : 목.length ? '불빛 ' + 목.length + '곳 · 사진 크기·위치를 바꾸면 다시 눌러 주세요.' : '빛나는 곳이 있는 사진에 잘 어울려요.'));
+            if (목.length) {
+              var 줄 = el('div', 'cz-insp-r cz-insp-in'), 막 = el('input', 'cz-insp-rng'); 줄.appendChild(el('span', '', '빛 크기'));
+              막.type = 'range'; 막.min = '-50'; 막.max = '50'; 막.step = '1'; 막.setAttribute('aria-label', '빛 크기'); 막.value = String(Math.round(50 * Math.log(목[0].r / 0.07) / Math.log(2.3)));
+              막.addEventListener('change', function () { 불빛크기 = Math.round(0.07 * Math.pow(2.3, Number(막.value) / 50) * 1000) / 1000; 불빛정하기(장0, 목.map(function (p) { return { x: p.x, y: p.y, r: 불빛크기 }; })); });
+              줄.appendChild(막); 불칸.appendChild(줄);
+              var 지움 = el('button', 'cz-insp-btn', '불빛 모두 지우기'); 지움.type = 'button'; 지움.addEventListener('click', function () { 불빛정하기(장0, []); }); 불칸.appendChild(지움);
+            }
+          }
+          몸.appendChild(불칸);
         })(장);
         if (opt.긴장면확인 && 끝 - 시작 > 600) {   // 제작은 10분 넘는 장면에 확대·이동을 적용하지 않는다(정지만 됨)
           [].forEach.call(분카드.querySelectorAll('select[aria-label="움직임"] option'), function (o) { if (o.value && o.value !== '없음') o.disabled = true; });

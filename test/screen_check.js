@@ -548,6 +548,11 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await p.locator('.cz-fx-x').first().evaluate(e => e.click()); await p.waitForTimeout(300); const 뺌 = [await 수('.cz-t-fx'), await 수('.cz-pane-e .cz-fx video')];
       ok(오류.length === 0 && 카 === 9 && 처음 === 0 && 하나.join() === '1,1,true' && 다 === 2 && 뺌.join() === '1,0', '분위기 화면 효과: 카드 9개·FX 줄·미리보기·전체 적용·빼기 ' + JSON.stringify({ 카, 처음, 하나, 다, 뺌 }) + ' ' + 오류.join(' | '));
       await p.locator('.cz-fx-x').first().evaluate(e => e.click()); await p.keyboard.press('Escape'); await p.waitForTimeout(300); if (await p.locator('.cz-tl').count()) { await p.locator('#sl-compose-open').evaluate(e => e.click()).catch(() => {}); }
+      // [12-31] 불빛 숨쉬기: 누르기 → 편집 화면 클릭 → 표시·미리보기, × 로 빼기
+      await p.locator('#sl-compose-open').evaluate(e => e.click()); await p.waitForTimeout(700);
+      await p.locator('.cz-lamp-btn').evaluate(e => e.click()); await p.waitForTimeout(400); await p.locator('.cz-lamp-pick').click({ position: { x: 40, y: 30 } }); await p.waitForTimeout(400);
+      const 불 = [await 수('.cz-pane-e .cz-lamp i'), await 수('.cz-lamp-x')]; await p.locator('.cz-lamp-x').click(); await p.waitForTimeout(400); 불.push(await 수('.cz-pane-e .cz-lamp i'));
+      ok(오류.length === 0 && 불.join() === '1,1,0', '불빛 숨쉬기: 눌러서 넣고 × 로 빼기 ' + 불.join() + ' ' + 오류.join(' | ')); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(() => { document.querySelector('#df-photo-up .mm-au-li').__it.file.rwBg = 'water-sea'; }); await p.locator('#sl-compose-open').evaluate(e => e.click()); await p.waitForTimeout(700);
       ok(!(await p.isDisabled('.cz-fx-card[data-fx="눈"]')), '화면 효과: 실외 배경에는 눈을 고를 수 있음'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
     { const 칸 = await p.evaluate(() => { const li = [...document.querySelectorAll('#df-photo-up .mm-au-li')], a = li[0].getBoundingClientRect(), b = li[1].getBoundingClientRect(); return [Math.abs(a.top - b.top) < 2, !!document.querySelector('#df-photo-up .mm-au-more'), document.getElementById('df-myphoto-n').textContent, !!document.querySelector('#df-myphoto-add')]; }); ok(칸[0] && 칸[1] && 칸[2] === '2 / 100장' && 칸[3], '내 사진 카드: 3칸 배열·더 넣기·장수·올리기 버튼 ' + JSON.stringify(칸));   if (process.env.SHOT) await p.locator('#df-myphoto-field').screenshot({ path: process.env.SHOT }); }

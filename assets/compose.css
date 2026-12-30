@@ -1127,3 +1127,11 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-tl .cz-t-fx { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 2px 0 6px; background: #5a4686; cursor: pointer; }
 .cz-tl .cz-t-fx:hover { filter: brightness(1.25); }
 .cz-fx-x { flex: none; border: 0; background: transparent; color: #fff; font-size: 14px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+/* [12-31] 불빛 숨쉬기: 미리보기(대략) · 누르기 층 */
+.cz-lamp { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cz-lamp i { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255,190,90,.75), rgba(255,170,70,.3) 45%, transparent); mix-blend-mode: soft-light; animation: cz-breathe 5s ease-in-out infinite; }
+@keyframes cz-breathe { 0%, 100% { opacity: .15; } 30% { opacity: 1; } 55% { opacity: .45; } 75% { opacity: .85; } }
+.cz-lamp-pick { position: absolute; inset: 0; z-index: 40; cursor: crosshair; }
+.cz-lamp-x { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; border: 2px solid #f0b040; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; line-height: 1; padding: 0; cursor: pointer; }
+.cz-lamp-x:hover { background: #f0b040; color: #000; }
+.cz-lamp-btn[aria-pressed="true"] { border-color: #f0b040; color: #f0b040; }
