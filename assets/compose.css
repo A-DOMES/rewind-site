@@ -1118,6 +1118,7 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
 .cz-fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; margin: 6px 0 8px; }
 .cz-fx-card { display: flex; flex-direction: column; gap: 4px; align-items: stretch; padding: 4px; border: 2px solid #33353d; border-radius: 8px; background: #1b1c21; color: #e8e8ea; font: inherit; font-size: 12px; cursor: pointer; position: relative; }
 .cz-fx-card:hover { border-color: #8a8d98; }
+.cz-fx-card:disabled { opacity: .35; cursor: not-allowed; border-color: #33353d; }
 .cz-fx-card[aria-pressed="true"] { border-color: #f0b040; }
 .cz-fx-card[aria-pressed="true"]::after { content: '✓'; position: absolute; top: 2px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #f0b040; color: #000; font-size: 11px; line-height: 16px; }
 .cz-fx-th { display: block; aspect-ratio: 16 / 9; border-radius: 4px; background: #000 center / cover no-repeat; }

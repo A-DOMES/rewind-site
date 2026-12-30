@@ -2476,12 +2476,12 @@
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
 <script src="./assets/guide.js?v=20261108b"></script>
-<link rel="stylesheet" href="./assets/compose.css?v=20261230s">
+<link rel="stylesheet" href="./assets/compose.css?v=20261230t">
 <script src="./assets/shared/layout.js?v=20261027"></script>
 <script src="./assets/shared/phrase.js?v=20261123"></script>
 <script src="./assets/shared/pace.js?v=20261130b"></script>
 <script src="./assets/tlrows.js?v=20261228a"></script>
-<script src="./assets/compose.js?v=20261230s"></script>
+<script src="./assets/compose.js?v=20261230t"></script>
 <script src="./assets/rw-consent.js"></script>
 <link rel="stylesheet" href="./assets/rw-theme.css?v=20261229u">
 <link rel="stylesheet" href="./assets/screens.css?v=20261130c">
@@ -4251,6 +4251,10 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
       if (answers.layout && answers.layout !== '자동') payload.layout = answers.layout;
       if (answers.captionPos && answers.captionPos !== '자동') payload.captionPos = answers.captionPos;
       if (composeState && Object.keys(composeState).length && ((answers.form !== '롱폼' && !answers.videoType && composeKind === (answers.productShort ? '상품' : '일반')) || (answers.form === '롱폼' && !answers.videoType && answers.narrate !== true && composeKind === '일반롱폼') || (['야담', '수면음악'].includes(answers.videoType) && composeKind === answers.videoType) || (answers.narrate === true && answers.form === '롱폼' && composeKind === '낭독'))) { payload.compose = composeState; if (answers.videoType === '야담' && composeState.화면비) { const 가로만 = Object.assign({}, composeState); delete 가로만.화면비; if (Object.keys(가로만).length) payload.compose = 가로만; else delete payload.compose; } }
+      if (payload.compose && answers.videoType === '수면음악' && payload.compose.장면별) {   // 사진을 바꾼 뒤 남은 눈·비는 보내지 않는다
+        const 별 = {}; Object.entries(payload.compose.장면별).forEach(([k, v]) => { const x = Object.assign({}, v); if (['눈', '비', '보슬비'].includes(x.효과) && !강수가능(Number(k), x.효과)) delete x.효과; if (Object.keys(x).length) 별[k] = x; });
+        payload.compose = Object.assign({}, payload.compose, { 장면별: 별 });
+      }
       if (payload.compose && answers.productShort && window.__rwRefRhythm && Array.isArray(payload.productMedia) && payload.productMedia.length) {   // [참고 영상] 상품쇼츠 장면 리듬: 고객이 장면 설정을 하지 않은 카드에만 움직임·전환
         const 리 = window.__rwRefRhythm, 별 = Object.assign({}, payload.compose.장면별 || {});
         payload.productMedia.forEach((m, i) => { const k = String(i + 1), 이것 = Object.assign({}, 별[k] || {}); if (리.움직임 && m.type !== 'video' && 이것.움직임 === undefined) 이것.움직임 = 리.움직임; if (리.전환 === '컷' && 이것.전환 === undefined && i < payload.productMedia.length - 1) 이것.전환 = '컷';   /* 장면별[k].전환 = k번에서 다음 카드로 넘어가는 방식(소재목록 계획 조립) */ if (Object.keys(이것).length) 별[k] = 이것; });
@@ -4923,6 +4927,12 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     return li.slice(0, 장수계산().한도).map(x => (x.__it && (x.__it.th || x.__it.url)) || '');
   }
   function 야담자료() { return [...document.querySelectorAll('#df-yd-photo-up .mm-au-li')].map((x, i) => ({ src: (x.__it && (x.__it.th || x.__it.url)) || '', 이름: '사진 ' + (i + 1) })); }
+  // 눈·비를 넣어도 되는 사진 = 우리가 확인한 실외 배경만. 방(불·창가)·처마 밑(한옥 마당·연못·눈 한옥)과 고객 사진은 막는다. 비가 보이는 빗길에는 눈을 넣지 않는다
+  function 강수가능(n, k) {
+    const bg = document.querySelectorAll('#df-photo-up .mm-au-li')[n - 1]?.__it?.file?.rwBg;
+    if (bg === 'rain-street') return k !== '눈';
+    return ['forest-bamboo', 'forest-pine', 'night-lake', 'night-pavilion', 'snow-cabin', 'water-basin', 'water-moon', 'water-sea', 'water-stream'].includes(bg);
+  }
   function 분위기자료() { return 분위기사진().map((src, i) => ({ src, 이름: '사진 ' + (i + 1) })); }
   // 사진을 끌어 옮기거나 빼면 그 사진의 움직임·전환도 따라간다(번호 = 순서). 사진을 처음부터 새로 올리면 옛 설정은 지운다
   let 분사진순서 = [];
@@ -4976,7 +4986,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         자료빼기: i => { const x = document.querySelectorAll('#' + 칸id + ' .mm-au-li')[i]?.querySelector('.mm-au-x'); if (x) x.click(); },   // 미디어 칸의 × = 2단계 「내 사진」의 ✕(목록 하나)
         자료옮김: (a, b) => { const x = document.querySelectorAll('#' + 칸id + ' .mm-au-li')[a]; for (let k = a; x && k !== b; k += b > a ? 1 : -1) x.querySelector(b > a ? '.pimg-down' : '.pimg-up').click(); },   // 미디어 칸에서 끌어 옮기면 2단계 「내 사진」도 같은 순서
         올림말: () => (document.querySelector('#' + 칸id + ' .mm-msg')?.textContent || (document.querySelector('#' + 칸id + ' .mm-au-li') && 권리필요(칸id) && !document.getElementById(권리id)?.checked ? '2단계에서 「사진 사용 권리 확인」에 체크해 주세요.' : '')) } : {};
-      RWCompose.open({ ...사진연결, 종류: 이름 === '야담' ? '야담' : '수면', 사진별: 이름 === '수면음악', 긴장면확인: !대본이끄는길이(), 자막없음: 이름 === '수면음악' && !대본이끄는길이(), 타임라인: 분T, 화면: 이름 !== '야담' && 값.화면비 === '세로' ? '세로' : '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
+      RWCompose.open({ ...사진연결, 강수가능, 종류: 이름 === '야담' ? '야담' : '수면', 사진별: 이름 === '수면음악', 긴장면확인: !대본이끄는길이(), 자막없음: 이름 === '수면음악' && !대본이끄는길이(), 타임라인: 분T, 화면: 이름 !== '야담' && 값.화면비 === '세로' ? '세로' : '가로', 화면목록: [{ 값: '전체화면형' }], 화면구성: '전체화면형', 값, 자막위치: 위, 자막위치저장: true, 샘플: document.getElementById('df-topic')?.value || '',
         onDone: res => { const c = Object.assign({}, res.compose); if (res.자막위치 && res.자막위치 !== '아래') c.자막위치 = res.자막위치; if (이름 !== '야담' && 값.화면비 === '세로') c.화면비 = '세로'; composeState = Object.keys(c).length ? c : null; composeKind = composeState ? 이름 : ''; if (합) 합.textContent = composeSumText(이름, composeState); saveChatState(); } });
       return;
     }

@@ -226,7 +226,8 @@
     }
     // ── 화면 효과(분위기 영상 · 내 사진): 선택.장면별[장].효과. 렌더 서버 screenfx.js 와 같은 이름. 미리보기는 같은 코드로 만든 작은 반복 영상을 겹친다
     var 효과파일 = { 눈: 'snow', 비: 'rain', 보슬비: 'drizzle', 안개: 'fog', 햇살: 'sun', 꽃잎: 'petal' };
-    function 장면효과(장) { var k = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].효과; return 효과파일[k] ? k : ''; }
+    function 장면효과(장) { var k = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].효과; return 효과파일[k] && !효과막힘(장, k) ? k : ''; }
+    function 효과막힘(장, k) { return (k === '눈' || k === '비' || k === '보슬비') && !(typeof opt.강수가능 === 'function' && opt.강수가능(Number(장), k)); }   // 실내·처마 밑에는 눈·비를 넣지 않는다(결정 12-30)
     function 효과재생(틀) { [].forEach.call(틀.querySelectorAll('.cz-fx video'), function (v) { v.muted = true; var 약속 = v.play(); if (약속 && 약속.catch) 약속.catch(function () {}); }); }
     function 효과겹(틀, 장) {
       var 겹 = 틀.querySelector('.cz-fx'); if (!겹) return;
@@ -948,10 +949,12 @@
           ['', '눈', '비', '보슬비', '안개', '햇살', '꽃잎'].forEach(function (k) {
             var b = el('button', 'cz-fx-card'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === 지금)); b.dataset.fx = k;
             var 그 = el('span', 'cz-fx-th'); if (k) 그.style.backgroundImage = 'url("assets/fx/' + 효과파일[k] + '.jpg")'; b.appendChild(그); b.appendChild(el('span', '', k || '없음'));
+            if (효과막힘(장0, k)) { b.disabled = true; b.title = '실외로 확인된 사진에만 넣을 수 있어요'; }
             b.addEventListener('click', function () { if (k !== 장면효과(장0)) 효과정하기([장0], k); });
             격자.appendChild(b);
           });
           칸.appendChild(격자);
+          if (['눈', '비', '보슬비'].some(function (k) { return 효과막힘(장0, k); })) 칸.appendChild(el('p', 'cz-hint', '눈·비는 실외로 확인된 사진에만 넣을 수 있어요.'));
           if (수 > 1) { var 모 = el('button', 'cz-insp-btn', '전체 장면에 적용'); 모.type = 'button'; 모.addEventListener('click', function () { var 다 = []; for (var i = 1; i <= Math.min(수, 40); i++) 다.push(i); 효과정하기(다, 장면효과(장0)); }); 칸.appendChild(모); }
           if (지금) 칸.appendChild(el('p', 'cz-hint', '효과를 넣은 장면은 사진을 움직이지 않고 만들어요.'));
           몸.appendChild(칸);
@@ -1177,7 +1180,7 @@
       if (Array.isArray(선택.겹침)) { var 겹새 = 선택.겹침.map(function (x) { return Object.assign({}, x, { 장면: f(Number(x.장면)) }); }).filter(function (x) { return x.장면 > 0; }); if (겹새.length) 선택.겹침 = 겹새; else delete 선택.겹침; 고른겹침 = -1; }   // 겹침(V2)도 장면 번호를 따라간다
       if (!Array.isArray(선택.효과음추가)) return; var 새 = 선택.효과음추가.map(function (x) { return Object.assign({}, x, { 장면: f(Number(x.장면)) }); }).filter(function (x) { return x.장면 > 0; }); if (새.length) 선택.효과음추가 = 새; else delete 선택.효과음추가; }   // 넣은 효과음의 장면 번호도 카드 번호에 맞춘다
     function 효과정하기(장들, k) {   // 여러 장면의 화면 효과를 한 번에 정하고 되돌리기에 남긴다
-      var 전 = {}, 후 = {}; 장들.forEach(function (n) { 전[n] = 장면효과(n); 후[n] = k; });
+      var 전 = {}, 후 = {}; 장들.forEach(function (n) { 전[n] = 장면효과(n); 후[n] = 효과막힘(n, k) ? 전[n] : k; });
       var 넣기 = function (m) {
         var 모두 = Object.assign({}, 선택.장면별 || {});
         Object.keys(m).forEach(function (n) { var 이것 = Object.assign({}, 모두[n] || {}); if (m[n]) 이것.효과 = m[n]; else delete 이것.효과; if (Object.keys(이것).length) 모두[n] = 이것; else delete 모두[n]; });
