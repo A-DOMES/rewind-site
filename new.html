@@ -186,6 +186,29 @@
   #df-sp-내사진 { border-left:0; padding-left:0; }
   #df-myphoto-field #df-want { margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(0,0,0,.38); border:1px solid rgba(160,170,210,.18); }
   :root[data-theme="light"] #df-myphoto-field #df-want { background:#f2f2f4; border-color:#e4e4e7; }
+  #df-photo-bar { margin-top:12px; }
+  #df-photo-bar .ptop { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:8px; }
+  #df-photo-bar .over, #df-photo-gate .over { color:#ffab85; font-weight:700; } #df-photo-bar .short { color:#9fabff; font-weight:700; }
+  .pbar { height:10px; border-radius:5px; background:#000; display:flex; overflow:hidden; }
+  .pbar i { background:#7c8cff; } .pbar i.over { background:#ff8a5c; border-left:2px solid #fff; } .pbar i.short { background:repeating-linear-gradient(45deg,#3a3a42 0 5px,#17171a 5px 10px); }
+  #df-photo-gate { width:min(440px, calc(100vw - 32px)); box-sizing:border-box; max-height:calc(100dvh - 32px); overflow:auto; padding:26px 22px 20px; border-radius:22px; border:1px solid rgba(160,170,210,.3); background:linear-gradient(160deg,#2c3040,#11121a); color:#f4f4f5; text-align:center; }
+  #df-photo-gate::backdrop { background:rgba(0,0,0,.84); }
+  #df-photo-gate svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #df-photo-gate button { font:inherit; cursor:pointer; color:inherit; }
+  #df-photo-gate .pg-x { position:absolute; right:10px; top:10px; width:40px; height:40px; border:0; background:transparent; color:#8e8e97; }
+  #df-photo-gate .pg-ico { display:inline-grid; place-items:center; width:56px; height:56px; border-radius:28px; background:rgba(124,140,255,.14); color:#7c8cff; }
+  #df-photo-gate .pg-ico.over { background:rgba(255,138,92,.14); color:#ff8a5c; }
+  #df-photo-gate h2 { margin:10px 0 4px; font-size:1.35rem; } #df-photo-gate p { margin:0 0 16px; font-size:.85rem; color:#b6b6bd; }
+  #df-photo-gate .pg-nums { display:flex; justify-content:space-between; font-size:.78rem; color:#b6b6bd; margin:6px 0 16px; }
+  #df-photo-gate .pg-choices { display:flex; gap:10px; }
+  #df-photo-gate .pg-c { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 8px; border-radius:16px; border:2px solid rgba(160,170,210,.22); background:rgba(0,0,0,.35); }
+  #df-photo-gate .pg-c:hover { border-color:#8a8a94; }
+  #df-photo-gate .pg-c[aria-pressed="true"] { border-color:#e2a23c; background:rgba(226,162,60,.12); }
+  #df-photo-gate .pg-c[aria-pressed="true"] svg { color:#e2a23c; }
+  #df-photo-gate .pg-c[aria-pressed="true"]::after { content:"✓ 선택"; font-size:.72rem; font-weight:700; color:#e2a23c; }
+  #df-photo-gate .pg-c span, #df-photo-gate .pg-c small { font-size:.78rem; color:#b6b6bd; } #df-photo-gate .pg-c b { font-size:1.6rem; line-height:1.15; }
+  #df-photo-gate .pg-ok { width:100%; height:52px; margin-top:16px; border:0; border-radius:14px; background:#e2a23c; color:#14100a; font-weight:800; }
+  #df-photo-gate .pg-back { margin-top:10px; height:36px; border:0; background:transparent; color:#b6b6bd; text-decoration:underline; }
   #df-bg-big { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; margin-bottom:8px; }
   #df-bg-big.df-hide { display:none; }
   #df-bg-cats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
@@ -2442,7 +2465,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261222a"></script>
-<script src="./assets/media-input.js?v=20261230m"></script>
+<script src="./assets/media-input.js?v=20261230n"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -5516,11 +5539,77 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   function 쓰임새() { return document.querySelector('input[name="df-purpose"]:checked')?.value || '힐링·수면'; }
   function 장수계산() {
     const 분 = planMode !== 'paid' ? 3 : (parseInt(document.getElementById('df-lt-h')?.value, 10) || 0) * 60 + (parseInt(document.getElementById('df-lt-m')?.value, 10) || 0);
-    const 초 = 쓰임새() === '기념·축하' ? 5 : 쓰임새() === '추모·회고' ? 8 : document.querySelector('input[name="df-smode"]:checked')?.value === '전환' ? 12 : 60;
+    const 전환 = document.querySelector('input[name="df-smode"]:checked')?.value === '전환';
+    const 적은 = parseFloat(document.getElementById('df-sceneSeconds')?.value), 간격 = 적은 >= 5 && 적은 <= 600 ? 적은 : 12;   // 웹 신청 접수와 같이 5~600 밖은 12초
+    const 말 = ['글자', '목소리'].includes(현재말()), n = 사진칸들('df-photo-up').length;   // 읽는 글이 있으면 서버는 간격 대신 글 길이에 사진을 나눠 보여 준다
+    const 초 = 전환 ? 간격 : 쓰임새() === '기념·축하' ? 5 : 쓰임새() === '추모·회고' ? 8 : 60;
     const 총초 = Math.max(1, 분) * 60, 한도 = Math.min(100, Math.floor(총초 / 4));   // 서버는 한 장을 4초보다 짧게 보여 주지 않는다
     const 추천 = Math.max(1, Math.round(총초 / 초));
-    return { 총초, 한도, 추천, 원함: Math.max(1, Math.min(한도, 원하는장수 ?? 추천)) };
+    const 원함 = Math.max(1, Math.min(한도, 원하는장수 ?? 추천));
+    const 칸수 = Math.max(1, Math.min(300, Math.floor(총초 / 4), Math.round(총초 / 간격)));   // 서버(롱폼_수면음악 v1.38)와 같은 식
+    const 필요 = !전환 ? 원함 : n && 간격 === Math.ceil(총초 / n) ? n : 칸수;   // 간격을 사진 수에 맞춘 경우 반올림으로 1장 넘치지 않게
+    const 실간격 = Math.max(간격, Math.round(총초 / 칸수));   // 장면은 300개까지라 긴 영상은 한 장이 더 오래 보인다
+    return { 총초, 한도, 추천, 원함, 전환, 간격, 필요, 말, 실간격 };
   }
+  // [12-30 시안] 내 사진 막대(올린 장수 / 알맞은 장수)와 「다음」을 누를 때의 안내 창. 사진은 임의로 빼지 않는다
+  function 막대칸(n, need) {
+    const 큰 = Math.max(n, need, 1), 채움 = Math.min(n, need) / 큰 * 100, 남 = Math.abs(n - need) / 큰 * 100;
+    return `<div class="pbar"><i style="width:${채움}%"></i>${n === need ? '' : `<i class="${n > need ? 'over' : 'short'}" style="width:${남}%"></i>`}</div>`;
+  }
+  function 길이글(초) { if (초 < 60) return 초 + '초'; return 초 % 60 ? `${Math.floor(초 / 60)}분 ${초 % 60}초` : 초 >= 3600 && !(초 % 3600) ? `${초 / 3600}시간` : `${초 / 60}분`; }
+  function 사진막대(n, c) {
+    const 칸 = document.getElementById('df-photo-bar'); if (!칸) return;
+    const 넘침 = n > Math.floor(c.총초 / 4), 보임 = n > 0 && (넘침 || (c.전환 && !c.말)), need = 넘침 ? Math.floor(c.총초 / 4) : c.필요;
+    칸.hidden = !보임;
+    사진칸들('df-photo-up').forEach((li, i) => li.classList.toggle('mm-extra', 보임 && i >= need));
+    if (!보임) return;
+    const 말 = n > need ? `${n - need}장 많아요` : n < need ? `${need - n}장 부족해요` : '딱 맞아요';
+    칸.innerHTML = `<div class="ptop"><b>${n} / ${need}장</b><span class="${n > need ? 'over' : n < need ? 'short' : ''}">${말}</span></div>${막대칸(n, need)}`;
+  }
+  let 확인한사진 = '';
+  function 사진확인창(다음, 신청) {   // 신청 = 마지막 신청 때(단계 막대로 건너뛴 경우도 여기서 걸린다)
+    const 카드 = document.getElementById('df-myphoto-field'); if (!카드 || (!신청 && !카드.offsetParent)) return false;
+    const n = 사진칸들('df-photo-up').length; if (!n) return false;
+    const c = 장수계산(), 넘침 = n > Math.floor(c.총초 / 4), 열쇠 = [n, c.총초, c.간격, c.전환].join('|');
+    if (!넘침 && (c.말 || !c.전환 || n === c.필요 || 열쇠 === 확인한사진)) return false;
+    const 많음 = 넘침 || n > c.필요, 선택 = [];
+    const 간격칸 = v => () => { const e = document.getElementById('df-sceneSeconds'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+    if (많음) {
+      const 분 = Math.ceil(n * (c.전환 ? c.간격 : 4) / 60), 초 = Math.ceil(c.총초 / n);
+      if (planMode === 'paid' && 분 <= 480) 선택.push({ 이름: '길이 늘리기', 큰: 길이글(분 * 60), 작: '사진을 모두 보여요 · 요금이 늘 수 있어요', 그림: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 함: () => { document.getElementById('df-lt-h').value = Math.floor(분 / 60); const m = document.getElementById('df-lt-m'); m.value = 분 % 60; m.dispatchEvent(new Event('change', { bubbles: true })); } });
+      if (c.전환 && !넘침 && 초 >= 5) 선택.push({ 이름: '간격 줄이기', 큰: 초 + '초', 작: '길이 그대로', 그림: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>', 함: 간격칸(초) });
+      else if (c.전환 && !넘침) 선택.push({ 이름: '길이 그대로', 큰: Math.floor(c.총초 / n) + '초', 작: '한 장씩 짧게 보여요', 그림: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>', 함: () => { } });
+    } else {
+      const 초 = Math.ceil(c.총초 / n);
+      선택.push({ 이름: '사진 반복', 큰: 길이글(c.실간격), 작: '처음부터 다시 보여요', 그림: '<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/>', 함: () => { } });
+      if (초 <= 600) 선택.push({ 이름: '간격 늘리기', 큰: 길이글(초), 작: '한 번씩만 보여요', 그림: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>', 함: 간격칸(초) });
+    }
+    document.getElementById('df-photo-gate')?.remove();
+    const d = document.createElement('dialog'); d.id = 'df-photo-gate';
+    const 그림 = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const need = 넘침 ? Math.floor(c.총초 / 4) : c.필요;
+    d.innerHTML = `<button type="button" class="pg-x" aria-label="닫기">${그림('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
+      <span class="pg-ico${많음 ? ' over' : ''}">${그림('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 16l-5-5L5 21"/>')}</span>
+      <h2>사진이 ${Math.abs(n - need)}장 ${많음 ? '많아요' : '부족해요'}</h2><p>${길이글(c.총초)} · ${c.전환 ? '전환 ' + 길이글(c.간격) + ' 기준' : '한 장 4초 기준'}${선택.length ? '' : '<br>사진을 빼 주세요.'}</p>
+      ${막대칸(n, need)}<div class="pg-nums"><span>올린 사진 ${n}장</span><span>알맞은 장수 ${need}장</span></div>
+      <div class="pg-choices">${선택.map((s, i) => `<button type="button" class="pg-c" data-i="${i}" aria-pressed="${!i}">${그림(s.그림)}<span>${s.이름}</span><b>${s.큰}</b><small>${s.작}</small></button>`).join('')}</div>
+      ${선택.length ? '<button type="button" class="pg-ok">이대로 적용</button>' : ''}<button type="button" class="pg-back">${많음 ? '돌아가서 직접 고를게요' : '사진 더 올리기'}</button>`;
+    document.body.appendChild(d);
+    let 고른 = 0;
+    const 닫기 = () => { d.close(); d.remove(); };
+    d.addEventListener('cancel', () => d.remove());
+    d.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('pg-c')) { 고른 = +b.dataset.i; d.querySelectorAll('.pg-c').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+      else if (b.classList.contains('pg-ok')) {
+        닫기(); 선택[고른].함(); 장수안내갱신();
+        const 뒤 = 장수계산(); 확인한사진 = [n, 뒤.총초, 뒤.간격, 뒤.전환].join('|');
+        if (n <= Math.floor(뒤.총초 / 4)) 다음();
+      } else { 닫기(); if (b.classList.contains('pg-back') && !많음) document.querySelector('#df-photo-up .mm-file').click(); }
+    });
+    d.showModal(); return true;
+  }
+  window.__rwPhotoGate = 사진확인창;
   function 장수안내갱신() {
     const 칸 = document.getElementById('df-want-n'); if (!칸) return '';
     const n = document.querySelectorAll('#df-photo-up .mm-au-li').length, c = 장수계산();
@@ -5528,12 +5617,14 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     칸.value = c.원함;
     document.getElementById('df-myphoto-n').textContent = n ? `${n} / 100장` : '선택 · 최대 100장';
     const ai = !n && 현재그림() === 'AI', 닫음 = !n && (ai || 쓰임새() === '힐링·수면');   // 힐링·수면은 아래 「사진은 몇 장」이, AI 그림은 자동이 정한다
-    document.getElementById('df-want').style.display = 닫음 ? 'none' : '';
+    document.getElementById('df-want').style.display = 닫음 || (n && c.전환 && !c.말) ? 'none' : '';   // 전환이면 장수는 길이·간격이 정한다(막대)
+    사진막대(n, c);
     const 대본 = 대본이끄는길이(), 약 = 대본 ? '대본 길이에 따라 달라져요. ' : '';
     let 글;
     if (!n) 글 = c.추천 > c.한도 ? `이 길이는 ${c.추천}장이 알맞지만 올릴 수 있는 것은 ${c.한도}장까지예요.` : `이 길이에는 ${c.추천}장이 알맞아요.`;
-    else if (n > c.한도) 글 = `올린 ${n}장 중 이 길이에는 앞의 ${c.한도}장까지만 들어가요.`;
-    else if (n >= c.원함) 글 = `올린 ${n}장으로 충분해요 · 한 장에 약 ${초글(c.총초 / n)}`;
+    else if (n > Math.floor(c.총초 / 4)) 글 = `한 장은 4초보다 짧을 수 없어요. 길이를 늘리거나 ${n - Math.floor(c.총초 / 4)}장을 빼 주세요.`;
+    else if (c.말) 글 = `지금 ${n}장 · 읽는 글 길이에 나눠 보여 줘요`;
+    else if (c.전환 && n < c.필요) 글 = `지금 ${n}장 · 처음부터 반복해서 ${길이글(c.실간격)}마다 바꿔 보여 줘요`;
     else 글 = `지금 ${n}장 · 한 장에 약 ${초글(c.총초 / n)}씩 보여 줘요`;
     if (닫음) 글 = ai && 쓰임새() !== '힐링·수면' ? 'AI 그림은 아직 장수를 고를 수 없어요. 길이에 맞춰 자동으로 정해요.' : '';
     document.getElementById('df-want-note').textContent = 글 ? 약 + 글 : '';
@@ -5871,6 +5962,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         <p class="df-hint" id="df-myphoto-lead">넣으면 올린 순서대로 영상이 돼요. 비워 두면 아래 「그림 방식」에서 실제 사진이나 AI 그림을 골라요.</p>
         <div class="df-soundpanel" id="df-sp-내사진">
           <div id="df-photo-up"></div>
+          <div id="df-photo-bar" hidden></div>
           <div class="len-pick" id="df-want"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M17 3H5a2 2 0 0 0-2 2v12"/></svg></span><span class="len-unit">원하는 장수</span><div class="len-box"><button type="button" data-want="-1" aria-label="장수 줄이기">−</button><input type="number" id="df-want-n" readonly aria-label="원하는 사진 장수"><button type="button" data-want="1" aria-label="장수 늘리기">＋</button></div><span class="len-unit">장</span></div>
           <p class="df-hint" id="df-want-note"></p>
           <label class="df-musicbox" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="df-photoRights"><span style="font-weight:400;font-size:0.82rem;color:var(--ink-dim)">제공하는 사진의 사용 권리가 본인에게 있음을 확인합니다.</span></label></div></div>
@@ -7302,6 +7394,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     nav.querySelector('.pw-next').addEventListener('click', () => {
       const pr = probsOf(step);
       if (pr.length) { showErr(pr[0].msg, pr[0].el); return; }
+      if (window.__rwPhotoGate && window.__rwPhotoGate(() => go(step + 1, true))) return;
       go(step + 1, true);
     });
     nav.querySelector('.pw-prev').addEventListener('click', () => go(step - 1, true));
@@ -7816,6 +7909,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
           if (소리올림문제('df-photo-up')) { alert(소리올림문제('df-photo-up')); return; }
           if (!올린사진.length) { alert('내 컴퓨터에서 사진을 한 장 이상 올려 주세요.'); return; }
           if (권리필요('df-photo-up') && !document.getElementById('df-photoRights').checked) { alert('내 사진을 쓰시려면 사용 권리 확인에 체크해 주세요.'); return; }
+          if (window.__rwPhotoGate && window.__rwPhotoGate(() => document.getElementById('df-confirm').click(), true)) return;
         }
         if (소리 === '내음악') {
           if (소리올림문제('df-music-up')) { alert(소리올림문제('df-music-up')); return; }

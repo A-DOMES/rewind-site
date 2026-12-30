@@ -57,6 +57,18 @@
     + '.mm-au.mm-grid .pimg-grip{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.65);color:#fff}'
     + '.mm-au.mm-grid .mm-bar2{margin:4px 8px 8px}.mm-au.mm-grid .mm-retry{width:100%}'
     + '.mm-au.mm-grid .mm-au-more button{width:100%;height:100%;min-height:146px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink-faint);font:inherit;font-size:.8rem;cursor:pointer}.mm-au.mm-grid .mm-au-more button:hover{border-color:#8a8a94;color:var(--ink)}'
+    + '.mm-au.mm-grid .mm-dlg{position:static;display:block;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;overflow:visible}'
+    + '.mm-au.mm-grid .mm-dlg-h,.mm-au.mm-grid .mm-dlg-f{display:none}'
+    + '.mm-au.mm-grid .mm-dlg:not(:modal) .mm-au-li:nth-child(n+7){display:none}.mm-au.mm-grid .mm-dlg:not(:modal) .mm-au-list:has(.mm-au-li:nth-child(6)) .mm-au-more{display:none}'
+    + '.mm-au.mm-grid .mm-all{display:none;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.35);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.mm-au.mm-grid .mm-all:hover{border-color:#8a8a94}'
+    + '.mm-au.mm-grid .mm-au-li.mm-extra{border-color:#ff8a5c}'
+    + '.mm-au.mm-grid .mm-dlg:modal{position:fixed;width:min(760px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:18px;border:1px solid rgba(160,170,210,.3);border-radius:18px;background:#1a1c27;color:#f4f4f5}.mm-au.mm-grid .mm-dlg:modal::backdrop{background:rgba(0,0,0,.84)}'
+    + '.mm-au.mm-grid .mm-dlg:modal .mm-dlg-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}.mm-au.mm-grid .mm-dlg:modal .mm-dlg-h b{font-size:1.1rem}.mm-au.mm-grid .mm-dlg:modal .mm-dlg-h button{margin-left:auto;min-height:42px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:#000;color:#fff;font:inherit;cursor:pointer}'
+    + '.mm-au.mm-grid .mm-dlg:modal .mm-dlg-f{display:block;margin:12px 0 0;font-size:.8rem;color:#b6b6bd}'
+    + '.mm-au.mm-grid .mm-dlg:modal .mm-au-list{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:600px){.mm-au.mm-grid .mm-dlg:modal .mm-au-list{grid-template-columns:repeat(3,minmax(0,1fr))}}'
+    + '.mm-au.mm-grid .mm-dlg:modal .pimg-up,.mm-au.mm-grid .mm-dlg:modal .pimg-down,.mm-au.mm-grid .mm-dlg:modal .mm-au-more{display:none}.mm-au.mm-grid .mm-dlg:modal .mm-au-row b{padding-bottom:6px}'
+    + '.mm-au.mm-grid .mm-dlg:modal .mm-au-x{position:absolute;right:4px;top:4px;width:30px;min-height:30px;border-radius:15px;background:rgba(0,0,0,.75);color:#fff}'
+    + '.mm-au.mm-grid .mm-dlg:modal .pimg-grip{display:none}@media (pointer:coarse){.mm-au.mm-grid .mm-dlg:modal .pimg-grip{display:block;top:52px}}'
     + '.pimg-list:not(.mm-on) .pimg-mv{display:none}.pimg-card.mm-drag,.mm-au-li.mm-drag{opacity:.85;outline:2px solid var(--accent,#e2a23c);position:relative;z-index:2}';
   var cssDone = false;
   function injectCss() { if (cssDone) return; cssDone = true; var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
@@ -348,6 +360,19 @@
       root.classList.add('mm-grid');
       more = el('<li class="mm-au-more"><button type="button">＋<br>더 넣기</button></li>'); ul.appendChild(more);
       more.firstChild.addEventListener('click', function () { file.click(); });
+      // 카드에는 두 줄(6장)만. 「모두 보기」는 같은 목록을 큰 창으로 연다(순서·빼기 동작이 그대로)
+      var dlg = el('<dialog class="mm-dlg" open><div class="mm-dlg-h"><b></b><button type="button">닫기</button></div><p class="mm-dlg-f">끌어서 순서를 바꿀 수 있어요. ✕ 를 누르면 그 사진만 빠져요. 주황 테두리는 남는 사진이에요.</p></dialog>');
+      var all = el('<button type="button" class="mm-all"></button>');
+      root.insertBefore(dlg, ul); dlg.insertBefore(ul, dlg.lastChild); root.insertBefore(all, dlg.nextSibling);
+      var inline = function () { if (dlg.open) dlg.close(); dlg.setAttribute('open', ''); };
+      all.addEventListener('click', function () { dlg.removeAttribute('open'); dlg.showModal(); });
+      dlg.querySelector('button').addEventListener('click', inline);
+      dlg.addEventListener('close', function () { if (!dlg.open) dlg.setAttribute('open', ''); });
+      new MutationObserver(function () {
+        var n = ul.querySelectorAll('.mm-au-li').length;
+        all.style.display = n > 6 ? 'flex' : 'none'; all.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>모두 보기 ' + n + '장'; dlg.querySelector('b').textContent = '사진 모두 보기 · ' + n + '장';
+        if (!n && dlg.matches(':modal')) inline();
+      }).observe(ul, { childList: true });
     }
     function max() { return o.image ? (o.max || 100) : (o.max ? Math.min(o.max, LIMITS.audioMax) : LIMITS.audioMax); }   // 시트 설정(audioMax)이 더 작으면 그 값
     function paintHint() { hint.textContent = o.grid ? '번호 순서대로 나와요 · 끌어서 순서를 바꿀 수 있어요 · JPG·PNG·WEBP' : o.image ? 'JPG·PNG·WEBP · 최대 ' + max() + '장 · 올리기 전에 자동으로 줄여요 · 위에서부터 차례로 나와요' : 'MP3·WAV·M4A · 한 개 ' + LIMITS.audioMB + 'MB까지' + (max() > 1 ? ' · 최대 ' + max() + '개' : ''); }
