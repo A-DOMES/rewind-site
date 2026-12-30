@@ -855,6 +855,8 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       ({ c, p, 오류 } = await 열기('index.html', w, h)); await p.waitForTimeout(1200);
       ok(오류.length === 0 && await p.isVisible('.cine h1') && await p.isVisible('.cine-bar') && (await p.locator('.cine-bg').count()) === 1, '홈(' + w + 'px): 스크립트 오류 없음 + 큰 문구·주제 입력줄·배경 영상 ' + 오류.join(' | '));
       ok((await p.locator('#made-steps li').count()) === 4 && (await p.locator('#made-steps li.on').count()) === 1 && (await p.locator('.ruler.top i').count()) > 10 && await p.isVisible('#hero-screen'), '홈(' + w + 'px): "이렇게 완성돼요" 폰 + 네 단계(하나만 켜짐) + 눈금자');
+      // [2026-12-31] 첫 화면 가운데 구간: 방식 3칸(기업은 준비중) · 화면 구성 폰 3 · 썸네일 폰 3 · 그림이 모두 열림
+      ok(await p.evaluate(async () => { const a = [...document.querySelectorAll('.hx img')]; a.forEach(i => i.loading = 'eager'); await Promise.all(a.map(i => i.decode().catch(() => {}))); const n = q => document.querySelectorAll(q).length; return n('#ways .hx-card') === 3 && n('#ways a.hx-card') === 2 && n('#layouts .hx-phone') === 3 && n('#thumbs .hx-phone') === 3 && a.every(i => i.naturalWidth > 0); }), '홈(' + w + 'px): 방식 3칸(기업 준비중) · 화면 구성·썸네일 폰 3개씩 · 그림 열림');
       ok(await 넘침(p), '홈(' + w + 'px): 가로 넘침 없음'); await c.close();
     }
     // [2026-12-24] 저장해 둔 사이트 설정이 있는 상태에서 다시 열어도 화면 스크립트가 멈추지 않는다(로그인 먹통 재발 방지)

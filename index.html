@@ -81,7 +81,6 @@
   .hero-samples span { font-size: .88rem; color: var(--ink-dim); line-height: 1.5; }
   @media (max-width: 760px) { .hero-samples ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-
   /* ----- cinema hero: 첫 화면을 영상으로 가득 ----- */
   .cine { position: relative; overflow: hidden; background: #000; min-height: clamp(560px, calc(100vh - 72px), 820px); display: flex; align-items: center; justify-content: center; text-align: center; color: #f5f5f7; border-bottom: 1px solid #26262c; }
   .cine-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: cine-drift 30s ease-in-out infinite alternate; }
@@ -113,7 +112,6 @@
   .hero-samples-wrap { max-width: 1440px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) var(--pad) clamp(40px, 6vw, 72px); }
   .hero-samples-wrap .hero-samples { margin-top: 0; border-top: 0; padding-top: 0; }
 
-
   /* ----- made: 이렇게 완성돼요 (폰 모션 + 네 단계) ----- */
   .made { background: #000; padding: clamp(72px, 9vw, 120px) var(--pad); }
   .made-in { max-width: 1280px; margin: 0 auto; }
@@ -135,7 +133,6 @@
   .made-steps li > h3, .made-steps li > p, .made-steps li > .who { display: block; }
   @media (max-width: 980px) { .made-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .made-steps li { opacity: 1; transition: none; } }
-
 
   /* ----- 시안 D: 타임라인 눈금 · 재생 헤드 · 천공 띠 ----- */
   .perf { height: 26px; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='26'%3E%3Crect x='9' y='8' width='12' height='10' rx='2.5' fill='none' stroke='%23303038' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x center; border-bottom: 1px solid #26262c; }
@@ -230,7 +227,7 @@
   .way h3 { font-size: 1.3rem; font-weight: 700; }
   .way p { color: var(--ink-faint); font-size: 0.96rem; line-height: 1.7; }
   .way .go { margin-top: auto; padding-top: 14px; color: var(--amber); font-weight: 600; font-size: 0.95rem; }
-  .way.soon { opacity: .9; }
+
   .tag { font-size: 0.8rem; font-weight: 600; color: var(--on-amber); background: var(--ink-dim); border-radius: 999px; padding: 4px 12px; }
   @media (max-width: 980px) { .ways { grid-template-columns: 1fr; } .way .poster { height: 140px; } }
 
@@ -245,51 +242,21 @@
   @media (max-width: 980px) { .ways.two { grid-template-columns: 1fr; } }
 
   /* layouts */
-  .layouts { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 60px; align-items: center; }
-  .layouts h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); font-weight: 700; }
-  .layouts p { margin-top: 18px; color: var(--ink-faint); line-height: 1.75; }
-  .lay-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
   .lay { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .lay .mini { width: 100%; max-width: 170px; aspect-ratio: 9 / 16; border-radius: 20px; border: 1px solid #2e2e35; background: #1a1a1f; overflow: hidden; display: flex; flex-direction: column; }
-  .lay .mini .t { background: var(--bg-deep); height: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-  .lay .mini i { display: block; height: 7px; border-radius: 4px; }
-  .lay .mini .fill { flex: 1; }
-  .lay .mini .s { height: 16%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; }
-  .lay .mini.full { background: #2e2e35; justify-content: flex-end; }
+
   .lay b { font-size: 1rem; }
   .lay small { color: var(--ink-faint); font-size: 0.85rem; text-align: center; margin-top: -8px; }
-  @media (max-width: 980px) { .layouts { grid-template-columns: 1fr; gap: 40px; } }
 
   /* ----- 썸네일 소개 ----- */
-  .th-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; }
+
   .th-kick { display: inline-block; font-size: .82rem; font-weight: 600; color: var(--amber); background: var(--amber-wash); border: 1px solid var(--amber-dim); border-radius: 999px; padding: 4px 12px; margin-bottom: 18px; }
-  .th-copy h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); font-weight: 700; }
-  .th-lede { margin-top: 18px; color: var(--ink-faint); line-height: 1.75; max-width: 30em; }
-  .th-points { list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-direction: column; gap: 18px; }
-  .th-points li { display: flex; gap: 14px; align-items: flex-start; }
-  .th-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--amber-wash); border: 1px solid var(--amber-dim); display: grid; place-items: center; }
-  .th-ic svg { width: 22px; height: 22px; fill: none; stroke: var(--amber); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .th-points b { font-size: 1.02rem; }
-  .th-points p { color: var(--ink-faint); font-size: .93rem; margin-top: 3px; }
+
   .th-cta { margin-top: 32px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
   .th-note { font-size: .88rem; color: var(--ink-faint); }
-  .th-show { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: center; }
-  .th-card { position: relative; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #1a1a1f center / cover no-repeat; border: 1px solid #2e2e35; box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); }
-  .th-card::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.62)); }
-  .th-card.is-edit { transform: translateY(-18px) scale(1.05); border-color: var(--amber); z-index: 1; }
-  .th-tag { position: absolute; left: 10px; top: 10px; z-index: 3; font-size: .7rem; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); border-radius: 999px; padding: 3px 9px; }
-  .th-card.is-edit .th-tag { background: var(--amber); color: var(--on-amber); }
-  .th-tx { position: absolute; left: 0; right: 0; bottom: 16%; z-index: 2; text-align: center; font-family: 'Black Han Sans', 'IBM Plex Sans KR', sans-serif; font-size: clamp(1.25rem, 2.4vw, 2rem); line-height: 1.12; color: #fff; -webkit-text-stroke: 5px #111; paint-order: stroke fill; }
-  .th-tx em { font-style: normal; color: #ffe14d; }
-  .th-sel { left: 7%; right: 7%; padding: 4px 0; border: 1.5px solid var(--amber); border-radius: 4px; }
-  .th-small { position: absolute; left: 0; right: 0; top: 16%; z-index: 2; text-align: center; font-family: 'Black Han Sans', sans-serif; font-size: clamp(.8rem, 1.2vw, 1rem); color: #fff; -webkit-text-stroke: 3px #111; paint-order: stroke fill; }
-  .th-float { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); z-index: 3; font-family: 'IBM Plex Sans KR', sans-serif; line-height: 1.3; -webkit-text-stroke: 0; display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #1e1e1e; border: 1px solid #3a3a3a; box-shadow: 0 8px 20px rgba(0,0,0,.5); font-size: clamp(.55rem, .8vw, .72rem); white-space: nowrap; }
-  .th-float span { padding: 3px 6px; border-radius: 5px; color: #ddd; }
-  .th-float span:first-child { background: #1a1a1f; color: #fff; }
+
   .choice li.no { color: var(--ink-faint); }
   .choice li.no svg { stroke: var(--ink-faint); }
-  @media (max-width: 980px) { .th-wrap { grid-template-columns: 1fr; gap: 44px; } .th-show { max-width: 560px; } }
-  @media (max-width: 520px) { .th-show { gap: 10px; } .th-tx { -webkit-text-stroke: 3.5px #111; } .th-float { display: none; } }
 
   /* pricing choice */
   .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
@@ -406,7 +373,7 @@
 
   /* 상품 영상 소개 · 요금 접기 */
   .way .fine { font-size: 0.85rem; color: var(--ink-faint); line-height: 1.6; }
-  .way.soon .poster svg { opacity: .85; }
+
   .rate-lead { max-width: 1000px; margin: 26px auto 0; text-align: center; color: var(--ink-dim); font-size: 0.95rem; }
   .rate-fold { max-width: 1000px; margin: 14px auto 0; border: 1px solid var(--line); background: var(--bg-raised); border-radius: 24px; }
   .rate-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(18px, 3vw, 28px); font-weight: 700; border-radius: 24px; }
@@ -419,41 +386,7 @@
   @media (prefers-reduced-motion: reduce) { .rate-fold > summary::after { transition: none; } }
 
   /* 상품 영상 소개: 세로 영상 틀 · 상품 캘린더 화면 예시 */
-  .way .poster.phone-poster { justify-content: center; align-items: center; }
-  .way .poster.phone-poster .tag { position: absolute; left: 20px; top: 18px; z-index: 1; }
-  .way .poster.phone-poster .ib { display: none; }
-  .way .poster.phone-poster, .way .poster.cal-poster { height: 304px; }
-  .way .poster.phone-poster { gap: 22px; padding-top: 58px; padding-bottom: 18px; align-items: center; }
-  .way .poster.phone-poster .pp-side { align-self: flex-end; }
-  .pp-side { display: flex; flex-direction: column; gap: 9px; width: 178px; flex: none; }
-  .pp-side .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,.08); color: #f6e9e3; }
-  .pp-side .row b { font-size: .84rem; font-weight: 700; }
-  .pp-side .row i { font-style: normal; font-size: .72rem; opacity: .75; grid-column: 1; }
-  .pp-side .row svg { position: static; width: 44px; height: 22px; grid-column: 2; grid-row: 1 / 3; stroke: var(--c); stroke-width: 2; }
-  .pp-side.dim { opacity: .5; }
-  :root[data-theme="light"] .pp-side .row { background: rgba(255,255,255,.7); color: #3f3f46; }
-  :root[data-theme="light"] .pp-side .row svg { stroke: #b45309; }
-  @media (prefers-color-scheme: light) { :root[data-theme="system"] .pp-side .row { background: rgba(255,255,255,.7); color: #3f3f46; } :root[data-theme="system"] .pp-side .row svg { stroke: #b45309; } }
-  .pp-hot { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; font-weight: 700; font-size: 1rem; line-height: 1.45; color: var(--ink); background: color-mix(in srgb, #ffb020 16%, transparent); border-left: 3px solid #ffb020; }
-  .pp-frame { position: relative; height: 228px; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255,255,255,.28); background: #111; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-  .pp-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .way .poster.cal-poster { align-items: center; justify-content: flex-start; padding-top: 58px; }
-  .way .poster.cal-poster .tag { position: absolute; left: 20px; top: 18px; }
-  .cal-mock { display: flex; flex-direction: column; gap: 12px; width: min(100%, 440px); }
-  .cm-tabs, .cm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .cm-tabs span { padding: 5px 14px; border-radius: 999px; font-size: .85rem; font-weight: 600; color: #cfe8dc; border: 1px solid rgba(207,232,220,.28); }
-  .cm-tabs span.on { background: var(--c); border-color: var(--c); color: #0f1f17; }
-  .cm-chips span { padding: 6px 12px; border-radius: 10px; font-size: .85rem; color: #e8f3ec; background: rgba(255,255,255,.1); }
-  :root[data-theme="light"] .cm-tabs span { color: #2d5a45; border-color: rgba(45,90,69,.35); }
-  :root[data-theme="light"] .cm-tabs span.on { color: #fff; background: #2f9e6b; border-color: #2f9e6b; }
-  :root[data-theme="light"] .cm-chips span { color: #24483a; background: rgba(47,158,107,.14); }
-  @media (prefers-color-scheme: light) {
-    :root[data-theme="system"] .cm-tabs span { color: #2d5a45; border-color: rgba(45,90,69,.35); }
-    :root[data-theme="system"] .cm-tabs span.on { color: #fff; background: #2f9e6b; border-color: #2f9e6b; }
-    :root[data-theme="system"] .cm-chips span { color: #24483a; background: rgba(47,158,107,.14); }
-  }
-  @media (max-width: 1100px) { .pp-side { display: none; } }
-  @media (max-width: 980px) { .way .poster.phone-poster, .way .poster.cal-poster { height: 280px; } .pp-frame { height: 210px; } .way .poster.phone-poster { padding-top: 54px; padding-bottom: 16px; } .cal-mock { gap: 8px; } .cm-tabs span { padding: 4px 12px; } .cm-chips span { padding: 5px 10px; } .cal-extra { display: none; } .way .poster.cal-poster { padding-top: 56px; } }
+
 </style>
 <script src="./theme.js"></script>
 
@@ -464,13 +397,13 @@
  --amber:#ff5a3c;--amber-hover:#ff7558;--amber-dim:#5c2418;--amber-wash:#1d0f0b;--on-amber:#fff;--err:#ff6b8a}
 :root[data-theme="light"]{--amber:#b0301a;--amber-hover:#9a2a16;--amber-wash:#fdf0ec;--on-amber:#fff;--err:#be123c}
 @media (prefers-color-scheme: light){:root[data-theme="system"]{--amber:#b0301a;--amber-hover:#9a2a16;--amber-wash:#fdf0ec;--on-amber:#fff;--err:#be123c}}
-body,.th-float,.choice .big small{font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif}
+body,.choice .big small {font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif}
 .steps li::before,.choice .big{font-family:'Pretendard Variable',Pretendard,sans-serif;font-style:normal;font-weight:800;letter-spacing:-0.03em}
 .timecode{display:none}
 /* 코랄은 버튼·핵심 제목·단계 번호·추천 카드에만 */
 .steps .who,.way .go,.rate-table td,.th-kick{color:var(--ink-dim)}
-.th-kick,.th-ic{background:var(--bg-raised);border-color:var(--line-strong)}
-.th-ic svg{stroke:var(--ink)}
+.th-kick {background:var(--bg-raised);border-color:var(--line-strong)}
+
 /* 밝은 화면: 큰 제목 강조는 검정, 코랄은 버튼에만(벽돌색이 세일·경고처럼 보이지 않게) */
 :root[data-theme="light"] .hero h1 .soft{color:var(--ink)}
 @media (prefers-color-scheme: light){:root[data-theme="system"] .hero h1 .soft{color:var(--ink)}}
@@ -479,6 +412,94 @@ body,.th-float,.choice .big small{font-family:'Pretendard Variable',Pretendard,-
 /* 2026-11-17 코랄 버튼 글씨 한 단계 크게 */
 .btn-amber{font-size:1.06rem}
 header .btn-amber{font-size:.98rem}
+/* 2026-12-31 첫 화면 가운데 구간(시안 적용) */
+section.hx { border-top: 1px solid var(--line); }
+.hx-h2 { display: flex; align-items: center; gap: 14px; }
+.hx svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.hx-h2 svg { width: 32px; height: 32px; stroke: var(--amber); }
+.hx h3 { display: flex; align-items: center; gap: 10px; }
+.hx h3 svg { width: 22px; height: 22px; }
+.hx-row { display: grid; gap: 16px; }
+.hx-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hx-row.prod { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.hx-card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--bg-raised); border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.hx-card:hover { border-color: #e8b450; transform: translateY(-3px); }
+.hx-body { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 24px; flex: 1; }
+.hx-body p { margin: 0; color: var(--ink-faint); font-size: .95rem; line-height: 1.7; }
+.hx-body p.fine { font-size: .8rem; }
+.hx-body p.hot { color: #f0c775; font-weight: 600; }
+.hx-go { margin-top: auto; color: var(--amber); font-weight: 700; font-size: .95rem; }
+.hx-soon { margin-top: auto; align-self: flex-start; border: 1px solid var(--line-strong); border-radius: 99px; padding: 6px 14px; color: var(--ink-faint); font-size: .9rem; font-weight: 700; }
+.hx-poster { position: relative; height: 230px; background: #141418; overflow: hidden; }
+.hx-poster img { position: absolute; object-fit: cover; box-shadow: 0 8px 22px rgba(0,0,0,.6); }
+.hx-tag { position: absolute; left: 10px; bottom: 10px; z-index: 5; background: rgba(0,0,0,.72); color: #fff; border-radius: 8px; padding: 5px 10px; font-size: .75rem; }
+.hx-ic { position: absolute; right: 12px; top: 12px; z-index: 5; width: 44px; height: 44px; border-radius: 12px; background: rgba(0,0,0,.72); color: #fff; display: flex; align-items: center; justify-content: center; }
+.hx-ic svg { width: 24px; height: 24px; }
+.hx-fan img { width: 104px; height: 185px; border-radius: 12px; border: 1px solid #44444c; }
+.hx-fan img:nth-child(1) { left: calc(50% - 148px); top: 34px; transform: rotate(-7deg); }
+.hx-fan img:nth-child(2) { left: calc(50% - 52px); top: 20px; z-index: 2; }
+.hx-fan img:nth-child(3) { left: calc(50% + 44px); top: 34px; transform: rotate(7deg); }
+.hx-prints img { width: 54%; height: 118px; border: 5px solid #f2f2f4; border-radius: 4px; }
+.hx-prints img:nth-child(1) { left: 5%; top: 22px; transform: rotate(-8deg); }
+.hx-prints img:nth-child(2) { left: 41%; top: 34px; transform: rotate(7deg); }
+.hx-prints img:nth-child(3) { left: 22%; top: 76px; transform: rotate(-1deg); }
+.hx-prints i { position: absolute; left: calc(50% - 26px); top: 92px; z-index: 4; width: 52px; height: 52px; border-radius: 50%; background: rgba(0,0,0,.75); border: 1px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center; }
+.hx-prints i svg { width: 22px; height: 22px; }
+.hx-grid { position: absolute; inset: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hx-grid img { position: static; width: 100%; height: 100%; min-height: 0; border-radius: 8px; opacity: .8; }
+.hx-shorts { flex-direction: row; flex-wrap: wrap; }
+.hx-stage { position: relative; flex: 1 1 240px; min-height: 460px; display: flex; align-items: center; justify-content: center; background: #08080a; }
+.hx-shorts .hx-body { flex: 1 1 280px; justify-content: center; }
+.hx-shorts .hx-go { margin-top: 4px; }
+.hx-phone { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 172 / 352; box-sizing: border-box; border-radius: 19.7% / 9.6%; background: #1c1c21; border: 2px solid #5a5a64; padding: 3.5%; box-shadow: 0 18px 40px rgba(0,0,0,.6); color: #fff; }
+.hx-phone::after { content: ""; position: absolute; left: 50%; top: 3.8%; transform: translateX(-50%); width: 30%; height: 4.2%; border-radius: 99px; background: #000; border: 1px solid #222; z-index: 3; }
+.hx-phone::before { content: ""; position: absolute; left: 50%; bottom: 3.5%; transform: translateX(-50%); width: 32%; height: 1.2%; border-radius: 99px; background: #fff; z-index: 3; }
+.hx-screen { position: relative; width: 100%; height: 100%; border-radius: 17% / 8%; overflow: hidden; background: #000; display: flex; flex-direction: column; }
+.hx-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hx-phone u { position: absolute; left: -5px; width: 3px; border-radius: 2px; background: #5a5a64; top: 21%; height: 8%; }
+.hx-phone u:nth-of-type(2) { top: 31%; height: 13%; }
+.hx-phone u:nth-of-type(3) { left: auto; right: -5px; top: 28%; height: 17%; }
+.hx-big { width: 204px; }
+.hx-big::after { display: none; }
+.hx-hook { position: absolute; left: 0; right: 0; top: 11px; text-align: center; font-size: 17px; font-weight: 800; line-height: 1.35; color: #ffe600; }
+.hx-hook em { font-style: normal; color: #ff3d8b; }
+.hx-big .hx-screen img { top: 62px; height: calc(100% - 62px); object-position: 47% 50%; }
+.hx-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 40px; align-items: center; }
+.hx-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.hx-copy h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+.hx-copy p { margin: 0; color: var(--ink-faint); line-height: 1.75; }
+.hx-phones { display: flex; justify-content: space-around; gap: 12px; }
+.hx-lay { flex: 0 1 172px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.hx-lay b { font-size: .95rem; }
+.hx-lay small { color: var(--ink-faint); font-size: .8rem; line-height: 1.5; word-break: keep-all; }
+.hx-title { flex: none; height: 19%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; padding-bottom: 6%; background: #0a0a0b; }
+.hx-title i, .hx-cap i { display: block; height: 6px; border-radius: 3px; background: #fff; }
+.hx-title i + i { background: #ff5a3c; }
+.hx-pic { position: relative; flex: 1; min-height: 0; }
+.hx-pic.mid { flex: 0 0 62%; }
+.hx-cap { position: absolute; left: 0; right: 0; bottom: 9%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.hx-thumbs { display: flex; gap: clamp(8px, 1.5vw, 18px); }
+.hx-thumbs .hx-phone { flex: 1; min-width: 0; aspect-ratio: 9 / 18.5; }
+.hx-thumbs .is-edit { border-color: #e8b450; }
+.hx-thumbs .is-edit img { inset: auto; left: 0; top: 19%; height: auto; }
+.hx-thumbs .hx-tag { left: 50%; top: 11%; bottom: auto; transform: translateX(-50%); white-space: nowrap; font-size: min(.75rem, 7cqw); }
+.hx-thtx { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font-size: min(24px, 13.5cqw); font-weight: 800; line-height: 1.25; text-shadow: 0 2px 8px #000; }
+.hx-thtx em { font-style: normal; color: #ffd34d; }
+.hx-thtx span { display: inline-block; border: 1px dashed #fff; padding: 4px 6px; }
+.hx-cal { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
+.hx-month { display: flex; gap: 14px; align-items: center; }
+.hx-month .uses { margin: 0; }
+.hx-date { flex: none; width: 58px; border-radius: 12px; border: 1px solid var(--line-strong); overflow: hidden; text-align: center; }
+.hx-date i { display: block; font-style: normal; font-size: .65rem; font-weight: 800; line-height: 16px; background: var(--line-strong); color: var(--ink); }
+.hx-date b { display: block; font-size: 1.1rem; line-height: 40px; }
+.hx-month.now .hx-date { border-color: #e8b450; }
+.hx-month.now .hx-date i { background: #e8b450; color: #000; }
+.hx .th-kick { color: #e8b450; background: none; border: 0; padding: 0; }
+:root[data-theme="light"] .hx .th-kick, :root[data-theme="light"] .hx-body p.hot { color: #8a6512; }
+@media (prefers-color-scheme: light) { :root[data-theme="system"] .hx .th-kick, :root[data-theme="system"] .hx-body p.hot { color: #8a6512; } }
+@media (max-width: 1080px) { .hx-row.three { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } .hx-row.prod, .hx-split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .hx-h2 { gap: 10px; } .hx-h2 svg { width: 26px; height: 26px; } .hx-row.three { grid-template-columns: minmax(0, 1fr); } .hx-phones { gap: 8px; } .hx-title i, .hx-cap i { height: 4px; } .hx-title { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .hx-card { transition: none; } .hx-card:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -555,149 +576,100 @@ header .btn-amber{font-size:.98rem}
   </div>
 </section>
 
-<section class="band">
+<section class="band hx" id="ways">
   <div class="inner">
     <div class="sec-head">
-      <h2>어떻게 만들까요?</h2>
+      <h2 class="hx-h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg><span>어떻게 만들까요?</span></h2>
       <p>같은 AI 엔진 위에서, 가진 재료에 맞게 방식을 골라보세요.</p>
     </div>
-    <div class="ways">
-      <a class="way" href="./new.html">
-        <div class="poster" style="background:#1f1f24; --c:var(--amber);"><span class="ib"></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>
-          <span class="tc" style="color:#c8c8d0;">쇼츠 · 롱폼</span>
-        </div>
-        <div class="body">
-          <h3>주제로 만들기</h3>
-          <p>소개하고 싶은 제품이나 다루고 싶은 이야기를 한 줄로 전해주세요. 리서치, 대본, 나레이션, 장면 연출까지 새로 구성해요. 제품 홍보, 정보 콘텐츠, 리뷰 영상에 잘 맞아요.</p>
-          <span class="go">지금 시작하기</span>
-        </div>
+    <div class="hx-row three">
+      <a class="hx-card" href="./new.html">
+        <div class="hx-poster"><div class="hx-fan"><img src="./assets/sample-info.jpg" alt="정보 영상 예시" loading="lazy"><img src="./assets/sample-ai.jpg" alt="AI 영상 예시" loading="lazy"><img src="./assets/sample-space.jpg" alt="우주 영상 예시" loading="lazy"></div><span class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg></span><span class="hx-tag">쇼츠 · 롱폼</span></div>
+        <div class="hx-body"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>주제로 만들기</h3><p>소개하고 싶은 제품이나 다루고 싶은 이야기를 한 줄로 전해주세요. 리서치, 대본, 나레이션, 장면 연출까지 새로 구성해요. 제품 홍보, 정보 콘텐츠, 리뷰 영상에 잘 맞아요.</p><span class="hx-go">지금 시작하기 →</span></div>
       </a>
-      <a class="way" href="./new.html">
-        <div class="poster" style="background:#22292a; --c:#7db4ec;"><span class="ib"></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>
-          <span class="tc" style="color:#c8c8d0;">구글 드라이브 링크</span>
-        </div>
-        <div class="body">
-          <h3>내 사진·영상으로 만들기</h3>
-          <p>갖고 계신 사진이나 영상을 구글 드라이브 링크 하나로 전해주세요. 여행 기록, 추억, 소장 자료를 순서와 분위기에 맞춰 한 편으로 엮어드려요.</p>
-          <span class="go">지금 시작하기</span>
-        </div>
+      <a class="hx-card" href="./new.html">
+        <div class="hx-poster"><div class="hx-prints"><img src="./assets/bg/water-dawn.jpg" alt="바닷가 사진" loading="lazy"><img src="./assets/bg/rain-window.jpg" alt="창가 사진" loading="lazy"><img src="./assets/bg/snow-hanok.jpg" alt="눈 내린 한옥 사진" loading="lazy"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></i></div><span class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM21 16l-5-5-8 8M8 9h.01"/></svg></span><span class="hx-tag">구글 드라이브 링크</span></div>
+        <div class="hx-body"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM21 16l-5-5-8 8M8 9h.01"/></svg>내 사진·영상으로 만들기</h3><p>갖고 계신 사진이나 영상을 구글 드라이브 링크 하나로 전해주세요. 여행 기록, 추억, 소장 자료를 순서와 분위기에 맞춰 한 편으로 엮어드려요.</p><span class="hx-go">지금 시작하기 →</span></div>
       </a>
-      <a class="way soon" href="mailto:mailsock9@gmail.com">
-        <div class="poster" style="background:#2b2430; --c:#b69cf0;"><span class="ib"></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16"/></svg>
-          <span class="tag">준비 중</span>
-        </div>
-        <div class="body">
-          <h3>기업·파트너용</h3>
-          <p>대량 제작, 브랜드 가이드 반영, 전담 지원이 필요한 팀을 위한 방식이에요. 먼저 필요하시면 문의해주세요.</p>
-          <span class="go">문의하기</span>
-        </div>
-      </a>
+      <div class="hx-card">
+        <div class="hx-poster"><div class="hx-grid"><img src="./assets/strip-product-1.jpg" alt="" loading="lazy"><img src="./assets/strip-info-1.jpg" alt="" loading="lazy"><img src="./assets/strip-ai-2.jpg" alt="" loading="lazy"><img src="./assets/strip-yadam-1.jpg" alt="" loading="lazy"><img src="./assets/strip-yadam-1.jpg" alt="" loading="lazy"><img src="./assets/strip-product-3.jpg" alt="" loading="lazy"><img src="./assets/strip-product-2.jpg" alt="" loading="lazy"><img src="./assets/strip-info-1.jpg" alt="" loading="lazy"></div><span class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM9 7V4h6v3M4 12h16"/></svg></span><span class="hx-tag">대량 제작</span></div>
+        <div class="hx-body"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM9 7V4h6v3M4 12h16"/></svg>기업·파트너용</h3><p>대량 제작, 브랜드 가이드 반영, 전담 지원이 필요한 팀을 위한 방식이에요.</p><span class="hx-soon">준비중</span></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="band alt" id="product">
+<section class="band hx" id="product">
   <div class="inner">
     <div class="sec-head">
-      <h2>판매 상품을 선정하고, 상품 영상을 제작하세요</h2>
+      <h2 class="hx-h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>판매 상품을 선정하고, 상품 영상을 제작하세요</span></h2>
       <p>시기별 상품 목록으로 미리 준비하고, 상품 쇼츠로 영상을 제작할 수 있어요.</p>
     </div>
-    <div class="ways two">
-      <a class="way" href="./new.html">
-        <div class="poster phone-poster" style="background:#1f1f24; --c:#ffb020;"><span class="ib"></span>
-          <div class="pp-side" aria-hidden="true"><div class="row"><b>핫팩</b><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 18 L12 14 L22 15 L32 8 L42 3"/></svg><i>생활</i></div><div class="row"><b>전기장판</b><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 19 L12 17 L22 11 L32 12 L42 4"/></svg><i>계절</i></div><div class="row"><b>방한 장갑</b><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 17 L12 16 L22 12 L32 9 L42 6"/></svg><i>패션</i></div></div>
-          <div class="pp-frame"><video id="product-video" muted loop playsinline preload="metadata" poster="./assets/sample-product.jpg" aria-hidden="true">
-            <source src="./assets/sample-product.webm" type="video/webm"><source src="./assets/sample-product.mp4" type="video/mp4">
-          </video></div>
-          <div class="pp-side dim" aria-hidden="true"><div class="row"><b>김장 매트</b><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 17 L12 16 L22 12 L32 9 L42 6"/></svg><i>주방</i></div><div class="row"><b>손난로</b><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 18 L12 14 L22 15 L32 8 L42 3"/></svg><i>생활</i></div><div class="row"><b>수면 양말</b><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 19 L12 17 L22 11 L32 12 L42 4"/></svg><i>패션</i></div></div>
-          <span class="tag tag-dark">상품 소개 쇼츠 · 샘플</span>
+    <div class="hx-row prod">
+      <a class="hx-card hx-shorts" href="./new.html">
+        <div class="hx-stage">
+          <div class="hx-phone hx-big">
+            <u></u><u></u><u></u><div class="hx-screen"><div class="hx-hook">빨래 코스 고민?<br><em>AI가 알아서</em></div><img src="./assets/home/wash.jpg" alt="상품 쇼츠 샘플" loading="lazy"></div>
+          </div>
+          <span class="hx-tag">샘플</span>
         </div>
-        <div class="body">
-          <h3>상품 쇼츠</h3>
-          <p class="pp-hot">조회수가 급등하는 상품을 한눈에 확인하고, 바로 쇼츠로 제작하세요.</p>
-          <p>상품 사진과 영상을 올리면 상품 소개 쇼츠를 만들어 드려요. 영상 길이, 움직임 방식, 위쪽에 보일 문구, 화면 구성을 직접 고를 수 있어요.</p>
-          <div class="uses"><span class="use-chip">제목 고정형</span><span class="use-chip">전체화면형</span><span class="use-chip">가운데영상형</span></div>
-          <p class="fine">급등 상품은 조회 추이를 보여 주는 참고 자료예요(화면 예시). 광고 규정에 맞지 않는 과장·가격 표현은 자동으로 막아요. 건강기능식품·화장품·의료기기는 직접 쓴 대본으로만 만들 수 있어요.</p>
-          <span class="go">상품 쇼츠 만들기</span>
+        <div class="hx-body"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>상품 쇼츠</h3>
+          <p class="hot">조회수가 급등하는 상품을 확인하고, 바로 쇼츠로 제작하세요.</p>
+          <p>상품 사진과 영상을 올리면 상품 소개 쇼츠를 만들어 드려요. 영상 길이, 움직임, 위쪽 문구, 화면 구성을 직접 골라요.</p>
+          <p class="fine">급등 상품은 참고 자료예요. 과장·가격 표현은 자동으로 막고, 건강기능식품·화장품·의료기기는 직접 쓴 대본으로만 만들 수 있어요.</p>
+          <span class="hx-go">상품 쇼츠 만들기 →</span>
         </div>
       </a>
-      <a class="way" href="./new.html">
-        <div class="poster cal-poster" style="background:#1f2c25; --c:#4fd6a0;">
-          <div class="cal-mock" aria-hidden="true">
-            <div class="cm-tabs"><span>10월</span><span class="on">11월</span><span>12월</span><span class="cal-extra">1월</span></div>
-            <div class="cm-chips"><span>핫팩</span><span>전기장판</span><span>방한 장갑</span><span>김장 매트·김장 비닐</span><span class="cal-extra">수능 응원 선물</span><span class="cal-extra">크리스마스 트리·장식</span></div>
-          </div>
-          <span class="tag">화면 예시</span>
-        </div>
-        <div class="body">
-          <h3>상품 캘린더</h3>
-          <p>월별·계절별로 수요가 늘어나는 상품 목록을 미리 알려 드려요. 판매 시기에 앞서 다룰 상품을 선정하고, 선정한 상품으로 바로 상품 쇼츠를 제작할 수 있어요.</p>
-          <div class="uses"><span class="use-chip">월별</span><span class="use-chip">계절별</span><span class="use-chip">기념일·선물</span><span class="use-chip">필수 상품</span><span class="use-chip">상황별</span></div>
-          <p class="fine">상품을 고를 때 참고하는 목록이에요. 판매 결과를 보장하지 않아요.</p>
-          <span class="go">상품 캘린더 보기</span>
+      <a class="hx-card" href="./new.html">
+        <div class="hx-body"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>상품 캘린더</h3>
+          <p>월별·계절별로 수요가 늘어나는 상품을 미리 알려 드려요.</p>
+          <div class="hx-cal"><div class="hx-month now"><div class="hx-date"><i>지금</i><b>1월</b></div><div class="uses"><span class="use-chip">설 선물 세트</span><span class="use-chip">핫팩</span><span class="use-chip">전기장판</span><span class="use-chip">방한 장갑</span><span class="use-chip">새해 다이어리</span></div></div><div class="hx-month"><div class="hx-date"><i>다음</i><b>2월</b></div><div class="uses"><span class="use-chip">졸업·입학 선물</span><span class="use-chip">발렌타인 초콜릿</span><span class="use-chip">가습기</span></div></div><div class="hx-month"><div class="hx-date"><i>그다음</i><b>3월</b></div><div class="uses"><span class="use-chip">새 학기 용품</span><span class="use-chip">봄맞이 청소용품</span></div></div></div>
+          <p class="fine">화면 예시예요. 참고 목록이며 판매 결과를 보장하지 않아요.</p>
+          <span class="hx-go">상품 캘린더 보기 →</span>
         </div>
       </a>
     </div>
   </div>
 </section>
-<section class="band" id="layouts">
-  <div class="inner layouts">
-    <div>
-      <h2>화면 구성과 자막 위치도 직접 고르세요</h2>
+<section class="band hx" id="layouts">
+  <div class="inner hx-split">
+    <div class="hx-copy">
+      <h2 class="hx-h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 7h4M10 17h4"/></svg><span>화면 구성과 자막<br>위치도 직접 고르세요</span></h2>
       <p>채널 분위기에 맞게 세 가지 화면 구성 중에서 고를 수 있어요. 따로 정하지 않으면 영상 내용에 맞춰 골라드려요.</p>
     </div>
-    <div class="lay-row">
-      <div class="lay">
-        <div class="mini"><div class="t"><i style="width:62%;background:#f5f5f7"></i><i style="width:44%;background:var(--amber)"></i></div><div class="fill"></div><div class="s"><i style="width:66%;background:#fff"></i></div></div>
-        <b>제목고정형</b><small>위쪽에 제목이 계속 보여요</small>
-      </div>
-      <div class="lay">
-        <div class="mini full"><div class="s" style="height:auto;padding-bottom:26%;"><i style="width:72%;background:#fff"></i><i style="width:50%;background:#fff"></i></div></div>
-        <b>전체화면형</b><small>장면을 화면 가득 보여줘요</small>
-      </div>
-      <div class="lay">
-        <div class="mini" style="background:#0e0e10"><div class="t"><i style="width:62%;background:#f5f5f7"></i><i style="width:44%;background:var(--amber)"></i></div><div style="height:6%"></div><div class="fill" style="flex:0 0 34%;background:#2e2e35"></div><div class="fill"></div></div>
-        <b>가운데영상형</b><small>영상은 가운데에, 위에는 제목</small>
-      </div>
+    <div class="hx-phones">
+      <div class="hx-lay"><div class="hx-phone"><u></u><u></u><u></u><div class="hx-screen"><div class="hx-title"><i style="width:62%"></i><i style="width:44%"></i></div><div class="hx-pic"><img src="./assets/bg/water-sea.jpg" alt="제목고정형 예시" loading="lazy" style="object-position:38% 50%"><div class="hx-cap"><i style="width:68%"></i></div></div></div></div><b>제목고정형</b><small>위쪽에 제목이 계속 보여요</small></div>
+      <div class="hx-lay"><div class="hx-phone"><u></u><u></u><u></u><div class="hx-screen"><div class="hx-pic"><img src="./assets/bg/snow-hanok.jpg" alt="전체화면형 예시" loading="lazy"><div class="hx-cap"><i style="width:72%"></i><i style="width:50%"></i></div></div></div></div><b>전체화면형</b><small>장면을 화면 가득 보여줘요</small></div>
+      <div class="hx-lay"><div class="hx-phone"><u></u><u></u><u></u><div class="hx-screen"><div class="hx-title"><i style="width:62%"></i><i style="width:44%"></i></div><div class="hx-pic mid"><img src="./assets/bg/water-basin.jpg" alt="가운데영상형 예시" loading="lazy" style="object-position:47% 50%"></div></div></div><b>가운데영상형</b><small>영상은 가운데에, 위에는 제목</small></div>
     </div>
   </div>
 </section>
 
-<section class="band alt" id="thumbs">
-  <div class="inner th-wrap">
-    <div class="th-copy">
+<section class="band hx" id="thumbs">
+  <div class="inner hx-split">
+    <div class="hx-copy">
       <span class="th-kick">정식 영상 전용</span>
-      <h2>썸네일 제작까지,<br>한 번에</h2>
-      <p class="th-lede">신청할 때 선택하면 AI가 썸네일 3장을 함께 만들어요. 선택하지 않아도 완성된 영상에서 원하는 장면을 골라 직접 만들 수 있어요.</p>
-      <ul class="th-points">
-        <li><span class="th-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span><div><b>AI가 3가지 문구로 (선택)</b><p>궁금증·결과·경고형 문구를 장마다 다르게 쓰고, 얼굴은 가리지 않게 배치해요.</p></div></li>
-        <li><span class="th-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></span><div><b>내 마음대로 직접 편집</b><p>영상에서 원하는 순간을 골라 네모 상자로 잘라 쓰고, 문구와 글씨 상자는 원하는 곳에 색·크기도 자유롭게 정해요.</p></div></li>
-        <li><span class="th-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><div><b>기기로 바로 받기</b><p>완성 후 7일 동안 고칠 수 있고, 완성본은 PNG로 바로 저장돼요.</p></div></li>
-      </ul>
+      <h2 class="hx-h2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>썸네일까지, 한 번에</span></h2>
+      <p>신청할 때 선택하면 AI가 썸네일 3장을 함께 만들어요. 완성 영상의 원하는 장면으로 직접 만들 수도 있어요.</p>
+      <div class="uses"><span class="use-chip">AI 문구 3가지 (선택)</span><span class="use-chip">직접 편집</span><span class="use-chip">PNG로 바로 저장</span></div>
       <div class="th-cta">
-        <a class="btn btn-amber" href="./new.html?mode=paid">정식으로 만들기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-amber" href="./new.html?mode=paid">정식으로 만들기 →</a>
         <span class="th-note">체험판에서는 썸네일을 제공하지 않아요</span>
       </div>
     </div>
-    <div class="th-show" aria-hidden="true">
-      <div class="th-card" style="background-image:url('./assets/strip-product-1.jpg')"><span class="th-tag">AI 추천 · 궁금증</span><div class="th-tx">이 버튼<br><em>하나로?</em></div></div>
-      <div class="th-card is-edit" style="background-image:url('./assets/strip-product-2.jpg')"><span class="th-tag">직접 편집 중</span>
-        <div class="th-small">실사용 후기</div>
-        <div class="th-tx th-sel"><div class="th-float"><span>✎ 문구</span><span>A+</span><span>● 강조색</span></div>빨래 시간<br><em>절반</em></div>
-      </div>
-      <div class="th-card" style="background-image:url('./assets/strip-product-3.jpg')"><span class="th-tag">AI 추천 · 경고</span><div class="th-tx">모르면<br><em>손해</em></div></div>
+    <div class="hx-thumbs" aria-hidden="true">
+      <div class="hx-phone"><u></u><u></u><u></u><div class="hx-screen"><img src="./assets/bg/night-lake.jpg" alt="" loading="lazy" style="object-position:74% 50%"><div class="hx-thtx">밤하늘은<br><em>과거다</em></div></div></div>
+      <div class="hx-phone is-edit"><u></u><u></u><u></u><div class="hx-screen"><img src="./assets/home/sphere.jpg" alt="" loading="lazy"><span class="hx-tag">직접 편집 중</span><div class="hx-thtx"><span>우주 크기<br><em>930억 광년</em></span></div></div></div>
+      <div class="hx-phone"><u></u><u></u><u></u><div class="hx-screen"><img src="./assets/sample-nasa.jpg" alt="" loading="lazy"><div class="hx-thtx">옆 은하가<br><em>다가온다</em></div></div></div>
     </div>
   </div>
 </section>
 
-<section class="band" id="long">
+<section class="band hx" id="long">
   <div class="inner">
     <div class="sec-head">
-      <h2>쇼츠 말고,<br>긴 영상도 만들어요</h2>
-      <p>한 가지 분위기나 이야기를 길게 이어 가는 영상이에요. 길이와 분위기만 정하면 장면과 소리는 AI가 만들어요.</p>
+      <h2 class="hx-h2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><span>쇼츠 말고, 긴 영상도 만들어요</span></h2>
+      <p>한 가지 분위기나 이야기를 길게 이어 가요. 길이와 분위기만 정하면 장면과 소리는 AI가 만들어요.</p>
     </div>
     <div class="ways two">
       <a class="way" href="./new.html">
@@ -708,8 +680,8 @@ header .btn-amber{font-size:.98rem}
           <span class="tag tag-dark">분위기 배경 · 샘플</span>
         </div>
         <div class="body">
-          <h3>분위기 영상</h3>
-          <p>수면·집중·힐링 영상부터 생일·결혼 축하, 감사, 추억 영상까지, 사진과 소리로 분위기를 담아 길게 이어 가는 영상이에요. 원하는 소리와 장면을 직접 골라요.</p>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>분위기 영상</h3>
+          <p>수면·집중·힐링부터 축하·감사·추억까지, 사진과 소리로 분위기를 담아요. 원하는 소리와 장면을 직접 골라요.</p>
           <div class="uses"><span class="use-chip">수면</span><span class="use-chip">공부·집중</span><span class="use-chip">힐링</span><span class="use-chip">생일·결혼 축하</span><span class="use-chip">감사·추억</span></div>
           <span class="go">직접 설정하기에서 만들기</span>
         </div>
@@ -722,8 +694,8 @@ header .btn-amber{font-size:.98rem}
           <span class="tag tag-dark">야담 · 샘플</span>
         </div>
         <div class="body">
-          <h3>야담</h3>
-          <p>옛이야기를 목소리로 읽어 주고 장면을 그림으로 보여 주는 영상이에요. 30분 이상 길게 들려주는 이야기 콘텐츠에 알맞아요.</p>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>야담</h3>
+          <p>옛이야기를 목소리로 읽어 주고 장면을 그림으로 보여 줘요. 30분 이상 길게 들려주는 이야기에 알맞아요.</p>
           <div class="uses"><span class="use-chip">옛이야기</span><span class="use-chip">민담</span></div>
           <span class="go">직접 설정하기에서 만들기</span>
         </div>
@@ -987,10 +959,10 @@ header .btn-amber{font-size:.98rem}
 })();
 </script>
 <script>
-// [샘플 영상] 카드 안에서 소리 없이 반복 재생(분위기 영상 · 상품 쇼츠). 움직임 줄이기 설정이면 멈춘 그림만 보여준다.
+// [샘플 영상] 카드 안에서 소리 없이 반복 재생(분위기 영상 · 야담). 움직임 줄이기 설정이면 멈춘 그림만 보여준다.
 (() => {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  ['mood-video', 'yadam-video', 'product-video'].forEach(id => {
+  ['mood-video', 'yadam-video'].forEach(id => {
     const v = document.getElementById(id);
     if (!v) return;
     const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
