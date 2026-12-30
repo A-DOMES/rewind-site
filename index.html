@@ -700,11 +700,11 @@ header .btn-amber{font-size:.98rem}
     </div>
     <div class="ways two">
       <a class="way" href="./new.html">
-        <div class="poster pic vid" style="background-image:url('./assets/sample-mood.jpg'); --c:#8fd4d0;">
-          <video id="mood-video" muted loop playsinline preload="metadata" poster="./assets/sample-mood.jpg" aria-hidden="true">
-            <source src="./assets/sample-mood.webm" type="video/webm"><source src="./assets/sample-mood.mp4" type="video/mp4">
+        <div class="poster pic vid" style="background-image:url('./assets/sample-mood-bg.jpg'); --c:#8fd4d0;">
+          <video id="mood-video" muted loop playsinline preload="metadata" poster="./assets/sample-mood-bg.jpg" aria-hidden="true">
+            <source src="./assets/sample-mood-bg.webm" type="video/webm"><source src="./assets/sample-mood-bg.mp4" type="video/mp4">
           </video>
-          <span class="tag tag-dark">비 오는 꽃밭 · 샘플</span>
+          <span class="tag tag-dark">분위기 배경 · 샘플</span>
         </div>
         <div class="body">
           <h3>분위기 영상</h3>
@@ -714,8 +714,11 @@ header .btn-amber{font-size:.98rem}
         </div>
       </a>
       <a class="way" href="./new.html">
-        <div class="poster pic" style="background-image:linear-gradient(0deg,rgba(10,10,11,.55),rgba(10,10,11,.05)),url('./assets/sample-yadam.jpg'); --c:var(--amber);">
-          <span class="tag">샘플</span>
+        <div class="poster pic vid" style="background-image:url('./assets/sample-yadam.jpg'); --c:var(--amber);">
+          <video id="yadam-video" muted loop playsinline preload="metadata" poster="./assets/sample-yadam.jpg" aria-hidden="true">
+            <source src="./assets/sample-yadam.webm" type="video/webm"><source src="./assets/sample-yadam.mp4" type="video/mp4">
+          </video>
+          <span class="tag tag-dark">야담 · 샘플</span>
         </div>
         <div class="body">
           <h3>야담</h3>
@@ -986,7 +989,7 @@ header .btn-amber{font-size:.98rem}
 // [샘플 영상] 카드 안에서 소리 없이 반복 재생(분위기 영상 · 상품 쇼츠). 움직임 줄이기 설정이면 멈춘 그림만 보여준다.
 (() => {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  ['mood-video', 'product-video'].forEach(id => {
+  ['mood-video', 'yadam-video', 'product-video'].forEach(id => {
     const v = document.getElementById(id);
     if (!v) return;
     const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
