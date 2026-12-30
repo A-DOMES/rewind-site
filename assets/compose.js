@@ -225,7 +225,7 @@
       샘플 = 장면대본(장, 수); 장면그림(장); 그리기미리보기();
     }
     // ── 화면 효과(분위기 영상 · 내 사진): 선택.장면별[장].효과. 렌더 서버 screenfx.js 와 같은 이름. 미리보기는 같은 코드로 만든 작은 반복 영상을 겹친다
-    var 효과파일 = { 눈: 'snow', 비: 'rain', 보슬비: 'drizzle', 안개: 'fog', 햇살: 'sun', 꽃잎: 'petal' };
+    var 효과파일 = { 눈: 'snow', 비: 'rain', 보슬비: 'drizzle', 안개: 'fog', 햇살: 'sun', 꽃잎: 'petal', 반딧불: 'firefly', 낙엽: 'leaf' };
     function 장면효과(장) { var k = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].효과; return 효과파일[k] && !효과막힘(장, k) ? k : ''; }
     function 효과막힘(장, k) { return (k === '눈' || k === '비' || k === '보슬비') && !(typeof opt.강수가능 === 'function' && opt.강수가능(Number(장), k)); }   // 실내·처마 밑에는 눈·비를 넣지 않는다(결정 12-30)
     function 효과재생(틀) { [].forEach.call(틀.querySelectorAll('.cz-fx video'), function (v) { v.muted = true; var 약속 = v.play(); if (약속 && 약속.catch) 약속.catch(function () {}); }); }
@@ -233,7 +233,7 @@
       var 겹 = 틀.querySelector('.cz-fx'); if (!겹) return;
       var k = 분위기편() ? 장면효과(장) : ''; if ((겹.dataset.k || '') === k) return;
       겹.dataset.k = k; 겹.textContent = ''; if (!k) return;
-      if (k === '꽃잎') { var 그 = el('img'); 그.alt = ''; 그.src = 'assets/fx/petal.webp'; 겹.appendChild(그); return; }
+      if (k === '꽃잎' || k === '낙엽') { var 그 = el('img'); 그.alt = ''; 그.src = 'assets/fx/' + 효과파일[k] + '.webp'; 겹.appendChild(그); return; }
       var v = document.createElement('video'); ['muted', 'loop', 'autoplay', 'playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.muted = true; v.src = 'assets/fx/' + 효과파일[k] + '.mp4'; 겹.appendChild(v); 효과재생(틀);
     }
     function 장면바뀜(장) {   // 재생 위치가 장면을 넘어갈 때: 결과 화면만 바뀐다
@@ -946,7 +946,7 @@
         (function (장0) {   // 화면 효과 고르기: 작은 미리보기 카드. 고른 것은 금색 테두리 + ✓
           var 칸 = el('div', 'cz-insp-set'), 머 = el('div', 'cz-insp-sh'), 격자 = el('div', 'cz-fx-grid'), 지금 = 장면효과(장0);
           머.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>화면 효과'; 칸.appendChild(머);
-          ['', '눈', '비', '보슬비', '안개', '햇살', '꽃잎'].forEach(function (k) {
+          ['', '눈', '비', '보슬비', '안개', '햇살', '꽃잎', '반딧불', '낙엽'].forEach(function (k) {
             var b = el('button', 'cz-fx-card'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === 지금)); b.dataset.fx = k;
             var 그 = el('span', 'cz-fx-th'); if (k) 그.style.backgroundImage = 'url("assets/fx/' + 효과파일[k] + '.jpg")'; b.appendChild(그); b.appendChild(el('span', '', k || '없음'));
             if (효과막힘(장0, k)) { b.disabled = true; b.title = '실외로 확인된 사진에만 넣을 수 있어요'; }

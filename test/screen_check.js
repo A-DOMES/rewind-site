@@ -13,6 +13,9 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
   const 열기 = async (주소, w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(), 오류 = []; p.on('pageerror', e => 오류.push(String(e).slice(0, 120))); await p.route('**/*', r => /localhost/.test(r.request().url()) ? r.continue() : r.abort()); await p.goto(base + 주소, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500); return { c, p, 오류 }; };
   const 넘침 = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
   try {
+    // [2026-12-30] 홈 분위기·야담 카드의 그림 칸은 16:9(영상이 잘리지 않게)
+    { const r = await 열기('index.html', 1280, 900), b0 = await r.p.locator('.way .poster.wide').evaluateAll(n => n.map(x => { const q = x.getBoundingClientRect(); return q.width / q.height; }));
+      ok(b0.length === 2 && b0.every(v => Math.abs(v - 16 / 9) < 0.03), '홈 긴 영상 카드 16:9 ' + b0.map(v => v.toFixed(2))); await r.c.close(); }
     // 1) 대본 작업실 쇼츠 일반: 이름·설명·시작 화면 칸, 후크 추천 줄은 대본이 없으면 숨김
     let { c, p, 오류 } = await 열기(기본 + 'kind=gen&form=' + 쇼츠, 1280, 900);
     ok(오류.length === 0, '대본 작업실(쇼츠): 스크립트 오류 없음 ' + 오류.join(' | '));
@@ -543,7 +546,7 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       const 하나 = [await 수('.cz-t-fx'), await 수('.cz-pane-e .cz-fx video'), await p.getAttribute('.cz-fx-card[data-fx="안개"]', 'aria-pressed')];
       await p.getByRole('button', { name: '전체 장면에 적용' }).evaluate(e => e.click()); await p.waitForTimeout(400); const 다 = await 수('.cz-t-fx'); if (process.env.SHOT_FX) await p.screenshot({ path: process.env.SHOT_FX });
       await p.locator('.cz-fx-x').first().evaluate(e => e.click()); await p.waitForTimeout(300); const 뺌 = [await 수('.cz-t-fx'), await 수('.cz-pane-e .cz-fx video')];
-      ok(오류.length === 0 && 카 === 7 && 처음 === 0 && 하나.join() === '1,1,true' && 다 === 2 && 뺌.join() === '1,0', '분위기 화면 효과: 카드 7개·FX 줄·미리보기·전체 적용·빼기 ' + JSON.stringify({ 카, 처음, 하나, 다, 뺌 }) + ' ' + 오류.join(' | '));
+      ok(오류.length === 0 && 카 === 9 && 처음 === 0 && 하나.join() === '1,1,true' && 다 === 2 && 뺌.join() === '1,0', '분위기 화면 효과: 카드 9개·FX 줄·미리보기·전체 적용·빼기 ' + JSON.stringify({ 카, 처음, 하나, 다, 뺌 }) + ' ' + 오류.join(' | '));
       await p.locator('.cz-fx-x').first().evaluate(e => e.click()); await p.keyboard.press('Escape'); await p.waitForTimeout(300); if (await p.locator('.cz-tl').count()) { await p.locator('#sl-compose-open').evaluate(e => e.click()).catch(() => {}); }
       await p.evaluate(() => { document.querySelector('#df-photo-up .mm-au-li').__it.file.rwBg = 'water-sea'; }); await p.locator('#sl-compose-open').evaluate(e => e.click()); await p.waitForTimeout(700);
       ok(!(await p.isDisabled('.cz-fx-card[data-fx="눈"]')), '화면 효과: 실외 배경에는 눈을 고를 수 있음'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); }

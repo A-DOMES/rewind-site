@@ -240,6 +240,7 @@
   .way .poster.pic { background-size: cover; background-position: center; }
   .way .poster.vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .way .poster.vid .tag { position: relative; z-index: 1; }
+  .ways.two .way .poster.vid.wide { height: auto; aspect-ratio: 16 / 9; }   /* 분위기·야담: 영상이 잘리지 않게 */
   .tag.tag-dark { background: rgba(10,10,11,.62); color: #f1e9db; }
   @media (max-width: 980px) { .ways.two { grid-template-columns: 1fr; } }
 
@@ -700,7 +701,7 @@ header .btn-amber{font-size:.98rem}
     </div>
     <div class="ways two">
       <a class="way" href="./new.html">
-        <div class="poster pic vid" style="background-image:url('./assets/sample-mood-bg.jpg?v=2'); --c:#8fd4d0;">
+        <div class="poster pic vid wide" style="background-image:url('./assets/sample-mood-bg.jpg?v=2'); --c:#8fd4d0;">
           <video id="mood-video" muted loop playsinline preload="metadata" poster="./assets/sample-mood-bg.jpg?v=2" aria-hidden="true">
             <source src="./assets/sample-mood-bg.webm?v=2" type="video/webm"><source src="./assets/sample-mood-bg.mp4?v=2" type="video/mp4">
           </video>
@@ -714,7 +715,7 @@ header .btn-amber{font-size:.98rem}
         </div>
       </a>
       <a class="way" href="./new.html">
-        <div class="poster pic vid" style="background-image:url('./assets/sample-yadam.jpg'); --c:var(--amber);">
+        <div class="poster pic vid wide" style="background-image:url('./assets/sample-yadam.jpg'); --c:var(--amber);">
           <video id="yadam-video" muted loop playsinline preload="metadata" poster="./assets/sample-yadam.jpg" aria-hidden="true">
             <source src="./assets/sample-yadam.webm" type="video/webm"><source src="./assets/sample-yadam.mp4" type="video/mp4">
           </video>
