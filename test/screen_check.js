@@ -531,6 +531,15 @@ const 쇼츠 = '%EC%87%BC%EC%B8%A0', 롱폼 = '%EB%A1%B1%ED%8F%BC', 기본 = 'sc
       await m.c.close(); }
     await p.setInputFiles('#df-photo-up .mm-file', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
     await p.setInputFiles('#df-photo-up .mm-file', { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEElEQVR42mP8z8AARAwQCgAfGAL9ZVB6aQAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
+    // [2026-12-30] 화면 효과: 분위기 영상 꾸미기에서 장면마다 고름 · FX 줄 · 미리보기 겹 · 전체 적용 · × 로 빼기
+    { await p.locator('#sl-compose-open').evaluate(e => e.click()); await p.waitForTimeout(700);
+      const 수 = s => p.locator(s).count(), 카 = await 수('.cz-fx-card'), 처음 = await 수('.cz-t-fx');
+      await p.locator('.cz-fx-card[data-fx="눈"]').evaluate(e => e.click()); await p.waitForTimeout(400);
+      const 하나 = [await 수('.cz-t-fx'), await 수('.cz-pane-e .cz-fx video'), await p.getAttribute('.cz-fx-card[data-fx="눈"]', 'aria-pressed')];
+      await p.getByRole('button', { name: '전체 장면에 적용' }).evaluate(e => e.click()); await p.waitForTimeout(400); const 다 = await 수('.cz-t-fx'); if (process.env.SHOT_FX) await p.screenshot({ path: process.env.SHOT_FX });
+      await p.locator('.cz-fx-x').first().evaluate(e => e.click()); await p.waitForTimeout(300); const 뺌 = [await 수('.cz-t-fx'), await 수('.cz-pane-e .cz-fx video')];
+      ok(오류.length === 0 && 카 === 7 && 처음 === 0 && 하나.join() === '1,1,true' && 다 === 2 && 뺌.join() === '1,0', '분위기 화면 효과: 카드 7개·FX 줄·미리보기·전체 적용·빼기 ' + JSON.stringify({ 카, 처음, 하나, 다, 뺌 }) + ' ' + 오류.join(' | '));
+      await p.locator('.cz-fx-x').first().evaluate(e => e.click()); await p.keyboard.press('Escape'); await p.waitForTimeout(300); if (await p.locator('.cz-tl').count()) { await p.locator('#sl-compose-open').evaluate(e => e.click()).catch(() => {}); } }
     { const 칸 = await p.evaluate(() => { const li = [...document.querySelectorAll('#df-photo-up .mm-au-li')], a = li[0].getBoundingClientRect(), b = li[1].getBoundingClientRect(); return [Math.abs(a.top - b.top) < 2, !!document.querySelector('#df-photo-up .mm-au-more'), document.getElementById('df-myphoto-n').textContent, !!document.querySelector('#df-myphoto-add')]; }); ok(칸[0] && 칸[1] && 칸[2] === '2 / 100장' && 칸[3], '내 사진 카드: 3칸 배열·더 넣기·장수·올리기 버튼 ' + JSON.stringify(칸));   if (process.env.SHOT) await p.locator('#df-myphoto-field').screenshot({ path: process.env.SHOT }); }
   // 읽는 글이 있으면 서버가 간격을 쓰지 않으므로 막대도 없다 → 음악만 구성으로 바꾸고 확인
   const 켠것 = await p.evaluate(() => ['df-ck-voice', 'df-ck-sub'].filter(i => { const e = document.getElementById(i); if (e.checked) { e.click(); return true; } return false; })); await p.waitForTimeout(400);

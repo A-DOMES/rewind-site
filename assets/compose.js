@@ -224,6 +224,17 @@
       if (!(영상종류 === '쇼츠' || 분위기편()) || 장 === 지난장) return; 지난장 = 장;
       샘플 = 장면대본(장, 수); 장면그림(장); 그리기미리보기();
     }
+    // ── 화면 효과(분위기 영상 · 내 사진): 선택.장면별[장].효과. 렌더 서버 screenfx.js 와 같은 이름. 미리보기는 같은 코드로 만든 작은 반복 영상을 겹친다
+    var 효과파일 = { 눈: 'snow', 비: 'rain', 보슬비: 'drizzle', 안개: 'fog', 햇살: 'sun', 꽃잎: 'petal' };
+    function 장면효과(장) { var k = 선택.장면별 && 선택.장면별[장] && 선택.장면별[장].효과; return 효과파일[k] ? k : ''; }
+    function 효과재생(틀) { [].forEach.call(틀.querySelectorAll('.cz-fx video'), function (v) { v.muted = true; var 약속 = v.play(); if (약속 && 약속.catch) 약속.catch(function () {}); }); }
+    function 효과겹(틀, 장) {
+      var 겹 = 틀.querySelector('.cz-fx'); if (!겹) return;
+      var k = 분위기편() ? 장면효과(장) : ''; if ((겹.dataset.k || '') === k) return;
+      겹.dataset.k = k; 겹.textContent = ''; if (!k) return;
+      if (k === '꽃잎') { var 그 = el('img'); 그.alt = ''; 그.src = 'assets/fx/petal.webp'; 겹.appendChild(그); return; }
+      var v = document.createElement('video'); ['muted', 'loop', 'autoplay', 'playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.muted = true; v.src = 'assets/fx/' + 효과파일[k] + '.mp4'; 겹.appendChild(v); 효과재생(틀);
+    }
     function 장면바뀜(장) {   // 재생 위치가 장면을 넘어갈 때: 결과 화면만 바뀐다
       if (장 === 재생장) return; 재생장 = 장; 재생장시작 = performance.now(); 결과갱신();
     }
@@ -231,6 +242,7 @@
     function 결과장면맞춤(c) {
       [].forEach.call(c.querySelectorAll('[data-scenes]'), function (n) { n.classList.remove('cz-off'); n.style.display = n.dataset.scenes.split(',').map(Number).indexOf(재생장) >= 0 ? '' : 'none'; });   // 장면을 정한 문구·그림은 재생 중인 장면에만
       if (!(영상종류 === '쇼츠' || 분위기편())) return;
+      효과겹(c, 재생장);
       var 수n = Math.max(1, 클립목록.length || 1);
       [].forEach.call(c.querySelectorAll('.cz-ovp'), function (n) { var 안 = 머리비 * 수n - (재생장 - 1); if (n.style.display !== 'none' && (안 < Number(n.dataset.s) - 1e-6 || 안 > Number(n.dataset.e) + 1e-6)) n.style.display = 'none'; });   // 겹침은 그 장면 안의 시간 창에서만 보인다(서버와 같은 비율)
       if (재생장 === 편집장 && !재생중) return;
@@ -299,6 +311,7 @@
     var ttl = el('div'); ttl.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:18.4%;background:#15110e;display:none;overflow:hidden'; var ttx = el('div'); ttx.style.cssText = 'position:absolute;transform:translateX(-50%);text-align:center;font-weight:800;white-space:pre'; phone.appendChild(ttl); phone.appendChild(ttx);
     var 띠손잡이 = el('div', 'cz-bandh'); 띠손잡이.style.display = 'none'; phone.appendChild(띠손잡이);
     var ctrb = el('div', 'cz-ctrb'); phone.insertBefore(ctrb, gbox); var ctr = el('div', 'cz-ctr'); ctr.style.display = 'none'; phone.insertBefore(ctr, gbox); if (그림주소) ctr.style.background = '#222 center / cover no-repeat url("' + 그림주소 + '")';   // ctrb: 가운데 칸 뒤의 흐린 같은 그림
+    var fx겹 = el('div', 'cz-fx'); phone.insertBefore(fx겹, gbox);
     var 칸손잡이 = el('div', 'cz-bandh'); 칸손잡이.style.display = 'none'; phone.appendChild(칸손잡이); var 칸상태 = { 위: 0.235, 아래: 0.595 };
     var sub = el('div', 'cz-sub'); phone.appendChild(sub); var blk = el('div'); blk.style.cssText = 'position:absolute;inset:0;pointer-events:none'; phone.appendChild(blk);
     var 유튜브안내 = !(가로 && (종류 === '야담' || 종류 === '수면') && opt.이름표 !== '롱폼');   // [12-25] 야담·분위기 가로 화면에는 유튜브 영역 안내·겹침 경고를 두지 않는다(재생 막대는 잠깐만 나옴)
@@ -348,7 +361,7 @@
       if (결과예약) return; 결과예약 = requestAnimationFrame(function () {
         결과예약 = 0; if (가로 && 보기 === '편집') return; if (!결과칸.offsetParent) return;   // 안 보이는 동안(휴대폰·가로의 편집 탭)은 복제하지 않는다
         var c = phone.cloneNode(false); [].forEach.call(phone.childNodes, function (n) { if (n !== 편집영상 && n !== 소스뷰 && !(n.classList && n.classList.contains('cz-ttl-inl'))) { var 복 = n.cloneNode(true); if (복.classList && 복.classList.contains('cz-ttx')) 복.style.visibility = ''; [].forEach.call(복.querySelectorAll ? 복.querySelectorAll('.cz-ttx') : [], function (x) { x.style.visibility = ''; }); c.appendChild(복); } /* 고치는 중인 제목 편집 칸은 결과 화면에 복사하지 않고, 편집 중 숨긴 제목도 결과 화면에는 보인다 */ }); c.classList.add('cz-result'); c.classList.remove('cz-sel-out'); c.setAttribute('aria-hidden', 'true'); c.inert = true; [].forEach.call(c.querySelectorAll('[tabindex],[role]'), function (n) { n.removeAttribute('tabindex'); n.removeAttribute('role'); }); [].forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); }); 결과장면맞춤(c);   // 편집 영상은 복제하지 않는다(복제본이 영상을 다시 받지 않게)
-        if (결과폰) 결과칸.replaceChild(c, 결과폰); else 결과칸.insertBefore(c, ctlR.parentNode === 결과칸 ? ctlR : null); 결과폰 = c;
+        if (결과폰) 결과칸.replaceChild(c, 결과폰); else 결과칸.insertBefore(c, ctlR.parentNode === 결과칸 ? ctlR : null); 결과폰 = c; 효과재생(c);
       });
     }
     var 결과관찰 = null; try { 결과관찰 = new MutationObserver(결과갱신); 결과관찰.observe(phone, { subtree: true, attributes: true, childList: true, characterData: true }); } catch (x) {}
@@ -929,6 +942,20 @@
         분고름('움직임', '움직임', [['', '자동']].concat(['줌인', '줌아웃', '왼쪽', '오른쪽', '위', '아래', '없음'].map(function (m) { return [m, m]; })), 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3');
         if (장 < 수) 분고름('장면 전환', '전환', [['', '페이드 (기본)'], ['컷', '바로 넘김 (컷)']], 'M4 9h13l-3-3M20 15H7l3 3');
         분칸.appendChild(분카드); 몸.appendChild(분칸);
+        (function (장0) {   // 화면 효과 고르기: 작은 미리보기 카드. 고른 것은 금색 테두리 + ✓
+          var 칸 = el('div', 'cz-insp-set'), 머 = el('div', 'cz-insp-sh'), 격자 = el('div', 'cz-fx-grid'), 지금 = 장면효과(장0);
+          머.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>화면 효과'; 칸.appendChild(머);
+          ['', '눈', '비', '보슬비', '안개', '햇살', '꽃잎'].forEach(function (k) {
+            var b = el('button', 'cz-fx-card'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === 지금)); b.dataset.fx = k;
+            var 그 = el('span', 'cz-fx-th'); if (k) 그.style.backgroundImage = 'url("assets/fx/' + 효과파일[k] + '.jpg")'; b.appendChild(그); b.appendChild(el('span', '', k || '없음'));
+            b.addEventListener('click', function () { if (k !== 장면효과(장0)) 효과정하기([장0], k); });
+            격자.appendChild(b);
+          });
+          칸.appendChild(격자);
+          if (수 > 1) { var 모 = el('button', 'cz-insp-btn', '전체 장면에 적용'); 모.type = 'button'; 모.addEventListener('click', function () { var 다 = []; for (var i = 1; i <= Math.min(수, 40); i++) 다.push(i); 효과정하기(다, 장면효과(장0)); }); 칸.appendChild(모); }
+          if (지금) 칸.appendChild(el('p', 'cz-hint', '효과를 넣은 장면은 사진을 움직이지 않고 만들어요.'));
+          몸.appendChild(칸);
+        })(장);
         if (opt.긴장면확인 && 끝 - 시작 > 600) {   // 제작은 10분 넘는 장면에 확대·이동을 적용하지 않는다(정지만 됨)
           [].forEach.call(분카드.querySelectorAll('select[aria-label="움직임"] option'), function (o) { if (o.value && o.value !== '없음') o.disabled = true; });
           분칸.appendChild(el('p', 'cz-hint', '한 장이 10분을 넘으면 확대·이동은 쓸 수 없어요. 사진을 더 올리면 고를 수 있어요.'));
@@ -1149,6 +1176,17 @@
     function 효과음장면옮김(f) { ['블록', '그림'].forEach(function (키) { (선택[키] || []).forEach(function (b) { if (Array.isArray(b.장면)) b.장면 = b.장면.map(function (n) { return f(Number(n)); }).filter(function (n, k, a) { return n > 0 && a.indexOf(n) === k; }).sort(function (a, b2) { return a - b2; }); }); });   // 장면을 정한 문구도 장면 순서를 따라간다(지운 장면만 남으면 빈 목록 = 어디에도 안 보임)
       if (Array.isArray(선택.겹침)) { var 겹새 = 선택.겹침.map(function (x) { return Object.assign({}, x, { 장면: f(Number(x.장면)) }); }).filter(function (x) { return x.장면 > 0; }); if (겹새.length) 선택.겹침 = 겹새; else delete 선택.겹침; 고른겹침 = -1; }   // 겹침(V2)도 장면 번호를 따라간다
       if (!Array.isArray(선택.효과음추가)) return; var 새 = 선택.효과음추가.map(function (x) { return Object.assign({}, x, { 장면: f(Number(x.장면)) }); }).filter(function (x) { return x.장면 > 0; }); if (새.length) 선택.효과음추가 = 새; else delete 선택.효과음추가; }   // 넣은 효과음의 장면 번호도 카드 번호에 맞춘다
+    function 효과정하기(장들, k) {   // 여러 장면의 화면 효과를 한 번에 정하고 되돌리기에 남긴다
+      var 전 = {}, 후 = {}; 장들.forEach(function (n) { 전[n] = 장면효과(n); 후[n] = k; });
+      var 넣기 = function (m) {
+        var 모두 = Object.assign({}, 선택.장면별 || {});
+        Object.keys(m).forEach(function (n) { var 이것 = Object.assign({}, 모두[n] || {}); if (m[n]) 이것.효과 = m[n]; else delete 이것.효과; if (Object.keys(이것).length) 모두[n] = 이것; else delete 모두[n]; });
+        if (Object.keys(모두).length) 선택.장면별 = 모두; else delete 선택.장면별;
+        속성키 = ''; 타임라인그리기();
+      };
+      넣기(후); 알리기((장들.length > 1 ? '전체 장면' : '장면 ' + 장들[0]) + ' 화면 효과 · ' + (k || '없음'));
+      기록하기({ 이름: '화면 효과', undo: function () { 넣기(전); }, redo: function () { 넣기(후); } });
+    }
     function 장면별옮김(f) { 효과음장면옮김(f); if (!선택.장면별) return; var 새 = {}; Object.keys(선택.장면별).forEach(function (k) { var n = f(Number(k)); if (n > 0) 새[n] = 선택.장면별[k]; }); if (Object.keys(새).length) 선택.장면별 = 새; else delete 선택.장면별; }   // f(번호) → 새 번호(0이면 버림). 창 안의 장면 설정을 카드 번호에 맞춘다(저장해 둔 것은 호스트가 같은 규칙으로 맞춘다)
     function 장면별끼움(j, 항목) { var 겹 = 항목 && 항목.__묶음 ? 항목.겹침 : null, 효 = 항목 && 항목.__묶음 ? 항목.효과 : null, 문 = 항목 && 항목.__묶음 ? 항목.문구 : null; if (항목 && 항목.__묶음) 항목 = 항목.장면별; 장면별옮김(function (n) { return n >= j + 1 ? n + 1 : n; }); if (항목 !== undefined) { 선택.장면별 = 선택.장면별 || {}; 선택.장면별[j + 1] = 항목; } if (겹 && 겹.length) 선택.겹침 = (선택.겹침 || []).concat(겹.map(function (x) { return Object.assign({}, x, { 장면: j + 1 }); })); if (효 && 효.length) 선택.효과음추가 = (선택.효과음추가 || []).concat(효.map(function (x) { return Object.assign({}, x, { 장면: j + 1 }); })); if (문) 문.forEach(function (b) { if (Array.isArray(b.장면) && b.장면.indexOf(j + 1) < 0) b.장면 = b.장면.concat([j + 1]).sort(function (x, y) { return x - y; }); }); }   // j번째 자리에 새 장면
     function 장면별뺌(j) { var 문 = (선택.블록 || []).concat(선택.그림 || []).filter(function (b) { return b && Array.isArray(b.장면) && b.장면.indexOf(j + 1) >= 0; }), 항 = 선택.장면별 ? 선택.장면별[j + 1] : undefined, 효 = (Array.isArray(선택.효과음추가) ? 선택.효과음추가 : []).filter(function (x) { return Number(x.장면) === j + 1; }).map(function (x) { return Object.assign({}, x); }), 겹 = (Array.isArray(선택.겹침) ? 선택.겹침 : []).filter(function (x) { return Number(x.장면) === j + 1; }).map(function (x) { return Object.assign({}, x); }); 장면별옮김(function (n) { return n === j + 1 ? 0 : n > j + 1 ? n - 1 : n; }); return 효.length || 문.length || 겹.length ? { __묶음: true, 장면별: 항, 효과: 효, 문구: 문, 겹침: 겹 } : 항; }   // 빠진 장면의 넣은 효과음도 함께 돌려준다(되돌리기용)   // j번째 장면이 빠짐(그 설정을 돌려준다)
@@ -1310,7 +1348,7 @@
       편집고르기 = function (n) {   // 고른 장면: 편집 화면과 속성이 따라온다(재생 위치는 그대로)
         n = Math.min(수, Math.max(1, Math.round(n) || 1)); 편집장 = n;
         클립목록.forEach(function (c, k) { c.classList.toggle('cz-t-sel', k === n - 1); }); 효과조각.forEach(function (q) { q.classList.toggle('cz-t-sel', q.dataset.a !== undefined ? q.dataset.a === String(고른넣은) : Number(q.dataset.n) === n); });
-        속성그리기(n, 수, 길이); 편집장면적용(n, 수); 겹침미리보기();
+        속성그리기(n, 수, 길이); 편집장면적용(n, 수); 효과겹(phone, n); 겹침미리보기();
         편집정보.textContent = ''; if (영상종류 === '쇼츠') { [['장면', n + ' / ' + 수], ['시작', 분초(길이 * (n - 1) / 수)], ['끝', 분초(길이 * n / 수)], ['길이', (길이 / 수).toFixed(1) + 's']].forEach(function (d) { var r = el('div'); r.appendChild(el('span', '', d[0])); r.appendChild(el('b', '', d[1])); 편집정보.appendChild(r); }); }
       };
       var 이동중 = false, 슬롯 = 0, 표시선 = el('i', 'cz-t-drop'); 표시선.hidden = true;
@@ -1373,6 +1411,16 @@
         c.addEventListener('dragleave', function (e) { if (!c.contains(e.relatedTarget)) c.classList.remove('cz-t-drop'); });
         c.addEventListener('drop', function (e) { if (!끌린창고) return; e.preventDefault(); var it = 끌린창고; 끌린창고 = null; 클립목록.forEach(function (x) { x.classList.remove('cz-t-drop'); }); 소스닫기(); var 문제 = 덮어쓰기(k, it); 알리기(문제 || '장면 ' + (k + 1) + ' 을(를) 바꿨어요'); });
       });
+      if (영상종류 === '수면' && opt.사진별 === true && 분위기편()) {   // 화면 효과 줄: 장면 위에 얹는 눈·비·안개 등
+        var 효레 = 트랙줄('화면 효과'); tl.insertBefore(효레.parentNode, 영.parentNode);
+        for (var 효i = 1; 효i <= Math.min(수, 40); 효i++) (function (n) {
+          var k = 장면효과(n); if (!k) return;
+          var q = 조각(효레, 길이 * (n - 1) / 수, 길이 * n / 수, 길이, k, 'cz-t-fx'), x = el('button', 'cz-fx-x', '×'); x.type = 'button'; x.title = '장면 ' + n + ' 효과 빼기';
+          x.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); x.addEventListener('pointerup', function (e) { e.stopPropagation(); }); x.addEventListener('click', function (e) { e.stopPropagation(); 효과정하기([n], ''); });
+          q.appendChild(x); q.addEventListener('click', function () { 편집고르기(n); });
+        })(효i);
+        if (!효레.querySelector('.cz-seg')) 효레.appendChild(el('em', 'cz-empty', '속성에서 장면에 넣을 효과를 골라요'));
+      }
       var 방식 = 자막방식 || '구절형', 자막칸 = 긴 ? 30 : ({ 구절형: 3, 문장형: 5, 단어형: 1.2 }[방식] || 3), 자막수 = Math.min(긴 && 수 ? 수 * 4 : 80, Math.max(1, Math.floor(길이 / 자막칸)));
       var 문장판 = 대본켜짐(); var 자 = 트랙줄('자막'); if (문장판) 문장조각들(자, null, 길이, 수); else if (v0().자막끄기) 자.appendChild(el('em', 'cz-empty', '자막 끔')); else if (영상종류 === '수면') 자.appendChild(el('em', 'cz-empty', '음악 영상은 자막이 필요할 때만 넣어요')); else for (var j = 0; j < 자막수; j++) 조각(자, 길이 * j / 자막수 + 길이 * 0.004, 길이 * (j + 1) / 자막수 - 길이 * 0.004, 길이, '', 'cz-t-sub');
       (function () {   // 문구 줄: 글자·그림 문구가 보이는 장면(전체면 처음부터 끝까지). 누르면 그 문구 설정

@@ -1110,3 +1110,19 @@ button.cz-pane-l[aria-pressed="true"] { color: var(--rz-ac); }
   .cz-dlg { grid-template-areas: "head head head" "lib pv insp" "dock dock insp"; }
   .cz-dlg.cz-inspfold { grid-template-areas: "head head head" "lib pv insp" "dock dock dock"; }
 }
+
+/* 화면 효과(분위기 영상): 미리보기 겹 · 고르기 카드 · FX 줄 */
+.cz-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cz-fx video, .cz-fx img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cz-fx video { mix-blend-mode: screen; }
+.cz-fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; margin: 6px 0 8px; }
+.cz-fx-card { display: flex; flex-direction: column; gap: 4px; align-items: stretch; padding: 4px; border: 2px solid #33353d; border-radius: 8px; background: #1b1c21; color: #e8e8ea; font: inherit; font-size: 12px; cursor: pointer; position: relative; }
+.cz-fx-card:hover { border-color: #8a8d98; }
+.cz-fx-card[aria-pressed="true"] { border-color: #f0b040; }
+.cz-fx-card[aria-pressed="true"]::after { content: '✓'; position: absolute; top: 2px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #f0b040; color: #000; font-size: 11px; line-height: 16px; }
+.cz-fx-th { display: block; aspect-ratio: 16 / 9; border-radius: 4px; background: #000 center / cover no-repeat; }
+.cz-tl .cz-trk[data-t="화면 효과"] { --c: #8a6bbf; }
+.cz-tl .cz-trk[data-t="화면 효과"] .cz-trk-n::before { content: 'FX'; }
+.cz-tl .cz-t-fx { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 2px 0 6px; background: #5a4686; cursor: pointer; }
+.cz-tl .cz-t-fx:hover { filter: brightness(1.25); }
+.cz-fx-x { flex: none; border: 0; background: transparent; color: #fff; font-size: 14px; line-height: 1; cursor: pointer; padding: 2px 4px; }
