@@ -220,6 +220,7 @@
   #df-bg-cats button[aria-pressed="true"], #df-bg-grid button[aria-pressed="true"] { border-color:#d4a84f; }
   #df-bg-rain { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:8px; padding:10px 0; background:#18181c; border:2px solid #303038; border-radius:10px; color:var(--ink); font:inherit; font-weight:700; font-size:.86rem; cursor:pointer; }
   #df-bg-rain.df-hide { display:none; }
+  #df-fields .df-field.mo-topic-off { display:none !important; }
   #df-bg-rain:hover { border-color:#7a7a86; }
   #df-bg-rain[aria-pressed="true"] { border-color:#d4a84f; color:#d4a84f; }
   #df-bg-rain:disabled { opacity:.5; cursor:wait; }
@@ -5714,7 +5715,16 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   // 분위기 5단계: 3단계에서 고른 구성 카드 + (읽는 글이 없는 구성이면) 영상 분위기·연출 접기
   let 더정하기 = false;
   const 고른그림 = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
-  // 분위기 영상의 「이야기·분위기」 카드는 쓴 글자 수를 함께 보여 준다
+  // [12-31] 분위기 「장면 설명」 칸은 그림을 정할 글이 필요할 때만 보인다. 읽는 영상은 대본을 고르면, 그 밖에는 내 사진·준비 배경이면 숨긴다
+  function 장면설명숨김() { const 말 = 현재말(); return 말 === '글자' || 말 === '목소리' ? !!무드대본() : 현재그림() === '내사진'; }
+  function 장면설명값() {   // 숨긴 칸의 글은 보내지 않고 대본 제목이나 쓰임새·배경 이름으로 채운다(서버는 대본 없는 신청의 빈 주제를 거절)
+    const 적은 = String(document.getElementById('df-topic')?.value || '').trim(), 대본 = 무드대본();
+    if (!장면설명숨김()) return 적은;
+    if (대본) return 대본제목(대본);
+    const 날 = 어떤날(), 배경 = [...new Set([...document.querySelectorAll('#df-photo-up .mm-au-li')].map(li => li.__it?.file).filter(f => f?.rwBg).map(f => f.name.replace(/^배경-|\.jpg$/g, '')))];
+    return (날 && 날 !== '직접' ? 날 : 쓰임새()) + ' 영상' + (배경.length ? ' (' + 배경.join('·') + ')' : '');
+  }
+  // 분위기 영상의 「장면 설명」 카드는 쓴 글자 수를 함께 보여 준다
   function 주제글자수() { const t = document.getElementById('df-topic'), 칸 = t && t.closest('.df-field'), n = 칸 && 칸.querySelector('label .opt'); if (n) n.textContent = (칸.classList.contains('df-mo-topic') ? t.value.length + ' / ' : '') + t.maxLength + '자'; }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'df-topic') 주제글자수(); });
   function 선택카드(fields, 켬) {
@@ -5727,6 +5737,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
       더.addEventListener('click', () => { 더정하기 = !더정하기; if (window.__pwRefresh) window.__pwRefresh(); });
     }
     카드.hidden = 더.hidden = !켬;
+    칸.classList.toggle('mo-topic-off', 켬 && 장면설명숨김());
     { const 날 = document.getElementById('df-mo-occ-field'); if (날 && 켬 && 날.nextElementSibling !== 칸) 칸.before(날); 날칸(켬); }   // 순서: 선택 항목 → 어떤 날 → 이야기·분위기
     칸.classList.toggle('df-mo-topic', 켬); 주제글자수();
     if (!켬) { fields.classList.remove('mo-more-shut'); return; }
@@ -5743,9 +5754,10 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     더.innerHTML = 고른그림(더정하기 ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>') + '<b>' + (더정하기 ? '접기' : '더 정하기') + '</b><small>선택 · 영상 분위기' + (연출반영() ? '·연출' : '') + '</small>';
   }
   function 분위기안내() {   // 5단계 맨 위 한두 줄: 구성(3단계)·그림(2단계)에 맞춰 무엇을 적으면 되는지
-    const 말 = 현재말(), 그림 = 현재그림(), 음악 = document.getElementById('df-ck-music')?.checked;
-    const 글 = 말 === '글자' ? '화면에 띄울 글을 준비해 주세요. 이야기·분위기는 대본의 재료가 돼요.' : 말 === '목소리' ? '읽어 줄 글을 준비해 주세요. 이야기·분위기는 대본의 재료가 돼요.' : 말 === '내목소리' ? '녹음에 어울리는 그림을 적어 주세요.' : 음악 ? '그림과 음악의 분위기를 적어 주세요.' : '어떤 그림을 보여 줄지 적어 주세요.';
-    if (그림 === '내사진') return 말 === '글자' || 말 === '목소리' ? 글 + ' 올린 사진을 그대로 쓰고, 분위기는 음악·제목에 반영돼요.' : '올린 사진을 그대로 써요. 영상 제목' + (음악 ? '·음악' : '') + '에 쓸 이야기·분위기를 적어 주세요.';
+    const 말 = 현재말(), 그림 = 현재그림();
+    const 글 = 말 === '글자' ? '화면에 띄울 글을 준비해 주세요. 장면 설명은 대본의 재료가 돼요.' : 말 === '목소리' ? '읽어 줄 글을 준비해 주세요. 장면 설명은 대본의 재료가 돼요.' : 말 === '내목소리' ? '녹음에 어울리는 그림을 적어 주세요.' : 음악 ? '그림과 음악의 분위기를 적어 주세요.' : '어떤 그림을 보여 줄지 적어 주세요.';
+    if (장면설명숨김()) return 말 === '글자' || 말 === '목소리' ? '고른 대본을 써요. 더 적을 것은 없어요.' : '올린 사진을 그대로 써요. 더 적을 것은 없어요.';
+    if (그림 === '내사진') return 글 + ' 올린 사진을 그대로 써요.';
     return 글 + (그림 === '무료사진' ? ' 무료 사진은 이 내용으로 찾아요.' : '');
   }
   function 무드대본() { const m = window.__rwMoodScript; return m && (window.__rwMoodLib ? window.__rwMoodLib() : []).some(x => x.id === m.id) ? m : null; }
@@ -6281,7 +6293,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     const g = id => document.getElementById(id), v = id => (g(id) ? g(id).value.trim() : '');
     const probs = [], add = (part, label, msg, el) => probs.push({ part, label, msg, el });
     const 말 = 현재말(), 대본 = 무드대본(), 소리 = 현재소리();
-    if (!v('df-topic') && !((말 === '글자' || 말 === '목소리') && 대본)) add('content', '이야기·분위기', '어떤 분위기의 영상인지 적어 주세요.', g('df-topic'));
+    if (!v('df-topic') && !장면설명숨김()) add('content', '장면 설명', '어떤 장면을 보여 줄지 적어 주세요.', g('df-topic'));
     if (말 === '내목소리' && !NARRATION_OWN_READY) add('sound', '내 목소리', '내 목소리 녹음은 곧 열려요. 지금은 글자나 AI 목소리로 만들어 주세요.', document.querySelector('input[name="df-nar"]'));
     if ((말 === '글자' || 말 === '목소리') && !대본) add('content', '읽을 대본', '읽을 대본을 먼저 골라 주세요. "내 대본"을 누르면 쉽게 만들 수 있어요.', g('df-gen-script-card') || document.querySelector('input[name="df-nar"]'));
     if (말 === '내목소리') {
@@ -6973,7 +6985,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   const PW_TODO_GN = ['쇼츠와 롱폼 중에서 골라 주세요', '영상 길이를 정하고, 내 사진·영상이 있으면 넣어 주세요', '화면 구성과 영상 제작 방식을 정해 주세요', '목소리를 정해 주세요 (그대로 두어도 돼요)', '무엇에 대한 영상인지 적고, 대본을 정해 주세요 (AI에게 맡겨도 돼요)', '영상 상단 제목, 화면 구성, 자막 위치를 정해 주세요', '내용을 확인하고 신청해 주세요'];
   const PW_NAMES_GN = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 쇼츠·롱폼: 소리(길이·속도)가 정해진 뒤에 대본을 만들고, 그 제목이 꾸미기로 이어진다
   const PW_NAMES_LONG = ['종류', '화면·길이', '구성', '소리', '대본', '꾸미기', '확인'];   // 분위기 영상·야담: 쇼츠·롱폼과 같은 7단계 (구성 = 영상 구성·그림 방식·품질 등)
-  const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '이야기·분위기를 정해 주세요', '화면 모양과 문구를 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
+  const PW_TODO_MO = ['어떤 영상인지 골라 주세요', '영상 길이와 그림을 정해 주세요', '영상 구성을 정해 주세요', '소리를 정해 주세요 (그대로 두어도 돼요)', '장면 설명을 확인해 주세요', '화면 모양과 문구를 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_MD = ['어떤 영상인지 골라 주세요', '사진·영상을 골라 주세요 (내 컴퓨터 또는 드라이브 폴더)', '화면 구성을 정해 주세요 (그대로 두어도 돼요)', '소리를 정해 주세요 (그대로 두어도 돼요)', '제목·설명·인사말을 확인해 주세요 (비워 두어도 돼요)', '「꾸미기」를 눌러 모양을 정해 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TODO_YD = ['어떤 영상인지 골라 주세요', '영상 길이를 정해 주세요', '인트로 영상과 품질을 정해 주세요', '이야기꾼 목소리를 정해 주세요', '대본 내용을 적고 대본 방식을 골라 주세요', '자막 모양과 자리, 고정 글자를 꾸며 주세요 (그대로 두어도 돼요)', '내용을 확인하고 신청해 주세요'];
   const PW_TITLES = {   // 한 카드를 단계마다 다른 제목으로 보여 준다 (카드 하나에 여러 단계 내용이 들어 있어서) · 키 = 단계 번호(1부터)
@@ -7115,7 +7127,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         const 목소리글 = 말 === '목소리' ? [목소리값().성별, 목소리값().기분, vv.speed ? '×' + vv.speed : '', vv.pitch ? '음높이 ' + (vv.pitch > 0 ? '+' : '') + vv.pitch : '', vv.pause ? '쉼 ' + vv.pause : '', vv.pronounce && vv.pronounce.length ? '발음 사전 ' + vv.pronounce.length + '개' : ''].filter(Boolean).join(' · ') : '';
         review.innerHTML = head +
           확인카드('01', '영상 설정', '영상 규격 및 방식', PW_ICON[0], '#ff5a5f', 0, row('영상 모양', (document.querySelector('input[name="df-sl-shape"]:checked') || {}).value === '세로' ? '쇼츠 · 세로 9:16' : '롱폼 · 가로 16:9', 0) + row('영상 구성', 구성글자() || lab('df-comp'), 'L') + row('영상 길이', 길이, 1) + row('화면 움직임', lab('df-smode'), 'L') + row('그림 방식', lab('df-img') + (현재그림() === 'AI' ? ' · ' + lab('df-mart') : '') + (현재그림() === '내사진' ? ' · ' + 올린소리('df-photo-up').urls.length + '장 올림' : ''), 'L')) +
-          확인카드('02', '이야기', '담을 이야기', PW_ICON[6], '#8ea2ff', 3, row('이야기·분위기', gv('df-topic') || (대본 ? 대본제목(대본) : '아직 비어 있어요'), 3) + (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (gv('df-mo-occ-v') ? row('어떤 날', gv('df-mo-occ-v') === '직접' ? gv('df-mo-occ-c') || '직접' : gv('df-mo-occ-v'), 3) : '') + (gv('df-style') ? row('영상 분위기', gv('df-style'), 3) : '') + (gv('df-mo-note') && 연출반영() ? row('꼭 넣을 연출', gv('df-mo-note').slice(0, 60), 3) : '') + (YD() && gv('df-directorNote') ? row('꼭 넣을 연출', gv('df-directorNote').slice(0, 60), 3) : '')) +
+          확인카드('02', '이야기', '담을 이야기', PW_ICON[6], '#8ea2ff', 3, (장면설명숨김() ? '' : row('장면 설명', gv('df-topic') || (대본 ? 대본제목(대본) : '아직 비어 있어요'), 3)) + (읽기 && 대본 ? row('읽을 대본', 대본.title, 3) : '') + (gv('df-mo-occ-v') ? row('어떤 날', gv('df-mo-occ-v') === '직접' ? gv('df-mo-occ-c') || '직접' : gv('df-mo-occ-v'), 3) : '') + (gv('df-style') ? row('영상 분위기', gv('df-style'), 3) : '') + (gv('df-mo-note') && 연출반영() ? row('꼭 넣을 연출', gv('df-mo-note').slice(0, 60), 3) : '') + (YD() && gv('df-directorNote') ? row('꼭 넣을 연출', gv('df-directorNote').slice(0, 60), 3) : '')) +
           확인카드('03', '소리·꾸미기', '사운드 및 최종 출력', PW_ICON[4], '#f5a54a', 2, (소리칸 ? (말 === '목소리' && 현재소리() === '없음' ? row('배경음악', '넣지 않기', 2) : row('소리', 소리이름[현재소리()] || 현재소리(), 2)) : '') + (목소리글 ? row('목소리', 목소리글, 2) : '') + (말 === '내목소리' ? row('내 목소리 녹음', 올린소리('df-voice-up').names[0] || gv('df-voiceUrl').slice(0, 60) || '아직 비어 있어요', 2) : '') + row('영상 꾸미기', (document.getElementById('sl-compose-sum') || {}).textContent || '기본 모양', 4) + row('썸네일', planMode !== 'paid' ? '체험판은 제공하지 않아요' : document.getElementById('df-thumbnail')?.checked ? 'AI 썸네일 3장 함께 만들기' : '만들지 않음', 4)) +
           (포인트글 ? `<div class="pw-cost"><span class="pw-cl">사용 예정 포인트</span><b>${esc(포인트글)}</b></div>` : '') +
           `<div class="pw-info">` +
@@ -7372,7 +7384,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
       { const 롱 = 롱미디어(); pvSec.querySelector('h3').textContent = 롱 ? '화면 구성' : '파노라마 미리보기'; pvSec.querySelector('.df-sec-head p').textContent = 롱 ? '영상이 이렇게 흘러가요. 색과 순서를 정해 주세요' : '올린 사진이 이렇게 흘러가요'; pvSec.classList.toggle('al-long', 롱);
         const p = layoutSec.querySelector('.df-sec-head p'); if (!p.dataset.t0) p.dataset.t0 = p.textContent; p.textContent = MD() ? '영상이 놓이는 모양을 정해 주세요. 그대로 두어도 괜찮아요' : p.dataset.t0; }
       review.classList.toggle('df-hide', !active); reviewTail.classList.toggle('df-hide', !active);
-      { const l = document.querySelector('label[for="df-topic"]') || (document.getElementById('df-topic') || {}).previousElementSibling, t = l && [...l.childNodes].find(n => n.nodeType === 3 && /대본 내용|이야기·분위기/.test(n.textContent)); if (t) t.textContent = MO() ? '이야기·분위기 ' : '대본 내용 '; }
+      { const l = document.querySelector('label[for="df-topic"]') || (document.getElementById('df-topic') || {}).previousElementSibling, t = l && [...l.childNodes].find(n => n.nodeType === 3 && /대본 내용|이야기·분위기|장면 설명/.test(n.textContent)); if (t) t.textContent = MO() ? '장면 설명 ' : '대본 내용 '; }
       fields.querySelectorAll('.df-moform').forEach(e => e.classList.toggle('df-hide', !MO()));
       fields.querySelectorAll('.df-yaform').forEach(e => e.classList.toggle('df-hide', !YD()));
       fields.querySelectorAll('.df-mdform').forEach(e => e.classList.toggle('df-hide', !MD()));
@@ -7928,7 +7940,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         return;
       } else if (현재종류() === '수면음악') {
         if (window.__pwOn && window.__pwOn()) { const mr = readMood(); if (mr.err) { window.__pwGo(mr.part === 'content' ? 3 : mr.part === 'screen' ? 1 : 2); pdShowErr(mr.err, mr.el); return; } }
-        if (!val('df-topic') && !((현재말() === '글자' || 현재말() === '목소리') && 무드대본())) { alert('어떤 분위기의 영상인지 적어주세요.'); return; }   // 대본을 읽는 영상은 주제를 비워도 대본 제목을 쓴다
+        if (!val('df-topic') && !장면설명숨김()) { alert('어떤 장면을 보여 줄지 적어주세요.'); return; }
         const 소리 = 현재소리();
         const 폴더 = val('df-musicFolder');
         const 올린음악 = 올린소리('df-music-up').urls, 올린목소리 = 올린소리('df-voice-up').urls, 올린사진 = 올린소리('df-photo-up').urls;
@@ -7953,7 +7965,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
         }
         if (말 !== '없음' && (쓰임새() === '추모·회고' || (어떤날() || (대본 && 대본.occ)) === '부고·추모') && !confirm('부고·추모 영상이에요.\n성함, 일시, 장소가 정확한지 한 번 더 확인하셨나요?')) return;
         const 분 = planMode === 'paid' ? 롱폼길이분() : 3;
-        answers = { topic: val('df-topic') || (대본 ? 대본제목(대본) : ''), form: '롱폼', videoType: '수면음악', tier: 현재등급(), videoLength: String(Math.round(분 * 100) / 100) }; stampPending = true;
+        answers = { topic: 장면설명값() || (대본 ? 대본제목(대본) : ''), form: '롱폼', videoType: '수면음악', tier: 현재등급(), videoLength: String(Math.round(분 * 100) / 100) }; stampPending = true;
         if (val('df-mo-note') && 연출반영()) answers.directorNote = val('df-mo-note');
         answers.screenMode = document.querySelector('input[name="df-smode"]:checked')?.value || '숨쉬기';
         answers.imageSource = 현재그림() === '내사진' ? '내 사진' : 현재그림();
@@ -8549,7 +8561,7 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     host.className='sc-card gn-script'+cur;
     var nv=document.querySelector('input[name="df-nar"]:checked').value;
     host.innerHTML='<h4>'+(nv==='글자'?'화면에 보일 글':'읽어 줄 글')+'</h4><div class="sc-opts">'+B('ai','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>','AI 대본 자동 쓰기','적은 내용으로 써 줘요')+B('mine','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>','내 대본','직접 쓰거나 붙여 넣어요')+(L.length?B('lib','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>','보관함에서 불러오기','저장해 둔 대본 '+L.length+'개'):'')+'</div>'+
-      '<p class="sc-note">'+({'':'영상에서 읽거나 보여 줄 글이에요. 쓰는 방법을 골라 주세요.',ai:'대본 작업실에서 「이야기·분위기」에 적은 내용으로 AI가 써 줘요. 확정하면 여기로 돌아와요. (로그인 필요 · 포인트 사용)',mine:'대본 작업실에서 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 대본을 골라요.'})[moodMode]+'</p>'+
+      '<p class="sc-note">'+({'':'영상에서 읽거나 보여 줄 글이에요. 쓰는 방법을 골라 주세요.',ai:'대본 작업실에서 「장면 설명」에 적은 내용으로 AI가 써 줘요. 확정하면 여기로 돌아와요. (로그인 필요 · 포인트 사용)',mine:'대본 작업실에서 대본을 쓰고 확정하면 여기로 돌아와요. 다시 열려면 "내 대본"을 눌러 주세요. 대본은 이 브라우저에 보관돼요.',lib:'확정해 둔 대본을 골라요.'})[moodMode]+'</p>'+
       (moodMode!=='lib'?'':'<div class="sh-lib">'+L.map(function(y,i){return'<div class="sh-item"><span>'+esc(y.title)+' <small>'+moodLen(y)+'</small></span><button type="button" data-use="'+i+'">이 대본 쓰기</button><button type="button" class="sh-del" data-gdel="'+i+'" aria-label="'+esc(y.title)+' 삭제">삭제</button></div>'}).join('')+'</div><button type="button" class="sc-act sh-delall" id="gs-delall">분위기 대본 모두 삭제 ('+L.length+'개)</button>');
     host.querySelectorAll('[data-m]').forEach(function(b){b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){moodMode=b.dataset.m;render();if(moodMode!=='lib'&&window.__rwOpenStudio)window.__rwOpenStudio('long','mine',null,'mood',undefined,undefined,moodMode==='ai'?'ai':undefined)}});
     host.querySelectorAll('[data-gdel]').forEach(function(b){b.onclick=function(){var y=L[+b.dataset.gdel];if(!y||!confirm('"'+(y.title||'대본')+'" 대본을 삭제할까요? 되돌릴 수 없어요.'))return;window.__rwGenDelete([y.id],'mood');moodSet(window.__rwMoodScript)}});
