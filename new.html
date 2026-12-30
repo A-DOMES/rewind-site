@@ -5652,7 +5652,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   // 준비된 배경: 고르면 그 사진을 「내 사진」 올리기에 넣는다(신청 데이터는 내 사진과 같음). 배경만 있으면 사진 권리 확인은 묻지 않는다.
   const 배경목록 = [['비',[['한옥 마당','rain-yard'],['창가','rain-window'],['연못','rain-pond'],['빗길','rain-street']]],['불',[['흔들의자','fire-chair'],['눈 오는 거실','fire-room'],['한옥 벽난로','fire-hanok'],['돌 벽난로','fire-stone']]],['물',[['달밤 바다','water-sea'],['샘물','water-basin'],['가을 계곡','water-stream'],['달빛 바다','water-moon'],['새벽 바다','water-dawn']]],['밤',[['달밤 정자','night-pavilion'],['별밤 호수','night-lake'],['산속 호수','night-valley'],['등불 마당','night-yard'],['돌담길','night-alley'],['골목 카페','night-cafe']]],['눈',[['눈 한옥','snow-hanok'],['눈 오두막','snow-cabin']]],['숲',[['대숲','forest-bamboo'],['솔숲','forest-pine'],['산 전망 거실','forest-lounge'],['숲 창가','forest-window'],['한옥 방','forest-hanok'],['다락 침실','forest-attic']]]];
   let 배경분류 = 0, 배경마지막 = '', 배경비 = false;
-  const 비배경 = ['rain-yard', 'rain-pond', 'rain-street', 'water-basin', 'water-stream', 'forest-bamboo'];   // 렌더 서버 render.js 와 같게
+  const 비배경 = ['rain-yard', 'rain-pond', 'rain-street', 'water-basin', 'water-stream', 'forest-bamboo', 'night-yard'];   // 렌더 서버 render.js 와 같게
   const 배경받는중 = new Set();
   const 사진칸들 = id => [...document.querySelectorAll('#' + id + ' .mm-au-li')];
   function 권리필요(id) { return 사진칸들(id).some(li => !li.__it?.file?.rwBg); }
