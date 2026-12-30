@@ -508,16 +508,6 @@ h4 b{color:var(--amber);margin-left:2px}
 .warnbox{padding:10px 14px;border-radius:12px;background:var(--err-wash);color:var(--err);font-size:.86rem;margin-bottom:10px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--dim);margin:6px 0 4px;cursor:pointer}
 .chk input{margin-top:4px;accent-color:var(--amber)}
-.vfpick{margin:12px 0 4px}
-.vfpick .vfh{display:block;margin-bottom:8px;font-size:.95rem}
-.vfpick .vfc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.vfpick .vfc button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:11px 12px 12px;font:inherit;cursor:pointer;min-width:0}
-.vfpick .vfc button[aria-pressed=true]{border-color:var(--amber);background:var(--wash)}
-.vfpick .vfc button b{font-size:.92rem;font-weight:700;line-height:1.35}
-.vfpick .vfc button[aria-pressed=true] b{color:var(--amber)}
-.vfpick .vfc button small{font-size:.78rem;line-height:1.45;color:var(--faint,var(--dim));font-weight:400}
-.vfpick .vfc button:disabled{opacity:.45;cursor:default}
-@media (max-width:420px){.vfpick .vfc{grid-template-columns:1fr}}
 .guardnote{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:var(--wash);color:var(--dim);font-size:.84rem;line-height:1.55}
 .guardbox{padding:12px 14px;border-radius:12px;margin-bottom:10px;font-size:.88rem;line-height:1.55;background:var(--green-wash);color:var(--ink)}
 .guardbox.warn{background:var(--wash)}.guardbox.stop{background:var(--err-wash);color:var(--err)}
@@ -525,6 +515,21 @@ h4 b{color:var(--amber);margin-left:2px}
 .guardbox label{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:600;color:var(--ink);cursor:pointer}
 .guardbox small.fine{display:block;margin-top:6px;color:var(--dim)}
 .copynote{margin:8px 0 2px;font-size:.8rem;line-height:1.5;color:var(--faint,var(--dim))}
+/* [2026-12-31] 확정 창: 뒤가 비치는 푸른빛. 밝은 테마에서도 같은 색이라 글자색을 여기서 정한다 */
+#ok{--ink:#fff;--dim:#d6d7e4;--faint:#d6d7e4;--line:rgba(255,255,255,.28);--green-wash:rgba(0,0,0,.32);--wash:rgba(0,0,0,.4);--err-wash:rgba(60,6,6,.72);--err:#ffd9d2;color:var(--ink);width:min(560px,calc(100% - 32px));background:linear-gradient(160deg,rgba(70,100,255,.62),rgba(55,80,220,.38)),rgba(12,14,30,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border-color:rgba(255,255,255,.42);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+body:has(#ok.show) #scrim{background:rgba(0,0,0,.35)}
+#ok h3{display:flex;align-items:center;gap:10px}
+#ok svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ok h3 svg{color:#ff8a6e}
+#ok .sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;background:none}
+#ok .sum>div{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px}
+#ok .sum>div dt{display:flex;align-items:center;gap:6px;font-size:.78rem}
+#ok .sum>div dt svg{width:15px;height:15px}
+#ok .sum>div dd{margin-top:6px;text-align:left;font-size:1.35rem}
+#ok .sum>dt{grid-column:1/3}#ok .sum>dd{grid-column:3}
+#ok #okno{color:#fff;background:transparent;border:1px solid rgba(255,255,255,.55)}
+#ok .guardbox:not(.warn):not(.stop){color:#a6f0c4}
+@media (max-width:420px){#ok{padding:22px 18px}#ok .sum{gap:6px}#ok .sum>div{padding:10px 7px}#ok .sum>div dt{gap:3px;font-size:.68rem;white-space:nowrap}#ok .sum>div dt svg{width:12px;height:12px}#ok .sum>div dd{font-size:1.05rem}}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:999px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;font-size:.88rem;max-width:90%;text-align:center}
 .toast.show{opacity:1}
 .chips-m,.mbar{display:none}
@@ -1098,10 +1103,9 @@ html.lite body .studio.v2 #dz[data-path=other] .paste-card .btns>.btn{height:40p
 </aside>
 
 <div class="modal" id="ok" role="dialog" aria-modal="true">
-  <h3 id="okTitle">이 대본으로 확정할까요?</h3>
+  <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 12l2 2 4-4"/></svg><span id="okTitle">이 대본으로 확정할까요?</span></h3>
   <div class="note" id="okNote"></div>
   <dl class="sum" id="oksum"></dl>
-  <div class="vfpick" id="okvf" hidden><b class="vfh">영상 형태</b><div class="vfc" role="group" aria-label="영상 형태"></div></div>
   <div class="guardbox" id="okguard" hidden></div>
   <div class="warnbox" id="okwarn" hidden></div>
   <p class="copynote">다른 사람이 쓴 글을 허락 없이 영상으로 만들면 저작권법과 유튜브 정책 위반이 될 수 있어요. 대본의 책임은 신청하는 분께 있어요.</p>
@@ -2097,20 +2101,14 @@ $('rwapply').onclick=function(){snap();var c=ch[idx(rwTarget)];c.text=rwPending;
 
 /* ---------- 확정 ---------- */
 var okVf='ai';
-function renderOkVf(){
-  var box=$('okvf');if(!(cfg.kind==='gen'&&cfg.form==='롱폼'&&cfg.mode!=='review')){box.hidden=true;return}
-  box.hidden=false;
-  var d={ai:['AI 영상형','장면마다 AI가 영상을 만들어요 · 대본 최대 3,600자(약 10분)'],read:['낭독형','책·해설을 읽어 주고 그림이 천천히 바뀌어요 · 최대 약 125분']};
-  box.querySelector('.vfc').innerHTML=['ai','read'].map(function(k){return '<button type="button" data-vf="'+k+'" aria-pressed="'+(okVf===k)+'"><b>'+d[k][0]+'</b><small>'+d[k][1]+'</small></button>'}).join('')
-}
-$('okvf').addEventListener('click',function(e){var b=e.target.closest('[data-vf]');if(!b)return;okVf=b.dataset.vf;renderOkVf()});
 $('approve').onclick=function(){
   closeAll();var s=stats();if(!s.n)return;
-  /* 영상 형태 기본값: 대본 만들기에서 낭독형을 골랐으면 낭독형 → 다시 열기로 들어왔으면 원래 방식 → 그 밖에는 3,600자를 넘으면 낭독형 */
-  okVf=narrOn()?'read':(cfg.narrate===true?'read':(cfg.narrate===false?'ai':(s.n>3600?'read':'ai')));renderOkVf();
+  /* 영상 형태는 영상 설정 화면에서 고른다. 여기서는 처음 값만 넘긴다: 대본 만들기·원래 방식이 낭독형이거나 3,600자를 넘으면 낭독형 */
+  okVf=(narrOn()||cfg.narrate===true||s.n>3600)?'read':'ai';
   var short=cfg.type==='short',unit=short?'문단':'챕터';
   var paras=ch.reduce(function(a,c){return a+c.text.split(/\n\s*\n/).filter(Boolean).length},0);
-  var rows='<dt>'+(short?'문단':'챕터')+'</dt><dd>'+(short?paras:ch.length)+'개</dd><dt>글자 수</dt><dd>'+s.n.toLocaleString('ko-KR')+'자</dd><dt>예상 영상 길이</dt><dd>약 '+fmtLen(s.m)+'</dd>';
+  var card=function(d,k,v){return '<div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+k+'</dt><dd>'+v+'</dd></div>'};
+  var rows=card('M5 7h14M5 12h14M5 17h9',short?'문단':'챕터',(short?paras:ch.length)+'개')+card('M5 6V4h14v2M12 4v16M9 20h6','글자 수',s.n.toLocaleString('ko-KR')+'자')+card('M12 3a9 9 0 1 0 .01 0M12 7v5l3 2','예상 영상 길이','약 '+fmtLen(s.m));
   var prod=s.prod, extra='';
   var review=cfg.mode==='review';
   var lite=!!cfg.lite;
