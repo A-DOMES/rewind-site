@@ -218,6 +218,12 @@
   #df-bg-grid img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:7px; margin-bottom:4px; }
   #df-bg-cats button:hover, #df-bg-grid button:hover { border-color:#7a7a86; }
   #df-bg-cats button[aria-pressed="true"], #df-bg-grid button[aria-pressed="true"] { border-color:#d4a84f; }
+  #df-bg-rain { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:8px; padding:10px 0; background:#18181c; border:2px solid #303038; border-radius:10px; color:var(--ink); font:inherit; font-weight:700; font-size:.86rem; cursor:pointer; }
+  #df-bg-rain.df-hide { display:none; }
+  #df-bg-rain:hover { border-color:#7a7a86; }
+  #df-bg-rain[aria-pressed="true"] { border-color:#d4a84f; color:#d4a84f; }
+  #df-bg-rain:disabled { opacity:.5; cursor:wait; }
+  #df-bg-rain svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   #df-fields#df-fields:not(:has(input[name="df-img"][value="AI"]:checked)) #df-comp-pre { display: none; }
   #df-fields#df-fields:has(input[name="df-img"][value="AI"]:checked) .cmb-now .cmb-chips { position: absolute; left: 8px; bottom: 8px; }
   #df-fields#df-fields .cmb-now .cmb-chips i { background: rgba(0,0,0,.72); color: #fff; border-color: #d4a84f; padding: 4px 12px; }
@@ -2465,7 +2471,7 @@
 </style>
 <script src="./theme.js"></script>
 <script src="./assets/voice-panel.js?v=20261222a"></script>
-<script src="./assets/media-input.js?v=20261230n"></script>
+<script src="./assets/media-input.js?v=20261230r"></script>
 <script src="./assets/voice-catalog.js?v=20261130"></script>
 <script src="./assets/voice-picker.js?v=20261130"></script>
 <link rel="stylesheet" href="./assets/guide.css?v=20261025">
@@ -5632,7 +5638,8 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   }
   // 준비된 배경: 고르면 그 사진을 「내 사진」 올리기에 넣는다(신청 데이터는 내 사진과 같음). 배경만 있으면 사진 권리 확인은 묻지 않는다.
   const 배경목록 = [['비',[['한옥 마당','rain-yard'],['창가','rain-window'],['연못','rain-pond'],['빗길','rain-street']]],['불',[['흔들의자','fire-chair'],['눈 오는 거실','fire-room'],['한옥 벽난로','fire-hanok'],['돌 벽난로','fire-stone']]],['물',[['달밤 바다','water-sea'],['샘물','water-basin'],['가을 계곡','water-stream'],['달빛 바다','water-moon']]],['밤',[['달밤 정자','night-pavilion'],['별밤 호수','night-lake']]],['눈',[['눈 한옥','snow-hanok'],['눈 오두막','snow-cabin']]],['숲',[['대숲','forest-bamboo'],['솔숲','forest-pine']]]];
-  let 배경분류 = 0, 배경마지막 = '';
+  let 배경분류 = 0, 배경마지막 = '', 배경비 = false;
+  const 비배경 = ['rain-yard', 'rain-pond', 'rain-street', 'water-basin', 'water-stream', 'forest-bamboo'];   // 렌더 서버 render.js 와 같게
   const 배경받는중 = new Set();
   const 사진칸들 = id => [...document.querySelectorAll('#' + id + ' .mm-au-li')];
   function 권리필요(id) { return 사진칸들(id).some(li => !li.__it?.file?.rwBg); }
@@ -5643,6 +5650,8 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     document.getElementById('df-bg-n').textContent = 든.size ? 든.size + '장 선택' : '선택';
     const 큰 = document.getElementById('df-bg-big'), 보일 = 든.has(배경마지막) ? 배경마지막 : [...든.keys()].pop();
     큰.classList.toggle('df-hide', !보일); if (보일) 큰.src = `./assets/bg/t/${보일}.jpg`;
+    const 비 = document.getElementById('df-bg-rain'), 비칸 = [...든].filter(([k]) => 비배경.includes(k));
+    비.classList.toggle('df-hide', !비칸.length); 비.setAttribute('aria-pressed', String(배경비)); 비.disabled = 비칸.some(([, li]) => li.dataset.up === 'busy' || li.dataset.up === 'prep');
     const 분류 = document.getElementById('df-bg-cats'), 판 = document.getElementById('df-bg-grid');
     분류.innerHTML = 배경목록.map(([이름], i) => `<button type="button" data-cat="${i}" aria-pressed="${i === 배경분류}">${이름}</button>`).join('');
     판.innerHTML = 배경목록[배경분류][1].map(([이름, k]) => `<button type="button" data-bg="${k}" data-name="${이름}" aria-pressed="${든.has(k)}"><img src="./assets/bg/t/${k}.jpg" alt="" loading="lazy">${든.has(k) ? '✓ ' : ''}${이름}</button>`).join('');
@@ -5650,6 +5659,11 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   }
   async function 배경누름(e) {
     const c = e.target.closest('[data-cat]'); if (c) { 배경분류 = +c.dataset.cat; 배경표시(); return; }
+    if (e.target.closest('#df-bg-rain')) {   // 올린 주소에 표시가 남으므로, 고른 배경을 같은 자리에서 다시 올린다
+      배경비 = !배경비;
+      사진칸들('df-photo-up').forEach(li => { const f = li.__it?.file; if (f?.rwBg && 비배경.includes(f.rwBg)) { f.rwUp = 배경비 ? f.rwBg + '-drizzle' : ''; li.dispatchEvent(new CustomEvent('mm-reup', { bubbles: true })); } });
+      배경표시(); return;
+    }
     const b = e.target.closest('[data-bg]'); if (!b) return;
     const k = b.dataset.bg, 이름 = b.dataset.name, 있는 = 사진칸들('df-photo-up').find(li => li.__it?.file?.rwBg === k);
     if (있는) { 있는.querySelector('.mm-au-x').click(); return; }
@@ -5657,7 +5671,7 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
     배경받는중.add(k); 배경마지막 = k;
     try {
       const r = await fetch(`./assets/bg/${k}.jpg`); if (!r.ok) throw new Error();
-      const f = new File([await r.blob()], `배경-${이름}.jpg`, { type: 'image/jpeg', lastModified: 0 }); f.rwBg = k;
+      const f = new File([await r.blob()], `배경-${이름}.jpg`, { type: 'image/jpeg', lastModified: 0 }); f.rwBg = k; if (배경비 && 비배경.includes(k)) f.rwUp = k + '-drizzle';
       const 입력 = document.querySelector('#df-photo-up .mm-file'), dt = new DataTransfer(); dt.items.add(f); 입력.files = dt.files; 입력.dispatchEvent(new Event('change', { bubbles: true }));
     } catch (x) { alert('배경을 가져오지 못했어요. 다시 눌러 주세요.'); }
     배경받는중.delete(k);
@@ -5957,7 +5971,8 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
       <div class="df-field df-blk nc-card df-hide" id="df-bg-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-9 4 5 3-4 5 8zM16 6h.01"/></svg></span><span>배경 고르기</span><span class="opt" id="df-bg-n">선택</span></div>
         <p class="df-hint">준비된 배경을 누르면 아래 「내 사진」에 들어가요. 다시 누르면 빠져요.</p>
         <img id="df-bg-big" class="df-hide" alt="고른 배경 미리보기">
-        <div id="df-bg-cats"></div><div id="df-bg-grid"></div></div>
+        <div id="df-bg-cats"></div><div id="df-bg-grid"></div>
+        <button type="button" id="df-bg-rain" class="df-hide" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.5 3.5 0 0 1 17 15M8 18l-1 3M13 18l-1 3M18 18l-1 3"/></svg><span>보슬비 내리기</span></button></div>
       <div class="df-field df-blk nc-card" id="df-myphoto-field" data-pw="2"><div class="df-h"><span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span><span>내 사진</span><span class="cmb-hint" id="df-myphoto-n">선택 · 최대 100장</span><button type="button" id="df-myphoto-add" onclick="document.querySelector('#df-photo-up .mm-file').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>사진 올리기</button></div>
         <p class="df-hint" id="df-myphoto-lead">넣으면 올린 순서대로 영상이 돼요. 비워 두면 아래 「그림 방식」에서 실제 사진이나 AI 그림을 골라요.</p>
         <div class="df-soundpanel" id="df-sp-내사진">

@@ -385,7 +385,7 @@
     }
     function upOne(it) {
       it.state = 'busy'; paint(it); changed();
-      var g = it.sig && Date.now() - it.sig.at < 800 * 1000 ? Promise.resolve(it.sig.it) : sign({ token: o.token }, [{ name: it.file.name, size: (it.blob || it.file).size, type: it.type, bg: it.file.rwBg }]).then(function (a) { it.sig = { it: a[0], at: Date.now() }; return a[0]; });
+      var g = it.sig && Date.now() - it.sig.at < 800 * 1000 ? Promise.resolve(it.sig.it) : sign({ token: o.token }, [{ name: it.file.name, size: (it.blob || it.file).size, type: it.type, bg: it.file.rwUp || it.file.rwBg }]).then(function (a) { it.sig = { it: a[0], at: Date.now() }; return a[0]; });
       return g.then(function (sg) {
         return put(it.li, sg, it.blob || it.file).catch(function () { return put(it.li, sg, it.blob || it.file); }).then(function () { it.url = sg.readUrl; it.state = 'ok'; }, function () { it.sig = null; throw new Error('올리지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.'); });
       }).catch(function (e) { it.state = 'fail'; it.msg = e.message || '올리기에 실패했어요.'; }).then(function () { if (it.li.isConnected) paint(it); changed(); });
@@ -427,7 +427,7 @@
         changed();
         return chunks.reduce(function (pr, ch) {
           return pr.then(function () {
-            return sign({ token: o.token }, ch.map(function (it) { return { name: it.file.name, size: (it.blob || it.file).size, type: it.type, bg: it.file.rwBg }; })).then(function (a) {
+            return sign({ token: o.token }, ch.map(function (it) { return { name: it.file.name, size: (it.blob || it.file).size, type: it.type, bg: it.file.rwUp || it.file.rwBg }; })).then(function (a) {
               ch.forEach(function (it, i) { it.sig = { it: a[i], at: Date.now() }; });
               return pool(ch, LIMITS.conc, upOne);
             }, function (e) { ch.forEach(function (it) { it.state = 'fail'; it.msg = e.message || '올리기에 실패했어요.'; if (it.li.isConnected) paint(it); }); changed(); });
@@ -440,6 +440,7 @@
     ['dragenter', 'dragover'].forEach(function (n) { root.addEventListener(n, function (e) { e.preventDefault(); root.classList.add('mm-over'); }); });
     ['dragleave', 'drop'].forEach(function (n) { root.addEventListener(n, function (e) { e.preventDefault(); root.classList.remove('mm-over'); }); });
     root.addEventListener('drop', function (e) { take(Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || [])); });
+    ul.addEventListener('mm-reup', function (e) { var it = e.target.__it; if (it && (it.state === 'ok' || it.state === 'fail')) { it.sig = null; it.url = ''; upOne(it); } });
     ul.addEventListener('click', function (e) {
       var li = e.target.closest('.mm-au-li'); if (!li) return; var it = li.__it;
       if (e.target.closest('.mm-au-x')) { items = items.filter(function (x) { return x !== it; }); if (it.th) URL.revokeObjectURL(it.th); li.remove(); say(''); changed(); }
