@@ -233,7 +233,7 @@
       var 겹 = 틀.querySelector('.cz-fx'); if (!겹) return;
       var k = 분위기편() ? 장면효과(장) : ''; if ((겹.dataset.k || '') === k) return;
       겹.dataset.k = k; 겹.textContent = ''; if (!k) return;
-      if (k === '꽃잎' || k === '낙엽') { var 그 = el('img'); 그.alt = ''; 그.src = 'assets/fx/' + 효과파일[k] + '.webp'; 겹.appendChild(그); return; }
+      if (k === '꽃잎' || k === '낙엽') { var 그 = el('img'); 그.alt = ''; 그.src = 'assets/fx/' + 효과파일[k] + '.webp?v=2'; 겹.appendChild(그); return; }
       var v = document.createElement('video'); ['muted', 'loop', 'autoplay', 'playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.muted = true; v.src = 'assets/fx/' + 효과파일[k] + '.mp4'; 겹.appendChild(v); 효과재생(틀);
     }
     function 장면바뀜(장) {   // 재생 위치가 장면을 넘어갈 때: 결과 화면만 바뀐다
