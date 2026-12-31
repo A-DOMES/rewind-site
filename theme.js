@@ -22,9 +22,10 @@
     'html:root[data-theme="dark"][data-tone="navy"] body{background-color:#0b0d1a}';
 
   /* 밝게: 첨부 색 — 바탕 #F9F9F9, 구분 영역 #F0EFEA, 카드 흰색. 화면마다 쓰는 변수 이름이 달라 함께 정의해요 */
-  var LIGHT = 'html:root[data-theme="light"]{--bg:#f9f9f9;--bg-raised:#ffffff;--bg-input:#f0efea;--raised:#ffffff;--input:#f0efea;--side:#f0efea}' +
-    'html:root[data-theme="light"]{--nw-card:#ffffff;--nw-edge:#e4e4e7}' +
-    'html:root[data-theme="light"] body .sidebar,html:root[data-theme="light"] body .direct-form-wrap,html:root[data-theme="light"] body #df-fields{background-color:#f0efea}';
+  var LIGHT = 'html:root[data-theme="light"]{--bg:#ffffff;--bg-raised:#ffffff;--bg-input:#f0efea;--raised:#ffffff;--input:#f0efea;--side:#f0efea}' +
+    'html:root[data-theme="light"]{--nw-card:#ffffff;--nw-edge:#cdd3f3}' +
+    'html:root[data-theme="light"] body .sidebar{background-color:#f0efea}' +
+    'html:root[data-theme="light"] body .direct-form-wrap,html:root[data-theme="light"] body #df-fields.pw-on,html:root[data-theme="light"] body #df-fields{background-color:#ffffff !important}';
 
   var CSS = LIGHT + DARK_MENU + NAVY +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
