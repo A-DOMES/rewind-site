@@ -67,7 +67,7 @@
   /* 남색: 화면마다 직접 적어 둔 검정 계열 바탕도 남색으로 바꿔요(다른 테마로 가면 원래대로).
      불투명하고 무채색에 가까운 어두운 색만 바꾸고, 영상(video·canvas) 바탕은 검정 그대로 둬요 */
   var changed = [];
-  var BG = /(^|;\s*)((?:background(?:-color|-image)?|--(?:bg[\w-]*|raised|input|side|film|mc|mbar|mb|mbg))\s*:)([^;]+)/g;
+  var BG = /(^|;\s*)((?:background(?:-color|-image)?|--(?!on-)(?!ink)(?!_ink)(?!nt-fg)[\w-]+)\s*:)([^;]+)/g;
   var COLOR = /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\([^)]*\)|\bblack\b/gi;
   function navyOf(c) {
     var r, g, b, a = 1, m;
