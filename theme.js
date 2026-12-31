@@ -64,6 +64,39 @@
   apply(current());   // 기기 설정 따르기('system')도 실제 밝음/어두움 값으로 적용해, 검정 테마 규칙이 똑같이 걸리게 한다
   injectCss();
 
+  /* 남색: 화면마다 직접 적어 둔 검정 계열 바탕도 남색으로 바꿔요(다른 테마로 가면 원래대로).
+     불투명하고 무채색에 가까운 어두운 색만 바꾸고, 영상(video·canvas) 바탕은 검정 그대로 둬요 */
+  var changed = [];
+  var BG = /(^|;\s*)((?:background(?:-color|-image)?|--(?:bg[\w-]*|raised|input|side|film|mc|mbar|mb|mbg))\s*:)([^;]+)/g;
+  var COLOR = /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\([^)]*\)|\bblack\b/gi;
+  function navyOf(c) {
+    var r, g, b, a = 1, m;
+    if (c.charAt(0) === '#') {
+      var h = c.length === 4 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1);
+      r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+    } else if (c.toLowerCase() === 'black') { r = g = b = 0; }
+    else { m = c.match(/[\d.]+/g); if (!m || m.length < 3) return c; r = +m[0]; g = +m[1]; b = +m[2]; if (m.length > 3) a = +m[3]; }
+    var max = Math.max(r, g, b);
+    if (a < 0.9 || max > 36 || max - Math.min(r, g, b) > 10) return c;
+    return 'rgb(' + Math.round(11 + max * 0.6) + ', ' + Math.round(13 + max * 0.65) + ', ' + Math.round(26 + max * 1.1) + ')';
+  }
+  function paint(rules) {
+    for (var i = 0; i < rules.length; i++) {
+      var rule = rules[i];
+      if (rule.cssRules && rule.cssRules.length) paint(rule.cssRules);
+      if (!rule.style || /video|canvas/i.test(rule.selectorText || '')) continue;
+      var before = rule.style.cssText;
+      var after = before.replace(BG, function (all, pre, prop, val) { return pre + prop + val.replace(COLOR, navyOf); });
+      if (after !== before) { changed.push([rule.style, before]); rule.style.cssText = after; }
+    }
+  }
+  function repaint() {
+    if (current() !== 'navy') { while (changed.length) { var c = changed.pop(); c[0].cssText = c[1]; } return; }
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      try { paint(document.styleSheets[i].cssRules); } catch (e) {}   /* 다른 사이트의 글꼴 파일은 건너뜀 */
+    }
+  }
+
   function dotStyle() { return 'background:conic-gradient(#f9f9f9 0 33.33%,#000000 0 66.66%,#3346b8 0)'; }   /* 아이콘: 세 테마 색(흰색·검정·남색) 세 조각 */
   function render() {
     var t = current();
@@ -92,7 +125,7 @@
     var t = current();
     var next = ORDER[(ORDER.indexOf(t) + 1) % ORDER.length];
     try { localStorage.setItem(KEY, next); } catch (e) {}
-    apply(next); render(); toast(next); announce(next);
+    apply(next); repaint(); render(); toast(next); announce(next);
   }
   function announce(t) { try { document.dispatchEvent(new CustomEvent('rw-theme', { detail: { theme: t, name: FULL[t] } })); } catch (e) {} }
 
@@ -101,8 +134,11 @@
     if (b) { e.preventDefault(); cycle(); }
   }, true);   /* 메뉴 안에서 클릭 전달을 막아도 동작하도록 캡처 단계에서 받는다 */
   /* 다른 탭에서 바꿔도 따라가요 */
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(stored()); render(); announce(current()); } });
-  function ready() { render(); }
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(stored()); repaint(); render(); announce(current()); } });
+  function ready() { render(); repaint(); }
+  window.addEventListener('load', repaint);
+  /* 나중에 끼워 넣는 스타일도 남색으로 */
+  try { new MutationObserver(function () { if (current() === 'navy') setTimeout(repaint, 50); }).observe(document.head || document.documentElement, { childList: true }); } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 
   window.rwTheme = { order: ORDER, current: current, cycle: cycle, name: function (t) { return FULL[t || current()]; } };
