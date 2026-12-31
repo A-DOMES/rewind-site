@@ -21,10 +21,9 @@
     /* 마우스를 올린 항목: 투명한 보라 (선택된 항목의 회색과 구분) */
     'html:root[data-theme="dark"] body .sidebar .side-item:hover,html:root[data-theme="dark"] body .sidebar .account-row:hover,html:root[data-theme="dark"] body .account-menu-pop .acc-item:not(.acc-theme):hover,html:root[data-theme="dark"] body .account-dropdown button:hover{background:rgba(150,110,255,.24) !important;color:#ffffff}';
 
-  /* 남색: 검정 테마의 규칙을 그대로 쓰고(data-theme=dark) 색 변수만 남색으로 덮는다(data-tone=navy) */
-  var NAVY = 'html:root[data-theme="dark"][data-tone="navy"]{--bg:#0b0d1a;--bg-raised:#171a33;--bg-input:#1d2144;--raised:#171a33;--input:#1d2144;--side:#0b0d1a;--line:#2f3566;--film:#0b0d1a}' +
-    'html:root[data-theme="dark"][data-tone="navy"] body{background-color:#0b0d1a}' +
-    'html:root[data-theme="dark"][data-tone="navy"] body .account-menu-pop,html:root[data-theme="dark"][data-tone="navy"] body .account-dropdown{background:#1f2348}';
+  /* 남색: 검정 테마와 똑같고 바탕색만 남색(data-theme=dark, data-tone=navy). 카드·입력칸·선 색은 검정 테마 그대로 */
+  var NAVY = 'html:root[data-theme="dark"][data-tone="navy"]{--bg:#0b0d1a;--film:#0b0d1a}' +
+    'html:root[data-theme="dark"][data-tone="navy"] body{background-color:#0b0d1a}';
 
   var CSS = LIGHT + DARK_MENU + NAVY +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
@@ -64,8 +63,8 @@
   apply(current());   // 기기 설정 따르기('system')도 실제 밝음/어두움 값으로 적용해, 검정 테마 규칙이 똑같이 걸리게 한다
   injectCss();
 
-  /* 남색: 화면마다 직접 적어 둔 검정 계열 바탕도 남색으로 바꿔요(다른 테마로 가면 원래대로).
-     불투명하고 무채색에 가까운 어두운 색만 바꾸고, 영상(video·canvas) 바탕은 검정 그대로 둬요 */
+  /* 남색: 화면마다 직접 적어 둔 순검정(#000) 바탕만 남색으로 바꿔요(다른 테마로 가면 원래대로).
+     그 밖의 색(카드·입력칸 등)과 영상(video·canvas) 바탕은 그대로 둬요 */
   var changed = [];
   var BG = /(^|;\s*)((?:background(?:-color|-image)?|--(?!on-)(?!ink)(?!_ink)(?!nt-fg)[\w-]+)\s*:)([^;]+)/g;
   var COLOR = /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\([^)]*\)|\bblack\b/gi;
@@ -77,8 +76,8 @@
     } else if (c.toLowerCase() === 'black') { r = g = b = 0; }
     else { m = c.match(/[\d.]+/g); if (!m || m.length < 3) return c; r = +m[0]; g = +m[1]; b = +m[2]; if (m.length > 3) a = +m[3]; }
     var max = Math.max(r, g, b);
-    if (a < 0.9 || max > 36 || max - Math.min(r, g, b) > 10) return c;
-    return 'rgb(' + Math.round(11 + max * 0.6) + ', ' + Math.round(13 + max * 0.65) + ', ' + Math.round(26 + max * 1.1) + ')';
+    if (a < 0.9 || max > 0) return c;
+    return 'rgb(11, 13, 26)';
   }
   function paint(rules) {
     for (var i = 0; i < rules.length; i++) {
