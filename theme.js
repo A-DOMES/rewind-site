@@ -1,17 +1,13 @@
 /* 리와인드 화면 색상(테마) - 모든 화면이 함께 쓰는 파일
    - 버튼 하나를 누를 때마다 밝게 → 검정 → 남색으로 바뀌어요.
    - 처음 방문하면 기기 설정(밝음/어두움)을 따라가요. 한 번 고르면 그 선택을 기억해요(rw_theme).
-   - 밝은색 바탕은 아래 LIGHT 만 고치면 모든 화면에 적용돼요. 예전에 숲·와인을 고른 분은 검정으로 보여요. */
+   - 밝게 색은 화면마다 원래 정해 둔 값을 써요. 예전에 숲·와인을 고른 분은 검정으로 보여요. */
 (function () {
   'use strict';
   var KEY = 'rw_theme';
   var ORDER = ['light', 'dark', 'navy'];
   var NAME = { light: '밝게', dark: '검정', navy: '남색' };
   var FULL = { light: '밝게', dark: '검정', navy: '남색' };
-
-  /* 밝은색: 바탕 #F9F9F9, 구분 영역 #F0EFEA, 카드·검색창 흰색. 화면마다 쓰는 변수 이름이 달라 함께 정의해요 */
-  var LIGHT = 'html:root[data-theme="light"]{--bg:#f9f9f9;--bg-raised:#ffffff;--bg-input:#f0efea;--raised:#ffffff;--input:#f0efea;--side:#f0efea}' +
-    'html:root[data-theme="light"] body .direct-form-wrap,html:root[data-theme="light"] body #df-fields{background-color:#f0efea}';
 
   /* 검정: 계정 메뉴가 바탕과 구분되도록 아주 옅은 남색 */
   var DARK_MENU = 'html:root[data-theme="dark"] body .account-menu-pop,html:root[data-theme="dark"] body .account-dropdown{background:#171a33;border-color:#353b6e}' +
@@ -25,7 +21,7 @@
   var NAVY = 'html:root[data-theme="dark"][data-tone="navy"]{--bg:#0b0d1a;--film:#0b0d1a}' +
     'html:root[data-theme="dark"][data-tone="navy"] body{background-color:#0b0d1a}';
 
-  var CSS = LIGHT + DARK_MENU + NAVY +
+  var CSS = DARK_MENU + NAVY +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
     '.theme-switch{display:inline-flex;align-items:center;flex-shrink:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg-raised)}' +
     'html body .theme-switch button.theme-cycle{width:auto;height:36px;min-width:0;border-radius:999px;padding:0 12px 0 8px;display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--ink);border:0;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}' +
