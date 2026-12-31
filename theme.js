@@ -17,7 +17,9 @@
   var DARK_MENU = 'html:root[data-theme="dark"] body .account-menu-pop,html:root[data-theme="dark"] body .account-dropdown{background:#171a33;border-color:#353b6e}' +
     /* 왼쪽 메뉴: 아주 옅은 남색 바탕 + 흰 글자 */
     'html:root[data-theme="dark"] body .sidebar{background:#0b0d1a;--ink:#ffffff;--ink-dim:#ffffff;--ink-faint:#d5d8e8}' +
-    'html:root[data-theme="dark"] body .sidebar .side-item,html:root[data-theme="dark"] body .sidebar .account-row{color:#ffffff}';
+    'html:root[data-theme="dark"] body .sidebar .side-item,html:root[data-theme="dark"] body .sidebar .account-row{color:#ffffff}' +
+    /* 마우스를 올린 항목: 투명한 보라 (선택된 항목의 회색과 구분) */
+    'html:root[data-theme="dark"] body .sidebar .side-item:hover,html:root[data-theme="dark"] body .sidebar .account-row:hover,html:root[data-theme="dark"] body .account-menu-pop .acc-item:not(.acc-theme):hover,html:root[data-theme="dark"] body .account-dropdown button:hover{background:rgba(150,110,255,.24) !important;color:#ffffff}';
 
   var CSS = LIGHT + DARK_MENU +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
