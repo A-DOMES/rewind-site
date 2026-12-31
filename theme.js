@@ -1,68 +1,20 @@
 /* 리와인드 화면 색상(테마) - 모든 화면이 함께 쓰는 파일
-   - 밝게 → 검정 → 숲 → 와인 순으로 버튼 하나를 누를 때마다 돌아가요.
+   - 버튼 하나를 누를 때마다 검정 ↔ 밝게로 바뀌어요.
    - 처음 방문하면 기기 설정(밝음/어두움)을 따라가요. 한 번 고르면 그 선택을 기억해요(rw_theme).
-   - 숲·와인 색은 이 파일에만 있어요. 색을 바꾸려면 아래 PALETTE만 고치면 모든 화면에 적용돼요. */
+   - 밝은색 바탕은 아래 LIGHT 만 고치면 모든 화면에 적용돼요. 예전에 숲·와인을 고른 분은 검정으로 보여요. */
 (function () {
   'use strict';
   var KEY = 'rw_theme';
-  var ORDER = ['light', 'dark', 'forest', 'wine'];
-  var NAME = { light: '밝게', dark: '검정', forest: '숲', wine: '와인' };
-  var FULL = { light: '밝게', dark: '검정', forest: '숲 초록', wine: '와인' };
-  var SWATCH = { light: ['#f6f1e9', '#9a600a'], dark: ['#171412', '#e2a23c'], forest: ['#12261f', '#e8b44c'], wine: ['#2a1219', '#f0b45a'] };
+  var ORDER = ['light', 'dark'];
+  var NAME = { light: '밝게', dark: '검정' };
+  var FULL = { light: '밝게', dark: '검정' };
+  var SWATCH = { light: ['#f9f9f9', '#9a600a'], dark: ['#000000', '#e2a23c'] };
 
-  /* 숲·와인 팔레트 (어두운 바탕 + 같은 황색 포인트). 화면마다 쓰는 변수 이름이 달라서 한 번에 모두 정의해요 */
-  var PALETTE = {
-    forest: {
-      bg: '#12261f', raised: '#1a3329', input: '#1d382d', line: '#2f4d40', strong: '#3f6454', deep: '#0b1814',
-      ink: '#f3f7ef', dim: '#d3e0d0', faint: '#a9bfb1',
-      amber: '#e8b44c', hover: '#f2c466', amberDim: '#5a4a22', wash: '#1d3027', onAmber: '#14100a', olive: '#c9b36a',
-      blue: '#8cc0e8', green: '#b7d99a', err: '#f0a090', ok: '#8fcf6a', side: '#0e1f19', errWash: '#3d2a22', greenWash: '#1d3a24',
-      sel: '#1f3a2d', changed: 'rgba(232,180,76,.12)', ntBg: '#e8b44c', ntFg: '#14100a'
-    },
-    wine: {
-      bg: '#2a1219', raised: '#371a22', input: '#3f1f28', line: '#552a35', strong: '#6d3a47', deep: '#1c0b10',
-      ink: '#fbf1ee', dim: '#ead3cf', faint: '#c7a1a1',
-      amber: '#f0b45a', hover: '#f7c777', amberDim: '#5e4222', wash: '#331a21', onAmber: '#1a1410', olive: '#d6b070',
-      blue: '#9cc0e8', green: '#b0d49a', err: '#ff9d8c', ok: '#9fd47a', side: '#210e14', errWash: '#4a2024', greenWash: '#26361f',
-      sel: '#44212b', changed: 'rgba(240,180,90,.12)', ntBg: '#fbf1ee', ntFg: '#5a1f2d'
-    }
-  };
+  /* 밝은색: 바탕 #F9F9F9, 구분 영역 #F0EFEA, 카드·검색창 흰색. 화면마다 쓰는 변수 이름이 달라 함께 정의해요 */
+  var LIGHT = 'html:root[data-theme="light"]{--bg:#f9f9f9;--bg-raised:#ffffff;--bg-input:#f0efea;--raised:#ffffff;--input:#f0efea;--side:#f0efea}' +
+    'html:root[data-theme="light"] body .direct-form-wrap,html:root[data-theme="light"] body #df-fields{background-color:#f0efea}';
 
-  function block(name, p) {
-    return 'html:root[data-theme="' + name + '"]{color-scheme:dark;' +
-      '--bg:' + p.bg + ';--bg-raised:' + p.raised + ';--bg-input:' + p.input + ';--line:' + p.line + ';--line-strong:' + p.strong + ';--bg-deep:' + p.deep + ';--film:' + p.deep + ';--stage:' + p.deep + ';' +
-      '--ink:' + p.ink + ';--ink-dim:' + p.dim + ';--ink-faint:' + p.faint + ';' +
-      '--amber:' + p.amber + ';--amber-hover:' + p.hover + ';--amber-dim:' + p.amberDim + ';--amber-wash:' + p.wash + ';--on-amber:' + p.onAmber + ';--olive:' + p.olive + ';' +
-      '--gold:' + p.amber + ';--gold-dim:' + p.amberDim + ';--on-gold:' + p.onAmber + ';--focus:' + p.amber + ';' +
-      '--blue:' + p.blue + ';--green:' + p.green + ';--err:' + p.err + ';--ok:' + p.ok + ';--done:' + p.ok + ';--sel:' + p.sel + ';--changed-bg:' + p.changed + ';--card-shadow:none;' +
-      '--status-plan:' + p.blue + ';--status-making:' + p.blue + ';--status-review:' + p.amber + ';--status-final:' + p.blue + ';--status-done:' + p.ok + ';--status-error:' + p.err + ';' +
-      /* 대본 화면(script·longscript)이 쓰는 이름 */
-      '--raised:' + p.raised + ';--input:' + p.input + ';--line2:' + p.strong + ';--side:' + p.side + ';--dim:' + p.dim + ';--faint:' + p.faint + ';--wash:' + p.wash + ';' +
-      '--err-wash:' + p.errWash + ';--green-wash:' + p.greenWash + ';--shadow:0 12px 40px rgba(0,0,0,.6);' +
-      '--nt-bg:' + p.ntBg + ';--nt-fg:' + p.ntFg + '}';
-  }
-
-
-  /* 어두운 바탕을 글자 그대로 박아 둔 몇몇 면(사이드바·말풍선·가는 선 등)을 숲·와인 색으로 맞춘다. 검정·밝게 테마는 건드리지 않는다 */
-  var SEL = function (x) { return 'html:root[data-theme="forest"] ' + x + ',html:root[data-theme="wine"] ' + x; };
-  var RULES =
-    SEL('.sidebar') + '{background:var(--side);border-right-color:var(--line)}' +
-    SEL('.side-item.active') + ',' + SEL('.side-item:hover') + '{background:var(--bg-raised)}' +
-    SEL('.msg .avatar') + '{background-color:var(--line);box-shadow:0 0 0 1px var(--line-strong)}' +
-    SEL('.msg.bot .avatar') + '{background-color:var(--bg-deep)}' +
-    SEL('.msg.user .bubble') + ',' + SEL('.amsg.user .bubble') + '{background:color-mix(in srgb,var(--amber) 14%,var(--bg));border-color:color-mix(in srgb,var(--amber) 38%,var(--bg))}' +
-    SEL('.direct-form-wrap') + '{background:var(--side)}' +
-    SEL('.split-resizer') + '{background:var(--line)}' +
-    SEL('.split-resizer::after') + '{background:var(--line-strong)}' +
-    SEL('header.shell') + '{border-bottom-color:var(--line)}' +
-    SEL('.hero .facts') + '{border-top-color:var(--line)}' +
-    SEL('section.alt') + '{border-color:var(--line)}' +
-    SEL('footer') + ',' + SEL('.footer-bottom') + '{border-top-color:var(--line)}' +
-    SEL('.timecode') + '{background:var(--bg-raised);border-color:var(--line)}' +
-    SEL('.choice.featured') + '{background:var(--amber-wash)}' +
-    SEL('.reel-row:hover') + '{background:var(--bg-raised)}';
-
-  var CSS = RULES + block('forest', PALETTE.forest) + block('wine', PALETTE.wine) +
+  var CSS = LIGHT +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
     '.theme-switch{display:inline-flex;align-items:center;flex-shrink:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg-raised)}' +
     'html body .theme-switch button.theme-cycle{width:auto;height:36px;min-width:0;border-radius:999px;padding:0 12px 0 8px;display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--ink);border:0;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}' +
@@ -86,6 +38,7 @@
   /* 지금 화면에 실제로 보이는 테마 (기기 설정 따르기면 기기의 밝음/어두움) */
   function current() {
     var t = stored();
+    if (t === 'forest' || t === 'wine') return 'dark';
     if (ORDER.indexOf(t) < 0) t = systemIsLight() ? 'light' : 'dark';
     return t;
   }
