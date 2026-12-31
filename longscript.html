@@ -331,7 +331,7 @@ var isM=function(){return window.innerWidth<=760};
 var inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
 if(!inFrame)document.documentElement.classList.add('top-level');
 // 부모(new.html)와 테마 공유
-try{var th=localStorage.getItem('rw_theme');if(th&&th!=='system')document.documentElement.setAttribute('data-theme',th)}catch(e){}
+try{var th=localStorage.getItem('rw_theme');if(th&&th!=='system')document.documentElement.setAttribute('data-theme',th==='navy'?'dark':th)}catch(e){}
 window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='rw-theme'&&d.theme)document.documentElement.setAttribute('data-theme',d.theme)});
 function tell(o){if(inFrame){try{parent.postMessage(o,'*')}catch(e){}}}
 try{var sv=localStorage.getItem('ls_rail');if(sv)railMode=sv;var sw=+localStorage.getItem('ls_w');if(sw>=260&&sw<=560)lpW=sw}catch(e){}

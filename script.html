@@ -1446,7 +1446,7 @@ var q='', matches=[], mi=-1, lastImport=null, pendingPaste=null, rwTarget=null, 
 var isM=function(){return window.innerWidth<=760};
 var inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
 if(!inFrame)document.documentElement.classList.add('top-level');
-try{var th=localStorage.getItem('rw_theme');if(th&&th!=='system')document.documentElement.setAttribute('data-theme',th)}catch(e){}
+try{var th=localStorage.getItem('rw_theme');if(th&&th!=='system')document.documentElement.setAttribute('data-theme',th==='navy'?'dark':th)}catch(e){}
 try{showPts=localStorage.getItem('ls_pts')==='1'}catch(e){}
 try{var sv=localStorage.getItem('ls_rail');if(sv)railMode=sv;var sw=+localStorage.getItem('ls_w');if(sw>=260&&sw<=800)lpW=sw}catch(e){}
 window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='rw-sec'){try{var ns=parent&&parent!==window&&parent.__rwGenTargetSec?parent.__rwGenTargetSec(cfg.form):0;if(ns>0)cfg.sec=ns;stats()}catch(x){}}   /* [2026-12-15] 2단계 길이가 바뀌면 목표 길이를 다시 받아 막대·판정을 새로 그림 */

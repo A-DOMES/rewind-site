@@ -1,13 +1,13 @@
 /* 리와인드 화면 색상(테마) - 모든 화면이 함께 쓰는 파일
-   - 버튼 하나를 누를 때마다 검정 ↔ 밝게로 바뀌어요.
+   - 버튼 하나를 누를 때마다 밝게 → 검정 → 남색으로 바뀌어요.
    - 처음 방문하면 기기 설정(밝음/어두움)을 따라가요. 한 번 고르면 그 선택을 기억해요(rw_theme).
    - 밝은색 바탕은 아래 LIGHT 만 고치면 모든 화면에 적용돼요. 예전에 숲·와인을 고른 분은 검정으로 보여요. */
 (function () {
   'use strict';
   var KEY = 'rw_theme';
-  var ORDER = ['light', 'dark'];
-  var NAME = { light: '밝게', dark: '검정' };
-  var FULL = { light: '밝게', dark: '검정' };
+  var ORDER = ['light', 'dark', 'navy'];
+  var NAME = { light: '밝게', dark: '검정', navy: '남색' };
+  var FULL = { light: '밝게', dark: '검정', navy: '남색' };
 
   /* 밝은색: 바탕 #F9F9F9, 구분 영역 #F0EFEA, 카드·검색창 흰색. 화면마다 쓰는 변수 이름이 달라 함께 정의해요 */
   var LIGHT = 'html:root[data-theme="light"]{--bg:#f9f9f9;--bg-raised:#ffffff;--bg-input:#f0efea;--raised:#ffffff;--input:#f0efea;--side:#f0efea}' +
@@ -21,7 +21,12 @@
     /* 마우스를 올린 항목: 투명한 보라 (선택된 항목의 회색과 구분) */
     'html:root[data-theme="dark"] body .sidebar .side-item:hover,html:root[data-theme="dark"] body .sidebar .account-row:hover,html:root[data-theme="dark"] body .account-menu-pop .acc-item:not(.acc-theme):hover,html:root[data-theme="dark"] body .account-dropdown button:hover{background:rgba(150,110,255,.24) !important;color:#ffffff}';
 
-  var CSS = LIGHT + DARK_MENU +
+  /* 남색: 검정 테마의 규칙을 그대로 쓰고(data-theme=dark) 색 변수만 남색으로 덮는다(data-tone=navy) */
+  var NAVY = 'html:root[data-theme="dark"][data-tone="navy"]{--bg:#10143a;--bg-raised:#171a33;--bg-input:#1d2144;--raised:#171a33;--input:#1d2144;--side:#0b0d1a;--line:#2f3566;--film:#10143a}' +
+    'html:root[data-theme="dark"][data-tone="navy"] body{background-color:#10143a}' +
+    'html:root[data-theme="dark"][data-tone="navy"] body .account-menu-pop,html:root[data-theme="dark"][data-tone="navy"] body .account-dropdown{background:#1f2348}';
+
+  var CSS = LIGHT + DARK_MENU + NAVY +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
     '.theme-switch{display:inline-flex;align-items:center;flex-shrink:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg-raised)}' +
     'html body .theme-switch button.theme-cycle{width:auto;height:36px;min-width:0;border-radius:999px;padding:0 12px 0 8px;display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--ink);border:0;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}' +
@@ -49,13 +54,17 @@
     if (ORDER.indexOf(t) < 0) t = systemIsLight() ? 'light' : 'dark';
     return t;
   }
-  function apply(t) { document.documentElement.setAttribute('data-theme', t); }
+  function apply(t) {
+    var r = document.documentElement;
+    r.setAttribute('data-theme', t === 'navy' ? 'dark' : t);
+    if (t === 'navy') r.setAttribute('data-tone', 'navy'); else r.removeAttribute('data-tone');
+  }
 
   /* 가장 먼저(깜빡임 없이) 저장된 선택을 적용 */
   apply(current());   // 기기 설정 따르기('system')도 실제 밝음/어두움 값으로 적용해, 검정 테마 규칙이 똑같이 걸리게 한다
   injectCss();
 
-  function dotStyle() { return 'background:linear-gradient(90deg,#f9f9f9 50%,#000000 50%)'; }   /* 아이콘: 두 테마 색(흰색·검정) 반씩 */
+  function dotStyle() { return 'background:conic-gradient(#f9f9f9 0 33.33%,#000000 0 66.66%,#3346b8 0)'; }   /* 아이콘: 세 테마 색(흰색·검정·남색) 세 조각 */
   function render() {
     var t = current();
     var next = ORDER[(ORDER.indexOf(t) + 1) % ORDER.length];
