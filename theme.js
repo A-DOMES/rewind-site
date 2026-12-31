@@ -14,7 +14,7 @@
     'html:root[data-theme="light"] body .direct-form-wrap,html:root[data-theme="light"] body #df-fields{background-color:#f0efea}';
 
   /* 검정: 계정 메뉴가 바탕과 구분되도록 아주 옅은 남색 */
-  var DARK_MENU = 'html:root[data-theme="dark"] body .account-menu-pop,html:root[data-theme="dark"] body .account-dropdown{background:#171a33}';
+  var DARK_MENU = 'html:root[data-theme="dark"] body .account-menu-pop,html:root[data-theme="dark"] body .account-dropdown{background:#171a33;border-color:#353b6e}';
 
   var CSS = LIGHT + DARK_MENU +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
