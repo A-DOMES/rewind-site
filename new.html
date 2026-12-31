@@ -2516,6 +2516,13 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   /* 밝게 테마의 옅은 아이콘은 색은 살리고 진하게 */
   html:root[data-theme="light"] body #df-fields :is(.lbi, .mi, .ti, .hi, .ci, .cz-entry-ico, .to-ico, .pd-hico, .len-ico, .df-sec-ico, .mm-help, .mo-ph, .pd-sum) svg,
   html:root[data-theme="light"] body #df-fields :is(svg.df-li, svg.pd-li, svg.pw-ki, .mm-sub > svg, .pd-gh > svg, .scard li svg, ul > li > svg) { filter: brightness(.62) saturate(1.6); }
+  /* 왼쪽 메뉴 폭 끌어서 조절 (두 번 누르면 원래 폭) */
+  .side-grip { display: none; }
+  @media (min-width: 761px) {
+    body .sidebar { width: var(--side-w, 244px); position: relative; }
+    .side-grip { display: block; position: absolute; top: 0; bottom: 0; right: 0; width: 7px; cursor: col-resize; touch-action: none; z-index: 5; }
+    .side-grip:hover, .side-grip.dragging { background: var(--gold, #e2a23c); }
+  }
 </style>
 </head>
 <body>
@@ -8833,5 +8840,22 @@ new MutationObserver(upd).observe(log,{childList:true,subtree:false});if(row)new
     .dj-foot{border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted,#b4b4b4)}
   .dj-go,.dj-retry{margin-top:4px;background:none;border:0;padding:0;color:var(--gold,#e8b84a);font:inherit;font-size:12px;cursor:pointer}.dj-go:hover,.dj-retry:hover{text-decoration:underline}
 </style>
+<script>
+(function () {
+  var side = document.querySelector('.sidebar'); if (!side) return;
+  var 열쇠 = 'rw_side_w', 최소 = 244, 최대 = 420;
+  function 적용(w) { w = Math.max(최소, Math.min(최대, w)); side.style.setProperty('--side-w', w + 'px'); return w; }
+  try { var 저장 = +localStorage.getItem(열쇠); if (저장) 적용(저장); } catch (e) {}
+  var g = document.createElement('div'); g.className = 'side-grip'; g.title = '끌어서 폭 조절 · 두 번 누르면 원래대로'; side.appendChild(g);
+  g.addEventListener('pointerdown', function (e) { e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('dragging'); });
+  g.addEventListener('pointermove', function (e) {
+    if (!g.classList.contains('dragging')) return;
+    var w = 적용(e.clientX - side.getBoundingClientRect().left); try { localStorage.setItem(열쇠, w); } catch (x) {}
+  });
+  function 끝() { g.classList.remove('dragging'); }
+  g.addEventListener('pointerup', 끝); g.addEventListener('pointercancel', 끝);
+  g.addEventListener('dblclick', function () { side.style.removeProperty('--side-w'); try { localStorage.removeItem(열쇠); } catch (x) {} });
+})();
+</script>
 </body>
 </html>
