@@ -22,8 +22,8 @@
     'html:root[data-theme="dark"] body .sidebar .side-item:hover,html:root[data-theme="dark"] body .sidebar .account-row:hover,html:root[data-theme="dark"] body .account-menu-pop .acc-item:not(.acc-theme):hover,html:root[data-theme="dark"] body .account-dropdown button:hover{background:rgba(150,110,255,.24) !important;color:#ffffff}';
 
   /* 남색: 검정 테마의 규칙을 그대로 쓰고(data-theme=dark) 색 변수만 남색으로 덮는다(data-tone=navy) */
-  var NAVY = 'html:root[data-theme="dark"][data-tone="navy"]{--bg:#10143a;--bg-raised:#171a33;--bg-input:#1d2144;--raised:#171a33;--input:#1d2144;--side:#0b0d1a;--line:#2f3566;--film:#10143a}' +
-    'html:root[data-theme="dark"][data-tone="navy"] body{background-color:#10143a}' +
+  var NAVY = 'html:root[data-theme="dark"][data-tone="navy"]{--bg:#0b0d1a;--bg-raised:#171a33;--bg-input:#1d2144;--raised:#171a33;--input:#1d2144;--side:#0b0d1a;--line:#2f3566;--film:#0b0d1a}' +
+    'html:root[data-theme="dark"][data-tone="navy"] body{background-color:#0b0d1a}' +
     'html:root[data-theme="dark"][data-tone="navy"] body .account-menu-pop,html:root[data-theme="dark"][data-tone="navy"] body .account-dropdown{background:#1f2348}';
 
   var CSS = LIGHT + DARK_MENU + NAVY +
