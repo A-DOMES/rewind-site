@@ -8,13 +8,15 @@
   var ORDER = ['light', 'dark'];
   var NAME = { light: '밝게', dark: '검정' };
   var FULL = { light: '밝게', dark: '검정' };
-  var SWATCH = { light: ['#f9f9f9', '#9a600a'], dark: ['#000000', '#e2a23c'] };
 
   /* 밝은색: 바탕 #F9F9F9, 구분 영역 #F0EFEA, 카드·검색창 흰색. 화면마다 쓰는 변수 이름이 달라 함께 정의해요 */
   var LIGHT = 'html:root[data-theme="light"]{--bg:#f9f9f9;--bg-raised:#ffffff;--bg-input:#f0efea;--raised:#ffffff;--input:#f0efea;--side:#f0efea}' +
     'html:root[data-theme="light"] body .direct-form-wrap,html:root[data-theme="light"] body #df-fields{background-color:#f0efea}';
 
-  var CSS = LIGHT +
+  /* 검정: 계정 메뉴가 바탕과 구분되도록 아주 옅은 남색 */
+  var DARK_MENU = 'html:root[data-theme="dark"] body .account-menu-pop,html:root[data-theme="dark"] body .account-dropdown{background:#0e1020}';
+
+  var CSS = LIGHT + DARK_MENU +
     /* 버튼 하나(지금 색 + 이름). 화면마다 있던 동그란 아이콘 3개 대신 쓴다 */
     '.theme-switch{display:inline-flex;align-items:center;flex-shrink:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg-raised)}' +
     'html body .theme-switch button.theme-cycle{width:auto;height:36px;min-width:0;border-radius:999px;padding:0 12px 0 8px;display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--ink);border:0;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}' +
@@ -48,7 +50,7 @@
   apply(current());   // 기기 설정 따르기('system')도 실제 밝음/어두움 값으로 적용해, 검정 테마 규칙이 똑같이 걸리게 한다
   injectCss();
 
-  function dotStyle(t) { var c = SWATCH[t]; return 'background:linear-gradient(135deg,' + c[0] + ' 52%,' + c[1] + ' 52%)'; }
+  function dotStyle() { return 'background:linear-gradient(90deg,#f9f9f9 50%,#000000 50%)'; }   /* 아이콘: 두 테마 색(흰색·검정) 반씩 */
   function render() {
     var t = current();
     var next = ORDER[(ORDER.indexOf(t) + 1) % ORDER.length];
