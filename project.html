@@ -1012,6 +1012,8 @@
       // 내 차례(승인 대기)는 돌지 않고 퍼진다. 그림이 덜 된 최종 확인은 아직 내 차례가 아니다. 오류가 있으면 아무것도 돌지 않는다
       const 내차례 = cls === 'current' && ((i === 0 && status === '대본검수대기') || (i === 3 && !그림중));
       const 돎 = cls === 'current' && !내차례 && i !== 3 && !(errorLog && !String(errorLog).startsWith('[안내]'));
+      // [2026-12-31] 분위기 영상에 없는 단계(말 없음 = 대본·목소리, 글자만 = 목소리)는 '해당 없음'. 값은 목록 조회 v3.14부터
+      if (p && p.videoType === '수면음악' && cls !== 'error' && ((i === 0 && p.narration === '') || (i === 2 && (p.narration === '' || p.narration === '글자')))) 부 = '해당 없음';
       return `<div class="sb-st status-step-row ${cls}${내차례 ? ' me' : ''}${돎 ? ' spin' : ''}"${cls === 'current' ? ' aria-current="step"' : ''}><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${띠그림[i]}"/></svg><div class="sb-name">${escapeHtml(d.이름)}</div><div class="status-step-hint">${escapeHtml(부)}</div></div>`;
     });
     container.innerHTML = `
