@@ -2513,6 +2513,9 @@ html[data-theme="light"] body #df-fields #df-mo-occ-chips button.day-tile.on spa
   html:root[data-theme="light"] body #df-fields .vp-play[data-vp="preview"]:not(#_a):not(#_b) :is(.vp-pv-txt small, .vp-note) { color: #3f3f46 !important; }
   html:root[data-theme="light"] body .mm-au-li:not(#_a):not(#_b) { background: #fff !important; border-color: #cdd3f3 !important; }
   html:root[data-theme="light"] body .mm-au-li:not(#_a):not(#_b) :is(.mm-au-st, .mm-au-x, .pimg-mv) { color: #52525b !important; }
+  /* 밝게 테마의 옅은 아이콘은 색은 살리고 진하게 */
+  html:root[data-theme="light"] body #df-fields :is(.lbi, .mi, .ti, .hi, .ci, .cz-entry-ico, .to-ico, .pd-hico, .len-ico, .df-sec-ico, .mm-help, .mo-ph, .pd-sum) svg,
+  html:root[data-theme="light"] body #df-fields :is(svg.df-li, svg.pd-li, svg.pw-ki, .mm-sub > svg, .pd-gh > svg, .scard li svg, ul > li > svg) { filter: brightness(.62) saturate(1.6); }
 </style>
 </head>
 <body>
