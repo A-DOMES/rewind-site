@@ -23,6 +23,7 @@
 
   /* 밝게: 첨부 색 — 바탕 #F9F9F9, 구분 영역 #F0EFEA, 카드 흰색. 화면마다 쓰는 변수 이름이 달라 함께 정의해요 */
   var LIGHT = 'html:root[data-theme="light"]{--bg:#f9f9f9;--bg-raised:#ffffff;--bg-input:#f0efea;--raised:#ffffff;--input:#f0efea;--side:#f0efea}' +
+    'html:root[data-theme="light"]{--nw-card:#ffffff;--nw-edge:#e4e4e7}' +
     'html:root[data-theme="light"] body .sidebar,html:root[data-theme="light"] body .direct-form-wrap,html:root[data-theme="light"] body #df-fields{background-color:#f0efea}';
 
   var CSS = LIGHT + DARK_MENU + NAVY +
